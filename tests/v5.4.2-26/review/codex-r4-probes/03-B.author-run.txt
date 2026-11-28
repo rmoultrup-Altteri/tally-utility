@@ -1,0 +1,7 @@
+BEGIN
+SET
+SET
+NOTICE:  00000: B restoration admitted SQLSTATE=00000
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+ROLLBACK

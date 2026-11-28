@@ -1,0 +1,17 @@
+BEGIN
+SET
+SET
+DO
+NOTICE:  00000: future arrival caught SQLSTATE=23514 message=execution of order B26-R4SO: dated 2026-11-29, outside decision ead2d52d-7793-1a48-873f-6668107e9d49's window 2026-11-28 to 2026-11-28 [A6] (v5.4.2-26)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+INSERT 0 1
+RESET
+SET CONSTRAINTS
+COMMIT
+BEGIN
+                  id                  |          arrived_at           | later_blocks 
+--------------------------------------+-------------------------------+--------------
+ 532e2a74-fb20-3924-eceb-d033702625d0 | 2026-11-28 23:47:52.882267+00 | 
+(1 row)
+
+ROLLBACK
