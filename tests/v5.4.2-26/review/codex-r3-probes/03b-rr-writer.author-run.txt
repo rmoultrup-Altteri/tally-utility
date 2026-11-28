@@ -1,0 +1,20 @@
+BEGIN
+SET
+SET
+INSERT 0 1
+INSERT 0 1
+RESET
+SET CONSTRAINTS
+COMMIT
+BEGIN
+                  id                  | amount 
+--------------------------------------+--------
+ 9b819786-e8e7-6b9b-2746-80fb48b9c20d |   5.00
+(1 row)
+
+                  id                  | amount 
+--------------------------------------+--------
+ a4ed3cbc-e8d7-1861-6445-33ceff1e7afd |   5.00
+(1 row)
+
+ROLLBACK
