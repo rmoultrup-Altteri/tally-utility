@@ -27,7 +27,13 @@ LISTS = ["TRIGGERS", "CONSTRAINTS", "INDEXES", "TABLES", "FUNCS", "POLICIES", "N
 NEW_TABLES = ["collections_conditions", "collections_decisions", "service_order_field_visits", "service_order_field_approvals"]
 TRIGGERS_ON_OLD = ["a_enforce_dunning_stage_projection", "a_enforce_adhoc_charge_decision", "a_enforce_late_fee_line",
                    "a_enforce_late_fee_ledger", "a_enforce_disconnect_order", "a_enforce_do_not_disconnect_projection",
-                   "enrollment_recompute_dnd"]
+                   "enrollment_recompute_dnd", "a_enforce_meter_deployment_history"]
+# r4 (Opus S3, Fable S3): the earlier helpers -26's guards rest on; no other patch's invariant pins them.
+HELPER_FUNCS = ["stamp_log_created_at", "enforce_append_only", "enforce_no_hard_delete", "is_invoice_issued",
+                "recompute_do_not_disconnect", "enforce_meter_deployment_history", "ledger_entry_remaining",
+                "ledger_tree_ids", "ledger_tree_root"]
+# r4 (Fable N7): an earlier column the arrival bound rests on.
+NOTNULL_ON_OLD = ["service_orders.created_at"]
 # r3 (Fable S3): every trigger on dunning_events, -26's and the earlier add-only ones: the stage rests on them.
 PINNED_TABLES = NEW_TABLES + ["dunning_events"]
 CONSTRAINTS_ON_OLD = ["dunning_events_invoice_id_fkey", "dunning_events_decision_fkey", "adhoc_charges_decision_fkey",
@@ -72,7 +78,7 @@ def main() -> None:
     psql(DB, "", stdin=emptied(text), opts="-c search_path= -c check_function_bodies=on")
     arr = lambda xs: "ARRAY[" + ",".join(lit(x) for x in xs) + "]"
     funcs = re.findall(r"CREATE OR REPLACE FUNCTION public\.(\w+)\(", text)
-    funcs = sorted(set(f for f in funcs if f != "assert_collections_guard_invariants"))
+    funcs = sorted(set(f for f in funcs if f != "assert_collections_guard_invariants") | set(HELPER_FUNCS))
     q = {
         "TRIGGERS": f"""SELECT pg_get_triggerdef(t.oid) || ' | ' || t.tgenabled::text FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
                          WHERE NOT t.tgisinternal AND c.relnamespace = 'public'::regnamespace
@@ -97,7 +103,8 @@ def main() -> None:
                           FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = ANY ({arr(PINNED_TABLES)}) ORDER BY 1""",
         "NOTNULL": f"""SELECT c.relname || '.' || a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
                         WHERE c.relnamespace = 'public'::regnamespace AND c.relname = ANY ({arr(PINNED_TABLES)})
-                          AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull ORDER BY 1""",
+                          AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull
+                       UNION SELECT unnest({arr(NOTNULL_ON_OLD)}) ORDER BY 1""",
         "COLACLS": f"""SELECT c.relname || '.' || a.attname || ' | ' || a.attacl::text FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
                         WHERE c.relnamespace = 'public'::regnamespace AND c.relname = ANY ({arr(PINNED_TABLES)})
                           AND a.attnum > 0 AND NOT a.attisdropped AND a.attacl IS NOT NULL ORDER BY 1""",

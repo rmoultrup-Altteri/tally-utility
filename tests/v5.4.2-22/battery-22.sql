@@ -2,6 +2,8 @@
 -- BATTERY v5.4.2-22 — wave 2, part 1: periods, the freeze, the close
 -- snapshot, GL mapping, receivables aging, write-off recovery (2026-10-15)
 -- Run: psql -U tally -d <db-with-patch> -v ON_ERROR_STOP=1 -f battery-22.sql
+-- Needs v5.4.2-26 applied too (since -26 r2/r3): its January late fee on the ledger posts a gated late-fee
+-- charge, and the charge's decision is a -26 object.
 -- One transaction, rolled back. Fixtures as the owner; every guard the
 -- application meets is exercised as tally_app under app.user_id.
 -- Each row names its requirement in

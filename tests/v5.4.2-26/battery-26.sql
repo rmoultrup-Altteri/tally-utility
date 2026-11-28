@@ -984,33 +984,152 @@ SELECT pg_temp.refuses_at('S3d CA3''s line raised to $500 afterwards',
 SELECT pg_temp.refuses_at('S4a a late fee on the ledger with no charge',
   format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type)
             VALUES (%L, %L, DATE '2026-06-01', 'late_fee', 'late fee', 25.00, 'manual')$q$, pg_temp.u('a1'), pg_temp.u('c1')), '23514', '[A13]');
-SELECT pg_temp.refuses_at('S4b … posting CA3 at $500',
+SELECT pg_temp.refuses_at('S4b … posting CC1 (not billed) at $1 (under its amount: only the amount check refuses it)',
   format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
-            VALUES (%L, %L, DATE '2026-06-01', 'late_fee', 'late fee', 500.00, 'adhoc_charge', %L)$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CA3')), '23514', '[A13]');
-SELECT pg_temp.admits('S4c … posting CA3 at its $5',
+            VALUES (%L, %L, DATE '2026-06-01', 'late_fee', 'late fee', 1.00, 'adhoc_charge', %L)$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CC1')), '23514', '[A13]');
+SELECT pg_temp.admits('S4c … posting CC1 at its $5',
   format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
-            VALUES (%L, %L, %L, DATE '2026-06-01', 'late_fee', 'late fee', 5.00, 'adhoc_charge', %L)$q$, pg_temp.id('LP3'), pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CA3')));
+            VALUES (%L, %L, %L, DATE '2026-06-01', 'late_fee', 'late fee', 5.00, 'adhoc_charge', %L)$q$, pg_temp.id('LP3'), pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CC1')));
 SELECT pg_temp.refuses_at('S4d … and again',
   format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
-            VALUES (%L, %L, DATE '2026-06-02', 'late_fee', 'late fee', 5.00, 'adhoc_charge', %L)$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CA3')), '23514', '[A13]');
+            VALUES (%L, %L, DATE '2026-06-02', 'late_fee', 'late fee', 5.00, 'adhoc_charge', %L)$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CC1')), '23514', '[A13]');
 SELECT pg_temp.refuses_at('S4e … posting CA2, which is void',
   format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
             VALUES (%L, %L, DATE '2026-06-02', 'late_fee', 'late fee', 5.00, 'adhoc_charge', %L)$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CA2')), '23514', '[A13]');
-SELECT pg_temp.refuses_at('S4f a late fee undoing an entry that is not a late fee',
+SELECT pg_temp.refuses_at('S4f a late fee row that names an entry (r4: the ledger''s own CHECK; a late fee is undone by a reversal-type row)',
   format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reverses_ledger_entry_id, reversal_reason)
-            VALUES (%L, %L, DATE '2026-06-02', 'late_fee', 'undo', -60.00, %L, 'keyed twice')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('LG08')), '23514', '[A13]');
+            VALUES (%L, %L, DATE '2026-06-02', 'late_fee', 'undo', -5.00, %L, 'keyed twice')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('LP3')), '23514', 'account_ledger_reversal_types_only_check');
 
 -- Item 7: a closed bill reopens only on a gated step; a plan resumes on any (Opus S4, Fable N2).
 SELECT pg_temp.admits('S7a bill 06 (resolved) takes a reminder, and stays resolved',
   pg_temp.ev('x7a', '06', 'c1', 'reminder_sent', TIMESTAMPTZ '2026-04-09 12:00Z', NULL));
 SELECT pg_temp.ok('S7b … bill 06 is at resolved', (SELECT dunning_stage FROM public.invoices WHERE id = pg_temp.u('06')) = 'resolved');
-SELECT pg_temp.admits('S7c bill 0b: a payment plan, then a reminder (the plan broke)', concat_ws('; ',
+SELECT pg_temp.admits('S7c bill 0b: a payment plan, then a reminder (collections resume)', concat_ws('; ',
   pg_temp.ev('x7c', '0b', 'c1', 'payment_plan_created', TIMESTAMPTZ '2026-04-01 12:00Z', NULL),
   pg_temp.ev('x7d', '0b', 'c1', 'reminder_sent', TIMESTAMPTZ '2026-04-09 12:00Z', NULL)));
 SELECT pg_temp.ok('S7d … bill 0b is at reminder_sent', (SELECT dunning_stage FROM public.invoices WHERE id = pg_temp.u('0b')) = 'reminder_sent');
 
 -- Note: a step on a void bill.
 SELECT pg_temp.refuses_at('S12 a reminder on void bill 08', pg_temp.ev('x', '08', 'c1', 'reminder_sent', TIMESTAMPTZ '2026-04-09 12:00Z', NULL), '23514', '[E2c]');
+
+-- ============================================================== T round 3's findings (r4)
+-- Each check names the r4 plan's item (v5.4.2-26-r4-plan.md). Fixtures:
+-- issued bills 0c, 0d, 0e, 0f (C1 at L1), each with an eligible late-fee
+-- decision (LC2..LC5) and its $5 charge (CC2..CC5); draft bill 1a (C1 at L1)
+-- for a line that is voided with its bill; issued bills 1b, 1c (C2 at L2);
+-- location dc (C1, meter fc) for an order decision blocked after the arrival.
+RESET ROLE;
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('0c'), 'B26-IC', pg_temp.u('c1'), pg_temp.u('d1'), true);
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('0d'), 'B26-ID', pg_temp.u('c1'), pg_temp.u('d1'), true);
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('0e'), 'B26-IE', pg_temp.u('c1'), pg_temp.u('d1'), true);
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('0f'), 'B26-IF', pg_temp.u('c1'), pg_temp.u('d1'), true);
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('1a'), 'B26-II', pg_temp.u('c1'), pg_temp.u('d1'), false);
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('1b'), 'B26-IG', pg_temp.u('c2'), pg_temp.u('d2'), true);
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('1c'), 'B26-IH', pg_temp.u('c2'), pg_temp.u('d2'), true);
+INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip) VALUES
+  (pg_temp.u('dc'), pg_temp.u('a1'), pg_temp.u('c1'), 'LC', '12 Main', 'Brenham', 'TX', '77833');
+INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_id, service_type, start_date) VALUES
+  (pg_temp.u('fc'), pg_temp.u('a1'), 'B26-MFC', 'SN-FC', pg_temp.u('dc'), 'gas', DATE '2020-01-01');
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('T0 four late fees, each on its own bill: decisions LC2..LC5 and their $5 charges CC2..CC5', concat_ws('; ',
+  pg_temp.dec('LC2', 'late_fee', 'c1', '0c', NULL, NULL, DATE '2026-04-01', 'eligible', NULL, NULL, NULL, DATE '2026-04-05', NULL, 'lc2'),
+  pg_temp.chg('CC2', 'c1', '0c', DATE '2026-04-01', 'LC2'),
+  pg_temp.dec('LC3', 'late_fee', 'c1', '0d', NULL, NULL, DATE '2026-04-01', 'eligible', NULL, NULL, NULL, DATE '2026-04-05', NULL, 'lc3'),
+  pg_temp.chg('CC3', 'c1', '0d', DATE '2026-04-01', 'LC3'),
+  pg_temp.dec('LC4', 'late_fee', 'c1', '0e', NULL, NULL, DATE '2026-04-01', 'eligible', NULL, NULL, NULL, DATE '2026-04-05', NULL, 'lc4'),
+  pg_temp.chg('CC4', 'c1', '0e', DATE '2026-04-01', 'LC4'),
+  pg_temp.dec('LC5', 'late_fee', 'c1', '0f', NULL, NULL, DATE '2026-04-01', 'eligible', NULL, NULL, NULL, DATE '2026-04-05', NULL, 'lc5'),
+  pg_temp.chg('CC5', 'c1', '0f', DATE '2026-04-01', 'LC5')));
+RESET ROLE;
+-- post(), undo(): a late-fee posting of a charge, and a row that reverses an entry, as SQL.
+CREATE FUNCTION pg_temp.post(p_name text, p_charge text, p_amount numeric) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
+                   VALUES (%L, %L, %L, DATE '2026-06-05', 'late_fee', 'late fee', %s, 'adhoc_charge', %L)$q$,
+                pg_temp.id(p_name), pg_temp.u('a1'), pg_temp.u('c1'), p_amount, pg_temp.id(p_charge))
+$$;
+CREATE FUNCTION pg_temp.undo(p_name text, p_of text, p_amount numeric, p_type text DEFAULT 'adjustment') RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reverses_ledger_entry_id, reversal_reason)
+                   VALUES (%L, %L, %L, DATE '2026-06-05', %L, 'correction', %s, %L, 'correction')$q$,
+                pg_temp.id(p_name), pg_temp.u('a1'), pg_temp.u('c1'), p_type, p_amount, pg_temp.id(p_of))
+$$;
+-- line(): a late-fee line billing a charge, as SQL.
+CREATE FUNCTION pg_temp.line(p_invoice text, p_charge text, p_order int) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT format($q$INSERT INTO public.invoice_line_items (tenant_id, invoice_id, line_order, service_type, charge_type, description, amount, regulatory_class, adhoc_charge_id)
+                   VALUES (%L, %L, %s, 'gas', 'late_fee', 'Late fee', 5.00, 'regulated', %L)$q$, pg_temp.u('a1'), pg_temp.u(p_invoice), p_order, pg_temp.id(p_charge))
+$$;
+DO $$
+BEGIN
+  EXECUTE 'GRANT EXECUTE ON FUNCTION pg_temp.post(text, text, numeric), pg_temp.undo(text, text, numeric, text), pg_temp.line(text, text, int) TO tally_app';
+END $$;
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+
+-- Item 2: a charge's net on the ledger never exceeds its amount (Codex B1, Opus B1c, Fable S1).
+SELECT pg_temp.admits('T1a CC2 posted at its $5 (LP2)', pg_temp.post('LP2', 'CC2', 5.00));
+SELECT pg_temp.admits('T1b … one cent of it taken back', pg_temp.undo('LU2a', 'LP2', -0.01));
+SELECT pg_temp.refuses_at('T1c … CC2 posted again in full while $4.99 of it stands', pg_temp.post('x', 'CC2', 5.00), '23514', '[A13]');
+SELECT pg_temp.admits('T1d … the rest of it taken back', pg_temp.undo('LU2b', 'LP2', -4.99));
+SELECT pg_temp.ok('T1e … nothing of LP2 stands', public.ledger_entry_remaining(pg_temp.id('LP2')) = 0);
+SELECT pg_temp.admits('T1f … and CC2 is posted again (a repost after a full reversal)', pg_temp.post('LP2b', 'CC2', 5.00));
+SELECT pg_temp.refuses_at('T1g … restoring the reversal under LP2 while the repost stands', pg_temp.undo('x', 'LU2b', 4.99), '23514', '[A13]');
+SELECT pg_temp.admits('T1h … taking back the repost in full, then restoring the $4.99 reversal', concat_ws('; ',
+  pg_temp.undo('LU2c', 'LP2b', -5.00), pg_temp.undo('LU2d', 'LU2b', 4.99)));
+SELECT pg_temp.ok('T1i … CC2''s net on the ledger is $4.99 (the one cent stays taken back)',
+  (SELECT sum(public.ledger_entry_remaining(l.id)) FROM public.account_ledger l
+    WHERE l.transaction_type = 'late_fee' AND l.reference_type = 'adhoc_charge' AND l.reference_id = pg_temp.id('CC2')) = 4.99
+  AND public.collections_late_fee_net(pg_temp.id('CC2')) = 4.99);
+
+-- Item 3: a charge reaches the account by one route (Fable S2; settled by rule).
+SELECT pg_temp.admits('T3a CC3 billed as a line on draft bill 0a', pg_temp.line('0a', 'CC3', 5));
+SELECT pg_temp.refuses_at('T3b … and then posted to the ledger as its own late fee', pg_temp.post('x', 'CC3', 5.00), '23514', '[A14]');
+SELECT pg_temp.admits('T3c CC4 posted to the ledger (LP4)', pg_temp.post('LP4', 'CC4', 5.00));
+SELECT pg_temp.refuses_at('T3d … and then billed as a line', pg_temp.line('0a', 'CC4', 6), '23514', '[A14]');
+SELECT pg_temp.admits('T3e … once LP4 is taken back in full, CC4 may be billed', concat_ws('; ', pg_temp.undo('LU4', 'LP4', -5.00), pg_temp.line('0a', 'CC4', 6)));
+-- A charge billed again after its bill is voided (Fable S4).
+SELECT pg_temp.admits('T3f CC5 billed on draft bill 1a', pg_temp.line('1a', 'CC5', 5));
+RESET ROLE;
+SELECT pg_temp.snap(pg_temp.u('1a'), DATE '2026-02-28', now());
+UPDATE public.invoices SET status = 'pending' WHERE id = pg_temp.u('1a');
+INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
+VALUES (pg_temp.id('LG1a'), pg_temp.u('a1'), pg_temp.u('c1'), DATE '2026-03-01', 'charge', 'B26-II', 65.00, 'invoice', pg_temp.u('1a'));
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.refuses_at('T3g … and not on another bill while 1a stands', pg_temp.line('0a', 'CC5', 7), '23514', '[A12]');
+SELECT pg_temp.admits('T3h … bill 1a voided', format($q$SELECT public.void_invoice(%L, %L, 'wrong_rate', 'battery-26 T3', true)$q$, pg_temp.u('1a'), pg_temp.u('b1')));
+SELECT pg_temp.admits('T3i … and CC5 billed on the corrected bill', pg_temp.line('0a', 'CC5', 7));
+
+-- Item 4: a closed bill reopens only on a step whose decision names it (Opus S2, Fable N4; settled by rule).
+SELECT pg_temp.admits('T4a C2''s bill 1b written off', pg_temp.ev('x4a', '1b', 'c2', 'written_off', TIMESTAMPTZ '2026-04-09 12:00Z', NULL));
+SELECT pg_temp.admits('T4b … the disconnection under X1 (at L2, naming no bill) logged on it', pg_temp.ev('x4b', '1b', 'c2', 'disconnected', now(), 'X1'));
+SELECT pg_temp.ok('T4c … bill 1b stays written off', (SELECT dunning_stage FROM public.invoices WHERE id = pg_temp.u('1b')) = 'written_off');
+SELECT pg_temp.admits('T4d … a shutoff notice decided for bill 1b itself, sent', concat_ws('; ',
+  pg_temp.dec('NG0', 'notice', 'c2', '1b', 'd2', NULL, DATE '2026-04-10', 'eligible', NULL, NULL, NULL, DATE '2026-04-20', NULL, 'ng0'),
+  pg_temp.ev('x4d', '1b', 'c2', 'shutoff_notice_sent', TIMESTAMPTZ '2026-04-10 12:00Z', 'NG0')));
+SELECT pg_temp.ok('T4e … reopens it (its own decision)', (SELECT dunning_stage FROM public.invoices WHERE id = pg_temp.u('1b')) = 'shutoff_warning');
+SELECT pg_temp.admits('T4f C2''s bill 1c on a payment plan, then the disconnection logged on it', concat_ws('; ',
+  pg_temp.ev('x4f', '1c', 'c2', 'payment_plan_created', TIMESTAMPTZ '2026-04-01 12:00Z', NULL),
+  pg_temp.ev('x4g', '1c', 'c2', 'disconnected', now(), 'X1')));
+SELECT pg_temp.ok('T4g … a plan resumes on any step: 1c is at disconnected', (SELECT dunning_stage FROM public.invoices WHERE id = pg_temp.u('1c')) = 'disconnected');
+
+-- Notes: a block recorded after the arrival is recorded on the visit (Fable N1, R8);
+-- the order's block recorded after the arrival does not stop a late sync [F2h] (Fable S4).
+SELECT pg_temp.ok('T6a S1a''s execution (VS1) records X4, the block recorded after its arrival',
+  (SELECT later_blocks FROM public.service_order_field_visits WHERE id = pg_temp.id('VS1')) LIKE '%' || pg_temp.id('X4') || '%');
+SELECT pg_temp.ok('T6b an execution with no later block records none (VX3)',
+  (SELECT later_blocks FROM public.service_order_field_visits WHERE id = pg_temp.id('VX3')) IS NULL);
+SELECT pg_temp.admits('T8a C1''s order, order decision and execute decision at LC', concat_ws('; ',
+  pg_temp.dec('ODC', 'disconnect_order', 'c1', NULL, 'dc', NULL, pg_temp.today(), 'eligible', NULL, NULL, NULL, pg_temp.today() + 7, NULL, 'odc'),
+  pg_temp.so('SOC', 'c1', 'dc', 'fc', 'ODC'),
+  pg_temp.dec('XDC', 'disconnect_execute', 'c1', NULL, 'dc', NULL, pg_temp.today(), 'eligible', NULL, NULL, NULL, pg_temp.today(), NULL, 'xdc')));
+RESET ROLE;
+SELECT pg_temp.dec_at(pg_temp.dec('ODCb', 'disconnect_order', 'c1', NULL, 'dc', NULL, pg_temp.today(), 'blocked', '{medical_hold}', NULL, 'medical_hold', NULL, 'ODC', 'odcb'),
+                      now() + interval '1 second');
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('T8b the crew executed SOC; its order decision was blocked a second later; the late sync is recorded',
+  pg_temp.visit('VSC', 'SOC', now(), 'SN-FC', 'LC', 'executed', NULL, 'XDC', NULL, NULL, '{photo-t8}'));
+SELECT pg_temp.ok('T8c … and records the order''s block', (SELECT later_blocks FROM public.service_order_field_visits WHERE id = pg_temp.id('VSC')) LIKE '%' || pg_temp.id('ODCb') || '%');
 
 -- Item 10: the invariant catches the drift round 2 found it missed (Codex S3, Fable S3).
 RESET ROLE;
@@ -1028,11 +1147,20 @@ SELECT pg_temp.refuses_at('S10f … an update granted on dunning_events',
   $q$GRANT UPDATE ON public.dunning_events TO tally_app; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'grants or row security');
 SELECT pg_temp.refuses_at('S10h … a permissive policy added beside the tenant one',
   $q$CREATE POLICY extra ON public.collections_decisions USING (true); SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'row-security policies');
+SELECT pg_temp.refuses_at('S10i … a trigger added on dunning_events (r4 item 7)',
+  $q$CREATE TRIGGER c_extra BEFORE INSERT ON public.dunning_events FOR EACH ROW EXECUTE FUNCTION public.stamp_log_created_at(); SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'a trigger was added');
+SELECT pg_temp.refuses_at('S10j … a shared helper''s body replaced (r4 item 7)',
+  $q$CREATE OR REPLACE FUNCTION public.is_invoice_issued(p_status text) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT true'; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'function is missing');
+SELECT pg_temp.refuses_at('S10k … a guard made STRICT (r4 item 9)',
+  $q$ALTER FUNCTION public.collections_dunning_stage(text, text) STRICT; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'function is missing');
+SELECT pg_temp.refuses_at('S10l … service_orders.created_at loses NOT NULL (r4 item 7)',
+  $q$ALTER TABLE public.service_orders ALTER COLUMN created_at DROP NOT NULL; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'lost NOT NULL');
 SELECT pg_temp.admits('S10g every invariant holds at the end', $q$SELECT public.assert_collections_guard_invariants(), public.assert_cash_guard_invariants(), public.assert_tenant_isolation_invariants()$q$);
 
 RESET ROLE;
--- r2 item 11: -26's invariants, and that they catch drift (run last: a
--- mutated guard body fails R11a, after every named check).
+-- r2 item 11: -26's invariants, and that they catch drift. Every behavioural
+-- check runs before S10a, the first call of the invariant, so a mutated guard
+-- body is caught at its named check first (and then at S10a).
 SELECT pg_temp.admits('R11a -26''s invariants hold', $q$SELECT public.assert_collections_guard_invariants()$q$);
 SELECT pg_temp.refuses_at('R11b … and catch a guard switched to ORIGIN only',
   $q$ALTER TABLE public.service_order_field_visits ENABLE TRIGGER b_enforce_field_visit; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'trigger is missing');

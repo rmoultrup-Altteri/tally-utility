@@ -25,6 +25,7 @@ Lessons from writing, testing and reviewing the `sql/v5.4.x-NN-*.sql` patches, e
 - [optional-key-splits-a-subject](#optional-key-splits-a-subject) — an optional, narrowing key part (a meter under a location) makes the broad and narrow decisions separate subjects; an act must honour every live decision that covers it, and their lock is keyed on the broad part
 - [app-written-logs-are-not-guards](#app-written-logs-are-not-guards) — A fact a guard depends on must be written by the database (trigger stamp, write-once); an app-writable log or event table can be forged by tally_app and only serves a one-time backfill, stated as an approximation
 - [guards-must-act-not-record](#guards-must-act-not-record) — a guard that writes its own enforcement to a log without performing it is worse than no guard
+- [once-on-each-route-is-twice](#once-on-each-route-is-twice) — when one fact can reach the money by two routes (a bill line, a ledger posting), a "once" rule on each route admits it once on each; each route's guard reads the other, under one lock
 - [two-fields-both-the-money](#two-fields-both-the-money) — invoices.amount_due and the line-item sum are both "the money" and nothing ties them; measure over both
 - [blank-checks-whitelist-alnum](#blank-checks-whitelist-alnum) — Never use btrim() as a blank/evidence check — it strips ASCII space only (a tab or NBSP passes); require >= 1 :alnum: char instead, and coalesce the NULL leg
 - [jsonpath-check-must-reparse](#jsonpath-check-must-reparse) — A CHECK must reparse from the text the catalogue prints (pg_dump writes that text): PG 16 prints `(@ * 10000).floor()` as `@ * 10000.floor()`, which does not parse, and the whole table is lost on restore; test with a reparse round-trip and a real dump/restore
@@ -542,6 +543,13 @@ Found by -25 r2's first full mutation run (2026-11-07): 121 of 125 caught.
 v5.4.2-25 r2 (2026-11-25) carried `assert_seal_role_invariants()` forward from -23 to add `tally_dispute`. Both it and -25's own `assert_dispute_guard_invariants()` declare `c_triggers CONSTANT text[] := ARRAY[`. `fill-manifest.py` found the list by `s.index(...)`, the first in the file: it wrote -25's triggers into the seal's list and left -25's stale. The battery still passed (every listed trigger existed); the first full mutation run showed it, when removing a dispute trigger was refused at apply by the *seal's* check.
 
 **How to apply:** a generator finds its lists after its own function's `CREATE OR REPLACE FUNCTION` line. A carried-forward body is diffed against its source (`tu.sql`) before a freeze: only the intended edits may differ.
+
+<a id="once-on-each-route-is-twice"></a>
+## once-on-each-route-is-twice
+
+-26 r3 made a gated late-fee charge billable once (one line on a bill that is not void) and postable once (one standing ledger posting). Each rule held, and one $5 charge was admitted both as a bill line and as its own ledger posting in one transaction: the account carried the fee twice (Fable r3 S2). Each battery used one route only (battery-21 a line, battery-22 a posting), so neither saw the pair. The same round found "standing" read as "nothing is filed beneath it": a one-cent adjustment made the whole posting count as undone ($14.98 from one $5 charge, Opus r3 B1).
+
+**How to apply:** list every route by which a fact reaches the money (a bill line, a ledger row, a credit). A "once" rule is one rule over all of them: each route's guard reads the others under the same lock, and "standing" is measured as what is left (`ledger_entry_remaining`), with a restoration filed one level down bounded too. Test the pair of routes in one transaction, a partial reversal, and a restored one.
 
 <a id="optional-key-splits-a-subject"></a>
 ## optional-key-splits-a-subject
