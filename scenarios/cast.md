@@ -35,6 +35,7 @@ Modelled on **Stinnett** (fee schedule A7.000, ordinance 339-26 of 2/11/2026). A
 | County sales tax | **none (invented)**: Pecan Flat's county levies no sales tax | `scenarios/tax.md` |
 | Pipeline safety fee | **not billed (invented)**: the city absorbs it, so it never appears on a bill (Kyle 11-03, answer 2) | 16 TAC §8.201 lets the operator recover it; the source is silent |
 | Rate change partway through a period | **not stated in the source**; the city states the method (split by days, by read date, or by cycle) each time it enters a rate change, with no default (Kyle 11-03, answer 1) | — |
+| Bill disputes | **not stated in the source**: the platform default applies (Ryan 2026-11-07, 2026-11-22; `disputes.md`). `disputes.md` SCN-0177 alone supposes an ordinance of its own from Feb 26, 2027 (**invented**) | — |
 
 ## 2. Bluebonnet City Gas — the larger system
 
@@ -79,7 +80,7 @@ Modelled on **Brenham** (tariff section 500, effective 10/1/2026). About **5,000
 
 ## 3. Gulf Plains Gas Company — the regulated contrast
 
-An investor-owned gas utility regulated by the Railroad Commission, serving the unincorporated area around Bluebonnet. It went live on the platform on **Jan 15, 2026 (invented)**; its meter-test history before that date was migrated. It is the case where the Texas customer-service rules (16 TAC §7.45) bind of their own force, and where a city franchise fee would apply in a city it serves. **Its tariff is not yet drafted**: it will be modelled on a real Railroad Commission tariff when the first scenario needs it. Until then (**invented**): meters are read on the 1st and bills issued on the 5th for the month before; a bill is due 20 days after issue (16 TAC §7.45 sets 15 as the least); the billing period is the calendar month read (`unmatched-cash-and-pledges.md` SCN-0124).
+An investor-owned gas utility regulated by the Railroad Commission, serving the unincorporated area around Bluebonnet. It went live on the platform on **Jan 15, 2026 (invented)**; its meter-test history before that date was migrated, and so were two years of each customer's usage by billing period, so §7.45(6)(D)'s two-year average can be read from its first bills (`disputes.md`). It is the case where the Texas customer-service rules (16 TAC §7.45) bind of their own force, and where a city franchise fee would apply in a city it serves. **Its tariff is not yet drafted**: it will be modelled on a real Railroad Commission tariff when the first scenario needs it. Until then (**invented**): meters are read on the 1st and bills issued on the 5th for the month before; a bill is due 20 days after issue (16 TAC §7.45 sets 15 as the least); the billing period is the calendar month read (`unmatched-cash-and-pledges.md` SCN-0124).
 
 ## 4. The State of Fremont — a non-Texas set of law rows
 
@@ -192,8 +193,18 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | BB-28 | Bluebonnet | homeowner outside the city | R-R | SCN-0166 |
 | GP-12 | Gulf Plains | residential, unincorporated, from Jan 15, 2027; moves out Jun 10, 2027 | — | $200 cash deposit at 2.5%; SCN-0168 |
 | GP-13 | Gulf Plains | residential, takes GP-12's house from Jun 11, 2027 | — | SCN-0168 |
+| GP-14 | Gulf Plains | residential, unincorporated | — | January usage 14.0 Mcf (2025), 16.0 (2026); `disputes.md` SCN-0169, 0170 |
+| GP-15 | Gulf Plains | large commercial, unincorporated (**invented** class) | — | `disputes.md` SCN-0169 (e) |
+| GP-16 | Gulf Plains | residential, unincorporated | — | February usage 12.0 Mcf (2025), 14.0 (2026); `disputes.md` SCN-0172 |
+| GP-17 | Gulf Plains | residential, a newly built house from Mar 1, 2027 | — | `disputes.md` SCN-0171 |
+| PF-11 | Pecan Flat | residential | — | `disputes.md` SCN-0174, 0176 |
+| PF-12 | Pecan Flat | residential | — | `disputes.md` SCN-0175 |
+| PF-13 | Pecan Flat | residential | — | `disputes.md` SCN-0177 |
+| PF-14 | Pecan Flat | residential | — | `disputes.md` SCN-0177 |
+| BB-29 | Bluebonnet | homeowner inside the city, receives the reference bill | R-U | `disputes.md` SCN-0178 |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
 | PL-03 | Prairie Line (Fremont) | homeowner in the City of Lakeview (invented) | — | `tax.md` SCN-0112 |
+| PL-04 | Prairie Line (Fremont) | residential | — | `disputes.md` SCN-0179 |
 
 ---
 
