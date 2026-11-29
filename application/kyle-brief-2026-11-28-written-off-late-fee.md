@@ -1,6 +1,6 @@
 # To Kyle: a written-off late fee (K-22)
 
-K-22. Drafted 2026-11-28 by the money stream for Ryan to send (not yet sent). Raised by the -26 round-4 review (Fable B1(b), Opus N4; `application/wave3-build-2026-10-18/v5.4.2-26-r5-plan.md`, "For Ryan"). Ryan, 2026-11-28: "We have to ask Kyle." The -26 r5 build waits on the answer only for this one rule; everything else in r5 proceeds.
+K-22. Drafted 2026-11-28 by the money stream. **Sent by Ryan 2026-11-28** (Slack). Raised by the -26 round-4 review (Fable B1(b), Opus N4; `application/wave3-build-2026-10-18/v5.4.2-26-r5-plan.md`, "For Ryan"). Ryan, 2026-11-28: "We have to ask Kyle." The -26 r5 build waits on the answer only for this one rule; everything else in r5 proceeds.
 
 Paste from here.
 

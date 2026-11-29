@@ -39,7 +39,9 @@ PINNED_TABLES = NEW_TABLES + ["dunning_events"]
 CONSTRAINTS_ON_OLD = ["dunning_events_invoice_id_fkey", "dunning_events_decision_fkey", "adhoc_charges_decision_fkey",
                       "service_orders_decision_fkey"]
 UNIQUE_INDEXES = ["dunning_events_one_per_decision", "adhoc_charges_one_per_decision", "service_orders_one_per_decision",
-                  "service_order_field_visits_one_executed", "service_order_field_visits_one_per_decision"]
+                  "service_order_field_visits_one_executed", "service_order_field_visits_one_per_decision",
+                  # r5 (Opus S3): not unique; the late-fee guards' lookup of a charge's lines.
+                  "invoice_line_items_adhoc_charge_idx"]
 
 
 def psql(db: str, sql: str, *, stdin: str | None = None, opts: str | None = None) -> str:
