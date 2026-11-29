@@ -197,7 +197,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | GP-15 | Gulf Plains | large commercial, unincorporated (**invented** class) | — | `disputes.md` SCN-0169 (e) |
 | GP-16 | Gulf Plains | residential, unincorporated | — | February usage 12.0 Mcf (2025), 14.0 (2026); `disputes.md` SCN-0172 |
 | GP-17 | Gulf Plains | residential, a newly built house from Mar 1, 2027 | — | `disputes.md` SCN-0171 |
-| PF-11 | Pecan Flat | residential | — | `disputes.md` SCN-0174, 0176 |
+| PF-11 | Pecan Flat | residential | — | `disputes.md` SCN-0174, 0176, 0180 |
 | PF-12 | Pecan Flat | residential | — | `disputes.md` SCN-0175 |
 | PF-13 | Pecan Flat | residential | — | `disputes.md` SCN-0177 |
 | PF-14 | Pecan Flat | residential | — | `disputes.md` SCN-0177 |
