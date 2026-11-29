@@ -6,6 +6,22 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-11-28 to 11-29 (money) — v5.4.2-26 (collections decisions): rounds 3 to 5 reviewed, r4 and r5 built, r6 planned
+
+**What was done:**
+- **Round 3** (r3 frozen 80a444f): all three "not yet" (one late fee billed or posted twice by two sessions outside READ COMMITTED; a partial reversal let the full fee post again). Codex's 7 probes run by the author, all as predicted.
+- **r4 built** (49f57f6): the fee's guards pin READ COMMITTED under the charge's lock, the charge read FOR SHARE; what of a charge stands on the ledger (postings plus reversal trees) never exceeds its amount; one route per charge (settled by rule); a closed bill reopens only on a step whose decision names it; a decision begun before an unseen execution retries 40001; `later_blocks` on visits; the invariant pins nine shared helpers and refuses added triggers. **Round 4:** all three "not yet" (a restoration skipped the one-route and standing checks; a gated charge under another line or ledger type escaped). Codex's 9 probes run, all as predicted.
+- **K-22 to Kyle** (Ryan 2026-11-28: "We have to ask Kyle"): may a written-off late fee be charged again? Drafted (`application/kyle-brief-2026-11-28-written-off-late-fee.md`); Ryan sent it by Slack. Default by rule meanwhile: no, only by recovery.
+- **r5 built** (85175cc, frozen ba5bd61): a restoration held to a fresh posting's conditions; the written-off fee keeps its route; the charge, not the label, says what a row is; a late fee above zero; an index on lines by charge; the retry's microsecond tie; race verdicts prove every outcome by readback and self-test on literal psql outputs. Battery 354, races 34, mutations 207/207, ci 56/56. **Round 5:** all three "not yet": the written-off count read labels and signs (a recovery taken back, or a write-off of a credit, gave $10 or $7 from $5); a row under one charge naming another; NaN; the K-22 alternative is three terms, not two. Codex's 12 probes run, all as predicted (probe 02 stopped at a setup the ledger's CHECK refused; its last cases did not run).
+- **r6 planned** (`application/wave3-build-2026-10-18/v5.4.2-26-r6-plan.md`): count a write-off by position.
+- PATCH-LESSONS: `once-on-each-route-is-twice` (new in r4, extended in r5). Roadmap: K-22 added, -26's status refreshed.
+
+**Tried and dropped:** counting a write-off by its rows' labels (r5); checking the other route only on fresh writes (r4); a mutation of the restoration's isolation pin (-23 duplicates it). Reported to Ryan as 30 race self-test cases; there are 28 (corrected in the r5 plan).
+
+**Next:** on Ryan's go-ahead, build r6; freeze and review with all three. Watch for Kyle's K-22 answer.
+
+---
+
 ## 2026-11-27, later (money) — v5.4.2-26 (collections decisions): rounds 1 and 2 reviewed, r3 built
 
 **What was done:**
