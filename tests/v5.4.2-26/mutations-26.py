@@ -6,8 +6,8 @@ and function-body checking on) to a fresh clone of a base that has -25 and
 not -26 (M26_BASE, default ci_pre26 — tests/ci.sh leaves it), with TEMP
 revoked, and runs the script that owns the named check:
 
-  battery check (V C A E F H)          battery-26.sql
-  CR1-CR8                              races/collections-26.sh
+  battery check (V C A E F H T U W S)  battery-26.sql
+  CR1-CR19                             races/collections-26.sh
   APPLY:<phrase>                       the patch itself must refuse, with that phrase
 
 CAUGHT only when the FIRST failure printed is the named check's (the -21
@@ -45,6 +45,8 @@ def tail(sql: str) -> Callable[[str], str]:
     return rep("DO $$ BEGIN\n    PERFORM public.assert_collections_guard_invariants();",
                sql + "\nDO $$ BEGIN\n    PERFORM public.assert_collections_guard_invariants();")
 
+
+R5_BODY = "    SELECT coalesce(-sum(t.amount), 0)\n      FROM public.account_ledger l\n      CROSS JOIN LATERAL unnest(public.ledger_tree_ids(l.id)) AS u(id)\n      JOIN public.account_ledger t ON t.id = u.id\n     WHERE l.transaction_type = 'late_fee' AND l.reference_type = 'adhoc_charge' AND l.reference_id = p_charge_id\n       AND l.reverses_ledger_entry_id IS NULL\n       AND t.transaction_type IN ('write_off', 'write_off_recovery')\n"
 
 # Anchors that occur more than once carry the message line that follows them.
 MUTATIONS = [
@@ -530,8 +532,8 @@ MUTATIONS = [
          "    IF public.collections_late_fee_net(c.id) <> 0 THEN")),
     ("M197", "a written-off fee may be posted again (r5 item 1, K-22 default)", "U1e",
      rep("OR v_net + v_off + v_add > c.amount THEN", "OR v_net + v_add > c.amount THEN")),
-    ("M198", "a recovery counts as new money on the charge (r5 item 1)", "U1f",
-     rep("CASE WHEN NEW.transaction_type = 'write_off_recovery' THEN 0 ELSE NEW.amount END", "NEW.amount")),
+    ("M198", "a row beneath a write-off counts as new money on the charge (r5 item 1; r6 by position)", "U1f",
+     rep("CASE WHEN public.collections_ledger_beneath_write_off(NEW.reverses_ledger_entry_id) THEN 0 ELSE NEW.amount END", "NEW.amount")),
     ("M199", "a late-fee charge billed under another line type (r5 item 2)", "U2a",
      rep("        IF NEW.adhoc_charge_id IS NOT NULL AND public.collections_is_late_fee_charge(NEW.adhoc_charge_id) THEN",
          "        IF false THEN")),
@@ -548,7 +550,7 @@ MUTATIONS = [
     ("M204", "a charge marked billed on one bill is billed on another (r5 item 2)", "U2h",
      rep("       OR (c.status = 'billed' AND c.billed_on_invoice_id IS DISTINCT FROM NEW.invoice_id", "       OR (false AND c.billed_on_invoice_id IS DISTINCT FROM NEW.invoice_id")),
     ("M205", "a late fee of no amount or less (r5 item 3)", "U3a",
-     rep("    IF NEW.collections_decision_id IS NOT NULL AND NOT (NEW.amount > 0) THEN", "    IF false THEN")),
+     rep("    IF NEW.collections_decision_id IS NOT NULL AND NOT (NEW.amount > 0 AND NEW.amount <> 'NaN'::numeric) THEN", "    IF false THEN")),
     ("M206", "a late-fee line reads the charge without its row lock (r5 item 6)", "CR16",
      rep("       AND x.tenant_id = NEW.tenant_id AND x.customer_id = i.customer_id\n       FOR SHARE OF x;", "       AND x.tenant_id = NEW.tenant_id AND x.customer_id = i.customer_id;")),
     ("M207", "a late-fee posting reads the charge without its row lock (r5 item 6)", "CR16b",
@@ -563,6 +565,29 @@ MUTATIONS = [
     ("M210", "a restoration and a line of one charge without the charge's lock (r5 item 1)", "CR18",
      rep("        PERFORM public.collections_late_fee_lock(r.reference_id, 'a row restoring a late-fee posting');",
          "        PERFORM public.collections_late_fee_lock(gen_random_uuid(), 'a row restoring a late-fee posting');")),
+    # ---- r6: round 5's findings
+    ("M211", "what is written off is counted by label and sign (r5's count; r6 item 1)", "W1b",
+     lambda s: rep(s[s.index("    WITH RECURSIVE t(id, transaction_type, amount, depth) AS ("):s.index("      FROM t WHERE t.transaction_type = 'write_off' AND t.amount < 0\n") + len("      FROM t WHERE t.transaction_type = 'write_off' AND t.amount < 0\n")],
+                   R5_BODY)(s)),
+    ("M212", "a positive write-off counts as a write-off (r6 item 1)", "W2b",
+     rep("      FROM t WHERE t.transaction_type = 'write_off' AND t.amount < 0\n", "      FROM t WHERE t.transaction_type = 'write_off'\n")),
+    ("M213", "a write-off beneath another counts again (r6 item 1)", "W6b",
+     rep("         WHERE t.depth < 1000 AND NOT (t.transaction_type = 'write_off' AND t.amount < 0)\n", "         WHERE t.depth < 1000\n")),
+    # M214 is first seen at U1l: by type, -26 refuses U1l's adjustment itself
+    # ([A13]) before -23's rule; W5a (a restored take-back refused) follows.
+    ("M214", "only a recovery, by its type, adds nothing beneath a write-off (r6 item 1)", "U1l",
+     rep("CASE WHEN public.collections_ledger_beneath_write_off(NEW.reverses_ledger_entry_id) THEN 0", "CASE WHEN NEW.transaction_type = 'write_off_recovery' THEN 0")),
+    ("M215", "the up-walk reads the parent only (r6 item 1)", "W5a",
+     rep("         WHERE u.depth < 1000\n    )\n    SELECT EXISTS (SELECT 1 FROM up u WHERE u.transaction_type = 'write_off' AND u.amount < 0)",
+         "         WHERE u.depth < 1\n    )\n    SELECT EXISTS (SELECT 1 FROM up u WHERE u.transaction_type = 'write_off' AND u.amount < 0)")),
+    ("M216", "a row in a late-fee tree names another charge (r6 item 2)", "W7b",
+     rep("        IF NEW.reference_type = 'adhoc_charge' AND NEW.reference_id IS DISTINCT FROM r.reference_id THEN", "        IF false THEN")),
+    ("M217", "a late fee of NaN (r6 item 3)", "W8a",
+     rep("NOT (NEW.amount > 0 AND NEW.amount <> 'NaN'::numeric)", "NOT (NEW.amount > 0)")),
+    ("M218", "a restoration reads the charge without its row lock (r6 item 5)", "CR19",
+     rep("        SELECT x.* INTO c FROM public.adhoc_charges x WHERE x.id = r.reference_id FOR SHARE;", "        SELECT x.* INTO c FROM public.adhoc_charges x WHERE x.id = r.reference_id;")),
+    ("M219", "the invariant does not pin the lines' charge index (r6 item 5)", "S10m",
+     rep("        'CREATE INDEX invoice_line_items_adhoc_charge_idx ON public.invoice_line_items USING btree (adhoc_charge_id) WHERE (adhoc_charge_id IS NOT NULL)',\n", "")),
 ]
 
 
