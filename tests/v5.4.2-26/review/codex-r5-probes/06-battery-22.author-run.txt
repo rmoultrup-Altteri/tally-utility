@@ -1,0 +1,1597 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+INSERT 0 4
+INSERT 0 5
+INSERT 0 1
+INSERT 0 6
+INSERT 0 1
+NOTICE:  00000: PASS H1 every tenant, a new one included, has a close head with nothing closed
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=tenant 00000000-0000-4000-8000-0000000022a1: a close head is born with nothing closed; only close_accounting_period() moves it (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS H2 a head is born with nothing closed: refused by born with nothing closed (tenant 00000000-0000-4000-8000-0000000022a1: a close head is born with nothing closed; only close_accounting_period() mo)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=tenant 00000000-0000-4000-8000-0000000022a1: the closed-through date moves only forward, and only through close_accounting_period() (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS H3 the owner cannot move the head: refused by only through close_accounting_period() (tenant 00000000-0000-4000-8000-0000000022a1: the closed-through date moves only forward, and only through close_accounti)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=accounting_close_heads rows are never deleted: the closed-through date is the freeze every money write reads (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS H4 the owner cannot delete a head: refused by never deleted (accounting_close_heads rows are never deleted: the closed-through date is the freeze every money write reads (v5.4.2-22))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=accounting_close_heads rows are never deleted: the closed-through date is the freeze every money write reads (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS H4b nor truncate the heads: refused by never deleted (accounting_close_heads rows are never deleted: the closed-through date is the freeze every money write reads (v5.4.2-22))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=permission denied for table accounting_close_heads
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS H5 the application holds no UPDATE on closed_through: refused by permission denied (permission denied for table accounting_close_heads)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=tenant 00000000-0000-4000-8000-0000000022a1: the closed-through date moves only forward, and only through close_accounting_period() (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS H5b the lock column it holds does not move the head either: refused by only through close_accounting_period() (tenant 00000000-0000-4000-8000-0000000022a1: the closed-through date moves only forward, and only through close_accounti)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS H6 the application sees only its own tenant's head
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+RESET
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+NOTICE:  00000: PASS P1 the application opens January
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS P1b born open, created_by the session's user, created_at the database's
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=tenant 00000000-0000-4000-8000-0000000022a1: the next accounting period starts on 2026-02-01, the day after the latest ends — not 2026-01-15 (no gaps, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P2 no overlap (the no-gap rule meets it first; EXCLUDE stands behind): refused by no gaps (tenant 00000000-0000-4000-8000-0000000022a1: the next accounting period starts on 2026-02-01, the day after the latest e)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=tenant 00000000-0000-4000-8000-0000000022a1: the next accounting period starts on 2026-02-01, the day after the latest ends — not 2026-02-02 (no gaps, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P3 no gap: the next starts the day after the latest: refused by no gaps (tenant 00000000-0000-4000-8000-0000000022a1: the next accounting period starts on 2026-02-01, the day after the latest e)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=tenant 00000000-0000-4000-8000-0000000022a1: an accounting period is born open; only close_accounting_period() closes it (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P4 a period is born open: refused by born open (tenant 00000000-0000-4000-8000-0000000022a1: an accounting period is born open; only close_accounting_period() closes it)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "accounting_periods" violates check constraint "accounting_periods_range_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P5 the last day is on or after the first: refused by accounting_periods_range_check (new row for relation "accounting_periods" violates check constraint "accounting_periods_range_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS P6 February follows
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS P6b and March
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=permission denied for table accounting_periods
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P7 the application cannot close a period by UPDATE: refused by permission denied (permission denied for table accounting_periods)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=permission denied for table accounting_periods
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P7b nor delete one: refused by permission denied (permission denied for table accounting_periods)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=accounting period 00000000-0000-4000-8000-000000002212: only the tenant's latest period, while open, may be withdrawn (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P9a only the latest period is withdrawn: refused by only the tenant's latest period (accounting period 00000000-0000-4000-8000-000000002212: only the tenant's latest period, while open, may be withdrawn (v)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS P9 the latest period, while open, is withdrawn (a mistyped one)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS P9b it stays on record, stamped
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS P9c and its dates are free again
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+NOTICE:  00000: caught SQLSTATE=23001 message=accounting period 00000000-0000-4000-8000-000000002213: a period is never edited; it closes only through close_accounting_period(), never reopens, and only the latest open one may be withdrawn (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P9d a withdrawn period is not reopened: refused by never edited (accounting period 00000000-0000-4000-8000-000000002213: a period is never edited; it closes only through close_accountin)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ set_config 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23502 message=accounting period 00000000-0000-4000-8000-000000002214: a withdrawal names its user (app.user_id) (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P9f a withdrawal names its user (r3): refused by names its user (accounting period 00000000-0000-4000-8000-000000002214: a withdrawal names its user (app.user_id) (v5.4.2-22))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23001 message=accounting period 00000000-0000-4000-8000-000000002211: a period is never edited; it closes only through close_accounting_period(), never reopens, and only the latest open one may be withdrawn (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P8 the owner cannot edit a period: refused by never edited (accounting period 00000000-0000-4000-8000-000000002211: a period is never edited; it closes only through close_accountin)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=accounting period 00000000-0000-4000-8000-000000002211: a period is never edited; it closes only through close_accounting_period(), never reopens, and only the latest open one may be withdrawn (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P8b nor close one by UPDATE: refused by never edited (accounting period 00000000-0000-4000-8000-000000002211: a period is never edited; it closes only through close_accountin)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=accounting_periods rows are never deleted: a snapshot and the freeze stand on them; a mistyped open period is withdrawn (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P8c nor delete one: refused by never deleted (accounting_periods rows are never deleted: a snapshot and the freeze stand on them; a mistyped open period is withdrawn )
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=close_accounting_period(): closing a period is irreversible and is a supervisor's act (app.user_id must name a tenant administrator or a platform administrator) (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C1 an operator cannot close a period: refused by supervisor (close_accounting_period(): closing a period is irreversible and is a supervisor's act (app.user_id must name a tenant ad)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=accounting period 00000000-0000-4000-8000-000000002212 starts on 2026-02-01; the books are closed through nothing — periods close in order, the earlier first (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C2 periods close in order: refused by close in order (accounting period 00000000-0000-4000-8000-000000002212 starts on 2026-02-01; the books are closed through nothing — peri)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=22023 message=close_accounting_period(): an unbilled-revenue figure is reported with its basis, or neither is given (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C3 an unbilled figure comes with its basis: refused by with its basis (close_accounting_period(): an unbilled-revenue figure is reported with its basis, or neither is given (D-2, v5.4.2-22))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=22023 message=close_accounting_period(): an unbilled-revenue figure is reported with its basis, or neither is given (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C3b a blank basis is no basis: refused by with its basis (close_accounting_period(): an unbilled-revenue figure is reported with its basis, or neither is given (D-2, v5.4.2-22))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=P0002 message=Accounting period 00000000-0000-4000-8000-000000002219 not found
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C4 another tenant's period is not found: refused by not found (Accounting period 00000000-0000-4000-8000-000000002219 not found)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b2
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+NOTICE:  00000: caught SQLSTATE=23514 message=accounting period 00000000-0000-4000-8000-000000002219 ends on 2026-11-28, which has not ended everywhere yet; a period closes after its last day (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C5 a period whose last day has not ended does not close: refused by has not ended (accounting period 00000000-0000-4000-8000-000000002219 ends on 2026-11-28, which has not ended everywhere yet; a period )
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+SET
+NOTICE:  00000: caught SQLSTATE=42501 message=permission denied for function close_accounting_period
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C6 the core cannot close: refused by permission denied (permission denied for function close_accounting_period)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+          set_config           
+-------------------------------
+ 2026-11-29 02:06:58.651904+00
+(1 row)
+
+RESET
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS C7 the close returns its instant: the period is closed at it, by the supervisor
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C8 the head moves to the period's last day
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS C9 the snapshot: opening (before January 1) 80, January 1 + 100 - 60 - 50 + 5, closing 76, five entries, the unbilled figure and basis
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C10 activity lines by ledger type sum to closing minus opening
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS C11 aging lines: the tenant's buckets on the last day, credit balances apart
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS C12 the aging lines are what receivables_aging_as_of() says at the snapshot's coordinate and stored edges
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=accounting period 00000000-0000-4000-8000-000000002211 (2026-01-01 to 2026-01-31) is already closed; a closed period never reopens (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C13 a closed period never reopens, nor closes twice: refused by already closed (accounting period 00000000-0000-4000-8000-000000002211 (2026-01-01 to 2026-01-31) is already closed; a closed period nev)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=accounting period 00000000-0000-4000-8000-000000002213 (2026-03-01 to 2026-03-31) is withdrawn; a withdrawn period never closes or returns (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C13b a withdrawn period does not close, and is named for what it is: refused by is withdrawn (accounting period 00000000-0000-4000-8000-000000002213 (2026-03-01 to 2026-03-31) is withdrawn; a withdrawn period never)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=permission denied for table accounting_period_snapshots
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C14 the application cannot write a snapshot: refused by permission denied (permission denied for table accounting_period_snapshots)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=42501 message=permission denied for table accounting_period_snapshot_lines
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C14b nor edit a line: refused by permission denied (permission denied for table accounting_period_snapshot_lines)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+NOTICE:  00000: caught SQLSTATE=23001 message=accounting_period_snapshots is written only by close_accounting_period(), once, and never edited or deleted (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C15 the owner cannot edit a snapshot: refused by written only by close_accounting_period() (accounting_period_snapshots is written only by close_accounting_period(), once, and never edited or deleted (D-2, v5.4.2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=accounting_period_snapshot_lines is written only by close_accounting_period(), once, and never edited or deleted (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C15b nor delete a line: refused by written only by close_accounting_period() (accounting_period_snapshot_lines is written only by close_accounting_period(), once, and never edited or deleted (D-2, v)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=accounting_period_snapshot_lines is written only by close_accounting_period(), once, and never edited or deleted (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C15c nor write one: refused by written only by close_accounting_period() (accounting_period_snapshot_lines is written only by close_accounting_period(), once, and never edited or deleted (D-2, v)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger: dated 2026-01-15, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed period is frozen; post the correction into an open period (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS F1 a ledger row dated in the closed period: refused by a closed period is frozen (account_ledger: dated 2026-01-15, on or before 2026-01-31, the end of the tenant's last closed accounting period — a clo)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger: dated 2025-06-30, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed period is frozen; post the correction into an open period (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS F1b and one dated before the first period, once it is closed: refused by a closed period is frozen (account_ledger: dated 2025-06-30, on or before 2026-01-31, the end of the tenant's last closed accounting period — a clo)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS F1c a row dated the day after posts
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=payments: dated 2026-01-30, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed period is frozen; post the correction into an open period (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS F2 a payment dated in the closed period: refused by a closed period is frozen (payments: dated 2026-01-30, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS F2b a payment dated after posts
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=payments: dated 2026-01-28, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed period is frozen; post the correction into an open period (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS F2c a payment is not moved out of the closed period: refused by a closed period is frozen (payments: dated 2026-01-28, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=payments: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed period is frozen; post the correction into an open period (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS F2d nor into it: refused by a closed period is frozen (payments: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b9
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=payments: dated 2026-01-28, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed period is frozen; post the correction into an open period (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS F2e a payment moved to another tenant leaves the closed books it was in: refused by a closed period is frozen (payments: dated 2026-01-28, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=customer_credits: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed period is frozen; post the correction into an open period (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS F3 a customer credit issued in the closed period: refused by a closed period is frozen (customer_credits: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a c)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS F3b and one issued after
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed period is frozen; post the correction into an open period (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS F4 the owner is frozen out too: refused by a closed period is frozen (account_ledger: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a clo)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b2
+(1 row)
+
+NOTICE:  00000: PASS F5 another tenant's books are its own: T2 still posts in January
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "account_ledger" violates check constraint "account_ledger_recovery_lineage_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R1 a recovery names its write-off, with a reason: refused by account_ledger_recovery_lineage_check (new row for relation "account_ledger" violates check constraint "account_ledger_recovery_lineage_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "account_ledger" violates check constraint "account_ledger_recovery_lineage_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R1b the reason is not blank: refused by account_ledger_recovery_lineage_check (new row for relation "account_ledger" violates check constraint "account_ledger_recovery_lineage_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23503 message=a write-off recovery names a write_off entry of its own customer; 00000000-0000-4000-8000-0000000022e2 is a charge (R-02, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R2 it names a write_off, not a charge: refused by names a write_off entry (a write-off recovery names a write_off entry of its own customer; 00000000-0000-4000-8000-0000000022e2 is a charge (R-02)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23503 message=insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R3 of its own customer: refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger 9f2ca4b5-5c45-4622-a20b-0cf049193739 (-10.00) reverses 00000000-0000-4000-8000-0000000022e4 (-50.00): a reversal has the opposite sign of the entry it names, and neither is zero (R-02, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R4 with the opposite sign: refused by opposite sign (account_ledger 9f2ca4b5-5c45-4622-a20b-0cf049193739 (-10.00) reverses 00000000-0000-4000-8000-0000000022e4 (-50.00): a r)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS R5 a recovery of 30 of the 50
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=P0001 message=R5b sentinel: admitted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R5b rows of one date net together: +150 and its -50 reversal on one date make 100 of 100 (rolled back by a sentinel): refused by R5b sentinel (R5b sentinel: admitted)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=entry 00000000-0000-4000-8000-0000000022e4 (write_off, -50.00): on 2026-02-11 the rows netted against it would come to 50.01, outside 0 to 50.00 — reversals of an entry total at most the entry, with the opposite sign (R-02 cap, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R6 recoveries never exceed the write-off: refused by R-02 cap (entry 00000000-0000-4000-8000-0000000022e4 (write_off, -50.00): on 2026-02-11 the rows netted against it would come to 5)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS R6b up to the whole of it
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=entry 00000000-0000-4000-8000-0000000022e4 (write_off, -50.00): on 2026-02-12 the rows netted against it would come to 50.01, outside 0 to 50.00 — reversals of an entry total at most the entry, with the opposite sign (R-02 cap, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R6c and not a cent more: refused by R-02 cap (entry 00000000-0000-4000-8000-0000000022e4 (write_off, -50.00): on 2026-02-12 the rows netted against it would come to 5)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=a row of type adjustment names write-off 00000000-0000-4000-8000-0000000022e4: only a write_off_recovery names a write-off (R-02, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R7 a row that names a write-off is its recovery: an adjustment cannot reinstate it outside the cap: refused by only a write_off_recovery names a write-off (a row of type adjustment names write-off 00000000-0000-4000-8000-0000000022e4: only a write_off_recovery names a write-o)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger 00000000-0000-4000-8000-0000000022ea: its reversal chain returns to itself; a reversal names an earlier entry (R-02, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R8 a reversal chain never loops (two rows of one statement naming each other): refused by returns to itself (account_ledger 00000000-0000-4000-8000-0000000022ea: its reversal chain returns to itself; a reversal names an earlier e)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=a row of type adjustment names write-off 00000000-0000-4000-8000-000000002251: only a write_off_recovery names a write-off (R-02, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R9 a row naming a write-off listed after it in the same statement is still caught: refused by only a write_off_recovery names a write-off (a row of type adjustment names write-off 00000000-0000-4000-8000-000000002251: only a write_off_recovery names a write-o)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=a row of type adjustment names write-off 00000000-0000-4000-8000-000000002251: only a write_off_recovery names a write-off (R-02, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R9b and in a writable CTE, the adjustment's CTE listed first (PostgreSQL does not promise which runs first): refused by only a write_off_recovery names a write-off (a row of type adjustment names write-off 00000000-0000-4000-8000-000000002251: only a write_off_recovery names a write-o)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R9c a recovery listed before its write-off in one statement is a recovery (40 of 100)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger 505b8c46-3801-4ef7-9fb7-dabcce2f12dc (70.00) reverses 00000000-0000-4000-8000-000000002252 (40.00): a reversal has the opposite sign of the entry it names, and neither is zero (R-02, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R10 a row naming the recovery is netted into the write-off: +70 would make 110 of 100: refused by opposite sign (account_ledger 505b8c46-3801-4ef7-9fb7-dabcce2f12dc (70.00) reverses 00000000-0000-4000-8000-000000002252 (40.00): a rev)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=entry 00000000-0000-4000-8000-000000002252 (write_off_recovery, 40.00): on 2026-02-15 the rows netted against it would come to -50.00, outside 0 to -40.00 — reversals of an entry total at most the entry, with the opposite sign (R-02 cap, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R10b nor below nothing recovered: -50 would make -10: refused by R-02 cap (entry 00000000-0000-4000-8000-000000002252 (write_off_recovery, 40.00): on 2026-02-15 the rows netted against it would c)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS R10c a recovery posted in error is reversed (net 0)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS R10d and the cap is free again: the whole 100 is recovered
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=entry 00000000-0000-4000-8000-000000002251 (write_off, -100.00): on 2026-02-16 the rows netted against it would come to 100.01, outside 0 to 100.00 — reversals of an entry total at most the entry, with the opposite sign (R-02 cap, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R10e and not a cent more: refused by R-02 cap (entry 00000000-0000-4000-8000-000000002251 (write_off, -100.00): on 2026-02-16 the rows netted against it would come to )
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23503 message=insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R10f another customer's row cannot name into the tree (X1b): refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+NOTICE:  00000: caught SQLSTATE=P0001 message=R10g sentinel
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R10g a 200-deep tree under one write-off, in one statement, is admitted within 30 s (rolled back)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+RESET
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger 00000000-0000-4000-9022-000000000001: its reversal chain does not reach an original within 1000 entries (too long, or a loop); a reversal names an earlier entry (R-02, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R11 a chain that does not reach an original within 1000 entries is refused (a ring of 1001): refused by does not reach an original (account_ledger 00000000-0000-4000-9022-000000000001: its reversal chain does not reach an original within 1000 entries ()
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+CREATE FUNCTION
+CREATE FUNCTION
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=P0001 message=R11b sentinel: admitted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R11b a chain of exactly 1000 entries from its original is admitted, the 999th and 1000th each checked within 5 s (rolled back by a sentinel): refused by R11b sentinel (R11b sentinel: admitted)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger 00000000-0000-4000-9024-000000001001: its reversal chain does not reach an original within 1000 entries (too long, or a loop); a reversal names an earlier entry (R-02, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R11c and the 1001st entry of that chain is refused: refused by does not reach an original (account_ledger 00000000-0000-4000-9024-000000001001: its reversal chain does not reach an original within 1000 entries ()
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=P0001 message=R11d sentinel: admitted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R11d a correction at depth 500 is checked within a second (rolled back by a sentinel): refused by R11d sentinel (R11d sentinel: admitted)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=entry 00000000-0000-4000-9025-000000000001 (adjustment, 10.00): on 2026-02-17 the rows netted against it would come to -11.00, outside 0 to -10.00 — reversals of an entry total at most the entry, with the opposite sign (R-02 cap, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R11e the cap holds at the root of a 1000-deep chain (10, then -1 beside a chain netting -10: -11): refused by entry 00000000-0000-4000-9025-000000000001 (adjustment, 10.00) (entry 00000000-0000-4000-9025-000000000001 (adjustment, 10.00): on 2026-02-17 the rows netted against it would come to -)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+SET
+NOTICE:  00000: caught SQLSTATE=23514 message=entry 00000000-0000-4000-8000-000000002261 (write_off, -100.00): on 2026-02-20 the rows netted against it would come to 200.00, outside 0 to 100.00 — reversals of an entry total at most the entry, with the opposite sign (R-02 cap, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12 a later-dated reversal makes no room for an earlier-dated recovery: on Feb 20 the tree would net 200 of 100: refused by on 2026-02-20 the rows netted (entry 00000000-0000-4000-8000-000000002261 (write_off, -100.00): on 2026-02-20 the rows netted against it would come to )
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger 4a8614fa-d028-4ce0-84fd-95d2a5fc75e8 is dated 2026-02-03, before 2026-02-25, the date of the entry it names (00000000-0000-4000-8000-000000002261): a reversal is dated on or after the entry it names (R-02, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12b a recovery is dated on or after its write-off: refused by dated on or after the entry it names (account_ledger 4a8614fa-d028-4ce0-84fd-95d2a5fc75e8 is dated 2026-02-03, before 2026-02-25, the date of the entry it nam)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger bfc3a317-7d75-4940-9113-e02ac0a30c4b is dated 2026-02-09, before 2026-02-10, the date of the entry it names (00000000-0000-4000-8000-000000002262): a reversal is dated on or after the entry it names (R-02, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12c and any row under it on or after the entry it names (a reversal of the recovery dated before it): refused by dated on or after the entry it names (account_ledger bfc3a317-7d75-4940-9113-e02ac0a30c4b is dated 2026-02-09, before 2026-02-10, the date of the entry it nam)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0001 message=R12d sentinel
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12d the bounced recovery, then a new one, both dated in order: net 100 at every date (rolled back)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=entry 00000000-0000-4000-8000-000000002273 (write_off, -30.00): on 2026-02-01 the rows netted against it would come to 31.00, outside 0 to 30.00 — reversals of an entry total at most the entry, with the opposite sign (R-02 cap, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=entry 00000000-0000-4000-8000-000000002271 (write_off, -100.00): on 2026-02-01 the rows netted against it would come to 101.00, outside 0 to 100.00 — reversals of an entry total at most the entry, with the opposite sign (R-02 cap, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0001 message=R12n sentinel: both caps held
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12n a nested write-off caps its own tree, and the outer one caps the whole (rolled back by a sentinel): refused by R12n sentinel (R12n sentinel: both caps held)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23503 message=insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12o a row of another customer naming a C5 recovery is refused (X1b): refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=P0001 message=R12m sentinel: stamped and admitted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12m an app writer's supplied infinity is stamped at its transaction's start, and admitted (rolled back by a sentinel): refused by R12m sentinel (R12m sentinel: stamped and admitted)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+RESET
+NOTICE:  00000: caught SQLSTATE=23514 message=ledger tree 00000000-0000-4000-8000-000000002261: 85eb59df-dcf5-424b-a750-56bf905d6cf9 is recorded at 2026-11-29 02:05:58.621775+00, a time chosen for it, before 00000000-0000-4000-8000-000000002261 (recorded at 2026-11-29 02:06:58.621775+00) already in the tree — a history row is recorded after every row already in its tree (R-02, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12e a row with a chosen recorded time before a row already in its tree is refused for good (23514): refused by a time chosen for it (ledger tree 00000000-0000-4000-8000-000000002261: 85eb59df-dcf5-424b-a750-56bf905d6cf9 is recorded at 2026-11-29 02:05:5)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger 1188ce51-c2a2-44e2-a71b-f84ec23cf2ac is recorded at a non-finite or future time (infinity): every ledger row is recorded at a time already reached (R-02, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12f a write-off recorded in the future (infinity) is refused: refused by non-finite or future time (account_ledger 1188ce51-c2a2-44e2-a71b-f84ec23cf2ac is recorded at a non-finite or future time (infinity): every ledger )
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger ef6bab5e-536a-4686-8ac8-f2012d2c06cc is recorded at a non-finite or future time (2200-01-01 00:00:00+00): every ledger row is recorded at a time already reached (R-02, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12g a row under a write-off recorded in the future (2200) is refused: refused by non-finite or future time (account_ledger ef6bab5e-536a-4686-8ac8-f2012d2c06cc is recorded at a non-finite or future time (2200-01-01 00:00:00+00):)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=P0001 message=R12h sentinel
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12h on one date, a recovery, its reversal and a new recovery net 100 of 100 (rolled back)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=40001 message=ledger tree 00000000-0000-4000-8000-000000002261: fc89a89e-5092-41eb-9407-f1046cd3564a is recorded at 2026-11-29 02:06:58.621775+00, before 00000000-0000-4000-8000-000000002261 (recorded at 2026-11-29 02:07:03.249609+00) already in the tree — a transaction that began earlier is posting later; retry it (R-02, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12i a row stamped at its transaction's start, before a row already in its tree, gets 40001 (the retry signal; CR15 shows the retry): refused by retry it (ledger tree 00000000-0000-4000-8000-000000002261: fc89a89e-5092-41eb-9407-f1046cd3564a is recorded at 2026-11-29 02:06:5)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger 43e9a59e-283b-47d3-be9f-040c37c8fea1 is recorded at a non-finite or future time (-infinity): every ledger row is recorded at a time already reached (R-02, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12j a write-off recorded at -infinity is refused: refused by non-finite or future time (account_ledger 43e9a59e-283b-47d3-be9f-040c37c8fea1 is recorded at a non-finite or future time (-infinity): every ledger)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0001 message=R12k sentinel: admitted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12k a history load recorded in the past keeps its times and is admitted, and a live recovery follows (rolled back by a sentinel): refused by R12k sentinel (R12k sentinel: admitted)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger a90702ff-e3a7-444f-aab2-f80bc4eaa1db is recorded at a non-finite or future time (2200-01-01 00:00:00+00): every ledger row is recorded at a time already reached (R-02, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS R12l a row deeper under a write-off (naming its recovery) recorded in the future (2200) is refused: refused by non-finite or future time (account_ledger a90702ff-e3a7-444f-aab2-f80bc4eaa1db is recorded at a non-finite or future time (2200-01-01 00:00:00+00):)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+RESET
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=22004 message=receivables_aging_as_of: tenant, date and recorded-at coordinate are all required; never default to today (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W1 every coordinate is required: refused by all required (receivables_aging_as_of: tenant, date and recorded-at coordinate are all required; never default to today (v5.4.2-22))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=P0002 message=receivables_aging_as_of: tenant 00000000-0000-4000-8000-0000000022a2 has no aging bucket setting recorded at 2026-11-29 02:07:03.557216+00, or is not visible in this session (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W1b another tenant is not visible: refused by not visible (receivables_aging_as_of: tenant 00000000-0000-4000-8000-0000000022a2 has no aging bucket setting recorded at 2026-11-29 )
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=22023 message=receivables_aging_as_of: [0:1]={90,30} is not a list of bucket edges (one-based, 1 to 12 positive days, increasing) (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W1d explicit edges are a valid list: refused by not a list of bucket edges (receivables_aging_as_of: [0:1]={90,30} is not a list of bucket edges (one-based, 1 to 12 positive days, increasing) (v5.)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=P0002 message=receivables_aging_as_of: tenant 00000000-0000-4000-8000-0000000022a1 has no aging bucket setting recorded at 2026-11-29 02:06:57.621775+00, or is not visible in this session (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W1c before the setting's history there is no aging: refused by no aging bucket setting (receivables_aging_as_of: tenant 00000000-0000-4000-8000-0000000022a1 has no aging bucket setting recorded at 2026-11-29 )
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+RESET
+          set_config           
+-------------------------------
+ 2026-11-29 02:07:03.560202+00
+(1 row)
+
+UPDATE 1
+SELECT 3
+NOTICE:  00000: PASS W2 the balance is aged newest first: C1's 21 is the February charge (49 days, 31-60)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS W3 an entry is netted with the reversal that names it: C2 owes December's 80 (120 days) and the 5 late fee (59 days)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W4 the customer's status is on the row (D-3): C2 is final-billed
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS W4b at an instant before the change, C2 was active
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS W5 the last located entry gives the location
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS W6 a zero balance is omitted: C3 (written off 50, recovered 50)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+INSERT 0 1
+INSERT 0 1
+NOTICE:  00000: PASS W7 a credit balance is one row with no bucket
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS W8 the recorded coordinate: a row recorded after it is not seen, then is
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS W9 the date coordinate: on February 15, C1 owes 41 of January 5 (41 days) and 50 of February 10 (5 days)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W10 bucket edges increase: refused by tenants_receivables_aging_bucket_days_check (new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W10b are positive: refused by tenants_receivables_aging_bucket_days_check (new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W10c are not empty: refused by tenants_receivables_aging_bucket_days_check (new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W10d hold no NULL: refused by tenants_receivables_aging_bucket_days_check (new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W10e are one-based (a [0:1] array hides a decreasing pair): refused by tenants_receivables_aging_bucket_days_check (new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "tenant_configuration_history" violates check constraint "tenant_configuration_history_aging_days_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W10f a recorded value is a valid list, a direct history row included: refused by tenant_configuration_history_aging_days_check (new row for relation "tenant_configuration_history" violates check constraint "tenant_configuration_history_aging_days_c)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "tenant_configuration_history" violates check constraint "tenant_configuration_history_aging_days_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W10g nor a decreasing one: refused by tenant_configuration_history_aging_days_check (new row for relation "tenant_configuration_history" violates check constraint "tenant_configuration_history_aging_days_c)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS W11 a change is recorded in the configuration history
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W12 aging reads the edges as recorded: C2's 80 (120 days) and 5 (59 days) are both over 45
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS W12b explicit edges age by those edges, whatever is recorded
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23503 message=insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W13 a reversal names an entry of its own customer (X1b): refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 4
+NOTICE:  00000: PASS W14 a chain nets into its original
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=account_ledger ee8237cf-53f7-45aa-b592-efc68870a085 is dated 2026-03-01, before 2026-03-20, the date of the entry it names (00000000-0000-4000-8000-0000000022ef): a reversal is dated on or after the entry it names (R-02, v5.4.2-23)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W14b a reversal dated before its original is refused: refused by dated on or after the entry it names (account_ledger ee8237cf-53f7-45aa-b592-efc68870a085 is dated 2026-03-01, before 2026-03-20, the date of the entry it nam)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=22000 message=receivables_aging_as_of: 2 ledger entries of tenant 00000000-0000-4000-8000-0000000022a1 reach no original (a reversal loop); aging would omit them (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W16 should a loop ever be in the ledger (the loop guard disabled by the owner), aging raises rather than drop it: refused by reach no original (receivables_aging_as_of: 2 ledger entries of tenant 00000000-0000-4000-8000-0000000022a1 reach no original (a reversal l)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "tenants" violates check constraint "tenants_write_off_threshold_days_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS W15 the write-off threshold is a positive number of days, or unset: refused by tenants_write_off_threshold_days_check (new row for relation "tenants" violates check constraint "tenants_write_off_threshold_days_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+UPDATE 1
+NOTICE:  00000: PASS W15b born unset, and recorded when set
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+NOTICE:  00000: PASS G1 a default account (every key a wildcard)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS G1b usage charges
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS G1c residential usage charges
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS G1d created_by and created_at are the database's, closed_* empty
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_charge_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G2 a code from its source's vocabulary: refused by gl_account_mappings_charge_check (new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_charge_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_charge_pair_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G2b a source with a code: refused by gl_account_mappings_charge_pair_check (new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_charge_pair_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_customer_class_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G2c a known customer class: refused by gl_account_mappings_customer_class_check (new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_customer_class_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_account_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G2d an account that is not blank: refused by gl_account_mappings_account_check (new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_account_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "gl_account_mappings_no_overlap"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G3 one key, one mapping at a time (wildcards compare equal): refused by gl_account_mappings_no_overlap (conflicting key value violates exclusion constraint "gl_account_mappings_no_overlap")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=gl_account_mappings: a mapping in force on or before 2026-01-31, the end of the last closed period, would change a closed period's export (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G4 no mapping in force in a closed period: refused by closed period's export (gl_account_mappings: a mapping in force on or before 2026-01-31, the end of the last closed period, would change a close)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS G5 the most specific row wins: residential usage
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS G5b commercial usage takes the usage row
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS G5c a base charge takes the default
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS G5d before any mapping is in force: none (the export refuses the line)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS G6 usage in Battery City (a key of the same size as residential usage)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS G6b the stated precedence: the customer class outranks the territory
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G6c a line with no territory matches only wildcards on it
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=gl_account_mappings 00000000-0000-4000-8000-000000002232 is never edited: a change is a close (effective_to, once) and a successor row (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G7 a mapping is never edited: refused by never edited (gl_account_mappings 00000000-0000-4000-8000-000000002232 is never edited: a change is a close (effective_to, once) and a)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=gl_account_mappings 00000000-0000-4000-8000-000000002232: a close on 2026-01-31 would end the mapping inside a closed period (closed through 2026-01-31) (D-2, v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G7b a close does not reach into a closed period: refused by inside a closed period (gl_account_mappings 00000000-0000-4000-8000-000000002232: a close on 2026-01-31 would end the mapping inside a closed pe)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS G7c a close
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS G7d the close is stamped
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23001 message=gl_account_mappings 00000000-0000-4000-8000-000000002232 is never edited: a change is a close (effective_to, once) and a successor row (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G7e and happens once: refused by never edited (gl_account_mappings 00000000-0000-4000-8000-000000002232 is never edited: a change is a close (effective_to, once) and a)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS G7f the successor carries the new account
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS G7g each date takes its own row
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=permission denied for table gl_account_mappings
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G8 the application cannot delete a mapping: refused by permission denied (permission denied for table gl_account_mappings)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=22004 message=gl_mapping_as_of: tenant, charge source and code, date and recorded-at coordinate are required; never default to today (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G9 the lookup's coordinates are required: refused by never default to today (gl_mapping_as_of: tenant, charge source and code, date and recorded-at coordinate are required; never default to today ()
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b2
+(1 row)
+
+NOTICE:  00000: PASS G10 another tenant sees none of it
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+RESET
+NOTICE:  00000: caught SQLSTATE=23001 message=gl_account_mappings rows are never deleted: a past export must stay answerable (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS G8b nor can the owner: refused by never deleted (gl_account_mappings rows are never deleted: a past export must stay answerable (v5.4.2-22))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=accounting period 00000000-0000-4000-8000-000000002214 starts on 2026-03-01; the books are closed through 2026-01-31 — periods close in order, the earlier first (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C15d after a close, the next period is the next to close: not March before February: refused by close in order (accounting period 00000000-0000-4000-8000-000000002214 starts on 2026-03-01; the books are closed through 2026-01-31 — p)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+NOTICE:  00000: PASS C16 February closes next
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS C16b the close ages by the tenant's setting, not by a history row the application wrote
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C17 February opens at January's closing balance, and the head moves on
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS C18 February's closing balance is the ledger's through February 28
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ALTER TABLE
+INSERT 0 1
+ALTER TABLE
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=accounting period 00000000-0000-4000-8000-000000002214: ledger rows dated on or before 2026-03-31 are recorded after the close's instant 2026-11-29 02:07:04.051583+00; a close counts everything it freezes (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS C19 a close refuses while a row it would freeze is recorded after its instant (a row recorded tomorrow, March 10): refused by recorded after the close's instant (accounting period 00000000-0000-4000-8000-000000002214: ledger rows dated on or before 2026-03-31 are recorded after the)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=accounting period 00000000-0000-4000-8000-000000002212: a period is never edited; it closes only through close_accounting_period(), never reopens, and only the latest open one may be withdrawn (v5.4.2-22)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS P9e a closed period is not withdrawn: refused by never edited (accounting period 00000000-0000-4000-8000-000000002212: a period is never edited; it closes only through close_accountin)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+RESET
+NOTICE:  00000: PASS I1 the -22 guards and the seal roles are as defined
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS I2 close_accounting_period() is a definer owned by tally_close, pinned
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS I3 the application executes the close; the core and PUBLIC do not
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS I4 the new tables are under forced row security (their policies: I5)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS I5 tenant isolation and the core's invariants hold
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+ROLLBACK

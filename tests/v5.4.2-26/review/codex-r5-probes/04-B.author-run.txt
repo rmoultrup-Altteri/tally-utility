@@ -1,0 +1,17 @@
+BEGIN
+SET
+SET
+DO
+NOTICE:  00000: future arrival caught SQLSTATE=23514 message=execution of order B26-R4SO: arrived 2026-11-29 03:07:19.369027+00, before the order (2026-11-29 02:07:15.274024+00) or its decision (2026-11-29 02:07:15.274024+00) was recorded, or in the future [F2f] (v5.4.2-26)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+INSERT 0 1
+RESET
+SET CONSTRAINTS
+COMMIT
+BEGIN
+                  id                  |          arrived_at           | later_blocks 
+--------------------------------------+-------------------------------+--------------
+ 532e2a74-fb20-3924-eceb-d033702625d0 | 2026-11-29 02:07:19.369027+00 | 
+(1 row)
+
+ROLLBACK
