@@ -2,9 +2,9 @@ Folder: `~/code/tally-utility-scenarios`. If your working directory is not this 
 
 # Handoff: scenarios and test strategy (roadmap P2, gate step 2)
 
-**Generated**: 2026-11-26, end of the eighth scenarios session (round 9's six gas gaps, SCN-0163 – 0168, reviewed in round 10; two of Ryan's rulings).
+**Generated**: 2026-11-28, end of the ninth scenarios session (the disputes family, SCN-0169 – 0180; three rulings by Ryan; Kyle batch 9 sent).
 **Branch**: `main`. `git pull --ff-only` first, and check GBM `HEAD..origin/main` for Kyle's answers (Kyle also posts in the Slack DM, D0B0GRDQYLR; this session had no Slack tool, so the DM was not read).
-**Status**: 168 scenarios (SCN-0001 – 0168; 0163 – 0168 added 2026-11-26, reviewed in round 10 and applied; SCN-0163 and 0166 settled by Ryan the same day). The gas cost, zones and reads family (0130 – 0154) is written ahead of its patches (Ryan's go-ahead) and reviewed (rounds 7 and 8, all three reviewers, applied). Six batches of questions for Kyle (3 to 8) are **all sent** (Ryan, 2026-11-26, by Slack), after triage by standing rules (Ryan; DECISION-LOG); none answered yet.
+**Status**: 180 scenarios (SCN-0001 – 0180). **The disputes family (`scenarios/disputes.md`, SCN-0169 – 0180) is written against -25 as mirrored**, reviewed (round 11 on 0169 – 0179, round 12 on 0180; Opus, Fable, Codex) and applied. Its collections gates are -26, in review. Seven batches of questions for Kyle (3 to 9) are **all sent** (batch 9, K-23, by Ryan on 2026-11-28); none answered yet. Nothing waits on Ryan.
 
 ## Goal
 
@@ -12,13 +12,17 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 
 ## Where things are
 
-- `scenarios/README.md`: shape, conventions, file index, **next free ID SCN-0169**.
+- `scenarios/README.md`: shape, conventions, file index, **next free ID SCN-0181**.
 - `scenarios/cast.md`: Pecan Flat, Bluebonnet (five tax rows now: the hospital district is gone, transit 0.25%), Gulf Plains (billing days now stated: read the 1st, billed the 5th, due 20 days later), Fremont / Prairie Line, §5 held money and agencies, **§6 gas cost, zones and reads** (billing days, gas cost figures by billing month, Gulf Plains' rates, Bluebonnet's pressure zones, estimate methods and the cap, meter dials); customers BB-17 – BB-28, GP-08 – GP-13, PF-08 – PF-10; Pecan Flat's part-month minimum shared by days (its own setting, invented); Gulf Plains bills on the next workday after a holiday; Bluebonnet's part-month customer charge is the platform default, a share by days.
-- Families: billing pipeline, cancel-rebill, deposits, backbilling, periods and aging, tenant isolation, date-tracking, cash (0081–0103), tax (0104–0116), unmatched cash and pledges (0117–0129), **gas cost, zones and reads (0130–0168)**.
-- Reviews: `scenarios/review/<date>/`; round 6 is `2026-11-25/`; **round 7 is `2026-11-25-gas/`, round 8 `2026-11-25-gas-2/`, round 9 `2026-11-26-gas-3/`, round 10 `2026-11-26-gas-4/`** (brief.md, codex.md, opus.md, fable.md each).
-- Kyle briefs: batch 3 `application/kyle-brief-2026-11-22-scenario-batch-3.md` (K-14), batch 4 (K-16), batch 5 `…-2026-11-24-…-batch-5.md` (K-18), batch 6 `…-2026-11-25-…-batch-6.md` (K-19), **batch 7 `…-2026-11-25-…-batch-7.md` (K-20, 7 questions after triage)**; batch 8 `…-2026-11-26-…-batch-8.md` (K-21, 1 question and a figures check, sent 2026-11-26).
+- Families: billing pipeline, cancel-rebill, deposits, backbilling, periods and aging, tenant isolation, date-tracking, cash (0081–0103), tax (0104–0116), unmatched cash and pledges (0117–0129), gas cost, zones and reads (0130–0168), **disputes (0169–0180)**.
+- Reviews: `scenarios/review/<date>/`; round 6 is `2026-11-25/`; **round 7 is `2026-11-25-gas/`, round 8 `2026-11-25-gas-2/`, round 9 `2026-11-26-gas-3/`, round 10 `2026-11-26-gas-4/`, round 11 `2026-11-28-disputes/`, round 12 `2026-11-28-disputes-2/`** (brief.md, codex.md, opus.md, fable.md each).
+- Kyle briefs: batch 3 `application/kyle-brief-2026-11-22-scenario-batch-3.md` (K-14), batch 4 (K-16), batch 5 `…-2026-11-24-…-batch-5.md` (K-18), batch 6 `…-2026-11-25-…-batch-6.md` (K-19), **batch 7 `…-2026-11-25-…-batch-7.md` (K-20, 7 questions after triage)**; batch 8 `…-2026-11-26-…-batch-8.md` (K-21, sent 2026-11-26); **batch 9 `…-2026-11-28-…-batch-9.md` (K-23, 9 questions, a disclosure and a figures check, sent 2026-11-28)**.
 
 ## Completed this session
+
+- [x] **2026-11-28 (ninth session): the disputes family**, SCN-0169 – 0180 (Ryan: "start the disputes family"). Gulf Plains under §7.45 (average-usage cap, Commission complaint, new customer, reading and bill disputed, a utility policy refused as looser than the law, with the comparator's five findings); Pecan Flat under the platform default (undisputed part paid, due date, day 60, a city adopting its own rule); Bluebonnet under Brenham's rule; Fremont with no rows; a payment on a disputed bill. Cast: Gulf Plains' two years of migrated usage history; GP-14 – 17, PF-11 – 14, BB-29, PL-04. Round 11 and round 12 applied (see the CHANGELOG). Board notes to money, eleven points (`HANDOFF.md`, "scenarios → money (2026-11-28)").
+- [x] **Three rulings by Ryan** (DECISION-LOG 2026-11-28; roadmap R-31, R-32): when a disputed amount falls due after a dispute ends against the customer is a utility setting, default the next regular bill (SCN-0174); the rule in force on the received day governs, with a warning when a city enters a stricter rule (SCN-0177 (d)); the due-date-in-time question went to Kyle (batch 9 item 7), the due date counting as in time meanwhile (SCN-0175).
+- [x] **Kyle batch 9 drafted and sent** (K-23; the held SCN-0165 and 0167 included). Roadmap K-23; dashboard datasets decisions and phases.
 
 - [x] **2026-11-26 (eighth session):** round 9's six gaps written, SCN-0163 – 0168: a café under Pecan Flat's $20 minimum, with tax; a ten-day final bill against the minimum, shared by days; a Gulf Plains self-read card that fails the checks (rejected, never overridden: an override would end the run of estimates); a late same-day actual showing an over-estimate; an estimated final reading with no one following (gas used with no customer recorded and reported); a Gulf Plains estimated final bill with the deposit and interest refunded at once. Round 10 (Opus, Fable, Codex) applied: the minimum comparison is not built (SCN-0135 corrected too); SCN-0166's reading made same-day so the overbill is proven; the empty-house payer made provisional; Gulf Plains' July bills on Tue Jul 6 (Jul 5 observed holiday); corrected final bills stay marked "Estimated" (SCN-0155 too); batch 7 Status lines marked sent.
 - [x] **Two rulings by Ryan** (DECISION-LOG; roadmap R-29, R-30; dataset `decisions` v28): (1) a late actual showing an over-estimate: the operator chooses rebill or catch-up, default a rebill while the bill is unpaid, catch-up once paid in full (SCN-0166, new variant (c)); settled by rule with it: partly paid counts as unpaid, paid is judged when the review is resolved; (2) a minimum bill floors the charges before tax, no utility setting for now (SCN-0163); the board note to rates (2026-11-25, item 3) now says CI-103's wording is what to correct.
@@ -39,11 +43,11 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 
 ## Waiting on Ryan
 
-- Nothing. Two new Kyle questions are **held** (Ryan, 2026-11-26: "hold them") until more build up: SCN-0165 (is a card that arrives in time but fails the checks "good reason" to estimate under §7.45(6)(C)?) and SCN-0167 (who pays for gas used after a move-out with no one following; proposed utility setting: the owner where an agreement is on file, otherwise no one, with a report). Not drafted yet. Batch 8 (K-21) was sent on 2026-11-26; batches 3 to 7 were sent to Kyle on 2026-11-26 (Ryan, by Slack, in two messages: batches 3 – 5, then 6 – 7).
+- Nothing.
 
 ## Waiting on Kyle
 
-- K-14, K-16, K-18, K-19, K-20, K-21 (batches 3 to 8, sent 2026-11-26; when answers come, fold them into the scenarios and mark each brief answered). Not to build until ruled: bank-error returned checks (SCN-0045), the senior's proof details (SCN-0011).
+- K-14, K-16, K-18, K-19, K-20, K-21 (batches 3 to 8, sent 2026-11-26) and **K-23 (batch 9, disputes, sent 2026-11-28)** ( when answers come, fold them into the scenarios and mark each brief answered). Not to build until ruled: bank-error returned checks (SCN-0045), the senior's proof details (SCN-0011).
 
 ## Not yet done (in order)
 
@@ -53,7 +57,7 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 4. [ ] Families after their patches mirror: disputes (-25), collections (-26).
 5. [ ] One meter across premises with different rules.
 6. [ ] The coverage audit against all 135 invariants; then the test strategy (roadmap R-15). Note for it: -24's dates refuse anything after the real today, so these tests need a controlled clock.
-7. [ ] Fold in K-14, K-16, K-18, K-19, K-20, K-21 when answered. Batch 9 (the two held questions above) when Ryan says to send.
+7. [ ] Fold in K-14, K-16, K-18, K-19, K-20, K-21, K-23 when answered (SCN-0169's protected-amount formula decides AC-59's wording; SCN-0170's answer may change Gulf Plains' falls-due timing).
 
 ## Key decisions
 
@@ -68,6 +72,9 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 | Gas cost, zones and reads written ahead of their patches | Ryan 2026-11-25 | the patches are unclaimed; the scenarios become their specification |
 | A late actual showing an over-estimate: operator's choice, default rebill while unpaid, catch-up once paid | Ryan 2026-11-26 | Kyle's keying-error ruling (11-03 answer 7); no customer owes or is cut off over a balance the utility knows is too high; a paid bill isn't reopened for cents |
 | A minimum bill floors the charges before tax; no setting for now | Ryan 2026-11-26 | the minimum is a price; a floor after tax shrinks with every tax rise |
+| A disputed amount falls due after a dispute ends against the customer per a utility setting, default the next regular bill | Ryan 2026-11-28 | a bill and a date before any penalty; a city may want the original date; the day-60 ruling stays fixed |
+| The rule in force on the received day governs a dispute; the app warns a city entering a stricter rule | Ryan 2026-11-28 | the start date is the city's legal choice; issue day would change a mirrored check |
+| A protected amount is paid last; within a bill each line's unprotected part first | settled by rule (Kyle 11-05 answer 16; -25's per-line reading) | no penalty on a customer who paid every cent not in dispute; the built reading stays true |
 | A bill's billing month is its issue month (all three cast utilities); a factor change states its method like a rate change | this stream's reading, Open with Kyle (K-20) | Kyle's "per billing month" doesn't define the month; "never split" covers the gas cost only |
 
 ## Failed approaches (don't repeat)
@@ -81,6 +88,8 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 - **Inferring an overbill from a reading days before the estimate's date**: the house can use gas in between; only a same-day reading proves it.
 - **Deciding where money ends up as "settled by rule"** (the empty house's gas): that is Kyle's or Ryan's question.
 - **Calling this stream's extension Kyle's rule** ("a refund is never held back" extends answer 8 to timing): say whose it is.
+- **"A dispute records an amount, not lines"** without grepping -25: it has optional disputed-amount lines and a per-line reading. Grep the patch for every "records" claim.
+- **Taking the next K-number from this handoff**: the money stream also numbers Kyle's questions. Check `application/roadmap/decisions.json` first (batch 9 was relabelled K-22 → K-23).
 - From earlier sessions: §321.102(h) misread; an undated cast place; a statute cited without its scope; the matched pair of lines; reusing a cast customer unchecked.
 
 ## Warnings
@@ -90,7 +99,7 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 - Other streams rule on the same topics in parallel. Before recording a ruling, pull and grep the DECISION-LOG and the board.
 - Check own sources before telling Ryan a source is silent (`law/`, `application/places-sources/`, `application/texas-only-audit-2026-09-28/`, the inventories).
 - Core or database: before writing "refused", find the guard. This round every refusal was checked against `sql/v5.4.2-24-*.sql` by three reviewers.
-- Reviewers: Opus and Fable as background agents told to write the report to a scratchpad file. Codex: `PATH=~/.nvm/versions/node/v24.15.0/bin:$PATH codex exec -s workspace-write -C <repo> "<prompt>" < /dev/null > log 2>&1`, with the prompt pointing at a brief file.
+- Reviewers: Opus and Fable as background agents told to write the report to a scratchpad file. Codex: `PATH=~/.nvm/versions/node/v24.15.0/bin:$PATH codex exec -s read-only -C <repo> -o <report path> "<prompt>" < /dev/null > log 2>&1`, with the prompt pointing at a brief file and returning the report as its final message.
 - texas.public.law works (its copies are verified May 2025; flag that). capitol.texas.gov returns only navigation. eCode360 needs the Chrome extension.
 - Slack: Kyle's DM is Slack Connect: draft only, Ryan sends; briefs live as files. Don't edit other streams' handoffs.
 
@@ -98,4 +107,4 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 
 1. `git pull --ff-only`; GBM fetch; read the board's notes for this stream.
 2. Read the DM (D0B0GRDQYLR) if a Slack tool is available: if Kyle answered a batch, fold it in first.
-3. Ask Ryan which next: weather normalization and state machines (item 3), the tax items (item 2), or round 10's small gas gaps (item 1).
+3. Ask Ryan which next: the disputes gaps (item 4), weather normalization and state machines (item 3), the tax items (item 2), or round 10's small gas gaps (item 1).

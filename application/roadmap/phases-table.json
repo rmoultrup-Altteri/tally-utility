@@ -43,7 +43,7 @@
   "owner": "Ryan + Claude, Kyle validates",
   "gate_step": 2,
   "summary": "Write the 200-390 scenarios the core must pass, have Kyle check the numbers, and choose how they become tests.",
-  "basis": "Claude drafts at schema pace; the limit is Kyle checking the dollar figures and the 200-390 scenario count. Runs beside P1 from 2026-10-29 (Ryan relaxed the gate's order between steps 1 and 2): families already at parity first; cash, disputes and collections after -23, -25 and -26 mirror; the coverage audit last, once P1 is done.",
+  "basis": "Claude drafts at schema pace; the limit is Kyle checking the dollar figures and the 200-390 scenario count. Runs beside P1 from 2026-10-29 (Ryan relaxed the gate's order between steps 1 and 2): families already at parity first; cash, disputes and collections after -23, -25 and -26 mirror (cash and disputes written: 180 scenarios by 2026-11-28); the coverage audit last, once P1 is done.",
   "weeks_low": 3,
   "weeks_likely": 5,
   "weeks_high": 8,

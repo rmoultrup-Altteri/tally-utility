@@ -1,7 +1,7 @@
 ---
 title: Scenario batch 9 (disputes, and two held gas-read questions): questions for Kyle
 type: brief
-status: SENT 2026-11-28 (Ryan, by Slack), awaiting answers (K-22)
+status: SENT 2026-11-28 (Ryan, by Slack), awaiting answers (K-23; first labelled K-22, which the money stream holds)
 created: 2026-11-28
 blocks: SCN-0165, 0167 and SCN-0169 – 0179 being marked checked
 ---
