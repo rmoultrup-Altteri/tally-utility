@@ -1,0 +1,424 @@
+--- tests/v5.4.2-26/review/patch-26-frozen-r4.sql	2026-11-28 17:37:37
++++ tests/v5.4.2-26/review/patch-26-frozen-r5.sql	2026-11-28 19:58:45
+@@ -154,6 +154,20 @@
+ --     tables and dunning_events, and keeps service_orders.created_at NOT
+ --     NULL.
+ --
++--   r5 (round 4's findings; r5 plan items 1-8)
++--   * A row restoring part of a late-fee posting's reversal, or recovering
++--     its write-off, is held to every condition of a fresh posting: the
++--     charge stands, one route, the bound [A13, A14].
++--   * A written-off late fee still holds its route: it is not billed or
++--     posted again, and returns only by its recovery
++--     (collections_late_fee_written_off; K-22 asked, default by rule).
++--   * A line or ledger row of another type never names a late-fee charge
++--     [A15] (the charge, not the label); a charge marked billed is not
++--     posted, nor billed on another bill [A12, A14].
++--   * A late fee is an amount above zero [A1].
++--   * The lock order names the charge's other writers; an index on the
++--     lines' charge; a decision at an execution's very instant retries.
++--
+ -- ----------------------------------------------------------------------------
+ -- Lock order and isolation (a rule)
+ -- ----------------------------------------------------------------------------
+@@ -172,7 +186,9 @@
+ --     3. a late-fee line or ledger posting (or a row restoring part of a
+ --        posting's reversal), its charge's advisory lock (r3), then the
+ --        charge's row FOR SHARE (r4); a ledger row has taken the tenant's
+---        close head first (an earlier patch's freeze trigger sorts before).
++--        close head first (an earlier patch's freeze trigger sorts before),
++--        and a row under a reversal takes -23's tree lock after both (an
++--        AFTER trigger).
+ --   An order's status update takes only its own row, and runs at READ
+ --   COMMITTED (r2). Every write that takes a subject's or a charge's lock
+ --   runs at READ COMMITTED (25000 otherwise). Writers retry 40P01 and 40001.
+@@ -181,7 +197,15 @@
+ --   disconnect_execute's; one that transfers premises and cancels their
+ --   orders cancels the orders first. Either order the other way can
+ --   deadlock against an execution (40P01; the retry gives the right
+---   outcome).
++--   outcome). (r5, Codex S2, Opus S1, Fable N3) A transaction that edits a
++--   late-fee charge's row, marks it billed, or takes back one of its
++--   postings and then writes another row of it, calls
++--   collections_late_fee_lock(charge) first (tally_app may), or writes the
++--   line before marking the charge billed; void_invoice holds a bill and
++--   then its charges, a late-fee line its charge and then its bill's key.
++--   Each order the other way can deadlock (40P01); the writer retries the
++--   whole transaction, and the retry gives the right outcome. The fee lock
++--   stays after the close head (an earlier patch's ledger order).
+ --
+ -- ----------------------------------------------------------------------------
+ -- Residuals (left on purpose)
+@@ -240,12 +264,18 @@
+ --       block (the execution then expects another meter, so a true capture
+ --       is a mismatch needing a supervisor: it fails closed); a bill voided
+ --       while in collections keeps its stage (no step is recorded on it);
+---       a late fee written under another charge or ledger type (the limit of
+---       a gate by type: the application contract's).
++--       a late fee written under a type the database cannot tie to a gated
++--       charge (one naming no charge; r5: a row naming one is the guard's,
++--       whatever its type); (r5) a charge waived or voided after its
++--       posting commits keeps the posting (the core takes it back, a
++--       contract), and a written-off fee whose charge was then waived is not
++--       recovered (fails closed).
+ --
+--- Tests. battery-26 (323 checks), races/collections-26.sh (CR1-CR15b, 26
+---   results), migration-26.py (P0-P7b), mutations-26.py (190 mutations, its
+---   classifier self-tested), fill-manifest.py (the invariant's lists).
++-- Tests. battery-26 (354 checks), races/collections-26.sh (CR1-CR18b, 34
++--   results; --selftest drives its verdicts with literal psql outputs),
++--   migration-26.py (P0-P7b), mutations-26.py (207 mutations, its
++--   classifier and the race script's verdicts self-tested), fill-manifest.py
++--   (the invariant's lists).
+ --   battery-21's late-fee line and battery-22's late-fee ledger row bill
+ --   and post a gated charge, so both need -26.
+ --
+@@ -653,11 +683,13 @@
+     -- transaction that began before an execution's arrival, after that
+     -- execution was recorded, would read as recorded before the arrival
+     -- though the execution never saw it: retry (40001), so it is recorded at
+-    -- a later instant. Both writers hold the location's subject lock.
++    -- a later instant. Both writers hold the location's subject lock. r5
++    -- (Fable N2): an arrival at this transaction's very instant counts too,
++    -- unless the execution is this transaction's own (recorded at its start).
+     IF NEW.act IN ('disconnect_order', 'disconnect_execute') AND EXISTS (
+            SELECT 1 FROM public.service_order_field_visits v JOIN public.service_orders o ON o.id = v.service_order_id
+             WHERE v.outcome = 'executed' AND o.customer_id = NEW.customer_id AND o.location_id = NEW.location_id
+-              AND v.arrived_at > pg_catalog.now()) THEN
++              AND (v.arrived_at > pg_catalog.now() OR (v.arrived_at = pg_catalog.now() AND v.created_at <> pg_catalog.now()))) THEN
+         RAISE EXCEPTION USING
+             MESSAGE = format('collections decision: an execution at location %s arrived after this transaction began (%s) and is already recorded — retry, so the decision is recorded after it (v5.4.2-26)',
+                              NEW.location_id, pg_catalog.now()),
+@@ -895,7 +927,7 @@
+         REFERENCES public.collections_decisions (id, tenant_id, customer_id);
+ CREATE UNIQUE INDEX adhoc_charges_one_per_decision ON public.adhoc_charges (collections_decision_id) WHERE collections_decision_id IS NOT NULL;
+ COMMENT ON COLUMN public.adhoc_charges.collections_decision_id IS
+-    'v5.4.2-26 (C7). A late fee''s decision: the live, eligible late_fee decision for the bill it names (triggered_by_invoice_id), whose window covers its effective date. Required for a late fee or penalty (charge_type late_fee or penalty: since -26 a penalty charge is a late penalty; any other penalty takes another type), absent otherwise; written once, as is the late fee''s bill. One charge per decision. It reaches a bill as one line at its amount, and the ledger as one posting (r3).';
++    'v5.4.2-26 (C7). A late fee''s decision: the live, eligible late_fee decision for the bill it names (triggered_by_invoice_id), whose window covers its effective date. Required for a late fee or penalty (charge_type late_fee or penalty: since -26 a penalty charge is a late penalty; any other penalty takes another type), absent otherwise; written once, as is the late fee''s bill. One charge per decision; its amount is above zero (r5). It reaches the account by one route (r4-r5): one line at its amount on a bill that is not void, or its late_fee postings and their reversal trees on the ledger, never more than its amount standing; a line or ledger row of another type never names it.';
+ 
+ ALTER TABLE public.service_orders ADD COLUMN collections_decision_id uuid;
+ ALTER TABLE public.service_orders
+@@ -1126,6 +1158,13 @@
+         RAISE EXCEPTION USING
+             MESSAGE = format('charge %s: %s [A1] (v5.4.2-26)', NEW.charge_number,
+                              CASE WHEN NEW.charge_type IN ('late_fee', 'penalty') THEN 'a late fee or penalty cites its late_fee decision' ELSE 'only a late fee or penalty cites a collections decision' END),
++            ERRCODE = 'check_violation';
++    END IF;
++    -- r5 (Fable S1): a late fee is a positive amount; the ledger's bound on
++    -- it (A13) reads upward only.
++    IF NEW.collections_decision_id IS NOT NULL AND NOT (NEW.amount > 0) THEN
++        RAISE EXCEPTION USING
++            MESSAGE = format('charge %s: a late fee or penalty is an amount above zero, not %s [A1] (v5.4.2-26)', NEW.charge_number, NEW.amount),
+             ERRCODE = 'check_violation';
+     END IF;
+     IF NEW.collections_decision_id IS NOT NULL THEN
+@@ -1136,7 +1175,7 @@
+ END;
+ $$;
+ COMMENT ON FUNCTION public.enforce_adhoc_charge_decision() IS
+-    'v5.4.2-26 (C7). BEFORE INSERT OR UPDATE OF collections_decision_id, triggered_by_invoice_id, charge_type on adhoc_charges: a late fee or penalty (charge_type late_fee or penalty) cites its decision and no other charge does [A1]; the decision is the live, eligible late_fee decision for the bill the charge names, covering its effective date (collections_act_check); once cited, the decision and the bill are written once [A9].';
++    'v5.4.2-26 (C7). BEFORE INSERT OR UPDATE OF collections_decision_id, triggered_by_invoice_id, charge_type on adhoc_charges: a late fee or penalty (charge_type late_fee or penalty) cites its decision and no other charge does, and its amount is above zero (r5) [A1]; the decision is the live, eligible late_fee decision for the bill the charge names, covering its effective date (collections_act_check); once cited, the decision and the bill are written once [A9].';
+ REVOKE ALL ON FUNCTION public.enforce_adhoc_charge_decision() FROM PUBLIC, tally_app, tally_core;
+ CREATE TRIGGER a_enforce_adhoc_charge_decision BEFORE INSERT OR UPDATE OF collections_decision_id, triggered_by_invoice_id, charge_type ON public.adhoc_charges
+     FOR EACH ROW EXECUTE FUNCTION public.enforce_adhoc_charge_decision();
+@@ -1182,7 +1221,43 @@
+     'v5.4.2-26 (r4). What of a late-fee charge stands on the ledger: the sum over its late_fee postings of each posting''s remaining amount (ledger_entry_remaining: the posting plus its reversal tree). Live; the caller holds the charge''s lock.';
+ REVOKE ALL ON FUNCTION public.collections_late_fee_net(uuid) FROM PUBLIC;
+ GRANT EXECUTE ON FUNCTION public.collections_late_fee_net(uuid) TO tally_app, tally_core;
++
++-- r5 (Fable B1(b), Opus N4; K-22 asked, default by rule): a write-off gives
++-- up collecting a late fee, it does not take it back. What of a charge is
++-- written off and not yet recovered (the write_off and write_off_recovery
++-- rows in its postings' trees, sign reversed) still holds the charge's
++-- route: the charge is not billed or posted again while it stands, and it
++-- returns only by its recovery.
++CREATE OR REPLACE FUNCTION public.collections_late_fee_written_off(p_charge_id uuid) RETURNS numeric
++    LANGUAGE sql STABLE
++    SET search_path = public, pg_temp
++    AS $$
++    SELECT coalesce(-sum(t.amount), 0)
++      FROM public.account_ledger l
++      CROSS JOIN LATERAL unnest(public.ledger_tree_ids(l.id)) AS u(id)
++      JOIN public.account_ledger t ON t.id = u.id
++     WHERE l.transaction_type = 'late_fee' AND l.reference_type = 'adhoc_charge' AND l.reference_id = p_charge_id
++       AND l.reverses_ledger_entry_id IS NULL
++       AND t.transaction_type IN ('write_off', 'write_off_recovery')
++$$;
++COMMENT ON FUNCTION public.collections_late_fee_written_off(uuid) IS
++    'v5.4.2-26 (r5). What of a late-fee charge is written off and not yet recovered: minus the sum of the write_off and write_off_recovery rows in its late_fee postings'' reversal trees. With collections_late_fee_net, what the charge holds on the ledger (a written-off fee keeps its route; K-22 asked, default by rule). Live; the caller holds the charge''s lock.';
++REVOKE ALL ON FUNCTION public.collections_late_fee_written_off(uuid) FROM PUBLIC;
++GRANT EXECUTE ON FUNCTION public.collections_late_fee_written_off(uuid) TO tally_app, tally_core;
+ 
++-- r5 (Opus B1, guard-the-act-not-the-label): whether a charge is a gated late
++-- fee, read from the charge, not from the line or ledger row's own type.
++CREATE OR REPLACE FUNCTION public.collections_is_late_fee_charge(p_charge_id uuid) RETURNS boolean
++    LANGUAGE sql STABLE
++    SET search_path = public, pg_temp
++    AS $$
++    SELECT EXISTS (SELECT 1 FROM public.adhoc_charges x WHERE x.id = p_charge_id AND x.collections_decision_id IS NOT NULL)
++$$;
++COMMENT ON FUNCTION public.collections_is_late_fee_charge(uuid) IS
++    'v5.4.2-26 (r5). True when the charge cites a late_fee decision (a gated late fee or penalty). The decision is written once and no charge becomes or stops being a late fee [A9], so no lock is needed to read it.';
++REVOKE ALL ON FUNCTION public.collections_is_late_fee_charge(uuid) FROM PUBLIC;
++GRANT EXECUTE ON FUNCTION public.collections_is_late_fee_charge(uuid) TO tally_app, tally_core;
++
+ -- r2 (Opus S2, Fable note): a late fee reaches a bill only as the line of
+ -- its late-fee charge, never as a bare line. r3 (Fable B1, Opus S1): the
+ -- charge stands (not void, waived or void pending a rebill), the line bills
+@@ -1190,6 +1265,9 @@
+ -- r4: under the charge's lock at READ COMMITTED (Opus B1, Fable B1, Codex
+ -- B2); and a charge reaches the account by one route (Fable S2; settled by
+ -- rule): no line while a posting of it stands on the ledger [A14].
++-- r5: a line of another type never names a late-fee charge [A15] (Opus B1);
++-- a charge marked billed on another bill that is not void is not billed
++-- here [A12]; a written-off charge still holds the ledger route [A14].
+ CREATE OR REPLACE FUNCTION public.enforce_late_fee_line() RETURNS trigger
+     LANGUAGE plpgsql
+     SET search_path = public, pg_temp
+@@ -1198,6 +1276,12 @@
+     c public.adhoc_charges%ROWTYPE;
+ BEGIN
+     IF NEW.charge_type NOT IN ('late_fee', 'penalty') THEN
++        IF NEW.adhoc_charge_id IS NOT NULL AND public.collections_is_late_fee_charge(NEW.adhoc_charge_id) THEN
++            RAISE EXCEPTION USING
++                MESSAGE = format('bill line on bill %s: charge %s is a late fee; it is billed only as a late_fee or penalty line, not %s [A15] (v5.4.2-26)',
++                                 NEW.invoice_id, NEW.adhoc_charge_id, NEW.charge_type),
++                ERRCODE = 'check_violation';
++        END IF;
+         RETURN NEW;
+     END IF;
+     IF NEW.adhoc_charge_id IS NOT NULL THEN
+@@ -1220,16 +1304,17 @@
+             ERRCODE = 'check_violation';
+     END IF;
+     IF EXISTS (SELECT 1 FROM public.invoice_line_items l JOIN public.invoices i ON i.id = l.invoice_id
+-                WHERE l.adhoc_charge_id = c.id AND l.id IS DISTINCT FROM NEW.id AND l.charge_type IN ('late_fee', 'penalty')
+-                  AND i.status <> 'void') THEN
++                WHERE l.adhoc_charge_id = c.id AND l.id IS DISTINCT FROM NEW.id AND i.status <> 'void')
++       OR (c.status = 'billed' AND c.billed_on_invoice_id IS DISTINCT FROM NEW.invoice_id
++           AND EXISTS (SELECT 1 FROM public.invoices i WHERE i.id = c.billed_on_invoice_id AND i.status <> 'void')) THEN
+         RAISE EXCEPTION USING
+             MESSAGE = format('bill line on bill %s: late-fee charge %s is already billed on a bill that is not void — a charge is billed once [A12] (v5.4.2-26)',
+                              NEW.invoice_id, c.charge_number),
+             ERRCODE = 'check_violation';
+     END IF;
+-    IF public.collections_late_fee_net(c.id) <> 0 THEN
++    IF public.collections_late_fee_net(c.id) + public.collections_late_fee_written_off(c.id) <> 0 THEN
+         RAISE EXCEPTION USING
+-            MESSAGE = format('bill line on bill %s: late-fee charge %s already stands on the ledger as its own late fee — a charge reaches the account by one route, its posting or a bill line [A14] (v5.4.2-26)',
++            MESSAGE = format('bill line on bill %s: late-fee charge %s already stands on the ledger as its own late fee, or is written off there — a charge reaches the account by one route, its posting or a bill line [A14] (v5.4.2-26)',
+                              NEW.invoice_id, c.charge_number),
+             ERRCODE = 'check_violation';
+     END IF;
+@@ -1237,7 +1322,7 @@
+ END;
+ $$;
+ COMMENT ON FUNCTION public.enforce_late_fee_line() IS
+-    'v5.4.2-26 (C7, r2-r4). BEFORE INSERT OR UPDATE OF charge_type, adhoc_charge_id, invoice_id, amount on invoice_line_items: a late_fee or penalty line names its late-fee charge (adhoc_charge_id), one of the bill''s customer that cites a late_fee decision [A1]; under the charge''s lock (READ COMMITTED, collections_late_fee_lock) and the charge read FOR SHARE: the charge stands (not void, waived or void pending a rebill), the line bills its amount, and no other late-fee line bills it on a bill that is not void [A12]; and nothing of the charge stands on the ledger as its own late fee (collections_late_fee_net) [A14]. A late fee reaches a bill only through its gated charge, once, by one route.';
++    'v5.4.2-26 (C7, r2-r5). BEFORE INSERT OR UPDATE OF charge_type, adhoc_charge_id, invoice_id, amount on invoice_line_items. A line of another type naming a late-fee charge is refused [A15] (r5: the charge, not the line''s label, says what it is). A late_fee or penalty line names its late-fee charge (adhoc_charge_id), one of the bill''s customer that cites a late_fee decision [A1]; under the charge''s lock (READ COMMITTED, collections_late_fee_lock) and the charge read FOR SHARE: the charge stands (not void, waived or void pending a rebill), the line bills its amount, no other line bills it on a bill that is not void, and it is not marked billed on another bill that is not void [A12]; and nothing of the charge stands on the ledger as its own late fee or is written off there (collections_late_fee_net, collections_late_fee_written_off) [A14]. A late fee reaches a bill only through its gated charge, once, by one route.';
+ REVOKE ALL ON FUNCTION public.enforce_late_fee_line() FROM PUBLIC, tally_app, tally_core;
+ CREATE TRIGGER a_enforce_late_fee_line BEFORE INSERT OR UPDATE OF charge_type, adhoc_charge_id, invoice_id, amount ON public.invoice_line_items
+     FOR EACH ROW EXECUTE FUNCTION public.enforce_late_fee_line();
+@@ -1245,26 +1330,39 @@
+ 
+ -- r3 (Opus S1): a late fee on the ledger posts a standing gated charge at
+ -- its amount. r4: what of the charge stands on the ledger never exceeds its
+--- amount (Codex B1, Opus B1c, Fable S1) — checked on a posting and on any
+--- row filed under a late-fee posting that adds to it (a restored reversal),
+--- under the charge's lock at READ COMMITTED (Opus B1, Fable B1, Codex B2); no
+--- posting while a bill that is not void carries the charge's line [A14]. A
+--- late_fee row naming an entry is the ledger's own CHECK's to refuse
+--- (account_ledger_reversal_types_only_check: a late fee is undone by a
+--- reversal-type row), so r3's "undoes a late fee" branch is gone (Codex S2).
+--- tally_app and tally_void write account_ledger; the row's own type and
+--- link are read first, so a void's reversal (negative) and every row that
+--- adds nothing to a late-fee tree return before a charge is read.
++-- amount (Codex B1, Opus B1c, Fable S1), under the charge's lock at READ
++-- COMMITTED (Opus B1, Fable B1, Codex B2); no posting while a bill that is
++-- not void carries the charge's line [A14]. A late_fee row naming an entry
++-- is the ledger's own CHECK's to refuse (account_ledger_reversal_types_only_
++-- check), so r3's "undoes a late fee" branch is gone (Codex S2).
++-- r5 (Codex B1, Fable B1, Opus B2): a row that adds to a late-fee posting's
++-- tree (restoring part of a reversal, a write-off's recovery) is held to
++-- every condition of a fresh posting: the charge stands, one route, the
++-- bound. What the charge holds counts what is written off and not yet
++-- recovered (collections_late_fee_written_off; K-22 asked, default by rule),
++-- so a written-off fee is not posted again and returns by its recovery. A
++-- ledger row of another type naming a late-fee charge is refused unless it
++-- sits in one of that charge's postings' trees [A15] (Opus B1); a charge
++-- marked billed is not posted [A14].
++-- tally_app and tally_void write account_ledger; the row's own type, link
++-- and reference are read first, so a void's reversal (negative, naming its
++-- invoice_void) and every row that adds nothing to a late-fee tree return
++-- before a charge is read.
+ CREATE OR REPLACE FUNCTION public.enforce_late_fee_ledger() RETURNS trigger
+     LANGUAGE plpgsql
+     SET search_path = public, pg_temp
+     AS $$
+ DECLARE
+-    c       public.adhoc_charges%ROWTYPE;
+-    r       public.account_ledger%ROWTYPE;
+-    v_net   numeric;
++    c        public.adhoc_charges%ROWTYPE;
++    r        public.account_ledger%ROWTYPE;
++    v_charge uuid;
++    v_net    numeric;
++    v_off    numeric;
++    v_add    numeric;
++    v_what   text;
+ BEGIN
+     IF NEW.transaction_type = 'late_fee' AND NEW.reverses_ledger_entry_id IS NULL THEN
++        -- A posting: it must name its gated charge.
+         IF NEW.reference_type = 'adhoc_charge' AND NEW.reference_id IS NOT NULL THEN
+             PERFORM public.collections_late_fee_lock(NEW.reference_id, 'a late-fee ledger posting');
+         END IF;
+@@ -1278,49 +1376,88 @@
+                                  NEW.id, coalesce(NEW.reference_type, 'no reference'), coalesce(NEW.reference_id::text, '')),
+                 ERRCODE = 'check_violation';
+         END IF;
+-        v_net := public.collections_late_fee_net(c.id);
+-        IF c.status IN ('void', 'waived', 'void_pending_rebill') OR NEW.amount IS DISTINCT FROM c.amount OR v_net + NEW.amount > c.amount THEN
++        IF NEW.amount IS DISTINCT FROM c.amount THEN
+             RAISE EXCEPTION USING
+-                MESSAGE = format('ledger row %s: late-fee charge %s is %s for %s, of which %s stands on the ledger — a late fee posts a standing charge at its amount (not %s), and never more of it than its amount [A13] (v5.4.2-26)',
+-                                 NEW.id, c.charge_number, c.status, c.amount, v_net, NEW.amount),
++                MESSAGE = format('ledger row %s: late-fee charge %s is for %s — a late fee posts its charge at its amount, not %s [A13] (v5.4.2-26)',
++                                 NEW.id, c.charge_number, c.amount, NEW.amount),
+                 ERRCODE = 'check_violation';
+         END IF;
+-        IF EXISTS (SELECT 1 FROM public.invoice_line_items l JOIN public.invoices i ON i.id = l.invoice_id
+-                    WHERE l.adhoc_charge_id = c.id AND l.charge_type IN ('late_fee', 'penalty') AND i.status <> 'void') THEN
++        v_add  := NEW.amount;
++        v_what := 'posting';
++    ELSIF NEW.reverses_ledger_entry_id IS NOT NULL AND NEW.amount > 0 THEN
++        -- A row adding to an entry's tree: a late-fee posting's tree only.
++        SELECT x.* INTO r FROM public.account_ledger x WHERE x.id = public.ledger_tree_root(NEW.reverses_ledger_entry_id);
++        IF NOT FOUND OR r.transaction_type <> 'late_fee' OR r.reference_type IS DISTINCT FROM 'adhoc_charge' THEN
++            -- Nested, so a writer that names no charge (tally_void's
++            -- invoice_void rows) never calls the helper.
++            IF NEW.reference_type = 'adhoc_charge' AND NEW.reference_id IS NOT NULL THEN
++                IF public.collections_is_late_fee_charge(NEW.reference_id) THEN
++                    RAISE EXCEPTION USING
++                        MESSAGE = format('ledger row %s: charge %s is a late fee; a ledger row names it only as its late_fee posting or within that posting''s reversal tree [A15] (v5.4.2-26)',
++                                         NEW.id, NEW.reference_id),
++                        ERRCODE = 'check_violation';
++                END IF;
++            END IF;
++            RETURN NEW;
++        END IF;
++        PERFORM public.collections_late_fee_lock(r.reference_id, 'a row restoring a late-fee posting');
++        SELECT x.* INTO c FROM public.adhoc_charges x WHERE x.id = r.reference_id FOR SHARE;
++        IF NOT FOUND THEN
+             RAISE EXCEPTION USING
+-                MESSAGE = format('ledger row %s: late-fee charge %s is billed as a line on a bill that is not void — a charge reaches the account by one route, its posting or a bill line [A14] (v5.4.2-26)',
+-                                 NEW.id, c.charge_number),
++                MESSAGE = format('ledger row %s: late-fee posting %s names charge %s, which is not found — refused [A13] (v5.4.2-26)', NEW.id, r.id, r.reference_id),
+                 ERRCODE = 'check_violation';
+         END IF;
+-        RETURN NEW;
+-    END IF;
+-    -- A row filed under an entry that adds to it: if the tree's root is a
+-    -- late-fee posting, the charge's standing amount may not exceed it.
+-    IF NEW.reverses_ledger_entry_id IS NULL OR NEW.amount <= 0 THEN
+-        RETURN NEW;
+-    END IF;
+-    SELECT x.* INTO r FROM public.account_ledger x WHERE x.id = public.ledger_tree_root(NEW.reverses_ledger_entry_id);
+-    IF NOT FOUND OR r.transaction_type <> 'late_fee' OR r.reference_type IS DISTINCT FROM 'adhoc_charge' THEN
++        -- A recovery moves written-off money back onto the ledger: what the
++        -- charge holds does not change.
++        v_add  := CASE WHEN NEW.transaction_type = 'write_off_recovery' THEN 0 ELSE NEW.amount END;
++        v_what := 'restoration';
++    ELSE
++        -- Anything else adds nothing to a late fee; it may not name one.
++        -- Nested, so a writer that names no charge never calls the helper.
++        IF NEW.reference_type = 'adhoc_charge' AND NEW.reference_id IS NOT NULL THEN
++            IF public.collections_is_late_fee_charge(NEW.reference_id)
++               AND (NEW.reverses_ledger_entry_id IS NULL
++                    OR NOT EXISTS (SELECT 1 FROM public.account_ledger x
++                                    WHERE x.id = public.ledger_tree_root(NEW.reverses_ledger_entry_id)
++                                      AND x.transaction_type = 'late_fee' AND x.reference_type = 'adhoc_charge' AND x.reference_id = NEW.reference_id)) THEN
++                RAISE EXCEPTION USING
++                    MESSAGE = format('ledger row %s: charge %s is a late fee; a ledger row names it only as its late_fee posting or within that posting''s reversal tree [A15] (v5.4.2-26)',
++                                     NEW.id, NEW.reference_id),
++                    ERRCODE = 'check_violation';
++            END IF;
++        END IF;
+         RETURN NEW;
+     END IF;
+-    PERFORM public.collections_late_fee_lock(r.reference_id, 'a row restoring a late-fee posting');
+-    SELECT x.* INTO c FROM public.adhoc_charges x WHERE x.id = r.reference_id FOR SHARE;
++    -- A posting or a restoration of charge c, under its lock.
+     v_net := public.collections_late_fee_net(c.id);
+-    IF v_net + NEW.amount > c.amount THEN
++    v_off := public.collections_late_fee_written_off(c.id);
++    IF c.status IN ('void', 'waived', 'void_pending_rebill') OR v_net + v_off + v_add > c.amount THEN
+         RAISE EXCEPTION USING
+-            MESSAGE = format('ledger row %s: restoring %s under late-fee posting %s would stand %s of charge %s on the ledger, more than its %s [A13] (v5.4.2-26)',
+-                             NEW.id, NEW.amount, r.id, v_net + NEW.amount, c.charge_number, c.amount),
++            MESSAGE = format('ledger row %s (a %s): late-fee charge %s is %s for %s, of which %s stands on the ledger and %s is written off — a late fee stands only for a standing charge, and never more of it than its amount [A13] (v5.4.2-26)',
++                             NEW.id, v_what, c.charge_number, c.status, c.amount, v_net, v_off),
+             ERRCODE = 'check_violation';
+     END IF;
++    IF c.status = 'billed'
++       OR EXISTS (SELECT 1 FROM public.invoice_line_items l JOIN public.invoices i ON i.id = l.invoice_id
++                   WHERE l.adhoc_charge_id = c.id AND i.status <> 'void') THEN
++        RAISE EXCEPTION USING
++            MESSAGE = format('ledger row %s (a %s): late-fee charge %s is billed, or is a line on a bill that is not void — a charge reaches the account by one route, its posting or a bill line [A14] (v5.4.2-26)',
++                             NEW.id, v_what, c.charge_number),
++            ERRCODE = 'check_violation';
++    END IF;
+     RETURN NEW;
+ END;
+ $$;
+ COMMENT ON FUNCTION public.enforce_late_fee_ledger() IS
+-    'v5.4.2-26 (C7, r3-r4). BEFORE INSERT on account_ledger, for every writer. A late_fee posting (no reversal link) posts its late-fee charge (reference_type adhoc_charge) — one of its customer that cites a late_fee decision — under the charge''s lock (READ COMMITTED) with the charge read FOR SHARE: standing (not void, waived or void pending a rebill), at the charge''s amount, with what of the charge already stands on the ledger (collections_late_fee_net: each posting plus its reversal tree) plus this posting no more than the amount [A13]; and not while a bill that is not void carries the charge''s line [A14]. A row filed under an entry with a positive amount (restoring part of a reversal) whose tree''s root is a late-fee posting is held to the same bound [A13]. A late_fee row naming an entry is the ledger''s CHECK''s to refuse. Any other row returns before a charge is read.';
++    'v5.4.2-26 (C7, r3-r5). BEFORE INSERT on account_ledger, for every writer. A late_fee posting (no reversal link) posts its late-fee charge (reference_type adhoc_charge), one of its customer that cites a late_fee decision, at the charge''s amount [A13]. A row with a positive amount filed under an entry whose tree''s root is a late-fee posting (restoring part of a reversal, a write-off''s recovery) is held to the same conditions as a posting (r5). For either, under the charge''s lock (READ COMMITTED) with the charge read FOR SHARE: the charge stands (not void, waived or void pending a rebill), and what of it stands on the ledger (collections_late_fee_net) plus what is written off and not recovered (collections_late_fee_written_off) plus the row (a recovery adds nothing) is no more than its amount [A13]; the charge is not marked billed and no bill that is not void carries its line [A14]. Any other row naming a late-fee charge (reference_type adhoc_charge) is refused unless it sits in one of that charge''s postings'' trees [A15]. A late_fee row naming an entry is the ledger''s CHECK''s to refuse. Rows naming no late-fee charge and adding nothing to a late-fee tree return before a charge is read.';
+ REVOKE ALL ON FUNCTION public.enforce_late_fee_ledger() FROM PUBLIC, tally_app, tally_core;
+ CREATE TRIGGER a_enforce_late_fee_ledger BEFORE INSERT ON public.account_ledger
+     FOR EACH ROW EXECUTE FUNCTION public.enforce_late_fee_ledger();
+ ALTER TABLE public.account_ledger ENABLE ALWAYS TRIGGER a_enforce_late_fee_ledger;
++
++-- r5 (Opus S3): A12 and A14 look a charge's lines up by charge on every
++-- late-fee line and posting; without an index that is a scan of every line.
++CREATE INDEX invoice_line_items_adhoc_charge_idx ON public.invoice_line_items (adhoc_charge_id) WHERE adhoc_charge_id IS NOT NULL;
+ 
+ 
+ -- ----------------------------------------------------------------------------
+@@ -1762,6 +1899,7 @@
+     ]::text[];
+     c_indexes CONSTANT text[] := ARRAY[
+         -- @@INDEXES@@
++        'CREATE INDEX invoice_line_items_adhoc_charge_idx ON public.invoice_line_items USING btree (adhoc_charge_id) WHERE (adhoc_charge_id IS NOT NULL)',
+         'CREATE UNIQUE INDEX adhoc_charges_one_per_decision ON public.adhoc_charges USING btree (collections_decision_id) WHERE (collections_decision_id IS NOT NULL)',
+         'CREATE UNIQUE INDEX dunning_events_one_per_decision ON public.dunning_events USING btree (collections_decision_id, invoice_id) WHERE (collections_decision_id IS NOT NULL)',
+         'CREATE UNIQUE INDEX service_order_field_visits_one_executed ON public.service_order_field_visits USING btree (service_order_id) WHERE (outcome = ''executed''::text)',
+@@ -1783,23 +1921,25 @@
+         'collections_cover_blocks(uuid,text,uuid,uuid,uuid,uuid,date,timestamp with time zone) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | a9e558630568708d0ad2c39d7cdc1e57',
+         'collections_dunning_act(text) | false | i | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | d0b1c60d4468467c60f3e1267a768cb5',
+         'collections_dunning_stage(text,text) | false | i | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | c81411c23e59e0300dc393ab1421fb3b',
++        'collections_is_late_fee_charge(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 83e4d2eed15378e7c151787b95ac3d42',
+         'collections_late_fee_lock(uuid,text) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | c26f3b5f2061796fb3832144b299b1b1',
+         'collections_late_fee_net(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 22a86bbb89007ab19a4234072a8eb0f3',
++        'collections_late_fee_written_off(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 4c669dd6fd8006ed7ba80ef5eaa0fd75',
+         'collections_live_decision(uuid,text,uuid,uuid,uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 5664aca156e9333ca55bc3f1b7687092',
+         'collections_subject_lock(uuid,text,uuid,uuid,uuid,uuid,text) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 989726561d9a07397fcd5366645c3762',
+         'collections_tenant_check(text,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 34b48e32230558f03f17bc0e9c0dd94b',
+         'dunning_move_stage() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 10f3561dd34ee3cbce9cd28ea3a5372c',
+-        'enforce_adhoc_charge_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 7c4cc4d4d5a385fa1a32d7832906b23f',
++        'enforce_adhoc_charge_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 6fe509e78bd393d8a7c781c8740abd81',
+         'enforce_append_only() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 70eaae82893a6a4a07b3801d57467534',
+-        'enforce_collections_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 4a7abb74893ee87049b01a9b7b024693',
++        'enforce_collections_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | efbcf1af725d232c5880344d5e529360',
+         'enforce_disconnect_order() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 989a3f28e2be4d6b1faec6fa1751f60f',
+         'enforce_do_not_disconnect_projection() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | a24841f9cbd29ed54831ad5d322a73b8',
+         'enforce_dunning_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 4610b8973fd23c7e55e6c17f9b68d33a',
+         'enforce_dunning_stage_projection() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | aa535ee6ca418d9d92d23e83ea207a13',
+         'enforce_field_approval() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 84da1f4fb9c30a4c995bd941b7641d58',
+         'enforce_field_visit() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 03006f8bda3335ed3d492ef9839195c7',
+-        'enforce_late_fee_ledger() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 5f08c3764c537987061d33da030d04d0',
+-        'enforce_late_fee_line() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 8c3a26d6c9479d9602028bdde8da9b8e',
++        'enforce_late_fee_ledger() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | a2c5cfb487a623633a4c3884fe6bc79b',
++        'enforce_late_fee_line() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 792786c9b663d7a8375c22ef519e5101',
+         'enforce_meter_deployment_history() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 34a44840ded78b0d8414d725d4194a64',
+         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
+         'is_invoice_issued(text) | false | i | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | ae7902d156c2325132cef9149cae622f',

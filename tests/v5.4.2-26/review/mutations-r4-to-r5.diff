@@ -1,0 +1,132 @@
+--- tests/v5.4.2-26/review/mutations-26-frozen-r4.py	2026-11-28 17:37:37
++++ tests/v5.4.2-26/review/mutations-26-frozen-r5.py	2026-11-28 19:58:45
+@@ -383,7 +383,7 @@
+      rep("    IF (NEW.charge_type IN ('late_fee', 'penalty')) <> (NEW.collections_decision_id IS NOT NULL) THEN",
+          "    IF (NEW.charge_type = 'late_fee') <> (NEW.collections_decision_id IS NOT NULL) THEN")),
+     ("M142", "a bare late-fee line on a bill (r2 item 7)", "R7b",
+-     rep("    IF NEW.charge_type NOT IN ('late_fee', 'penalty') THEN\n        RETURN NEW;", "    IF true THEN\n        RETURN NEW;")),
++     rep("    IF NEW.charge_type NOT IN ('late_fee', 'penalty') THEN\n        IF NEW.adhoc_charge_id IS NOT NULL", "    IF true THEN\n        IF NEW.adhoc_charge_id IS NOT NULL")),
+     ("M143", "a late-fee line naming an ungated charge (r2 item 7)", "R7c",
+      rep("     WHERE x.id = NEW.adhoc_charge_id AND x.collections_decision_id IS NOT NULL\n", "     WHERE x.id = NEW.adhoc_charge_id\n")),
+     ("M144", "a late fee turned into another charge (r2 item 7)", "R7e",
+@@ -444,23 +444,23 @@
+      rep("    IF c.status IN ('void', 'waived', 'void_pending_rebill') OR NEW.amount IS DISTINCT FROM c.amount THEN",
+          "    IF c.status IN ('void', 'waived', 'void_pending_rebill') THEN")),
+     ("M166", "a charge billed twice (r3 item 3)", "S3b",
+-     rep("                WHERE l.adhoc_charge_id = c.id AND l.id IS DISTINCT FROM NEW.id AND l.charge_type IN ('late_fee', 'penalty')\n",
+-         "                WHERE false AND l.adhoc_charge_id = c.id AND l.id IS DISTINCT FROM NEW.id AND l.charge_type IN ('late_fee', 'penalty')\n")),
++     rep("                WHERE l.adhoc_charge_id = c.id AND l.id IS DISTINCT FROM NEW.id AND i.status <> 'void')\n",
++         "                WHERE false AND l.adhoc_charge_id = c.id AND l.id IS DISTINCT FROM NEW.id AND i.status <> 'void')\n")),
+     ("M167", "a void charge billed (r3 item 3)", "S3c",
+      rep("    IF c.status IN ('void', 'waived', 'void_pending_rebill') OR NEW.amount IS DISTINCT FROM c.amount THEN",
+          "    IF NEW.amount IS DISTINCT FROM c.amount THEN")),
+     ("M168", "a late fee on the ledger needs no charge (r3 item 4)", "S4a",
+-     rep("    IF NEW.transaction_type = 'late_fee' AND NEW.reverses_ledger_entry_id IS NULL THEN\n        IF NEW.reference_type = 'adhoc_charge'",
+-         "    IF false THEN\n        IF NEW.reference_type = 'adhoc_charge'")),
++     rep("    IF NEW.transaction_type = 'late_fee' AND NEW.reverses_ledger_entry_id IS NULL THEN\n        -- A posting",
++         "    IF false THEN\n        -- A posting")),
+     ("M169", "a ledger late fee at another amount (r3 item 4)", "S4b",
+-     rep("IF c.status IN ('void', 'waived', 'void_pending_rebill') OR NEW.amount IS DISTINCT FROM c.amount OR v_net + NEW.amount > c.amount THEN",
+-         "IF c.status IN ('void', 'waived', 'void_pending_rebill') OR v_net + NEW.amount > c.amount THEN")),
++     rep("        IF NEW.amount IS DISTINCT FROM c.amount THEN\n            RAISE EXCEPTION USING\n                MESSAGE = format('ledger row %s: late-fee charge %s is for %s",
++         "        IF false THEN\n            RAISE EXCEPTION USING\n                MESSAGE = format('ledger row %s: late-fee charge %s is for %s")),
+     ("M170", "a charge posted twice (r3 item 4)", "S4d",
+-     rep("IF c.status IN ('void', 'waived', 'void_pending_rebill') OR NEW.amount IS DISTINCT FROM c.amount OR v_net + NEW.amount > c.amount THEN",
+-         "IF c.status IN ('void', 'waived', 'void_pending_rebill') OR NEW.amount IS DISTINCT FROM c.amount THEN")),
++     rep("IF c.status IN ('void', 'waived', 'void_pending_rebill') OR v_net + v_off + v_add > c.amount THEN",
++         "IF c.status IN ('void', 'waived', 'void_pending_rebill') THEN")),
+     ("M171", "a void charge posted (r3 item 4)", "S4e",
+-     rep("IF c.status IN ('void', 'waived', 'void_pending_rebill') OR NEW.amount IS DISTINCT FROM c.amount OR v_net + NEW.amount > c.amount THEN",
+-         "IF NEW.amount IS DISTINCT FROM c.amount OR v_net + NEW.amount > c.amount THEN")),
++     rep("IF c.status IN ('void', 'waived', 'void_pending_rebill') OR v_net + v_off + v_add > c.amount THEN",
++         "IF v_net + v_off + v_add > c.amount THEN")),
+     ("M172", "a posting counts as undone once anything is filed under it (r4 item 2; replaces r3's undo-branch mutation)", "T1c",
+      rep("    SELECT coalesce(sum(public.ledger_entry_remaining(l.id)), 0)\n",
+          "    SELECT coalesce(sum(CASE WHEN EXISTS (SELECT 1 FROM public.account_ledger u WHERE u.reverses_ledger_entry_id = l.id) THEN 0 ELSE l.amount END), 0)\n")),
+@@ -496,16 +496,16 @@
+      rep("    PERFORM pg_advisory_xact_lock(hashtextextended('collections/late-fee-charge/' || p_charge_id::text, 0));\n", "")
+      ),
+     ("M184", "a restored reversal is not bounded (r4 item 2)", "T1g",
+-     rep("    IF NEW.reverses_ledger_entry_id IS NULL OR NEW.amount <= 0 THEN\n        RETURN NEW;", "    IF true THEN\n        RETURN NEW;")),
++     rep("    ELSIF NEW.reverses_ledger_entry_id IS NOT NULL AND NEW.amount > 0 THEN", "    ELSIF false THEN")),
+     ("M185", "a charge posted while it is billed (r4 item 3)", "T3b",
+-     rep("                    WHERE l.adhoc_charge_id = c.id AND l.charge_type IN ('late_fee', 'penalty') AND i.status <> 'void') THEN",
+-         "                    WHERE false) THEN")),
++     rep("                   WHERE l.adhoc_charge_id = c.id AND i.status <> 'void') THEN",
++         "                   WHERE false) THEN")),
+     ("M186", "a charge billed while it is posted (r4 item 3)", "T3d",
+-     rep("    IF public.collections_late_fee_net(c.id) <> 0 THEN", "    IF false THEN")),
++     rep("    IF public.collections_late_fee_net(c.id) + public.collections_late_fee_written_off(c.id) <> 0 THEN", "    IF false THEN")),
+     ("M187", "a location act's log line reopens a closed bill (r4 item 4)", "T4c",
+      rep("       AND d.invoice_id IS DISTINCT FROM NEW.invoice_id THEN\n        v_new := v_prev;", "       AND false THEN\n        v_new := v_prev;")),
+     ("M188", "a decision begun before an execution it did not see is admitted (r4 item 5)", "CR15",
+-     rep("              AND v.arrived_at > pg_catalog.now()) THEN", "              AND false) THEN")),
++     rep("              AND (v.arrived_at > pg_catalog.now() OR (v.arrived_at = pg_catalog.now() AND v.created_at <> pg_catalog.now()))) THEN", "              AND false) THEN")),
+     ("M189", "an execution records no later block (r4 note, R8)", "T6a",
+      rep("    NEW.later_blocks := NULL;\n    IF NEW.outcome = 'executed' THEN", "    NEW.later_blocks := NULL;\n    IF false THEN")),
+     ("M190", "the invariant sees no added trigger (r4 item 7)", "S10i",
+@@ -519,6 +519,50 @@
+     ("M193", "an execution's later blocks read as of the arrival (r4 note, R8)", "T8c",
+      rep("            public.collections_cover_blocks(o.tenant_id, 'disconnect_order', o.customer_id, NULL, o.location_id, o.meter_id, v_on, NULL)), '');",
+          "            public.collections_cover_blocks(o.tenant_id, 'disconnect_order', o.customer_id, NULL, o.location_id, o.meter_id, v_on, NEW.arrived_at)), '');")),
++    # ---- r5: round 4's findings
++    ("M194", "a restoration skips the one-route rule (r5 item 1)", "U1a",
++     rep("    IF c.status = 'billed'\n       OR EXISTS", "    IF v_what = 'posting' AND (c.status = 'billed')\n       OR v_what = 'posting' AND EXISTS")),
++    ("M195", "a restoration skips the standing-charge rule (r5 item 1)", "U1j",
++     rep("IF c.status IN ('void', 'waived', 'void_pending_rebill') OR v_net + v_off + v_add > c.amount THEN",
++         "IF (v_what = 'posting' AND c.status IN ('void', 'waived', 'void_pending_rebill')) OR v_net + v_off + v_add > c.amount THEN")),
++    ("M196", "a written-off fee may be billed (r5 item 1, K-22 default)", "U1d",
++     rep("    IF public.collections_late_fee_net(c.id) + public.collections_late_fee_written_off(c.id) <> 0 THEN",
++         "    IF public.collections_late_fee_net(c.id) <> 0 THEN")),
++    ("M197", "a written-off fee may be posted again (r5 item 1, K-22 default)", "U1e",
++     rep("OR v_net + v_off + v_add > c.amount THEN", "OR v_net + v_add > c.amount THEN")),
++    ("M198", "a recovery counts as new money on the charge (r5 item 1)", "U1f",
++     rep("CASE WHEN NEW.transaction_type = 'write_off_recovery' THEN 0 ELSE NEW.amount END", "NEW.amount")),
++    ("M199", "a late-fee charge billed under another line type (r5 item 2)", "U2a",
++     rep("        IF NEW.adhoc_charge_id IS NOT NULL AND public.collections_is_late_fee_charge(NEW.adhoc_charge_id) THEN",
++         "        IF false THEN")),
++    ("M200", "a ledger row of another type names a late-fee charge (r5 item 2)", "U2b",
++     rep("            IF public.collections_is_late_fee_charge(NEW.reference_id)\n               AND (NEW.reverses_ledger_entry_id IS NULL",
++         "            IF public.collections_is_late_fee_charge(NEW.reference_id)\n               AND false AND (NEW.reverses_ledger_entry_id IS NULL")),
++    ("M201", "a row under another charge's posting names a late-fee charge (r5 item 2)", "U2d",
++     rep("AND x.transaction_type = 'late_fee' AND x.reference_type = 'adhoc_charge' AND x.reference_id = NEW.reference_id)) THEN",
++         "AND x.transaction_type = 'late_fee' AND x.reference_type = 'adhoc_charge')) THEN")),
++    ("M202", "a positive row under another tree names a late-fee charge (r5 item 2)", "U2j",
++     rep("                IF public.collections_is_late_fee_charge(NEW.reference_id) THEN", "                IF false THEN")),
++    ("M203", "a charge marked billed is posted (r5 item 2)", "U2g",
++     rep("    IF c.status = 'billed'\n       OR EXISTS", "    IF false\n       OR EXISTS")),
++    ("M204", "a charge marked billed on one bill is billed on another (r5 item 2)", "U2h",
++     rep("       OR (c.status = 'billed' AND c.billed_on_invoice_id IS DISTINCT FROM NEW.invoice_id", "       OR (false AND c.billed_on_invoice_id IS DISTINCT FROM NEW.invoice_id")),
++    ("M205", "a late fee of no amount or less (r5 item 3)", "U3a",
++     rep("    IF NEW.collections_decision_id IS NOT NULL AND NOT (NEW.amount > 0) THEN", "    IF false THEN")),
++    ("M206", "a late-fee line reads the charge without its row lock (r5 item 6)", "CR16",
++     rep("       AND x.tenant_id = NEW.tenant_id AND x.customer_id = i.customer_id\n       FOR SHARE OF x;", "       AND x.tenant_id = NEW.tenant_id AND x.customer_id = i.customer_id;")),
++    ("M207", "a late-fee posting reads the charge without its row lock (r5 item 6)", "CR16b",
++     rep("           AND x.tenant_id = NEW.tenant_id AND x.customer_id = NEW.customer_id\n           FOR SHARE;", "           AND x.tenant_id = NEW.tenant_id AND x.customer_id = NEW.customer_id;")),
++    # (no mutation of the restoration's own READ COMMITTED pin: -23 already pins a
++    # reversal row's isolation (25000), so removing -26's is caught by no
++    # check — CR17 still passes on -23's refusal. The pin stays: one helper.)
++    ("M208", "a decision at an execution's very instant is admitted (r5 item 8)", "CR15c",
++     rep(" OR (v.arrived_at = pg_catalog.now() AND v.created_at <> pg_catalog.now())", "")),
++    ("M209", "the caller's later_blocks is kept on an aborted visit (r5 item 6)", "U6b",
++     rep("    NEW.later_blocks := NULL;\n    IF NEW.outcome = 'executed' THEN", "    IF NEW.outcome = 'executed' THEN")),
++    ("M210", "a restoration and a line of one charge without the charge's lock (r5 item 1)", "CR18",
++     rep("        PERFORM public.collections_late_fee_lock(r.reference_id, 'a row restoring a late-fee posting');",
++         "        PERFORM public.collections_late_fee_lock(gen_random_uuid(), 'a row restoring a late-fee posting');")),
+ ]
+ 
+ 
+@@ -584,6 +628,13 @@
+             print(f"SELFTEST FAIL: {name} expected {'caught' if want else 'missed'}: {first}")
+             bad += 1
+     print(f"selftest: {len(SELFTEST) - bad}/{len(SELFTEST)}")
++    # r5 (Codex r4 S1): the race script's producers, fed literal psql outputs.
++    r = sh_ordered(["bash", str(HERE / "races/collections-26.sh"), "--selftest"])
++    last = (r.stdout.strip().splitlines() or [""])[-1]
++    print(f"race producers {last}")
++    if r.returncode != 0:
++        print(r.stdout)
++        bad += 1
+     return 1 if bad else 0
+ 
+ 
