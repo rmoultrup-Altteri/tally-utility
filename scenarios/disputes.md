@@ -161,7 +161,7 @@ A customer's dispute of a bill or a reading: which rule governs it, what it prot
 - **(b)** Instead PF-11 pays nothing toward the $60.40 until Mar 8, and the city does not cut off service on Feb 10 (**invented**). Tue Mar 2's penalty is again **$6.04**, on the $60.40 alone, never on the Feb 2 penalty.
 - Mar 8: the dispute is resolved "adjusted". The November bill is voided and corrected to 6.0 × $15.10 = **$90.60**, which the Nov 30 payment pays. Every penalty on the $60.40 is reversed, each naming the one it undoes: $6.04 in (a), $12.08 in (b). In (a) the $66.44 PF-11 paid on Feb 8 is owed back to PF-11, as on any paid bill corrected down (SCN-0002, credit and rebill).
 - A fast meter over-registered after November too (December's 12.0 Mcf, and later months). Correcting those bills is the backbilling family's and is not worked here; a test of this scenario expects the November correction only.
-- **Known departure, told to Kyle:** CI-054 and CI-074 protect a disputed amount until resolution. Here a penalty, and a cut-off, can rest on an amount still in dispute (K-14 asks about the penalty; the cut-off is held for the next batch).
+- **Known departure, told to Kyle:** CI-054 and CI-074 protect a disputed amount until resolution. Here a penalty, and a cut-off, can rest on an amount still in dispute (K-14 asks about the penalty; the cut-off is in batch 9, K-22, sent 2026-11-28).
 
 ### SCN-0177 — Rules over time: a city adopts its own rule, and the rule in force on the day a dispute is received governs it
 
