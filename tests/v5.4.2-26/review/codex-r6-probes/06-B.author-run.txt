@@ -1,0 +1,10 @@
+# author run 2026-11-29 20:52, session B, same clone as A
+BEGIN
+SET
+SET
+# author: blocked backends seen before Enter to A: 1
+DO
+psql:/tmp/06-B.sql:22: NOTICE:  00000: B restoration admitted SQLSTATE=00000
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ROLLBACK
+# psql exit 0

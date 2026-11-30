@@ -1,0 +1,2158 @@
+# author run 2026-11-29 20:49, fresh clone of tally + frozen r6 (strict), TEMP revoked
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+INSERT 0 9
+INSERT 0 3
+INSERT 0 2
+INSERT 0 1
+INSERT 0 7
+INSERT 0 4
+INSERT 0 1
+INSERT 0 2
+INSERT 0 2
+UPDATE 1
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+ assert_reference_version 
+--------------------------
+                        2
+                        2
+                        2
+(3 rows)
+
+INSERT 0 3
+ assert_reference_version 
+--------------------------
+                        2
+(1 row)
+
+INSERT 0 2
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b2
+(1 row)
+
+ assert_reference_version 
+--------------------------
+                        2
+(1 row)
+
+INSERT 0 1
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+NOTICE:  00000: truncate cascades to table "ai_audit_log"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "ai_suggestions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "ai_tool_calls"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "adhoc_charges"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "anomalies"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "import_jobs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_orders"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "import_column_mappings"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "import_staging"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_items"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_readings"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_validation_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_tests"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_cases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_visits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "billing_run_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "escheatment_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_photos"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payment_provider_logs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_cycle_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_item_bases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_load_results"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_case_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_evaluations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_holds"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credit_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "shortfall_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "suspense_receipt_dispositions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "disputes"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amount_lines"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "correction_run_targets"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_winter_averages"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_deployments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_endpoint_history"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "regulatory_surcharge_service_locks"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_absence_declarations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_period_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_instalments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amounts"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_determinations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "collections_decisions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dunning_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_withdrawals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: caught SQLSTATE=23001 message=ai_sessions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties ai_sessions: refused by never hard-deleted (ai_sessions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reaso)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: truncate cascades to table "adhoc_charges"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "ai_audit_log"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "ai_tool_calls"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "anomalies"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "import_jobs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_orders"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "import_column_mappings"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "import_staging"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_items"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_readings"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_validation_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_tests"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_cases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_visits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "billing_run_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "escheatment_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_photos"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payment_provider_logs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_cycle_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_item_bases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_load_results"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_case_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_evaluations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_holds"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credit_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "shortfall_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "suspense_receipt_dispositions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "disputes"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amount_lines"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "correction_run_targets"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_winter_averages"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_deployments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_endpoint_history"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "regulatory_surcharge_service_locks"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_absence_declarations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_period_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_instalments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amounts"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_determinations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "collections_decisions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dunning_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_withdrawals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: caught SQLSTATE=23001 message=ai_suggestions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties ai_suggestions: refused by never hard-deleted (ai_suggestions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a re)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23001 message=ai_tool_calls rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties ai_tool_calls: refused by never hard-deleted (ai_tool_calls rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a rea)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: truncate cascades to table "billing_runs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_readings"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_cycle_instances"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_routes"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_locations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "account_ledger"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "adhoc_charges"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "correction_run_targets"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoices"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "anomalies"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "billing_run_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_interactions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_items"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_deployments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_photos"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_cycle_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_orders"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_calculation_snapshots"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_validation_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_tests"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_location_acquisitions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_period_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "premise_place_memberships"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_location_state_history"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "disputes"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "collections_decisions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_winter_averages"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dunning_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_endpoint_history"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "wna_clamp_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_snapshot_references"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_item_bases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "regulatory_surcharge_service_locks"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_load_results"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_absence_declarations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_cases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_evaluations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_holds"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "agency_pledges"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amounts"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amount_lines"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_determinations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_visits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "escheatment_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payment_provider_logs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_case_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credit_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "shortfall_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "suspense_receipt_dispositions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "agency_pledge_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_instalments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_withdrawals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: caught SQLSTATE=23001 message=billing_cycles rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties billing_cycles: refused by never hard-deleted (billing_cycles rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a re)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: truncate cascades to table "meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_cycle_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "adhoc_charges"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "correction_run_targets"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "anomalies"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "billing_run_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_winter_averages"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_items"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_deployments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_endpoint_history"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_photos"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_readings"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_orders"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_validation_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "regulatory_surcharge_service_locks"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_tests"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_absence_declarations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_cases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "collections_decisions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dunning_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_item_bases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_load_results"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_case_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_evaluations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_holds"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "disputes"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amount_lines"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_visits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "escheatment_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payment_provider_logs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_period_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credit_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "shortfall_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "suspense_receipt_dispositions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amounts"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_determinations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_instalments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_withdrawals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: caught SQLSTATE=23001 message=read_routes rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties read_routes: refused by never hard-deleted (read_routes rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reaso)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: truncate cascades to table "service_locations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "account_ledger"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "adhoc_charges"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "correction_run_targets"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoices"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "anomalies"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_interactions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_deployments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_readings"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_orders"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_tests"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_location_acquisitions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_period_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "premise_place_memberships"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_location_state_history"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "collections_decisions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "billing_run_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_winter_averages"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dunning_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_items"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_endpoint_history"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_photos"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_cycle_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "wna_clamp_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_calculation_snapshots"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_validation_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_item_bases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "regulatory_surcharge_service_locks"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_load_results"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_absence_declarations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_cases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_evaluations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_holds"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "agency_pledges"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "disputes"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_visits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "escheatment_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payment_provider_logs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_snapshot_references"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_case_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credit_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "shortfall_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "suspense_receipt_dispositions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "agency_pledge_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amounts"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amount_lines"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_determinations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_instalments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_withdrawals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: caught SQLSTATE=23001 message=jurisdictions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties jurisdictions: refused by never hard-deleted (jurisdictions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a rea)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: truncate cascades to table "service_locations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "account_ledger"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "adhoc_charges"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "correction_run_targets"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoices"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "anomalies"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_interactions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_deployments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_readings"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_orders"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_tests"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_location_acquisitions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_period_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "premise_place_memberships"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_location_state_history"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "collections_decisions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "billing_run_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_winter_averages"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dunning_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_items"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_endpoint_history"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_photos"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_cycle_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "wna_clamp_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_calculation_snapshots"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_validation_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_item_bases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "regulatory_surcharge_service_locks"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_load_results"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_absence_declarations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_cases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_evaluations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_holds"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "agency_pledges"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "disputes"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_visits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "escheatment_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payment_provider_logs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_snapshot_references"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_case_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credit_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "shortfall_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "suspense_receipt_dispositions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "agency_pledge_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amounts"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amount_lines"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_determinations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_instalments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_withdrawals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: caught SQLSTATE=23001 message=communities rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties communities: refused by never hard-deleted (communities rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reaso)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: truncate cascades to table "deposit_interest_rates"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_tariffs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_instalments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "escheatment_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_withdrawals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "shortfall_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "adhoc_charges"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payment_provider_logs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credit_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "suspense_receipt_dispositions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "disputes"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_items"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amounts"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_determinations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_item_bases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amount_lines"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: caught SQLSTATE=23001 message=deposit_utility_categories rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties deposit_utility_categories: refused by never hard-deleted (deposit_utility_categories rows are never hard-deleted (CI-014): retire the record through its status/voided/closed mark)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23001 message=bill_messages rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties bill_messages: refused by never hard-deleted (bill_messages rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a rea)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23001 message=auto_pay_settings rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties auto_pay_settings: refused by never hard-deleted (auto_pay_settings rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23001 message=tenant_sequences rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties tenant_sequences: refused by never hard-deleted (tenant_sequences rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a )
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: truncate cascades to table "meter_readings"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "adhoc_charges"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "billing_run_meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_items"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_photos"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meters"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "read_validation_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "disputes"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "correction_run_targets"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "anomalies"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_winter_averages"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_deployments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_endpoint_history"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_orders"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_exceptions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "invoice_line_item_bases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "regulatory_surcharge_service_locks"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_tests"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_absence_declarations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_cases"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amounts"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_amount_lines"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_determinations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dispute_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "collections_decisions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "dunning_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "escheatment_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "payment_provider_logs"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_test_load_results"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_case_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_evaluations"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_holds"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "customer_credit_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "shortfall_applications"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "suspense_receipt_dispositions"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_visits"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "service_order_field_approvals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_events"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "meter_correction_period_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_instalments"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_withdrawals"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: truncate cascades to table "deposit_return_due_evidence"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: caught SQLSTATE=23001 message=read_cycle_meters rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties read_cycle_meters: refused by never hard-deleted (read_cycle_meters rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23001 message=alerts rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties alerts: refused by never hard-deleted (alerts rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; th)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: truncate cascades to table "meter_correction_holds"
+LOCATION:  ExecuteTruncateGuts, tablecmds.c:1848
+NOTICE:  00000: caught SQLSTATE=23001 message=service_location_acquisitions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties service_location_acquisitions: refused by never hard-deleted (service_location_acquisitions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed m)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23001 message=rate_item_dependencies rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties rate_item_dependencies: refused by never hard-deleted (rate_item_dependencies rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker w)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23001 message=pga_monitoring_settings rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1 the owner empties pga_monitoring_settings: refused by never hard-deleted (pga_monitoring_settings rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker )
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D2: tally_app holds neither DELETE nor TRUNCATE on the sixteen
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+NOTICE:  00000: caught SQLSTATE=23001 message=alerts rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D1b the owner deletes an alert row: refused by never hard-deleted (alerts rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; th)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=permission denied for table alerts
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS D2b the application deletes an alert: refused by permission denied (permission denied for table alerts)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+NOTICE:  00000: PASS D3 the twelve stay deletable by the application
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ assert_no_hard_delete_invariants 
+----------------------------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS D4: the retention invariant holds
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+INSERT 0 4
+INSERT 0 2
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=custom_field_definitions: label acct_color is in use on customers — archive it (status = archived) or clear it from those rows first (CI-014, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS L1 a field label in use on a customer: refused by is in use (custom_field_definitions: label acct_color is in use on customers — archive it (status = archived) or clear it from thos)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS L1b a label of an entity with no metadata is deletable
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS L1c only this tenant's rows count: the key is used by tenant 2 only
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+UPDATE 1
+NOTICE:  00000: PASS L1d cleared from the rows, the label is deletable
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=custom_location_types: label kiosk is in use on service_locations — archive it (status = archived) or clear it from those rows first (CI-014, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS L2 a location type in use: refused by is in use (custom_location_types: label kiosk is in use on service_locations — archive it (status = archived) or clear it from thos)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS L2b a location type used only by tenant 2 is deletable
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b2
+(1 row)
+
+DELETE 0
+RESET
+NOTICE:  00000: PASS L4 another tenant's caller cannot reach the label (RLS)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=custom_field_definitions: label t2_only is in use on customers — archive it (status = archived) or clear it from those rows first (CI-014, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS L1e the owner meets the in-use guard too: refused by is in use (custom_field_definitions: label t2_only is in use on customers — archive it (status = archived) or clear it from those r)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=custom_field_definitions: label 00000000-0000-4000-8000-0000000021f8 keeps its key, entity and tenant — add a new label and archive this one (CI-014, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS L6a an in-use field label renamed: refused by keeps its key (custom_field_definitions: label 00000000-0000-4000-8000-0000000021f8 keeps its key, entity and tenant — add a new label )
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=custom_field_definitions: label 00000000-0000-4000-8000-0000000021f8 keeps its key, entity and tenant — add a new label and archive this one (CI-014, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS L6b an in-use field label moved to a table with no metadata: refused by keeps its key (custom_field_definitions: label 00000000-0000-4000-8000-0000000021f8 keeps its key, entity and tenant — add a new label )
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=custom_location_types: label 00000000-0000-4000-8000-0000000021f4 keeps its key, entity and tenant — add a new label and archive this one (CI-014, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS L6c an in-use location type renamed: refused by keeps its key (custom_location_types: label 00000000-0000-4000-8000-0000000021f4 keeps its key, entity and tenant — add a new label and)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS L6d a label's wording and status change freely
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=custom_location_types: label 00000000-0000-4000-8000-0000000021f4 keeps its key, entity and tenant — add a new label and archive this one (CI-014, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS L6e the owner moves a label to another tenant: refused by keeps its key (custom_location_types: label 00000000-0000-4000-8000-0000000021f4 keeps its key, entity and tenant — add a new label and)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+SET
+DELETE 1
+NOTICE:  00000: PASS L7a a field label deleted: the caller's lock_timeout is back
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+DELETE 1
+NOTICE:  00000: PASS L7b a location type deleted: the caller's lock_timeout is back
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=custom_field_definitions: label acct_tier is in use on customers — archive it (status = archived) or clear it from those rows first (CI-014, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS L7c (an in-use delete is refused): refused by is in use (custom_field_definitions: label acct_tier is in use on customers — archive it (status = archived) or clear it from those)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+SET
+RESET
+INSERT 0 1
+NOTICE:  00000: PASS L7c … and the caller's lock_timeout is back after the refusal
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+INSERT 0 1
+NOTICE:  00000: PASS L1f the owner deletes a field label used only by another tenant
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS L2c the owner deletes a location type used only by another tenant
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=custom_location_types rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS L5 the owner empties the labels: refused by never hard-deleted (custom_location_types rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker wi)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS L3 the in-use check holds SHARE on the entity table until commit
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+INSERT 0 1
+NOTICE:  00000: caught SQLSTATE=23514 message=rate_item_dependencies: a new assertion is born open — recorded_until is set only by the closing UPDATE.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS K2 a dependency born retired (closed): refused by born open (rate_item_dependencies: a new assertion is born open — recorded_until is set only by the closing UPDATE.)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=rate_item_dependencies: an asserted row is never edited in place (CI-001/CI-002). Close it (recorded_until, closed_type, closed_reason) and insert the corrected row with supersedes_id = 00000000-0000-4000-8000-000000002191. Writable in place: .
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS K3a2 an edit carried inside a retirement: refused by never edited in place (rate_item_dependencies: an asserted row is never edited in place (CI-001/CI-002). Close it (recorded_until, closed_type,)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=rate_item_dependencies: an asserted row is never edited in place (CI-001/CI-002). Close it (recorded_until, closed_type, closed_reason) and insert the corrected row with supersedes_id = 00000000-0000-4000-8000-000000002191. Writable in place: .
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS K3a a live dependency edited: refused by never edited in place (rate_item_dependencies: an asserted row is never edited in place (CI-001/CI-002). Close it (recorded_until, closed_type,)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "rate_item_dependencies" violates check constraint "rate_item_dependencies_close_consistent_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS K3b a closer set without a close: the close-consistency CHECK refuses it: refused by rate_item_dependencies_close_consistent_check (new row for relation "rate_item_dependencies" violates check constraint "rate_item_dependencies_close_consistent_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "rate_item_dependencies" violates check constraint "rate_item_dependencies_close_consistent_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS K1 a retirement with a blank reason: refused by rate_item_dependencies_close_consistent_check (new row for relation "rate_item_dependencies" violates check constraint "rate_item_dependencies_close_consistent_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=permission denied for table rate_item_dependencies
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS K-del the application has no DELETE grant on dependencies: refused by permission denied (permission denied for table rate_item_dependencies)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+SET
+UPDATE 1
+SET
+ ok 
+----
+ 
+(1 row)
+
+SET
+NOTICE:  00000: PASS K5-fixture the header is back-dated
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+UPDATE 1
+NOTICE:  00000: PASS K3c a retirement is stamped by the database, whatever is supplied
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS K3e who retired it is the session's user, not another tenant's id supplied
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS K5a a retirement takes the schedule header (the mutex)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=rate_item_dependencies: this assertion was closed at 2026-11-30 02:49:13.460435+00 and is immutable (CI-001). Insert a new row (supersedes_id -> the row you meant to change) instead.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS K3d2 a retired row's reason rewritten: refused by immutable (rate_item_dependencies: this assertion was closed at 2026-11-30 02:49:13.460435+00 and is immutable (CI-001). Insert a n)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=rate_item_dependencies: this assertion was closed at 2026-11-30 02:49:13.460435+00 and is immutable (CI-001). Insert a new row (supersedes_id -> the row you meant to change) instead.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS K3d a retirement is permanent: refused by immutable (rate_item_dependencies: this assertion was closed at 2026-11-30 02:49:13.460435+00 and is immutable (CI-001). Insert a n)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS K4 the retired dependency is added again (open rows are unique)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "rate_item_dependencies_open_no_overlap_excl"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS K4b a second open copy: refused by rate_item_dependencies_open_no_overlap_excl (conflicting key value violates exclusion constraint "rate_item_dependencies_open_no_overlap_excl")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+UPDATE 1
+NOTICE:  00000: PASS K5 with A on B retired, B on A is no cycle
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=rate_item_dependencies: rate item 00000000-0000-4000-8000-000000002151 depending on 00000000-0000-4000-8000-000000002152 from 2026-01-01 to open closes a cycle in rate schedule 00000000-0000-4000-8000-000000002141 among the dependencies in force over those dates — rider composition must be a DAG (CI-101, v5.4.2-19, -28)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS K5b a live cycle is still refused (A on B while B on A): refused by closes a cycle (rate_item_dependencies: rate item 00000000-0000-4000-8000-000000002151 depending on 00000000-0000-4000-8000-000000002152)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+RESET
+RESET
+ draft 
+-------
+ 
+(1 row)
+
+ snap 
+------
+ 
+(1 row)
+
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A1 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing rate (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A2a a usage line with no rate: refused (invoice B21-A1 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing rate (CI-016, v5.4.2-21))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A2 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing gas_therms_billed (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A2b a gas usage line with no therms: refused (invoice B21-A2 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing gas_therms_billed (CI-016, v5.4.2-21))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0099 message=issued
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A2c a water usage line, complete
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A4 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing usage_unit (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A2d a usage line with a blank unit: refused (invoice B21-A4 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing usage_unit (CI-016, v5.4.2-21))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A5 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing usage_quantity (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A2e a usage line with no quantity: refused (invoice B21-A5 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing usage_quantity (CI-016, v5.4.2-21))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0099 message=issued
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A2f a gas usage line, complete
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0099 message=issued
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A6 rate and commodity rate are two figures
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A8 cannot be issued: line 0 (base_charge, base_charge line) does not carry its arithmetic — missing rate (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A3a a base line with no rate: refused (invoice B21-A8 cannot be issued: line 0 (base_charge, base_charge line) does not carry its arithmetic — missing rate (CI-016, v5.4.2-21))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A9 cannot be issued: line 0 (base_charge, base_charge line) does not carry its arithmetic — missing coverage_start, coverage_end, days_covered, days_in_period and partial_period_policy_applied (all or none) (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A3b a base line, half its coverage: refused (invoice B21-A9 cannot be issued: line 0 (base_charge, base_charge line) does not carry its arithmetic — missing coverage_start, coverage_end, days_covered, days)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0099 message=issued
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A3c a base line, full period (no coverage)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0099 message=issued
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A3d a partial-period base line, complete
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A12 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing rate_item_id (a surcharge names its rate item) (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A4a a surcharge with no rate item: refused (invoice B21-A12 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing rate_item_id (a surcharge names its rate item) (CI-)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0099 message=issued
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A4b a fixed surcharge carries its amount only
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A14 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing usage_quantity (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A4c a per-unit surcharge with no quantity: refused (invoice B21-A14 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing usage_quantity (CI-016, v5.4.2-21))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A15 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing rate (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A4d a tiered surcharge with no rate: refused (invoice B21-A15 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing rate (CI-016, v5.4.2-21))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A16 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing gas_meter_factor, gas_ccf_used, gas_therms_billed (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A4e a gas per-unit surcharge needs the gas figures: refused (invoice B21-A16 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing gas_meter_factor, gas_ccf_used, gas_therms_billed ()
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0099 message=issued
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A4f a per-unit surcharge, complete
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A18 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing a classification: rate item 00000000-0000-4000-8000-000000002152 has no version visible at (2026-01-31, 2026-11-30 02:49:13.460435+00) (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A4g a surcharge whose item has no version at the bill's coordinate: refused (invoice B21-A18 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing a classification: rate item 00000000-0000-4000-8000)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-A19 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing a classification: rate item 00000000-0000-4000-8000-000000002159 has no version visible at (2026-01-31, 2026-11-30 02:49:13.460435+00) (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A4h a surcharge naming another tenant's per-unit item: refused (invoice B21-A19 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing a classification: rate item 00000000-0000-4000-8000)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0099 message=issued
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A4j a gas rider carries no commodity rate
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0099 message=issued
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A5 a late fee carries its amount only
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+RESET
+ draft 
+-------
+ 
+(1 row)
+
+ snap 
+------
+ 
+(1 row)
+
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+                                                                                                                                                                                                                                 void_invoice                                                                                                                                                                                                                                 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"invoice_id": "00000000-0000-4000-8000-0000000021ac", "had_payment": false, "credit_balance": -50.00, "invoice_number": "B21-ORIG", "reads_released": 0, "ledger_entry_id": "dfd51fe1-5ba6-4373-8590-ac4894791cdc", "rebill_expected": true, "reversal_amount": -30.00, "void_reason_code": "wrong_rate", "charges_auto_reverted": 0, "charges_pending_review": 0, "reverses_ledger_entry_id": "fe6542ef-864b-48a1-8887-713e044e34ae", "duplicate_no_match_warning": false}
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+ line 
+------
+ 
+(1 row)
+
+ snap 
+------
+ 
+(1 row)
+
+NOTICE:  00000: PASS A7-fixture the line needs nothing at the period end, and its figures at the elected date
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-CORR cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing usage_quantity, usage_unit, rate, gas_meter_factor, gas_ccf_used, gas_therms_billed (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A7 a correction priced at its elected rate date is checked there: refused (invoice B21-CORR cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing usage_quantity, usage_unit, rate, gas_meter_factor)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ issue 
+-------
+ 
+(1 row)
+
+DELETE 1
+UPDATE 1
+ snap 
+------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=P0099 message=issued
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A8: a complete correction issues with every deferred check
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+ draft 
+-------
+ 
+(1 row)
+
+ line 
+------
+ 
+(1 row)
+
+NOTICE:  00000: PASS A1a a draft with an incomplete line is no issuance
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+NOTICE:  00000: PASS A1b: the queued check of a draft edit fires and passes
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+ draft 
+-------
+ 
+(1 row)
+
+ line 
+------
+ 
+(1 row)
+
+ line 
+------
+ 
+(1 row)
+
+ issue 
+-------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=invoice B21-TWO cannot be issued: line 1 (usage_charge, usage_charge line) does not carry its arithmetic — missing usage_unit, rate, gas_meter_factor, gas_ccf_used, gas_therms_billed, gas_commodity_rate (CI-016, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS A1c any one incomplete line refuses the bill: refused (invoice B21-TWO cannot be issued: line 1 (usage_charge, usage_charge line) does not carry its arithmetic — missing usage_unit, rate, gas_meter_factor, gas_ccf_u)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+RESET
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "invoices" violates check constraint "invoices_correction_names_replaced_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G1 a correction that names no bill: refused by invoices_correction_names_replaced_check (new row for relation "invoices" violates check constraint "invoices_correction_names_replaced_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "account_ledger" violates check constraint "account_ledger_reversal_types_name_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G2a a void_reversal that names nothing: refused by account_ledger_reversal_types_name_check (new row for relation "account_ledger" violates check constraint "account_ledger_reversal_types_name_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_lineage_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G2b a void_reversal with a blank reason: refused by account_ledger_void_reversal_lineage_check (new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_lineage_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_lineage_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G2c a void_reversal with no reason: refused by account_ledger_void_reversal_lineage_check (new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_lineage_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23503 message=insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G3 a reversal of another tenant's entry: refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS G2d a void_reversal that names its entry and a reason
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_reference_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G2e the void's reversal filed as an adjustment, with no link: refused by account_ledger_void_reversal_reference_check (new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_reference_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_reference_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G2f a void_reversal not filed against an invoice void: refused by account_ledger_void_reversal_reference_check (new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_reference_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23505 message=duplicate key value violates unique constraint "account_ledger_one_void_reversal_per_entry"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G2g the same entry reversed twice: refused by account_ledger_one_void_reversal_per_entry (duplicate key value violates unique constraint "account_ledger_one_void_reversal_per_entry")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "payments" violates check constraint "payments_refund_names_one_source_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G4a a refund that names no source: refused by payments_refund_names_one_source_check (new row for relation "payments" violates check constraint "payments_refund_names_one_source_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "payments" violates check constraint "payments_refund_names_one_source_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G4b a refund that names both sources: refused by payments_refund_names_one_source_check (new row for relation "payments" violates check constraint "payments_refund_names_one_source_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23503 message=insert or update on table "payments" violates foreign key constraint "payments_refunds_customer_credit_fkey"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G4c a refund of another customer's credit: refused by payments_refunds_customer_credit_fkey (insert or update on table "payments" violates foreign key constraint "payments_refunds_customer_credit_fkey")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "payments" violates check constraint "payments_refund_is_refund_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G4d a credit link on a payment that is not a refund: refused by payments_refund_is_refund_check (new row for relation "payments" violates check constraint "payments_refund_is_refund_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS G4e a refund of a customer credit
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G4f a refund of a payment
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=payment B21-R2: refunds_customer_credit_id is written once, at insert or when first recorded (R-05, CI-013; v5.4.2-23) — reverse the payment and post a new one
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G4g a posted refund's credit link is frozen: refused by refunds_customer_credit_id (payment B21-R2: refunds_customer_credit_id is written once, at insert or when first recorded (R-05, CI-013; v5.4.2-23) —)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=adhoc_charges: charge 0a44f57e-2c44-42d8-b5d3-ea43386e418d cannot be inserted with voided_from_invoice_id — only void_invoice() writes it, when it releases a billed charge (CI-017, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS G6 a charge born with a void's pointer: refused by only void_invoice() writes it (adhoc_charges: charge 0a44f57e-2c44-42d8-b5d3-ea43386e418d cannot be inserted with voided_from_invoice_id — only void_in)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+NOTICE:  00000: PASS G6b a superuser's history load may carry it
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS G7 every lineage column is indexed, on that column
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ draft 
+-------
+ 
+(1 row)
+
+ draft 
+-------
+ 
+(1 row)
+
+UPDATE 2
+ draft 
+-------
+ 
+(1 row)
+
+UPDATE 1
+ line 
+------
+ 
+(1 row)
+
+ snap 
+------
+ 
+(1 row)
+
+INSERT 0 1
+NOTICE:  00000: PASS V0 the fixture: two posted bills and one never posted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+NOTICE:  00000: PASS V1: a posted bill's void reverses its charge and names it
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS V1b exactly one reversal, naming the charge, with the reason
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=P0002 message=invoice B21-VN was posted but has no charge entry on account_ledger (reference_type = invoice, transaction_type = charge): its void must reverse that charge and name it (CI-017, v5.4.2-21) — post the missing charge first
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS V1c a posted bill with no charge on the ledger: refused by has no charge entry (invoice B21-VN was posted but has no charge entry on account_ledger (reference_type = invoice, transaction_type = charge)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS V1d the refused void left the bill and the ledger as they were
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+RESET
+ draft 
+-------
+ 
+(1 row)
+
+ draft 
+-------
+ 
+(1 row)
+
+ draft 
+-------
+ 
+(1 row)
+
+UPDATE 3
+INSERT 0 4
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=P0002 message=invoice B21-VC was posted but has no charge entry on account_ledger (reference_type = invoice, transaction_type = charge): its void must reverse that charge and name it (CI-017, v5.4.2-21) — post the missing charge first
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS V1e a charge filed under another customer is not this bill's: refused by has no charge entry (invoice B21-VC was posted but has no charge entry on account_ledger (reference_type = invoice, transaction_type = charge)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  00000: PASS V1f of two charges in one instant, the smaller id is named
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=P0002 message=invoice B21-VG was posted but has no charge entry on account_ledger (reference_type = invoice, transaction_type = charge): its void must reverse that charge and name it (CI-017, v5.4.2-21) — post the missing charge first
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS V1g a platform administrator's void ignores a charge filed under another tenant: refused by has no charge entry (invoice B21-VG was posted but has no charge entry on account_ledger (reference_type = invoice, transaction_type = charge)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b9
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+DO
+NOTICE:  00000: PASS V2: a held bill's void is a discard: no ledger entry
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS V2b the held bill is void, with no ledger row, and its event records no reversal
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+DO
+NOTICE:  00000: PASS V2c: voiding a held bill with an incomplete line is no issuance (A1)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+RESET
+ assert_seal_role_invariants 
+-----------------------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS V3: the void's seal invariant holds after the replacement
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=user 00000000-0000-4000-8000-0000000021b5: only a supervisor (tenant_admin or platform administrator) binds a Cognito identity, switches a user on or off, or demotes a tenant_admin — a session that could bind or revive an administrator could promote itself (R1, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U3a an operator binds its second account to an unbound administrator: refused by only a supervisor (user 00000000-0000-4000-8000-0000000021b5: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=user 00000000-0000-4000-8000-0000000021b3: only a supervisor (tenant_admin or platform administrator) binds a Cognito identity, switches a user on or off, or demotes a tenant_admin — a session that could bind or revive an administrator could promote itself (R1, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U3b an operator binds a service user: refused by only a supervisor (user 00000000-0000-4000-8000-0000000021b3: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: caught SQLSTATE=42501 message=user 00000000-0000-4000-8000-0000000021b6: only a supervisor (tenant_admin or platform administrator) binds a Cognito identity, switches a user on or off, or demotes a tenant_admin — a session that could bind or revive an administrator could promote itself (R1, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U3c an operator revives a deactivated administrator: refused by only a supervisor (user 00000000-0000-4000-8000-0000000021b6: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=user 00000000-0000-4000-8000-0000000021b4: only a supervisor (tenant_admin or platform administrator) binds a Cognito identity, switches a user on or off, or demotes a tenant_admin — a session that could bind or revive an administrator could promote itself (R1, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U3d an operator switches its supervisor off: refused by only a supervisor (user 00000000-0000-4000-8000-0000000021b4: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=user cc95d8a1-061b-4968-b9c4-a37d1639e5bd: only a supervisor (tenant_admin or platform administrator) binds a Cognito identity, switches a user on or off, or demotes a tenant_admin — a session that could bind or revive an administrator could promote itself (R1, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U3e an operator inserts a user bound to an identity: refused by only a supervisor (user cc95d8a1-061b-4968-b9c4-a37d1639e5bd: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b4
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23505 message=duplicate key value violates unique constraint "users_cognito_sub_key"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U1a a Cognito identity bound twice: refused by users_cognito_sub_key (duplicate key value violates unique constraint "users_cognito_sub_key")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23514 message=new row for relation "users" violates check constraint "users_cognito_sub_format_check"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U1b a subject that is not one: refused by users_cognito_sub_format_check (new row for relation "users" violates check constraint "users_cognito_sub_format_check")
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS U1c a supervisor binds a user once
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=users: user 00000000-0000-4000-8000-0000000021b1 is bound to a Cognito identity, and the binding is write-once (R1, v5.4.2-21) — a new identity is a new user
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U1d a binding is never changed, by a supervisor either: refused by write-once (users: user 00000000-0000-4000-8000-0000000021b1 is bound to a Cognito identity, and the binding is write-once (R1, v5.4)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=23001 message=users: user 00000000-0000-4000-8000-0000000021b1 is bound to a Cognito identity, and the binding is write-once (R1, v5.4.2-21) — a new identity is a new user
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U1e a binding is never cleared: refused by write-once (users: user 00000000-0000-4000-8000-0000000021b1 is bound to a Cognito identity, and the binding is write-once (R1, v5.4)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U3f a supervisor revives a deactivated administrator
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS U3g a supervisor switches a user off
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=user 00000000-0000-4000-8000-0000000021ba: only a platform administrator binds a platform administrator's identity, switches one on or off, or demotes one (R1, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U3h a tenant administrator revives a platform administrator of its tenant: refused by only a platform administrator (user 00000000-0000-4000-8000-0000000021ba: only a platform administrator binds a platform administrator's identity, swit)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=user 00000000-0000-4000-8000-0000000021b9: only a platform administrator binds a platform administrator's identity, switches one on or off, or demotes one (R1, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U3i a tenant administrator switches a platform administrator off: refused by only a platform administrator (user 00000000-0000-4000-8000-0000000021b9: only a platform administrator binds a platform administrator's identity, swit)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=user 00000000-0000-4000-8000-0000000021b9: only a platform administrator binds a platform administrator's identity, switches one on or off, or demotes one (R1, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U3k a tenant administrator demotes a platform administrator: refused by only a platform administrator (user 00000000-0000-4000-8000-0000000021b9: only a platform administrator binds a platform administrator's identity, swit)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  00000: caught SQLSTATE=42501 message=user 00000000-0000-4000-8000-0000000021b4: only a supervisor (tenant_admin or platform administrator) binds a Cognito identity, switches a user on or off, or demotes a tenant_admin — a session that could bind or revive an administrator could promote itself (R1, v5.4.2-21)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS U3l an operator demotes its tenant administrator: refused by only a supervisor (user 00000000-0000-4000-8000-0000000021b4: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b9
+(1 row)
+
+UPDATE 1
+NOTICE:  00000: PASS U3j a platform administrator revives one
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+UPDATE 1
+NOTICE:  00000: PASS U3j … and switches it off again
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b4
+(1 row)
+
+UPDATE 1
+NOTICE:  00000: PASS U3m a supervisor demotes a tenant administrator
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+RESET
+NOTICE:  00000: PASS U1f a superuser repairs a binding
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+NOTICE:  00000: PASS U2a an active user has a tenant and sees its customers
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b8
+(1 row)
+
+NOTICE:  00000: PASS U2b a deactivated user has no tenant and sees no customer
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021ba
+(1 row)
+
+NOTICE:  00000: PASS U2c a deactivated platform administrator is none
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+RESET
+NOTICE:  00000: PASS N1 PUBLIC holds no TEMP on this database
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+GRANT
+NOTICE:  00000: caught SQLSTATE=0LP01 message=PUBLIC holds a privilege on relation alerts (or a column of it): every role, the seal roles included, would inherit it (v5.4.2-20)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS N2 the PUBLIC clause names a relation: refused by privilege on relation alerts (PUBLIC holds a privilege on relation alerts (or a column of it): every role, the seal roles included, would inherit it ()
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ refuses_at 
+------------
+ 
+(1 row)
+
+REVOKE
+NOTICE:  00000: PASS N3 the invariant says its trigger strings are PostgreSQL 16's rendering
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+ assert_wave1_guard_invariants 
+-------------------------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS W1: the wave-1 guard invariant holds
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+NOTICE:  00000: battery-21: complete
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+ROLLBACK
+# psql exit 0

@@ -1,0 +1,17 @@
+# author run 2026-11-29 20:52, session B, same clone as A
+BEGIN
+SET
+SET
+ b_pid 
+-------
+ 35705
+(1 row)
+
+# author: blocked backends seen before Enter to A: 1
+psql:/tmp/10-B.sql:27: NOTICE:  00000: CR19 caught SQLSTATE=23514 message=ledger row 47c50191-cf30-fe92-3269-f8dd7d6c68e7 (a restoration): late-fee charge B26-CF7 is waived for 5.00, of which 0.00 stands on the ledger and 0 is written off — a late fee stands only for a standing charge, and never more of it than its amount [A13] (v5.4.2-26)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:/tmp/10-B.sql:27: NOTICE:  00000: PASS CR19 restoration absent after A13
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+ROLLBACK
+# psql exit 0

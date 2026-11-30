@@ -1,0 +1,20 @@
+# author run 2026-11-29 20:52, session B, same clone as A
+# author: A's instant given to B: 2026-11-30 02:52:11.237166+00
+Paste A decision_transaction_start exactly: BEGIN
+SET
+SET
+psql:/tmp/09-B.sql:26: NOTICE:  00000: future arrival caught SQLSTATE=23514 message=execution of order B26-R4SO: arrived 2026-11-30 03:52:12.066872+00, before the order (2026-11-30 02:52:09.997717+00) or its decision (2026-11-30 02:52:09.997717+00) was recorded, or in the future [F2f] (v5.4.2-26)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+INSERT 0 1
+RESET
+SET CONSTRAINTS
+COMMIT
+BEGIN
+                  id                  |          arrived_at           | later_blocks 
+--------------------------------------+-------------------------------+--------------
+ 532e2a74-fb20-3924-eceb-d033702625d0 | 2026-11-30 02:52:11.237166+00 | 
+(1 row)
+
+ROLLBACK
+# psql exit 0
