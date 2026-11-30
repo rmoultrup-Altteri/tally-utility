@@ -1,0 +1,66 @@
+--- collections-26-frozen-r5.sh	2026-11-28 19:58:45
++++ collections-26-frozen-r6.sh	2026-11-29 20:40:50
+@@ -64,6 +64,9 @@
+ #   CR18, CR18b (r5, Codex B1, Fable B1, Opus B2) A restores a taken-back
+ #        late-fee posting and holds; B bills the charge (and the other way):
+ #        waits on the charge, then is refused (A14).
++#   CR19 (r6, Fable r5 N5) A waives a late-fee charge and holds; B restores
++#        its taken-back posting: waits on the charge's row (FOR SHARE), then
++#        is refused (A13).
+ # r5 (Codex r4 S1): every leg proves its outcome by a readback — B's row
+ # present where B must pass, absent where B must be refused; the lock monitor's
+ # own failure is BROKEN; collections-26.sh --selftest drives verdict, one,
+@@ -161,6 +164,9 @@
+ PC=00000000-0000-4000-8000-000000002672; UC=00000000-0000-4000-8000-000000002673
+ PE=00000000-0000-4000-8000-000000002674; UE=00000000-0000-4000-8000-000000002675
+ PF=00000000-0000-4000-8000-000000002676; UF=00000000-0000-4000-8000-000000002677
++I+=(00000000-0000-4000-8000-0000000026b1)
++DLG=00000000-0000-4000-8000-0000000026b2; CHG=00000000-0000-4000-8000-0000000026b3
++PG=00000000-0000-4000-8000-0000000026b4; UG=00000000-0000-4000-8000-0000000026b5
+ A_OUT=$(mktemp); B_OUT=$(mktemp)
+ trap 'rm -f "$A_OUT" "$B_OUT" "$FAKE_NF"' EXIT
+ fail=0
+@@ -238,7 +244,7 @@
+ INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES ('$C', '$T', 'R26-C', 'residential');
+ INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip) VALUES ('$LOC', '$T', '$C', 'L', '1 Main', 'Brenham', 'TX', '77833');
+ INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_id, service_type, start_date) VALUES ('$MTR', '$T', 'R26-M', 'SN-R', '$LOC', 'gas', DATE '2020-01-01');
+-$(for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do bill $n; done)
++$(for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do bill $n; done)
+ $(draft $DRA R26-DA)
+ $(draft $DRB R26-DB)
+ SET LOCAL app.user_id = '$OP';
+@@ -263,18 +269,22 @@
+ $(dec $DLD late_fee "${I[13]}" NULL "DATE '2026-04-05'" "DATE '2026-04-10'" NULL ld)
+ $(dec $DLE late_fee "${I[14]}" NULL "DATE '2026-04-05'" "DATE '2026-04-10'" NULL le)
+ $(dec $DLF late_fee "${I[15]}" NULL "DATE '2026-04-05'" "DATE '2026-04-10'" NULL lf)
++$(dec $DLG late_fee "${I[16]}" NULL "DATE '2026-04-05'" "DATE '2026-04-10'" NULL lg)
+ $(latefee_id $CHA "${I[10]}" $DLA cha)
+ $(latefee_id $CHB "${I[11]}" $DLB chb)
+ $(latefee_id $CHC "${I[12]}" $DLC chc)
+ $(latefee_id $CHD "${I[13]}" $DLD chd)
+ $(latefee_id $CHE "${I[14]}" $DLE che)
+ $(latefee_id $CHF "${I[15]}" $DLF chf)
++$(latefee_id $CHG "${I[16]}" $DLG chg)
+ $(feepost $CHC $PC)
+ $(feeundo $UC $PC -5.00)
+ $(feepost $CHE $PE)
+ $(feeundo $UE $PE -5.00)
+ $(feepost $CHF $PF)
+ $(feeundo $UF $PF -5.00)
++$(feepost $CHG $PG)
++$(feeundo $UG $PG -5.00)
+ RESET ROLE;
+ INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip) VALUES
+   ('$LOC3', '$T', '$C', 'L3', '3 Main', 'Brenham', 'TX', '77833'), ('$LOC4', '$T', '$C', 'L4', '4 Main', 'Brenham', 'TX', '77833'),
+@@ -662,6 +672,11 @@
+ two "$(feeline $DRA $CHF 15)" "$(feeundo 00000000-0000-4000-8000-00000000267a $UF 5.00)"
+ verdict "CR18b a taken-back late-fee posting restored while the charge is being billed: it waits, then is refused (one route)" 1 "[A14]" \
+   "SELECT count(*) FROM public.account_ledger WHERE reverses_ledger_entry_id = '$UF'"
++
++# CR19: the restoring branch reads the charge FOR SHARE (r6, Fable r5 N5).
++two "UPDATE public.adhoc_charges SET status = 'waived', waive_reason = 'race' WHERE id = '$CHG';" "$(feeundo 00000000-0000-4000-8000-0000000026b6 $UG 5.00)"
++verdict "CR19 a taken-back late-fee posting restored while its charge is being waived: it waits on the charge's row, then is refused" 1 "[A13]" \
++  "SELECT count(*) FROM public.account_ledger WHERE reverses_ledger_entry_id = '$UG'"
+ 
+ # CR15: a decision whose transaction began before an execution it did not see (r4, Opus S1).
+ "${PSQL[@]}" >"$A_OUT" 2>&1 <<SQL &
