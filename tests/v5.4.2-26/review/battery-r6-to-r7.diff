@@ -1,0 +1,101 @@
+--- battery-26-frozen-r6.sql	2026-11-29 20:40:50
++++ battery-26-frozen-r7.sql	2026-12-01 15:12:38
+@@ -1288,7 +1288,7 @@
+ SELECT pg_temp.admits('W3e … the $2 taken back is restored, and the $3 recovered', concat_ws('; ',
+   pg_temp.undo('RU3', 'UF3', 2.00), pg_temp.undo('RF3', 'WF3', 3.00, 'write_off_recovery')));
+ SELECT pg_temp.ok('W3f … $5 stands, none written off', pg_temp.held('CF3', 5, 0));
+-SELECT pg_temp.refuses_at('W3g … not one cent more', pg_temp.post('x', 'CF3', 0.01), '23514', '[A13]');
++SELECT pg_temp.refuses_at('W3g … a fresh posting of one cent is refused: a late fee posts at its amount (r7 note, Codex r6 N3)', pg_temp.post('x', 'CF3', 0.01), '23514', 'posts its charge at its amount');
+ -- Two postings: one taken back, one written off (Opus S3).
+ SELECT pg_temp.admits('W4a CF4 posted (PF4) and taken back (UF4), posted again (PF4b) and written off (WF4)', concat_ws('; ',
+   pg_temp.post('PF4', 'CF4', 5.00), pg_temp.undo('UF4', 'PF4', -5.00),
+@@ -1298,6 +1298,7 @@
+ SELECT pg_temp.admits('W4d … the write-off is recovered', pg_temp.undo('RF4', 'WF4', 5.00, 'write_off_recovery'));
+ SELECT pg_temp.ok('W4e … $5 stands', pg_temp.held('CF4', 5, 0));
+ SELECT pg_temp.refuses_at('W4f … and the first take-back is still not restored', pg_temp.undo('x', 'UF4', 5.00), '23514', '[A13]');
++SELECT pg_temp.refuses_at('W4g … not one cent of it: room under the take-back, none under the charge (r7 note, Codex r6 N3)', pg_temp.undo('x', 'UF4', 0.01), '23514', 'never more of it than its amount');
+ -- A row restoring a recovery that was taken back: beneath the write-off, it adds nothing (Fable N5).
+ SELECT pg_temp.admits('W5a CF5 posted, written off, recovered, the recovery taken back (AF5), and that take-back restored by an adjustment (BF5)', concat_ws('; ',
+   pg_temp.post('PF5', 'CF5', 5.00), pg_temp.undo('WF5', 'PF5', -5.00, 'write_off'),
+@@ -1335,7 +1336,81 @@
+ SELECT pg_temp.admits('W9b … nothing stands, so CF9 is billed on 0a', pg_temp.line('0a', 'CF9', 43));
+ SELECT pg_temp.refuses_at('W9c … a positive adjustment four levels down sees the line', pg_temp.undo('x', 'UF9b', 5.00), '23514', '[A14]');
+ SELECT pg_temp.refuses_at('W9d … and a positive nsf there too', pg_temp.undo('x', 'UF9b', 5.00, 'nsf'), '23514', '[A14]');
++
++-- ============================================================== X round 6's findings (r7)
++-- Each check names the r7 plan's item (v5.4.2-26-r7-plan.md). Fixtures:
++-- issued bills 5d, 5e, 5f, 6a (C1 at L1), each with an eligible late-fee
++-- decision (LG1..LG4) and its $5 charge (CG1..CG4); CO1, an ordinary charge
++-- (no decision). rows() writes several ledger rows in ONE statement, in the
++-- order given: each element is name, entry it names, amount, type.
++RESET ROLE;
++SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u(x), 'B26-K' || x, pg_temp.u('c1'), pg_temp.u('d1'), true)
++  FROM unnest(ARRAY['5d', '5e', '5f', '6a']) x;
++CREATE FUNCTION pg_temp.rows(VARIADIC p text[]) RETURNS text LANGUAGE sql STABLE AS $$
++  SELECT 'INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reverses_ledger_entry_id, reversal_reason) VALUES '
++         || string_agg(format('(%L, %L, %L, DATE ''2026-06-05'', %L, ''correction'', %s, %L, ''correction'')',
++                              pg_temp.id(p[i]), pg_temp.u('a1'), pg_temp.u('c1'), p[i + 3], p[i + 2], pg_temp.id(p[i + 1])), ', ' ORDER BY i)
++    FROM generate_series(1, cardinality(p), 4) i
++$$;
++DO $$
++BEGIN
++  EXECUTE 'GRANT EXECUTE ON FUNCTION pg_temp.rows(text[]) TO tally_app';
++END $$;
++SET ROLE tally_app;
++SELECT pg_temp.as_user('b1');
++SELECT pg_temp.admits('X0 four late fees, each on its own bill: decisions LG1..LG4 and their $5 charges CG1..CG4; and CO1, an ordinary charge',
++  concat_ws('; ', (SELECT string_agg(concat_ws('; ',
++     pg_temp.dec('LG' || n, 'late_fee', 'c1', x, NULL, NULL, DATE '2026-04-01', 'eligible', NULL, NULL, NULL, DATE '2026-04-05', NULL, 'lg' || n),
++     pg_temp.chg('CG' || n, 'c1', x, DATE '2026-04-01', 'LG' || n)), '; ' ORDER BY n)
++     FROM unnest(ARRAY['5d', '5e', '5f', '6a']) WITH ORDINALITY AS u(x, n)),
++   pg_temp.chg('CO1', 'c1', NULL, DATE '2026-04-01', NULL, 'miscellaneous')));
+ 
++-- Item 1: rows of one statement, each entry first, are judged in order (Opus S1;
++-- a row naming an entry later in its statement is residual R10, Ryan 2026-12-01).
++SELECT pg_temp.admits('X1a CG1 posted (PG1)', pg_temp.post('PG1', 'CG1', 5.00));
++SELECT pg_temp.refuses_at('X1d one INSERT, each entry first: a take-back, its restoration written off, and a second restoration: the second is judged and refused',
++  pg_temp.rows('XT1', 'PG1', '-5.00', 'adjustment', 'XG1', 'XT1', '5.00', 'adjustment',
++               'XW1', 'XG1', '-5.00', 'write_off', 'XG2', 'XT1', '5.00', 'adjustment'), '23514', '[A13]');
++SELECT pg_temp.admits('X1e … taken back, restored and written off, entry first, in one INSERT',
++  pg_temp.rows('XT1', 'PG1', '-5.00', 'adjustment', 'XG1', 'XT1', '5.00', 'adjustment', 'XW1', 'XG1', '-5.00', 'write_off'));
++SELECT pg_temp.ok('X1f … nothing stands, $5 written off', pg_temp.held('CG1', 0, 5));
++
++-- Item 2: a negative row in a late-fee tree names the tree's own charge, whatever the charge (Codex S1, Opus N2).
++SELECT pg_temp.refuses_at('X2a a take-back of a cent under PF7 naming ordinary charge CO1',
++  format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
++            VALUES (%L, %L, DATE '2026-06-05', 'adjustment', 'fee', -0.01, 'adhoc_charge', %L, %L, 'correction')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CO1'), pg_temp.id('PF7')), '23514', 'names that charge or none');
++SELECT pg_temp.admits('X2b … one naming CF7 itself',
++  format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
++            VALUES (%L, %L, DATE '2026-06-05', 'adjustment', 'fee', -0.01, 'adhoc_charge', %L, %L, 'correction')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CF7'), pg_temp.id('PF7')));
++
++-- Item 3: the walks' sign and depth (Fable S1).
++-- A row beneath a positive write-off adds its amount (the up-walk's sign).
++SELECT pg_temp.admits('X3a CG2 posted, taken back, $2 of the credit written off (WX3, positive), and that taken back by its recovery (NX3)', concat_ws('; ',
++  pg_temp.post('PX3', 'CG2', 5.00), pg_temp.undo('UX3', 'PX3', -5.00), pg_temp.undo('WX3', 'UX3', 2.00, 'write_off'),
++  pg_temp.undo('NX3', 'WX3', -2.00, 'write_off_recovery')));
++SELECT pg_temp.ok('X3b … nothing stands, nothing written off', pg_temp.held('CG2', 0, 0));
++SELECT pg_temp.admits('X3c … CG2 posted again (PX3b)', pg_temp.post('PX3b', 'CG2', 5.00));
++SELECT pg_temp.refuses_at('X3d … a $2 row beneath the positive write-off adds $2: refused ($7 from $5)', pg_temp.undo('x', 'NX3', 2.00), '23514', '[A13]');
++-- A negative write-off beneath a positive one is counted (the down-walk's stop).
++SELECT pg_temp.admits('X4a CG3 posted, taken back, $2 of the credit written off (WX4, positive), taken back by its recovery, restored (AX4), and that written off (WN4)', concat_ws('; ',
++  pg_temp.post('PX4', 'CG3', 5.00), pg_temp.undo('UX4', 'PX4', -5.00), pg_temp.undo('WX4', 'UX4', 2.00, 'write_off'),
++  pg_temp.undo('NX4', 'WX4', -2.00, 'write_off_recovery'), pg_temp.undo('AX4', 'NX4', 2.00), pg_temp.undo('WN4', 'AX4', -2.00, 'write_off')));
++SELECT pg_temp.ok('X4b … nothing stands, $2 written off beneath the positive write-off', pg_temp.held('CG3', 0, 2));
++SELECT pg_temp.refuses_at('X4c … CG3 is not posted again ($7 from $5)', pg_temp.post('x', 'CG3', 5.00), '23514', '[A13]');
++-- A write-off four levels down is counted (the down-walk's depth), and a row
++-- five levels beneath a write-off adds nothing (the up-walk's depth).
++SELECT pg_temp.admits('X5a CG4 posted, taken back, restored (RX5), and the restoration written off (WX5, four levels down)', concat_ws('; ',
++  pg_temp.post('PX5', 'CG4', 5.00), pg_temp.undo('UX5', 'PX5', -5.00), pg_temp.undo('RX5', 'UX5', 5.00),
++  pg_temp.undo('WX5', 'RX5', -5.00, 'write_off')));
++SELECT pg_temp.ok('X5b … nothing stands, $5 written off', pg_temp.held('CG4', 0, 5));
++SELECT pg_temp.refuses_at('X5c … CG4 is not posted again ($10 from $5)', pg_temp.post('x', 'CG4', 5.00), '23514', '[A13]');
++SELECT pg_temp.admits('X6a … recovered (CX5), the recovery taken back and restored, and taken back again (TX5b)', concat_ws('; ',
++  pg_temp.undo('CX5', 'WX5', 5.00, 'write_off_recovery'), pg_temp.undo('TX5', 'CX5', -5.00),
++  pg_temp.undo('QX5', 'TX5', 5.00), pg_temp.undo('TX5b', 'QX5', -5.00)));
++SELECT pg_temp.admits('X6b … a row five levels beneath the write-off restores it, adding nothing', pg_temp.undo('QX5b', 'TX5b', 5.00));
++SELECT pg_temp.ok('X6c … $5 stands, none written off', pg_temp.held('CG4', 5, 0));
++SELECT pg_temp.refuses_at('X6d … and CG4 is still not posted again', pg_temp.post('x', 'CG4', 5.00), '23514', '[A13]');
++
+ -- Item 10: the invariant catches the drift round 2 found it missed (Codex S3, Fable S3).
+ RESET ROLE;
+ SELECT pg_temp.refuses_at('S10a … a policy made allow-all',
