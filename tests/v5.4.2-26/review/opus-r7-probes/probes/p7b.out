@@ -1,0 +1,3 @@
+ADMITTED  N0 K posted, taken back
+REFUSED   N1 +1 restoring the take-back, reference_type adhoc_charge, reference_id NULL -> 23514 ledger row de94caf2-ad5e-44ba-b801-32d71fdd4efe: it is filed in late-fee posting 00000000-0000-4000-8000-007700000191's tree, of charge 00000000-0000-4000-8000-007700000bc3, and names charge no charge — 
+REFUSED   N2 -1 under the posting, reference_type adhoc_charge, reference_id NULL -> 23514 entry 00000000-0000-4000-8000-007700000191 (late_fee, 5.00): on 2026-06-05 the rows netted against it would come to -6.00, outside 0 to -5.00 — reversals of an entry total at most the entry, with the opposite 

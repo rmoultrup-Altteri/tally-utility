@@ -1,0 +1,7 @@
+HELD setup: net=5.00 written_off=0.00
+B committed
+A1 one statement: off_before=0.00 slept=false off_after=0.00 net_after=5.00
+A1 next statement: net=0.00 off=5.00
+B committed
+B3 committed
+NOTICE:  A2 two statements (r6 shape): net=5.00 off=5.00 sum=10.00

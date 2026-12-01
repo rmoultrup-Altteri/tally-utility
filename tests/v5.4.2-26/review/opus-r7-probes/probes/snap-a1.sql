@@ -1,0 +1,3 @@
+SET app.user_id = '00000000-0000-4000-8000-0000000026f1'; SET ROLE tally_app;
+SELECT 'A1 one statement: off_before=' || public.collections_late_fee_written_off('00000000-0000-4000-8000-007700000bc1') || ' slept=' || (pg_sleep(4) IS NULL) || ' off_after=' || public.collections_late_fee_written_off('00000000-0000-4000-8000-007700000bc1') || ' net_after=' || public.collections_late_fee_net('00000000-0000-4000-8000-007700000bc1');
+SELECT 'A1 next statement: net=' || public.collections_late_fee_net('00000000-0000-4000-8000-007700000bc1') || ' off=' || public.collections_late_fee_written_off('00000000-0000-4000-8000-007700000bc1');

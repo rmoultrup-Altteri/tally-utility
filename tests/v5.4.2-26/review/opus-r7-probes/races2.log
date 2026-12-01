@@ -1,0 +1,35 @@
+PASS CR1 two first decisions for one subject: the second waits on the subject, then is refused (one live)
+PASS CR2 a late fee citing a decision being superseded: it waits, then is refused (the newer decision is live)
+PASS CR3 a supersession while an act cites the live decision: it waits, then is admitted
+PASS CR4 two shutoff notices under one decision: the second waits, then is refused
+PASS CR5 two executions under one execute decision: the second waits, then is refused
+PASS CR6 two events on one bill: the second waits on the bill, then is admitted
+PASS CR6b … its previous stage is the one the first moved the bill to, and the bill follows the second
+PASS CR7 a decision under REPEATABLE READ is refused
+PASS CR7b an act under REPEATABLE READ is refused
+PASS CR7c a late-fee line under REPEATABLE READ is refused
+PASS CR7d a late-fee posting under REPEATABLE READ is refused
+PASS CR8 an execution while the order is being cancelled: it waits on the order, then is refused
+PASS CR8b a cancellation while the order is being executed: it waits, then is refused
+PASS CR8c a cancellation at REPEATABLE READ while the order is being executed: it waits, then is refused (25000)
+PASS CR8e a cancellation at SERIALIZABLE while the order is being executed: it waits, then is refused (25000)
+PASS CR8d … the order stays open with its execution
+PASS CR9 an order under a meter's eligible decision while the location's decision turns blocked: it waits, then is refused
+PASS CR10 the crew acted under X; the core re-evaluated (eligible) before the sync: the sync citing X is recorded
+PASS CR10b … the core blocked it before the sync: the sync citing X is still recorded (the act came first)
+PASS CR11b an execution while the premises are being transferred: it waits, then is refused
+PASS CR11 a transfer while the premises are being disconnected: it waits on the location's row, then is admitted
+PASS CR12 a late-fee charge billed on two bills at once: the second waits on the charge, then is refused
+PASS CR13 a late-fee charge posted twice at once: the second waits on the charge, then is refused
+PASS CR14 a late-fee charge billed while it is being posted: it waits on the charge, then is refused (one route)
+PASS CR14b a late-fee charge posted while it is being billed: it waits on the charge, then is refused (one route)
+PASS CR16 a late-fee charge billed while it is being waived: it waits on the charge's row, then is refused
+PASS CR16b a late-fee charge posted while it is being waived: it waits on the charge's row, then is refused
+PASS CR17 a row restoring a late-fee posting under REPEATABLE READ is refused
+PASS CR18 a late-fee charge billed while its taken-back posting is being restored: it waits, then is refused (one route)
+PASS CR18b a taken-back late-fee posting restored while the charge is being billed: it waits, then is refused (one route)
+PASS CR19 a taken-back late-fee posting restored while its charge is being waived: it waits on the charge's row, then is refused
+PASS CR15 a decision begun before an execution it did not see is refused 40001
+PASS CR15b … its retry is admitted
+PASS CR15c a decision whose transaction began at the very instant of an execution's arrival is refused 40001
+PASS CR15d … its retry is admitted
