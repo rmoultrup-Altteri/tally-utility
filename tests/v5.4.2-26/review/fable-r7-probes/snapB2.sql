@@ -1,0 +1,2 @@
+BEGIN; SELECT set_config('app.user_id', '00000000-0000-4000-8000-0000000026b1', true); SET LOCAL ROLE tally_app; INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reverses_ledger_entry_id, reversal_reason)
+                   VALUES ('461060e7-f355-331a-5f94-2c0b7163ee39', '00000000-0000-4000-8000-0000000026a1', '00000000-0000-4000-8000-0000000026c1', DATE '2026-06-05', 'write_off_recovery', 'correction', 5.00, 'ae2740ee-db0f-730f-a788-6e1d598b3140', 'correction'); COMMIT;

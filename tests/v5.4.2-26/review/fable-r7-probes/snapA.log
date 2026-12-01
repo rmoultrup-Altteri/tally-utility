@@ -1,0 +1,34 @@
+A1: ONE statement, two rows; row 2 pauses 6 s and only then calls the two helpers (B commits a take-back of the recovery during the pause)
+BEGIN
+ i | paused | net  | written_off |  read_at   
+---+--------+------+-------------+------------
+ 1 | f      | 5.00 |        0.00 | 21:22:14.3
+ 2 | t      | 5.00 |        0.00 | 21:22:20.3
+(2 rows)
+
+A2: the next statement of the same transaction
+ net  | written_off |  read_at   
+------+-------------+------------
+ 0.00 |        5.00 | 21:22:20.3
+(1 row)
+
+COMMIT
+A3: round
+psql:/tmp/fable-r7/snapA.sql:9: error: unterminated quoted string
+BEGIN
+ net  |  read_at   
+------+------------
+ 0.00 | 21:22:20.3
+(1 row)
+
+ paused 
+--------
+ t
+(1 row)
+
+ written_off |  read_at   
+-------------+------------
+        0.00 | 21:22:26.4
+(1 row)
+
+COMMIT

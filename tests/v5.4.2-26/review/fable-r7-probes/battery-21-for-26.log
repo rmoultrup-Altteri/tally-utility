@@ -1,0 +1,1408 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+INSERT 0 9
+INSERT 0 3
+INSERT 0 2
+INSERT 0 1
+INSERT 0 7
+INSERT 0 4
+INSERT 0 1
+INSERT 0 2
+INSERT 0 2
+UPDATE 1
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+ assert_reference_version 
+--------------------------
+                        2
+                        2
+                        2
+(3 rows)
+
+INSERT 0 3
+ assert_reference_version 
+--------------------------
+                        2
+(1 row)
+
+INSERT 0 2
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b2
+(1 row)
+
+ assert_reference_version 
+--------------------------
+                        2
+(1 row)
+
+INSERT 0 1
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "ai_audit_log"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "ai_suggestions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "ai_tool_calls"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "adhoc_charges"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "anomalies"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "import_jobs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_orders"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "import_column_mappings"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "import_staging"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_items"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_readings"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_validation_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_tests"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_cases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_visits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "billing_run_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "escheatment_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_photos"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payment_provider_logs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_cycle_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_item_bases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_load_results"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_case_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_evaluations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_holds"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credit_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "shortfall_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "suspense_receipt_dispositions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "disputes"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amount_lines"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "correction_run_targets"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_winter_averages"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_deployments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_endpoint_history"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "regulatory_surcharge_service_locks"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_absence_declarations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_period_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_instalments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amounts"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_determinations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "collections_decisions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dunning_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_withdrawals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties ai_sessions: refused by never hard-deleted (ai_sessions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reaso)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "adhoc_charges"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "ai_audit_log"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "ai_tool_calls"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "anomalies"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "import_jobs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_orders"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "import_column_mappings"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "import_staging"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_items"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_readings"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_validation_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_tests"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_cases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_visits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "billing_run_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "escheatment_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_photos"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payment_provider_logs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_cycle_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_item_bases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_load_results"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_case_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_evaluations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_holds"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credit_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "shortfall_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "suspense_receipt_dispositions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "disputes"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amount_lines"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "correction_run_targets"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_winter_averages"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_deployments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_endpoint_history"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "regulatory_surcharge_service_locks"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_absence_declarations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_period_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_instalments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amounts"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_determinations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "collections_decisions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dunning_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_withdrawals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties ai_suggestions: refused by never hard-deleted (ai_suggestions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a re)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties ai_tool_calls: refused by never hard-deleted (ai_tool_calls rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a rea)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "billing_runs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_readings"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_cycle_instances"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_routes"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_locations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "account_ledger"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "adhoc_charges"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "correction_run_targets"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoices"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "anomalies"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "billing_run_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_interactions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_items"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_deployments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_photos"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_cycle_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_orders"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_calculation_snapshots"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_validation_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_tests"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_location_acquisitions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_period_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "premise_place_memberships"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_location_state_history"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "disputes"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "collections_decisions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_winter_averages"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dunning_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_endpoint_history"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "wna_clamp_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_snapshot_references"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_item_bases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "regulatory_surcharge_service_locks"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_load_results"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_absence_declarations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_cases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_evaluations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_holds"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "agency_pledges"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amounts"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amount_lines"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_determinations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_visits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "escheatment_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payment_provider_logs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_case_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credit_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "shortfall_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "suspense_receipt_dispositions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "agency_pledge_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_instalments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_withdrawals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties billing_cycles: refused by never hard-deleted (billing_cycles rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a re)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_cycle_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "adhoc_charges"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "correction_run_targets"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "anomalies"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "billing_run_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_winter_averages"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_items"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_deployments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_endpoint_history"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_photos"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_readings"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_orders"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_validation_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "regulatory_surcharge_service_locks"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_tests"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_absence_declarations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_cases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "collections_decisions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dunning_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_item_bases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_load_results"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_case_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_evaluations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_holds"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "disputes"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amount_lines"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_visits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "escheatment_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payment_provider_logs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_period_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credit_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "shortfall_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "suspense_receipt_dispositions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amounts"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_determinations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_instalments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_withdrawals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties read_routes: refused by never hard-deleted (read_routes rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reaso)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_locations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "account_ledger"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "adhoc_charges"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "correction_run_targets"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoices"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "anomalies"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_interactions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_deployments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_readings"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_orders"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_tests"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_location_acquisitions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_period_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "premise_place_memberships"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_location_state_history"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "collections_decisions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "billing_run_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_winter_averages"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dunning_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_items"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_endpoint_history"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_photos"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_cycle_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "wna_clamp_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_calculation_snapshots"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_validation_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_item_bases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "regulatory_surcharge_service_locks"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_load_results"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_absence_declarations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_cases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_evaluations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_holds"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "agency_pledges"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "disputes"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_visits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "escheatment_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payment_provider_logs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_snapshot_references"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_case_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credit_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "shortfall_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "suspense_receipt_dispositions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "agency_pledge_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amounts"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amount_lines"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_determinations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_instalments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_withdrawals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties jurisdictions: refused by never hard-deleted (jurisdictions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a rea)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_locations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "account_ledger"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "adhoc_charges"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "correction_run_targets"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoices"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "anomalies"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_interactions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_deployments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_readings"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_orders"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_tests"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_location_acquisitions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_period_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "premise_place_memberships"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_location_state_history"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "collections_decisions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "billing_run_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_winter_averages"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dunning_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_items"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_endpoint_history"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_photos"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_cycle_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "wna_clamp_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_calculation_snapshots"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_validation_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_item_bases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "regulatory_surcharge_service_locks"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_load_results"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_absence_declarations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_cases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_evaluations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_holds"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "agency_pledges"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "disputes"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_visits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "escheatment_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payment_provider_logs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_snapshot_references"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_case_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credit_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "shortfall_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "suspense_receipt_dispositions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "agency_pledge_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amounts"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amount_lines"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_determinations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_instalments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_withdrawals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties communities: refused by never hard-deleted (communities rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reaso)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_interest_rates"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_tariffs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_instalments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "escheatment_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_withdrawals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "shortfall_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "adhoc_charges"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payment_provider_logs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credit_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "suspense_receipt_dispositions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "disputes"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_items"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amounts"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_determinations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_item_bases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amount_lines"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties deposit_utility_categories: refused by never hard-deleted (deposit_utility_categories rows are never hard-deleted (CI-014): retire the record through its status/voided/closed mark)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties bill_messages: refused by never hard-deleted (bill_messages rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a rea)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties auto_pay_settings: refused by never hard-deleted (auto_pay_settings rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties tenant_sequences: refused by never hard-deleted (tenant_sequences rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a )
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_readings"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "adhoc_charges"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "billing_run_meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_items"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_photos"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meters"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "read_validation_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "disputes"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "correction_run_targets"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "anomalies"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_winter_averages"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_deployments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_endpoint_history"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_orders"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_exceptions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "invoice_line_item_bases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "regulatory_surcharge_service_locks"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_tests"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_absence_declarations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_cases"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amounts"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_amount_lines"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_determinations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dispute_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "collections_decisions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "dunning_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "escheatment_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "payment_provider_logs"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_test_load_results"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_case_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_evaluations"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_holds"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "customer_credit_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "shortfall_applications"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "suspense_receipt_dispositions"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_visits"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "service_order_field_approvals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_events"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_period_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_instalments"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_withdrawals"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "deposit_return_due_evidence"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties read_cycle_meters: refused by never hard-deleted (read_cycle_meters rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties alerts: refused by never hard-deleted (alerts rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; th)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  truncate cascades to table "meter_correction_holds"
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties service_location_acquisitions: refused by never hard-deleted (service_location_acquisitions rows are never hard-deleted (CI-014): retire the record through its status/voided/closed m)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties rate_item_dependencies: refused by never hard-deleted (rate_item_dependencies rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker w)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D1 the owner empties pga_monitoring_settings: refused by never hard-deleted (pga_monitoring_settings rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker )
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:210: NOTICE:  PASS D2: tally_app holds neither DELETE nor TRUNCATE on the sixteen
+DO
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:212: NOTICE:  PASS D1b the owner deletes an alert row: refused by never hard-deleted (alerts rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; th)
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:216: NOTICE:  PASS D2b the application deletes an alert: refused by permission denied (permission denied for table alerts)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:222: NOTICE:  PASS D3 the twelve stay deletable by the application
+ ok 
+----
+ 
+(1 row)
+
+ assert_no_hard_delete_invariants 
+----------------------------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:224: NOTICE:  PASS D4: the retention invariant holds
+DO
+INSERT 0 4
+INSERT 0 2
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:238: NOTICE:  PASS L1 a field label in use on a customer: refused by is in use (custom_field_definitions: label acct_color is in use on customers — archive it (status = archived) or clear it from thos)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:240: NOTICE:  PASS L1b a label of an entity with no metadata is deletable
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:242: NOTICE:  PASS L1c only this tenant's rows count: the key is used by tenant 2 only
+ admits 
+--------
+ 
+(1 row)
+
+UPDATE 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:245: NOTICE:  PASS L1d cleared from the rows, the label is deletable
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:247: NOTICE:  PASS L2 a location type in use: refused by is in use (custom_location_types: label kiosk is in use on service_locations — archive it (status = archived) or clear it from thos)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:249: NOTICE:  PASS L2b a location type used only by tenant 2 is deletable
+ admits 
+--------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b2
+(1 row)
+
+DELETE 0
+RESET
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:254: NOTICE:  PASS L4 another tenant's caller cannot reach the label (RLS)
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:256: NOTICE:  PASS L1e the owner meets the in-use guard too: refused by is in use (custom_field_definitions: label t2_only is in use on customers — archive it (status = archived) or clear it from those r)
+ refuses_at 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:266: NOTICE:  PASS L6a an in-use field label renamed: refused by keeps its key (custom_field_definitions: label 00000000-0000-4000-8000-0000000021f8 keeps its key, entity and tenant — add a new label )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:268: NOTICE:  PASS L6b an in-use field label moved to a table with no metadata: refused by keeps its key (custom_field_definitions: label 00000000-0000-4000-8000-0000000021f8 keeps its key, entity and tenant — add a new label )
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:270: NOTICE:  PASS L6c an in-use location type renamed: refused by keeps its key (custom_location_types: label 00000000-0000-4000-8000-0000000021f4 keeps its key, entity and tenant — add a new label and)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:272: NOTICE:  PASS L6d a label's wording and status change freely
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:275: NOTICE:  PASS L6e the owner moves a label to another tenant: refused by keeps its key (custom_location_types: label 00000000-0000-4000-8000-0000000021f4 keeps its key, entity and tenant — add a new label and)
+ refuses_at 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+SET
+DELETE 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:286: NOTICE:  PASS L7a a field label deleted: the caller's lock_timeout is back
+ ok 
+----
+ 
+(1 row)
+
+DELETE 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:288: NOTICE:  PASS L7b a location type deleted: the caller's lock_timeout is back
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:290: NOTICE:  PASS L7c (an in-use delete is refused): refused by is in use (custom_field_definitions: label acct_tier is in use on customers — archive it (status = archived) or clear it from those)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:291: NOTICE:  PASS L7c … and the caller's lock_timeout is back after the refusal
+ refuses_at 
+------------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+SET
+RESET
+INSERT 0 1
+INSERT 0 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:300: NOTICE:  PASS L1f the owner deletes a field label used only by another tenant
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:302: NOTICE:  PASS L2c the owner deletes a location type used only by another tenant
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:304: NOTICE:  PASS L5 the owner empties the labels: refused by never hard-deleted (custom_location_types rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker wi)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:306: NOTICE:  PASS L3 the in-use check holds SHARE on the entity table until commit
+ ok 
+----
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+INSERT 0 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:321: NOTICE:  PASS K2 a dependency born retired (closed): refused by born open (rate_item_dependencies: a new assertion is born open — recorded_until is set only by the closing UPDATE.)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:323: NOTICE:  PASS K3a2 an edit carried inside a retirement: refused by never edited in place (rate_item_dependencies: an asserted row is never edited in place (CI-001/CI-002). Close it (recorded_until, closed_type,)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:325: NOTICE:  PASS K3a a live dependency edited: refused by never edited in place (rate_item_dependencies: an asserted row is never edited in place (CI-001/CI-002). Close it (recorded_until, closed_type,)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:328: NOTICE:  PASS K3b a closer set without a close: the close-consistency CHECK refuses it: refused by rate_item_dependencies_close_consistent_check (new row for relation "rate_item_dependencies" violates check constraint "rate_item_dependencies_close_consistent_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:330: NOTICE:  PASS K1 a retirement with a blank reason: refused by rate_item_dependencies_close_consistent_check (new row for relation "rate_item_dependencies" violates check constraint "rate_item_dependencies_close_consistent_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:334: NOTICE:  PASS K-del the application has no DELETE grant on dependencies: refused by permission denied (permission denied for table rate_item_dependencies)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+SET
+UPDATE 1
+SET
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:340: NOTICE:  PASS K5-fixture the header is back-dated
+ ok 
+----
+ 
+(1 row)
+
+SET
+UPDATE 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:345: NOTICE:  PASS K3c a retirement is stamped by the database, whatever is supplied
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:347: NOTICE:  PASS K3e who retired it is the session's user, not another tenant's id supplied
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:349: NOTICE:  PASS K5a a retirement takes the schedule header (the mutex)
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:351: NOTICE:  PASS K3d2 a retired row's reason rewritten: refused by immutable (rate_item_dependencies: this assertion was closed at 2026-12-01 21:15:48.338443+00 and is immutable (CI-001). Insert a n)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:353: NOTICE:  PASS K3d a retirement is permanent: refused by immutable (rate_item_dependencies: this assertion was closed at 2026-12-01 21:15:48.338443+00 and is immutable (CI-001). Insert a n)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:356: NOTICE:  PASS K4 the retired dependency is added again (open rows are unique)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:360: NOTICE:  PASS K4b a second open copy: refused by rate_item_dependencies_open_no_overlap_excl (conflicting key value violates exclusion constraint "rate_item_dependencies_open_no_overlap_excl")
+ refuses_at 
+------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:364: NOTICE:  PASS K5 with A on B retired, B on A is no cycle
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:368: NOTICE:  PASS K5b a live cycle is still refused (A on B while B on A): refused by closes a cycle (rate_item_dependencies: rate item 00000000-0000-4000-8000-000000002151 depending on 00000000-0000-4000-8000-000000002152)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+RESET
+ draft 
+-------
+ 
+(1 row)
+
+ snap 
+------
+ 
+(1 row)
+
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A2a a usage line with no rate: refused (invoice B21-A1 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing rate (CI-016, v5.4.2-21))
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A2b a gas usage line with no therms: refused (invoice B21-A2 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing gas_therms_billed (CI-016, v5.4.2-21))
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A2c a water usage line, complete
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A2d a usage line with a blank unit: refused (invoice B21-A4 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing usage_unit (CI-016, v5.4.2-21))
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A2e a usage line with no quantity: refused (invoice B21-A5 cannot be issued: line 0 (usage_charge, usage_charge line) does not carry its arithmetic — missing usage_quantity (CI-016, v5.4.2-21))
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A2f a gas usage line, complete
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A6 rate and commodity rate are two figures
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A3a a base line with no rate: refused (invoice B21-A8 cannot be issued: line 0 (base_charge, base_charge line) does not carry its arithmetic — missing rate (CI-016, v5.4.2-21))
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A3b a base line, half its coverage: refused (invoice B21-A9 cannot be issued: line 0 (base_charge, base_charge line) does not carry its arithmetic — missing coverage_start, coverage_end, days_covered, days)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A3c a base line, full period (no coverage)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A3d a partial-period base line, complete
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A4a a surcharge with no rate item: refused (invoice B21-A12 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing rate_item_id (a surcharge names its rate item) (CI-)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A4b a fixed surcharge carries its amount only
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A4c a per-unit surcharge with no quantity: refused (invoice B21-A14 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing usage_quantity (CI-016, v5.4.2-21))
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A4d a tiered surcharge with no rate: refused (invoice B21-A15 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing rate (CI-016, v5.4.2-21))
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A4e a gas per-unit surcharge needs the gas figures: refused (invoice B21-A16 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing gas_meter_factor, gas_ccf_used, gas_therms_billed ()
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A4f a per-unit surcharge, complete
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A4g a surcharge whose item has no version at the bill's coordinate: refused (invoice B21-A18 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing a classification: rate item 00000000-0000-4000-8000)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A4h a surcharge naming another tenant's per-unit item: refused (invoice B21-A19 cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing a classification: rate item 00000000-0000-4000-8000)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A4j a gas rider carries no commodity rate
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:423: NOTICE:  PASS A5 a late fee carries its amount only
+DO
+RESET
+ draft 
+-------
+ 
+(1 row)
+
+ snap 
+------
+ 
+(1 row)
+
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+                                                                                                                                                                                                                                 void_invoice                                                                                                                                                                                                                                 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"invoice_id": "00000000-0000-4000-8000-0000000021ac", "had_payment": false, "credit_balance": -50.00, "invoice_number": "B21-ORIG", "reads_released": 0, "ledger_entry_id": "264a4b4b-e958-44eb-9871-ecb7bd721a09", "rebill_expected": true, "reversal_amount": -30.00, "void_reason_code": "wrong_rate", "charges_auto_reverted": 0, "charges_pending_review": 0, "reverses_ledger_entry_id": "cd7f66bd-54b1-4fcd-8ff3-26e3885c1a71", "duplicate_no_match_warning": false}
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+ line 
+------
+ 
+(1 row)
+
+ snap 
+------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:452: NOTICE:  PASS A7-fixture the line needs nothing at the period end, and its figures at the elected date
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:453: NOTICE:  PASS A7 a correction priced at its elected rate date is checked there: refused (invoice B21-CORR cannot be issued: line 0 (surcharge, surcharge line) does not carry its arithmetic — missing usage_quantity, usage_unit, rate, gas_meter_factor)
+ issue 
+-------
+ 
+(1 row)
+
+DELETE 1
+UPDATE 1
+ snap 
+------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:474: NOTICE:  PASS A8: a complete correction issues with every deferred check
+DO
+ draft 
+-------
+ 
+(1 row)
+
+ line 
+------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:481: NOTICE:  PASS A1a a draft with an incomplete line is no issuance
+ admits 
+--------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:484: NOTICE:  PASS A1b: the queued check of a draft edit fires and passes
+DO
+ draft 
+-------
+ 
+(1 row)
+
+ line 
+------
+ 
+(1 row)
+
+ line 
+------
+ 
+(1 row)
+
+ issue 
+-------
+ 
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:489: NOTICE:  PASS A1c any one incomplete line refuses the bill: refused (invoice B21-TWO cannot be issued: line 1 (usage_charge, usage_charge line) does not carry its arithmetic — missing usage_unit, rate, gas_meter_factor, gas_ccf_u)
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:499: NOTICE:  PASS G1 a correction that names no bill: refused by invoices_correction_names_replaced_check (new row for relation "invoices" violates check constraint "invoices_correction_names_replaced_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:503: NOTICE:  PASS G2a a void_reversal that names nothing: refused by account_ledger_reversal_types_name_check (new row for relation "account_ledger" violates check constraint "account_ledger_reversal_types_name_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:507: NOTICE:  PASS G2b a void_reversal with a blank reason: refused by account_ledger_void_reversal_lineage_check (new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_lineage_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:511: NOTICE:  PASS G2c a void_reversal with no reason: refused by account_ledger_void_reversal_lineage_check (new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_lineage_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:515: NOTICE:  PASS G3 a reversal of another tenant's entry: refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:518: NOTICE:  PASS G2d a void_reversal that names its entry and a reason
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:522: NOTICE:  PASS G2e the void's reversal filed as an adjustment, with no link: refused by account_ledger_void_reversal_reference_check (new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_reference_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:526: NOTICE:  PASS G2f a void_reversal not filed against an invoice void: refused by account_ledger_void_reversal_reference_check (new row for relation "account_ledger" violates check constraint "account_ledger_void_reversal_reference_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:530: NOTICE:  PASS G2g the same entry reversed twice: refused by account_ledger_one_void_reversal_per_entry (duplicate key value violates unique constraint "account_ledger_one_void_reversal_per_entry")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:535: NOTICE:  PASS G4a a refund that names no source: refused by payments_refund_names_one_source_check (new row for relation "payments" violates check constraint "payments_refund_names_one_source_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:540: NOTICE:  PASS G4b a refund that names both sources: refused by payments_refund_names_one_source_check (new row for relation "payments" violates check constraint "payments_refund_names_one_source_check")
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:545: NOTICE:  PASS G4c a refund of another customer's credit: refused by payments_refunds_customer_credit_fkey (insert or update on table "payments" violates foreign key constraint "payments_refunds_customer_credit_fkey")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:550: NOTICE:  PASS G4d a credit link on a payment that is not a refund: refused by payments_refund_is_refund_check (new row for relation "payments" violates check constraint "payments_refund_is_refund_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:554: NOTICE:  PASS G4e a refund of a customer credit
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:558: NOTICE:  PASS G4f a refund of a payment
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:561: NOTICE:  PASS G4g a posted refund's credit link is frozen: refused by refunds_customer_credit_id (payment B21-R2: refunds_customer_credit_id is written once, at insert or when first recorded (R-05, CI-013; v5.4.2-23) —)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:565: NOTICE:  PASS G6 a charge born with a void's pointer: refused by only void_invoice() writes it (adhoc_charges: charge f82778c5-6027-47a6-a7d5-69bddc57fc13 cannot be inserted with voided_from_invoice_id — only void_in)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:569: NOTICE:  PASS G6b a superuser's history load may carry it
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:576: NOTICE:  PASS G7 every lineage column is indexed, on that column
+ ok 
+----
+ 
+(1 row)
+
+ draft 
+-------
+ 
+(1 row)
+
+ draft 
+-------
+ 
+(1 row)
+
+UPDATE 2
+ draft 
+-------
+ 
+(1 row)
+
+UPDATE 1
+ line 
+------
+ 
+(1 row)
+
+ snap 
+------
+ 
+(1 row)
+
+INSERT 0 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:593: NOTICE:  PASS V0 the fixture: two posted bills and one never posted
+ ok 
+----
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:605: NOTICE:  PASS V1: a posted bill's void reverses its charge and names it
+DO
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:608: NOTICE:  PASS V1b exactly one reversal, naming the charge, with the reason
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:611: NOTICE:  PASS V1c a posted bill with no charge on the ledger: refused by has no charge entry (invoice B21-VN was posted but has no charge entry on account_ledger (reference_type = invoice, transaction_type = charge)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:614: NOTICE:  PASS V1d the refused void left the bill and the ledger as they were
+ ok 
+----
+ 
+(1 row)
+
+RESET
+ draft 
+-------
+ 
+(1 row)
+
+ draft 
+-------
+ 
+(1 row)
+
+ draft 
+-------
+ 
+(1 row)
+
+UPDATE 3
+INSERT 0 4
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:631: NOTICE:  PASS V1e a charge filed under another customer is not this bill's: refused by has no charge entry (invoice B21-VC was posted but has no charge entry on account_ledger (reference_type = invoice, transaction_type = charge)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:634: NOTICE:  PASS V1f of two charges in one instant, the smaller id is named
+ ok 
+----
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b9
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:638: NOTICE:  PASS V1g a platform administrator's void ignores a charge filed under another tenant: refused by has no charge entry (invoice B21-VG was posted but has no charge entry on account_ledger (reference_type = invoice, transaction_type = charge)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:652: NOTICE:  PASS V2: a held bill's void is a discard: no ledger entry
+DO
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:657: NOTICE:  PASS V2b the held bill is void, with no ledger row, and its event records no reversal
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:666: NOTICE:  PASS V2c: voiding a held bill with an incomplete line is no issuance (A1)
+DO
+RESET
+ assert_seal_role_invariants 
+-----------------------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:669: NOTICE:  PASS V3: the void's seal invariant holds after the replacement
+DO
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:676: NOTICE:  PASS U3a an operator binds its second account to an unbound administrator: refused by only a supervisor (user 00000000-0000-4000-8000-0000000021b5: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:678: NOTICE:  PASS U3b an operator binds a service user: refused by only a supervisor (user 00000000-0000-4000-8000-0000000021b3: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:680: NOTICE:  PASS U3c an operator revives a deactivated administrator: refused by only a supervisor (user 00000000-0000-4000-8000-0000000021b6: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:682: NOTICE:  PASS U3d an operator switches its supervisor off: refused by only a supervisor (user 00000000-0000-4000-8000-0000000021b4: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:685: NOTICE:  PASS U3e an operator inserts a user bound to an identity: refused by only a supervisor (user 96f57efa-9eaf-40c1-8d8c-5dccfc83ce2f: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b4
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:689: NOTICE:  PASS U1a a Cognito identity bound twice: refused by users_cognito_sub_key (duplicate key value violates unique constraint "users_cognito_sub_key")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:691: NOTICE:  PASS U1b a subject that is not one: refused by users_cognito_sub_format_check (new row for relation "users" violates check constraint "users_cognito_sub_format_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:693: NOTICE:  PASS U1c a supervisor binds a user once
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:695: NOTICE:  PASS U1d a binding is never changed, by a supervisor either: refused by write-once (users: user 00000000-0000-4000-8000-0000000021b1 is bound to a Cognito identity, and the binding is write-once (R1, v5.4)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:697: NOTICE:  PASS U1e a binding is never cleared: refused by write-once (users: user 00000000-0000-4000-8000-0000000021b1 is bound to a Cognito identity, and the binding is write-once (R1, v5.4)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:699: NOTICE:  PASS U3f a supervisor revives a deactivated administrator
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:701: NOTICE:  PASS U3g a supervisor switches a user off
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:704: NOTICE:  PASS U3h a tenant administrator revives a platform administrator of its tenant: refused by only a platform administrator (user 00000000-0000-4000-8000-0000000021ba: only a platform administrator binds a platform administrator's identity, swit)
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:706: NOTICE:  PASS U3i a tenant administrator switches a platform administrator off: refused by only a platform administrator (user 00000000-0000-4000-8000-0000000021b9: only a platform administrator binds a platform administrator's identity, swit)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:708: NOTICE:  PASS U3k a tenant administrator demotes a platform administrator: refused by only a platform administrator (user 00000000-0000-4000-8000-0000000021b9: only a platform administrator binds a platform administrator's identity, swit)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:711: NOTICE:  PASS U3l an operator demotes its tenant administrator: refused by only a supervisor (user 00000000-0000-4000-8000-0000000021b4: only a supervisor (tenant_admin or platform administrator) binds a Cognito id)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b9
+(1 row)
+
+UPDATE 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:715: NOTICE:  PASS U3j a platform administrator revives one
+ ok 
+----
+ 
+(1 row)
+
+UPDATE 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:718: NOTICE:  PASS U3j … and switches it off again
+ ok 
+----
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b4
+(1 row)
+
+UPDATE 1
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:722: NOTICE:  PASS U3m a supervisor demotes a tenant administrator
+ ok 
+----
+ 
+(1 row)
+
+RESET
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:725: NOTICE:  PASS U1f a superuser repairs a binding
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:729: NOTICE:  PASS U2a an active user has a tenant and sees its customers
+ ok 
+----
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021b8
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:732: NOTICE:  PASS U2b a deactivated user has no tenant and sees no customer
+ ok 
+----
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000021ba
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:735: NOTICE:  PASS U2c a deactivated platform administrator is none
+ ok 
+----
+ 
+(1 row)
+
+RESET
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:740: NOTICE:  PASS N1 PUBLIC holds no TEMP on this database
+GRANT
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:743: NOTICE:  PASS N2 the PUBLIC clause names a relation: refused by privilege on relation alerts (PUBLIC holds a privilege on relation alerts (or a column of it): every role, the seal roles included, would inherit it ()
+ refuses_at 
+------------
+ 
+(1 row)
+
+REVOKE
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:746: NOTICE:  PASS N3 the invariant says its trigger strings are PostgreSQL 16's rendering
+ assert_wave1_guard_invariants 
+-------------------------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:749: NOTICE:  PASS W1: the wave-1 guard invariant holds
+DO
+psql:/tmp/fable-r7/battery-21-for-26-frozen-r7.sql:751: NOTICE:  battery-21: complete
+DO
+ROLLBACK

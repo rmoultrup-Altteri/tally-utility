@@ -1,0 +1,601 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+INSERT 0 4
+INSERT 0 5
+INSERT 0 1
+INSERT 0 6
+INSERT 0 1
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:236: NOTICE:  PASS H1 every tenant, a new one included, has a close head with nothing closed
+psql:/tmp/fable-r7/bat22-n4.sql:239: NOTICE:  PASS H2 a head is born with nothing closed: refused by born with nothing closed (tenant 00000000-0000-4000-8000-0000000022a1: a close head is born with nothing closed; only close_accounting_period() mo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:242: NOTICE:  PASS H3 the owner cannot move the head: refused by only through close_accounting_period() (tenant 00000000-0000-4000-8000-0000000022a1: the closed-through date moves only forward, and only through close_accounti)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:245: NOTICE:  PASS H4 the owner cannot delete a head: refused by never deleted (accounting_close_heads rows are never deleted: the closed-through date is the freeze every money write reads (v5.4.2-22))
+psql:/tmp/fable-r7/bat22-n4.sql:247: NOTICE:  PASS H4b nor truncate the heads: refused by never deleted (accounting_close_heads rows are never deleted: the closed-through date is the freeze every money write reads (v5.4.2-22))
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:252: NOTICE:  PASS H5 the application holds no UPDATE on closed_through: refused by permission denied (permission denied for table accounting_close_heads)
+psql:/tmp/fable-r7/bat22-n4.sql:255: NOTICE:  PASS H5b the lock column it holds does not move the head either: refused by only through close_accounting_period() (tenant 00000000-0000-4000-8000-0000000022a1: the closed-through date moves only forward, and only through close_accounti)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:257: NOTICE:  PASS H6 the application sees only its own tenant's head
+ ok 
+----
+ 
+(1 row)
+
+RESET
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:266: NOTICE:  PASS P1 the application opens January
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:269: NOTICE:  PASS P1b born open, created_by the session's user, created_at the database's
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:273: NOTICE:  PASS P2 no overlap (the no-gap rule meets it first; EXCLUDE stands behind): refused by no gaps (tenant 00000000-0000-4000-8000-0000000022a1: the next accounting period starts on 2026-02-01, the day after the latest e)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:277: NOTICE:  PASS P3 no gap: the next starts the day after the latest: refused by no gaps (tenant 00000000-0000-4000-8000-0000000022a1: the next accounting period starts on 2026-02-01, the day after the latest e)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:281: NOTICE:  PASS P4 a period is born open: refused by born open (tenant 00000000-0000-4000-8000-0000000022a1: an accounting period is born open; only close_accounting_period() closes it)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:285: NOTICE:  PASS P5 the last day is on or after the first: refused by accounting_periods_range_check (new row for relation "accounting_periods" violates check constraint "accounting_periods_range_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:288: NOTICE:  PASS P6 February follows
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:291: NOTICE:  PASS P6b and March
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:294: NOTICE:  PASS P7 the application cannot close a period by UPDATE: refused by permission denied (permission denied for table accounting_periods)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:297: NOTICE:  PASS P7b nor delete one: refused by permission denied (permission denied for table accounting_periods)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:300: NOTICE:  PASS P9a only the latest period is withdrawn: refused by only the tenant's latest period (accounting period 00000000-0000-4000-8000-000000002212: only the tenant's latest period, while open, may be withdrawn (v)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:302: NOTICE:  PASS P9 the latest period, while open, is withdrawn (a mistyped one)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:305: NOTICE:  PASS P9b it stays on record, stamped
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:308: NOTICE:  PASS P9c and its dates are free again
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:311: NOTICE:  PASS P9d a withdrawn period is not reopened: refused by never edited (accounting period 00000000-0000-4000-8000-000000002213: a period is never edited; it closes only through close_accountin)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+ set_config 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:316: NOTICE:  PASS P9f a withdrawal names its user (r3): refused by names its user (accounting period 00000000-0000-4000-8000-000000002214: a withdrawal names its user (app.user_id) (v5.4.2-22))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:319: NOTICE:  PASS P8 the owner cannot edit a period: refused by never edited (accounting period 00000000-0000-4000-8000-000000002211: a period is never edited; it closes only through close_accountin)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:322: NOTICE:  PASS P8b nor close one by UPDATE: refused by never edited (accounting period 00000000-0000-4000-8000-000000002211: a period is never edited; it closes only through close_accountin)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:325: NOTICE:  PASS P8c nor delete one: refused by never deleted (accounting_periods rows are never deleted: a snapshot and the freeze stand on them; a mistyped open period is withdrawn )
+ refuses_at 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:338: NOTICE:  PASS C1 an operator cannot close a period: refused by supervisor (close_accounting_period(): closing a period is irreversible and is a supervisor's act (app.user_id must name a tenant ad)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:342: NOTICE:  PASS C2 periods close in order: refused by close in order (accounting period 00000000-0000-4000-8000-000000002212 starts on 2026-02-01; the books are closed through nothing — peri)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:345: NOTICE:  PASS C3 an unbilled figure comes with its basis: refused by with its basis (close_accounting_period(): an unbilled-revenue figure is reported with its basis, or neither is given (D-2, v5.4.2-22))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:348: NOTICE:  PASS C3b a blank basis is no basis: refused by with its basis (close_accounting_period(): an unbilled-revenue figure is reported with its basis, or neither is given (D-2, v5.4.2-22))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:351: NOTICE:  PASS C4 another tenant's period is not found: refused by not found (Accounting period 00000000-0000-4000-8000-000000002219 not found)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b2
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:355: NOTICE:  PASS C5 a period whose last day has not ended does not close: refused by has not ended (accounting period 00000000-0000-4000-8000-000000002219 ends on 2026-12-01, which has not ended everywhere yet; a period )
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+SET
+psql:/tmp/fable-r7/bat22-n4.sql:360: NOTICE:  PASS C6 the core cannot close: refused by permission denied (permission denied for function close_accounting_period)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+          set_config           
+-------------------------------
+ 2026-12-01 21:20:10.413854+00
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/bat22-n4.sql:403: NOTICE:  PASS C7 the close returns its instant: the period is closed at it, by the supervisor
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:405: NOTICE:  PASS C8 the head moves to the period's last day
+psql:/tmp/fable-r7/bat22-n4.sql:411: NOTICE:  PASS C9 the snapshot: opening (before January 1) 80, January 1 + 100 - 60 - 50 + 5, closing 76, five entries, the unbilled figure and basis
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:415: NOTICE:  PASS C10 activity lines by ledger type sum to closing minus opening
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:421: NOTICE:  PASS C11 aging lines: the tenant's buckets on the last day, credit balances apart
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:429: NOTICE:  PASS C12 the aging lines are what receivables_aging_as_of() says at the snapshot's coordinate and stored edges
+ ok 
+----
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:434: NOTICE:  PASS C13 a closed period never reopens, nor closes twice: refused by already closed (accounting period 00000000-0000-4000-8000-000000002211 (2026-01-01 to 2026-01-31) is already closed; a closed period nev)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:437: NOTICE:  PASS C13b a withdrawn period does not close, and is named for what it is: refused by is withdrawn (accounting period 00000000-0000-4000-8000-000000002213 (2026-03-01 to 2026-03-31) is withdrawn; a withdrawn period never)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:441: NOTICE:  PASS C14 the application cannot write a snapshot: refused by permission denied (permission denied for table accounting_period_snapshots)
+psql:/tmp/fable-r7/bat22-n4.sql:444: NOTICE:  PASS C14b nor edit a line: refused by permission denied (permission denied for table accounting_period_snapshot_lines)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/bat22-n4.sql:448: NOTICE:  PASS C15 the owner cannot edit a snapshot: refused by written only by close_accounting_period() (accounting_period_snapshots is written only by close_accounting_period(), once, and never edited or deleted (D-2, v5.4.2)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:451: NOTICE:  PASS C15b nor delete a line: refused by written only by close_accounting_period() (accounting_period_snapshot_lines is written only by close_accounting_period(), once, and never edited or deleted (D-2, v)
+psql:/tmp/fable-r7/bat22-n4.sql:455: NOTICE:  PASS C15c nor write one: refused by written only by close_accounting_period() (accounting_period_snapshot_lines is written only by close_accounting_period(), once, and never edited or deleted (D-2, v)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:464: NOTICE:  PASS F1 a ledger row dated in the closed period: refused by a closed period is frozen (account_ledger: dated 2026-01-15, on or before 2026-01-31, the end of the tenant's last closed accounting period — a clo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:468: NOTICE:  PASS F1b and one dated before the first period, once it is closed: refused by a closed period is frozen (account_ledger: dated 2025-06-30, on or before 2026-01-31, the end of the tenant's last closed accounting period — a clo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:471: NOTICE:  PASS F1c a row dated the day after posts
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:475: NOTICE:  PASS F2 a payment dated in the closed period: refused by a closed period is frozen (payments: dated 2026-01-30, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:478: NOTICE:  PASS F2b a payment dated after posts
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:481: NOTICE:  PASS F2c a payment is not moved out of the closed period: refused by a closed period is frozen (payments: dated 2026-01-28, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:484: NOTICE:  PASS F2d nor into it: refused by a closed period is frozen (payments: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b9
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:489: NOTICE:  PASS F2e a payment moved to another tenant leaves the closed books it was in: refused by a closed period is frozen (payments: dated 2026-01-28, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:494: NOTICE:  PASS F3 a customer credit issued in the closed period: refused by a closed period is frozen (customer_credits: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:497: NOTICE:  PASS F3b and one issued after
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/bat22-n4.sql:502: NOTICE:  PASS F4 the owner is frozen out too: refused by a closed period is frozen (account_ledger: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a clo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b2
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:507: NOTICE:  PASS F5 another tenant's books are its own: T2 still posts in January
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:517: NOTICE:  PASS R1 a recovery names its write-off, with a reason: refused by account_ledger_recovery_lineage_check (new row for relation "account_ledger" violates check constraint "account_ledger_recovery_lineage_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:521: NOTICE:  PASS R1b the reason is not blank: refused by account_ledger_recovery_lineage_check (new row for relation "account_ledger" violates check constraint "account_ledger_recovery_lineage_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:525: NOTICE:  PASS R2 it names a write_off, not a charge: refused by names a write_off entry (a write-off recovery names a write_off entry of its own customer; 00000000-0000-4000-8000-0000000022e2 is a charge (R-02)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:529: NOTICE:  PASS R3 of its own customer: refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:533: NOTICE:  PASS R4 with the opposite sign: refused by opposite sign (account_ledger ce3d21eb-d847-48cb-ac13-7d0d4387d855 (-10.00) reverses 00000000-0000-4000-8000-0000000022e4 (-50.00): a r)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:536: NOTICE:  PASS R5 a recovery of 30 of the 50
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:550: NOTICE:  PASS R5b rows of one date net together: +150 and its -50 reversal on one date make 100 of 100 (rolled back by a sentinel): refused by R5b sentinel (R5b sentinel: admitted)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:554: NOTICE:  PASS R6 recoveries never exceed the write-off: refused by R-02 cap (entry 00000000-0000-4000-8000-0000000022e4 (write_off, -50.00): on 2026-02-11 the rows netted against it would come to 5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:557: NOTICE:  PASS R6b up to the whole of it
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:561: NOTICE:  PASS R6c and not a cent more: refused by R-02 cap (entry 00000000-0000-4000-8000-0000000022e4 (write_off, -50.00): on 2026-02-12 the rows netted against it would come to 5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:565: NOTICE:  PASS R7 a row that names a write-off is its recovery: an adjustment cannot reinstate it outside the cap: refused by only a write_off_recovery names a write-off (a row of type adjustment names write-off 00000000-0000-4000-8000-0000000022e4: only a write_off_recovery names a write-o)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:570: NOTICE:  PASS R8 a reversal chain never loops (two rows of one statement naming each other): refused by returns to itself (account_ledger 00000000-0000-4000-8000-0000000022ea: its reversal chain returns to itself; a reversal names an earlier e)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:577: NOTICE:  PASS R9 a row naming a write-off listed after it in the same statement is still caught: refused by only a write_off_recovery names a write-off (a row of type adjustment names write-off 00000000-0000-4000-8000-000000002251: only a write_off_recovery names a write-o)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:584: NOTICE:  PASS R9b and in a writable CTE, the adjustment's CTE listed first (PostgreSQL does not promise which runs first): refused by only a write_off_recovery names a write-off (a row of type adjustment names write-off 00000000-0000-4000-8000-000000002251: only a write_off_recovery names a write-o)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:588: NOTICE:  PASS R9c a recovery listed before its write-off in one statement is a recovery (40 of 100)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:592: NOTICE:  PASS R10 a row naming the recovery is netted into the write-off: +70 would make 110 of 100: refused by opposite sign (account_ledger 37676f60-d9cf-4ae0-8196-d0c7156c2895 (70.00) reverses 00000000-0000-4000-8000-000000002252 (40.00): a rev)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:596: NOTICE:  PASS R10b nor below nothing recovered: -50 would make -10: refused by R-02 cap (entry 00000000-0000-4000-8000-000000002252 (write_off_recovery, 40.00): on 2026-02-15 the rows netted against it would c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:599: NOTICE:  PASS R10c a recovery posted in error is reversed (net 0)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:602: NOTICE:  PASS R10d and the cap is free again: the whole 100 is recovered
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:606: NOTICE:  PASS R10e and not a cent more: refused by R-02 cap (entry 00000000-0000-4000-8000-000000002251 (write_off, -100.00): on 2026-02-16 the rows netted against it would come to )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/bat22-n4.sql:613: NOTICE:  PASS R10f another customer's row cannot name into the tree (X1b): refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+psql:/tmp/fable-r7/bat22-n4.sql:640: ERROR:  FAIL R10g: a 200-deep tree did not finish within 30 s
+CONTEXT:  PL/pgSQL function inline_code_block line 13 at RAISE

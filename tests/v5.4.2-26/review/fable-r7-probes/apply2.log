@@ -1,0 +1,1 @@
+psql:/tmp/fable-r7/patch-26-frozen-r7.sql:357: NOTICE:  v5.4.2-26: already applied (collections_decisions exists); nothing to do

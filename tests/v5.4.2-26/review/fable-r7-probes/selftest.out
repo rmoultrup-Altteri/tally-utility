@@ -1,0 +1,29 @@
+ok   verdict: B's connection fails (FATAL): BROKEN
+ok   verdict: B's connection is refused: BROKEN
+ok   verdict: B exit 0, its readback fails: BROKEN
+ok   verdict: B exit 0, zero rows (a zero-row insert): BROKEN
+ok   verdict: B exit 0, its row reads back (real damage): FAIL
+ok   verdict: B refused as expected, nothing reads back: PASS
+ok   verdict: B refused as expected, the readback fails: BROKEN
+ok   verdict: no readback query given: BROKEN
+ok   verdict: B refused for another reason (permission): BROKEN
+ok   verdict: B timed out: BROKEN
+ok   verdict: damage with no wait seen is still a FAIL: FAIL
+ok   verdict: the right refusal, never seen waiting: BROKEN
+ok   verdict: the lock monitor failed: BROKEN
+ok   verdict: session A failed: BROKEN
+ok   verdict pass leg: B admitted, its row reads back: PASS
+ok   verdict pass leg: B exit 0 and wrote nothing: BROKEN
+ok   verdict pass leg: B refused by a guard (real damage): FAIL
+ok   one: the session's connection fails: BROKEN
+ok   one: refused as expected, nothing reads back: PASS
+ok   one: refused as expected, the readback fails: BROKEN
+ok   one: admitted, its row reads back (real damage): FAIL
+ok   one: admitted and wrote nothing: BROKEN
+ok   expect: the readback fails: BROKEN
+ok   expect: the value matches: PASS
+ok   expect: another value (real damage): FAIL
+ok   waiting: every monitor query fails: E
+ok   waiting: never blocked: 0
+ok   waiting: blocked after a failed poll: 1
+selftest: all cases pass

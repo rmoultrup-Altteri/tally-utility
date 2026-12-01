@@ -1,0 +1,1209 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+INSERT 0 4
+INSERT 0 5
+INSERT 0 1
+INSERT 0 6
+INSERT 0 1
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:103: NOTICE:  PASS H1 every tenant, a new one included, has a close head with nothing closed
+ ok 
+----
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:106: NOTICE:  PASS H2 a head is born with nothing closed: refused by born with nothing closed (tenant 00000000-0000-4000-8000-0000000022a1: a close head is born with nothing closed; only close_accounting_period() mo)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:109: NOTICE:  PASS H3 the owner cannot move the head: refused by only through close_accounting_period() (tenant 00000000-0000-4000-8000-0000000022a1: the closed-through date moves only forward, and only through close_accounti)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:112: NOTICE:  PASS H4 the owner cannot delete a head: refused by never deleted (accounting_close_heads rows are never deleted: the closed-through date is the freeze every money write reads (v5.4.2-22))
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:114: NOTICE:  PASS H4b nor truncate the heads: refused by never deleted (accounting_close_heads rows are never deleted: the closed-through date is the freeze every money write reads (v5.4.2-22))
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:119: NOTICE:  PASS H5 the application holds no UPDATE on closed_through: refused by permission denied (permission denied for table accounting_close_heads)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:122: NOTICE:  PASS H5b the lock column it holds does not move the head either: refused by only through close_accounting_period() (tenant 00000000-0000-4000-8000-0000000022a1: the closed-through date moves only forward, and only through close_accounti)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:124: NOTICE:  PASS H6 the application sees only its own tenant's head
+ ok 
+----
+ 
+(1 row)
+
+RESET
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:133: NOTICE:  PASS P1 the application opens January
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:136: NOTICE:  PASS P1b born open, created_by the session's user, created_at the database's
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:140: NOTICE:  PASS P2 no overlap (the no-gap rule meets it first; EXCLUDE stands behind): refused by no gaps (tenant 00000000-0000-4000-8000-0000000022a1: the next accounting period starts on 2026-02-01, the day after the latest e)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:144: NOTICE:  PASS P3 no gap: the next starts the day after the latest: refused by no gaps (tenant 00000000-0000-4000-8000-0000000022a1: the next accounting period starts on 2026-02-01, the day after the latest e)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:148: NOTICE:  PASS P4 a period is born open: refused by born open (tenant 00000000-0000-4000-8000-0000000022a1: an accounting period is born open; only close_accounting_period() closes it)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:152: NOTICE:  PASS P5 the last day is on or after the first: refused by accounting_periods_range_check (new row for relation "accounting_periods" violates check constraint "accounting_periods_range_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:155: NOTICE:  PASS P6 February follows
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:158: NOTICE:  PASS P6b and March
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:161: NOTICE:  PASS P7 the application cannot close a period by UPDATE: refused by permission denied (permission denied for table accounting_periods)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:164: NOTICE:  PASS P7b nor delete one: refused by permission denied (permission denied for table accounting_periods)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:167: NOTICE:  PASS P9a only the latest period is withdrawn: refused by only the tenant's latest period (accounting period 00000000-0000-4000-8000-000000002212: only the tenant's latest period, while open, may be withdrawn (v)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:169: NOTICE:  PASS P9 the latest period, while open, is withdrawn (a mistyped one)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:172: NOTICE:  PASS P9b it stays on record, stamped
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:175: NOTICE:  PASS P9c and its dates are free again
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:178: NOTICE:  PASS P9d a withdrawn period is not reopened: refused by never edited (accounting period 00000000-0000-4000-8000-000000002213: a period is never edited; it closes only through close_accountin)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+ set_config 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:183: NOTICE:  PASS P9f a withdrawal names its user (r3): refused by names its user (accounting period 00000000-0000-4000-8000-000000002214: a withdrawal names its user (app.user_id) (v5.4.2-22))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:186: NOTICE:  PASS P8 the owner cannot edit a period: refused by never edited (accounting period 00000000-0000-4000-8000-000000002211: a period is never edited; it closes only through close_accountin)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:189: NOTICE:  PASS P8b nor close one by UPDATE: refused by never edited (accounting period 00000000-0000-4000-8000-000000002211: a period is never edited; it closes only through close_accountin)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:192: NOTICE:  PASS P8c nor delete one: refused by never deleted (accounting_periods rows are never deleted: a snapshot and the freeze stand on them; a mistyped open period is withdrawn )
+ refuses_at 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:205: NOTICE:  PASS C1 an operator cannot close a period: refused by supervisor (close_accounting_period(): closing a period is irreversible and is a supervisor's act (app.user_id must name a tenant ad)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:209: NOTICE:  PASS C2 periods close in order: refused by close in order (accounting period 00000000-0000-4000-8000-000000002212 starts on 2026-02-01; the books are closed through nothing — peri)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:212: NOTICE:  PASS C3 an unbilled figure comes with its basis: refused by with its basis (close_accounting_period(): an unbilled-revenue figure is reported with its basis, or neither is given (D-2, v5.4.2-22))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:215: NOTICE:  PASS C3b a blank basis is no basis: refused by with its basis (close_accounting_period(): an unbilled-revenue figure is reported with its basis, or neither is given (D-2, v5.4.2-22))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:218: NOTICE:  PASS C4 another tenant's period is not found: refused by not found (Accounting period 00000000-0000-4000-8000-000000002219 not found)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b2
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:222: NOTICE:  PASS C5 a period whose last day has not ended does not close: refused by has not ended (accounting period 00000000-0000-4000-8000-000000002219 ends on 2026-12-01, which has not ended everywhere yet; a period )
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+SET
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:227: NOTICE:  PASS C6 the core cannot close: refused by permission denied (permission denied for function close_accounting_period)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+          set_config           
+-------------------------------
+ 2026-12-01 21:15:48.642201+00
+(1 row)
+
+RESET
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:270: NOTICE:  PASS C7 the close returns its instant: the period is closed at it, by the supervisor
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:272: NOTICE:  PASS C8 the head moves to the period's last day
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:278: NOTICE:  PASS C9 the snapshot: opening (before January 1) 80, January 1 + 100 - 60 - 50 + 5, closing 76, five entries, the unbilled figure and basis
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:282: NOTICE:  PASS C10 activity lines by ledger type sum to closing minus opening
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:288: NOTICE:  PASS C11 aging lines: the tenant's buckets on the last day, credit balances apart
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:296: NOTICE:  PASS C12 the aging lines are what receivables_aging_as_of() says at the snapshot's coordinate and stored edges
+ ok 
+----
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:301: NOTICE:  PASS C13 a closed period never reopens, nor closes twice: refused by already closed (accounting period 00000000-0000-4000-8000-000000002211 (2026-01-01 to 2026-01-31) is already closed; a closed period nev)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:304: NOTICE:  PASS C13b a withdrawn period does not close, and is named for what it is: refused by is withdrawn (accounting period 00000000-0000-4000-8000-000000002213 (2026-03-01 to 2026-03-31) is withdrawn; a withdrawn period never)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:308: NOTICE:  PASS C14 the application cannot write a snapshot: refused by permission denied (permission denied for table accounting_period_snapshots)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:311: NOTICE:  PASS C14b nor edit a line: refused by permission denied (permission denied for table accounting_period_snapshot_lines)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:315: NOTICE:  PASS C15 the owner cannot edit a snapshot: refused by written only by close_accounting_period() (accounting_period_snapshots is written only by close_accounting_period(), once, and never edited or deleted (D-2, v5.4.2)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:318: NOTICE:  PASS C15b nor delete a line: refused by written only by close_accounting_period() (accounting_period_snapshot_lines is written only by close_accounting_period(), once, and never edited or deleted (D-2, v)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:322: NOTICE:  PASS C15c nor write one: refused by written only by close_accounting_period() (accounting_period_snapshot_lines is written only by close_accounting_period(), once, and never edited or deleted (D-2, v)
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:331: NOTICE:  PASS F1 a ledger row dated in the closed period: refused by a closed period is frozen (account_ledger: dated 2026-01-15, on or before 2026-01-31, the end of the tenant's last closed accounting period — a clo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:335: NOTICE:  PASS F1b and one dated before the first period, once it is closed: refused by a closed period is frozen (account_ledger: dated 2025-06-30, on or before 2026-01-31, the end of the tenant's last closed accounting period — a clo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:338: NOTICE:  PASS F1c a row dated the day after posts
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:342: NOTICE:  PASS F2 a payment dated in the closed period: refused by a closed period is frozen (payments: dated 2026-01-30, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:345: NOTICE:  PASS F2b a payment dated after posts
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:348: NOTICE:  PASS F2c a payment is not moved out of the closed period: refused by a closed period is frozen (payments: dated 2026-01-28, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:351: NOTICE:  PASS F2d nor into it: refused by a closed period is frozen (payments: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b9
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:356: NOTICE:  PASS F2e a payment moved to another tenant leaves the closed books it was in: refused by a closed period is frozen (payments: dated 2026-01-28, on or before 2026-01-31, the end of the tenant's last closed accounting period — a closed pe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:361: NOTICE:  PASS F3 a customer credit issued in the closed period: refused by a closed period is frozen (customer_credits: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:364: NOTICE:  PASS F3b and one issued after
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:369: NOTICE:  PASS F4 the owner is frozen out too: refused by a closed period is frozen (account_ledger: dated 2026-01-31, on or before 2026-01-31, the end of the tenant's last closed accounting period — a clo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b2
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:374: NOTICE:  PASS F5 another tenant's books are its own: T2 still posts in January
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:384: NOTICE:  PASS R1 a recovery names its write-off, with a reason: refused by account_ledger_recovery_lineage_check (new row for relation "account_ledger" violates check constraint "account_ledger_recovery_lineage_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:388: NOTICE:  PASS R1b the reason is not blank: refused by account_ledger_recovery_lineage_check (new row for relation "account_ledger" violates check constraint "account_ledger_recovery_lineage_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:392: NOTICE:  PASS R2 it names a write_off, not a charge: refused by names a write_off entry (a write-off recovery names a write_off entry of its own customer; 00000000-0000-4000-8000-0000000022e2 is a charge (R-02)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:396: NOTICE:  PASS R3 of its own customer: refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:400: NOTICE:  PASS R4 with the opposite sign: refused by opposite sign (account_ledger e3095fb9-9aa6-4019-8414-3824e6d42dd0 (-10.00) reverses 00000000-0000-4000-8000-0000000022e4 (-50.00): a r)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:403: NOTICE:  PASS R5 a recovery of 30 of the 50
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:417: NOTICE:  PASS R5b rows of one date net together: +150 and its -50 reversal on one date make 100 of 100 (rolled back by a sentinel): refused by R5b sentinel (R5b sentinel: admitted)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:421: NOTICE:  PASS R6 recoveries never exceed the write-off: refused by R-02 cap (entry 00000000-0000-4000-8000-0000000022e4 (write_off, -50.00): on 2026-02-11 the rows netted against it would come to 5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:424: NOTICE:  PASS R6b up to the whole of it
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:428: NOTICE:  PASS R6c and not a cent more: refused by R-02 cap (entry 00000000-0000-4000-8000-0000000022e4 (write_off, -50.00): on 2026-02-12 the rows netted against it would come to 5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:432: NOTICE:  PASS R7 a row that names a write-off is its recovery: an adjustment cannot reinstate it outside the cap: refused by only a write_off_recovery names a write-off (a row of type adjustment names write-off 00000000-0000-4000-8000-0000000022e4: only a write_off_recovery names a write-o)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:437: NOTICE:  PASS R8 a reversal chain never loops (two rows of one statement naming each other): refused by returns to itself (account_ledger 00000000-0000-4000-8000-0000000022ea: its reversal chain returns to itself; a reversal names an earlier e)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:444: NOTICE:  PASS R9 a row naming a write-off listed after it in the same statement is still caught: refused by only a write_off_recovery names a write-off (a row of type adjustment names write-off 00000000-0000-4000-8000-000000002251: only a write_off_recovery names a write-o)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:451: NOTICE:  PASS R9b and in a writable CTE, the adjustment's CTE listed first (PostgreSQL does not promise which runs first): refused by only a write_off_recovery names a write-off (a row of type adjustment names write-off 00000000-0000-4000-8000-000000002251: only a write_off_recovery names a write-o)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:455: NOTICE:  PASS R9c a recovery listed before its write-off in one statement is a recovery (40 of 100)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:459: NOTICE:  PASS R10 a row naming the recovery is netted into the write-off: +70 would make 110 of 100: refused by opposite sign (account_ledger dc6e0ab8-26fa-4d90-a0a3-9288b3b394c1 (70.00) reverses 00000000-0000-4000-8000-000000002252 (40.00): a rev)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:463: NOTICE:  PASS R10b nor below nothing recovered: -50 would make -10: refused by R-02 cap (entry 00000000-0000-4000-8000-000000002252 (write_off_recovery, 40.00): on 2026-02-15 the rows netted against it would c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:466: NOTICE:  PASS R10c a recovery posted in error is reversed (net 0)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:469: NOTICE:  PASS R10d and the cap is free again: the whole 100 is recovered
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:473: NOTICE:  PASS R10e and not a cent more: refused by R-02 cap (entry 00000000-0000-4000-8000-000000002251 (write_off, -100.00): on 2026-02-16 the rows netted against it would come to )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:480: NOTICE:  PASS R10f another customer's row cannot name into the tree (X1b): refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+DO
+RESET
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:507: NOTICE:  PASS R10g a 200-deep tree under one write-off, in one statement, is admitted within 30 s (rolled back)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:514: NOTICE:  PASS R11 a chain that does not reach an original within 1000 entries is refused (a ring of 1001): refused by does not reach an original (account_ledger 00000000-0000-4000-9022-000000000001: its reversal chain does not reach an original within 1000 entries ()
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+CREATE FUNCTION
+CREATE FUNCTION
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:553: NOTICE:  PASS R11b a chain of exactly 1000 entries from its original is admitted, the 999th and 1000th each checked within 5 s (rolled back by a sentinel): refused by R11b sentinel (R11b sentinel: admitted)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:559: NOTICE:  PASS R11c and the 1001st entry of that chain is refused: refused by does not reach an original (account_ledger 00000000-0000-4000-9024-000000001001: its reversal chain does not reach an original within 1000 entries ()
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:566: NOTICE:  PASS R11d a correction at depth 500 is checked within a second (rolled back by a sentinel): refused by R11d sentinel (R11d sentinel: admitted)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:589: NOTICE:  PASS R11e the cap holds at the root of a 1000-deep chain (10, then -1 beside a chain netting -10: -11): refused by entry 00000000-0000-4000-9025-000000000001 (adjustment, 10.00) (entry 00000000-0000-4000-9025-000000000001 (adjustment, 10.00): on 2026-02-17 the rows netted against it would come to -)
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:599: NOTICE:  PASS R12 a later-dated reversal makes no room for an earlier-dated recovery: on Feb 20 the tree would net 200 of 100: refused by on 2026-02-20 the rows netted (entry 00000000-0000-4000-8000-000000002261 (write_off, -100.00): on 2026-02-20 the rows netted against it would come to )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:605: NOTICE:  PASS R12b a recovery is dated on or after its write-off: refused by dated on or after the entry it names (account_ledger 4480f4e9-928b-4a80-b258-0367ca137930 is dated 2026-02-03, before 2026-02-25, the date of the entry it nam)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:612: NOTICE:  PASS R12c and any row under it on or after the entry it names (a reversal of the recovery dated before it): refused by dated on or after the entry it names (account_ledger 217b6599-c648-448d-af83-83cc03f6c1b3 is dated 2026-02-09, before 2026-02-10, the date of the entry it nam)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:622: NOTICE:  PASS R12d the bounced recovery, then a new one, both dated in order: net 100 at every date (rolled back)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:650: NOTICE:  PASS R12n a nested write-off caps its own tree, and the outer one caps the whole (rolled back by a sentinel): refused by R12n sentinel (R12n sentinel: both caps held)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:661: NOTICE:  PASS R12o a row of another customer naming a C5 recovery is refused (X1b): refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:674: NOTICE:  PASS R12m an app writer's supplied infinity is stamped at its transaction's start, and admitted (rolled back by a sentinel): refused by R12m sentinel (R12m sentinel: stamped and admitted)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:688: NOTICE:  PASS R12e a row with a chosen recorded time before a row already in its tree is refused for good (23514): refused by a time chosen for it (ledger tree 00000000-0000-4000-8000-000000002261: ab842ea3-4701-40a1-934e-39db6931226a is recorded at 2026-12-01 21:14:4)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:694: NOTICE:  PASS R12f a write-off recorded in the future (infinity) is refused: refused by non-finite or future time (account_ledger a88cbb41-d501-4860-993c-fbad212bb5d7 is recorded at a non-finite or future time (infinity): every ledger )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:702: NOTICE:  PASS R12g a row under a write-off recorded in the future (2200) is refused: refused by non-finite or future time (account_ledger fe238f26-d779-4346-8e68-0e38721eeb85 is recorded at a non-finite or future time (2200-01-01 00:00:00+00):)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:714: NOTICE:  PASS R12h on one date, a recovery, its reversal and a new recovery net 100 of 100 (rolled back)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:727: NOTICE:  PASS R12i a row stamped at its transaction's start, before a row already in its tree, gets 40001 (the retry signal; CR15 shows the retry): refused by retry it (ledger tree 00000000-0000-4000-8000-000000002261: a435a52e-1399-441a-a4d0-95fba26d47f0 is recorded at 2026-12-01 21:15:4)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:732: NOTICE:  PASS R12j a write-off recorded at -infinity is refused: refused by non-finite or future time (account_ledger b674c35f-10e5-420b-b982-d41bbe41e0a2 is recorded at a non-finite or future time (-infinity): every ledger)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:751: NOTICE:  PASS R12k a history load recorded in the past keeps its times and is admitted, and a live recovery follows (rolled back by a sentinel): refused by R12k sentinel (R12k sentinel: admitted)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:760: NOTICE:  PASS R12l a row deeper under a write-off (naming its recovery) recorded in the future (2200) is refused: refused by non-finite or future time (account_ledger 1befbe33-d0ca-4caf-8620-65e60d0f39a3 is recorded at a non-finite or future time (2200-01-01 00:00:00+00):)
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+RESET
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:771: NOTICE:  PASS W1 every coordinate is required: refused by all required (receivables_aging_as_of: tenant, date and recorded-at coordinate are all required; never default to today (v5.4.2-22))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:774: NOTICE:  PASS W1b another tenant is not visible: refused by not visible (receivables_aging_as_of: tenant 00000000-0000-4000-8000-0000000022a2 has no aging bucket setting recorded at 2026-12-01 )
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:777: NOTICE:  PASS W1d explicit edges are a valid list: refused by not a list of bucket edges (receivables_aging_as_of: [0:1]={90,30} is not a list of bucket edges (one-based, 1 to 12 positive days, increasing) (v5.)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:780: NOTICE:  PASS W1c before the setting's history there is no aging: refused by no aging bucket setting (receivables_aging_as_of: tenant 00000000-0000-4000-8000-0000000022a1 has no aging bucket setting recorded at 2026-12-01 )
+ refuses_at 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+RESET
+          set_config           
+-------------------------------
+ 2026-12-01 21:15:53.425439+00
+(1 row)
+
+UPDATE 1
+SELECT 3
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:800: NOTICE:  PASS W2 the balance is aged newest first: C1's 21 is the February charge (49 days, 31-60)
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:803: NOTICE:  PASS W3 an entry is netted with the reversal that names it: C2 owes December's 80 (120 days) and the 5 late fee (59 days)
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:806: NOTICE:  PASS W4 the customer's status is on the row (D-3): C2 is final-billed
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:810: NOTICE:  PASS W4b at an instant before the change, C2 was active
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:812: NOTICE:  PASS W5 the last located entry gives the location
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:814: NOTICE:  PASS W6 a zero balance is omitted: C3 (written off 50, recovered 50)
+ ok 
+----
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:825: NOTICE:  PASS W7 a credit balance is one row with no bucket
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:830: NOTICE:  PASS W8 the recorded coordinate: a row recorded after it is not seen, then is
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:834: NOTICE:  PASS W9 the date coordinate: on February 15, C1 owes 41 of January 5 (41 days) and 50 of February 10 (5 days)
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:837: NOTICE:  PASS W10 bucket edges increase: refused by tenants_receivables_aging_bucket_days_check (new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:839: NOTICE:  PASS W10b are positive: refused by tenants_receivables_aging_bucket_days_check (new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:841: NOTICE:  PASS W10c are not empty: refused by tenants_receivables_aging_bucket_days_check (new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:843: NOTICE:  PASS W10d hold no NULL: refused by tenants_receivables_aging_bucket_days_check (new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:845: NOTICE:  PASS W10e are one-based (a [0:1] array hides a decreasing pair): refused by tenants_receivables_aging_bucket_days_check (new row for relation "tenants" violates check constraint "tenants_receivables_aging_bucket_days_check")
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:851: NOTICE:  PASS W10f a recorded value is a valid list, a direct history row included: refused by tenant_configuration_history_aging_days_check (new row for relation "tenant_configuration_history" violates check constraint "tenant_configuration_history_aging_days_c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:855: NOTICE:  PASS W10g nor a decreasing one: refused by tenant_configuration_history_aging_days_check (new row for relation "tenant_configuration_history" violates check constraint "tenant_configuration_history_aging_days_c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:861: NOTICE:  PASS W11 a change is recorded in the configuration history
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:869: NOTICE:  PASS W12 aging reads the edges as recorded: C2's 80 (120 days) and 5 (59 days) are both over 45
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:873: NOTICE:  PASS W12b explicit edges age by those edges, whatever is recorded
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:882: NOTICE:  PASS W13 a reversal names an entry of its own customer (X1b): refused by account_ledger_reverses_ledger_entry_fkey (insert or update on table "account_ledger" violates foreign key constraint "account_ledger_reverses_ledger_entry_fkey")
+ refuses_at 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 4
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:898: NOTICE:  PASS W14 a chain nets into its original
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:904: NOTICE:  PASS W14b a reversal dated before its original is refused: refused by dated on or after the entry it names (account_ledger ec8b81e3-2e71-4dd4-9452-dbbafd757df8 is dated 2026-03-01, before 2026-03-20, the date of the entry it nam)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:914: NOTICE:  PASS W16 should a loop ever be in the ledger (the loop guard disabled by the owner), aging raises rather than drop it: refused by reach no original (receivables_aging_as_of: 2 ledger entries of tenant 00000000-0000-4000-8000-0000000022a1 reach no original (a reversal l)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:917: NOTICE:  PASS W15 the write-off threshold is a positive number of days, or unset: refused by tenants_write_off_threshold_days_check (new row for relation "tenants" violates check constraint "tenants_write_off_threshold_days_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:921: NOTICE:  PASS W15b born unset, and recorded when set
+ ok 
+----
+ 
+(1 row)
+
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b1
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:932: NOTICE:  PASS G1 a default account (every key a wildcard)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:935: NOTICE:  PASS G1b usage charges
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:938: NOTICE:  PASS G1c residential usage charges
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:941: NOTICE:  PASS G1d created_by and created_at are the database's, closed_* empty
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:945: NOTICE:  PASS G2 a code from its source's vocabulary: refused by gl_account_mappings_charge_check (new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_charge_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:949: NOTICE:  PASS G2b a source with a code: refused by gl_account_mappings_charge_pair_check (new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_charge_pair_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:953: NOTICE:  PASS G2c a known customer class: refused by gl_account_mappings_customer_class_check (new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_customer_class_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:957: NOTICE:  PASS G2d an account that is not blank: refused by gl_account_mappings_account_check (new row for relation "gl_account_mappings" violates check constraint "gl_account_mappings_account_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:961: NOTICE:  PASS G3 one key, one mapping at a time (wildcards compare equal): refused by gl_account_mappings_no_overlap (conflicting key value violates exclusion constraint "gl_account_mappings_no_overlap")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:965: NOTICE:  PASS G4 no mapping in force in a closed period: refused by closed period's export (gl_account_mappings: a mapping in force on or before 2026-01-31, the end of the last closed period, would change a close)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:968: NOTICE:  PASS G5 the most specific row wins: residential usage
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:971: NOTICE:  PASS G5b commercial usage takes the usage row
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:974: NOTICE:  PASS G5c a base charge takes the default
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:976: NOTICE:  PASS G5d before any mapping is in force: none (the export refuses the line)
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:979: NOTICE:  PASS G6 usage in Battery City (a key of the same size as residential usage)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:984: NOTICE:  PASS G6b the stated precedence: the customer class outranks the territory
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:987: NOTICE:  PASS G6c a line with no territory matches only wildcards on it
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:990: NOTICE:  PASS G7 a mapping is never edited: refused by never edited (gl_account_mappings 00000000-0000-4000-8000-000000002232 is never edited: a change is a close (effective_to, once) and a)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:993: NOTICE:  PASS G7b a close does not reach into a closed period: refused by inside a closed period (gl_account_mappings 00000000-0000-4000-8000-000000002232: a close on 2026-01-31 would end the mapping inside a closed pe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:995: NOTICE:  PASS G7c a close
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:998: NOTICE:  PASS G7d the close is stamped
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1001: NOTICE:  PASS G7e and happens once: refused by never edited (gl_account_mappings 00000000-0000-4000-8000-000000002232 is never edited: a change is a close (effective_to, once) and a)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1004: NOTICE:  PASS G7f the successor carries the new account
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1009: NOTICE:  PASS G7g each date takes its own row
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1012: NOTICE:  PASS G8 the application cannot delete a mapping: refused by permission denied (permission denied for table gl_account_mappings)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1015: NOTICE:  PASS G9 the lookup's coordinates are required: refused by never default to today (gl_mapping_as_of: tenant, charge source and code, date and recorded-at coordinate are required; never default to today ()
+ refuses_at 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b2
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1019: NOTICE:  PASS G10 another tenant sees none of it
+ ok 
+----
+ 
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1023: NOTICE:  PASS G8b nor can the owner: refused by never deleted (gl_account_mappings rows are never deleted: a past export must stay answerable (v5.4.2-22))
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1032: NOTICE:  PASS C15d after a close, the next period is the next to close: not March before February: refused by close in order (accounting period 00000000-0000-4000-8000-000000002214 starts on 2026-03-01; the books are closed through 2026-01-31 — p)
+ refuses_at 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1037: NOTICE:  PASS C16 February closes next
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1040: NOTICE:  PASS C16b the close ages by the tenant's setting, not by a history row the application wrote
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1045: NOTICE:  PASS C17 February opens at January's closing balance, and the head moves on
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1048: NOTICE:  PASS C18 February's closing balance is the ledger's through February 28
+ ok 
+----
+ 
+(1 row)
+
+ALTER TABLE
+INSERT 0 1
+ALTER TABLE
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-0000000022b4
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1061: NOTICE:  PASS C19 a close refuses while a row it would freeze is recorded after its instant (a row recorded tomorrow, March 10): refused by recorded after the close's instant (accounting period 00000000-0000-4000-8000-000000002214: ledger rows dated on or before 2026-03-31 are recorded after the)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1064: NOTICE:  PASS P9e a closed period is not withdrawn: refused by never edited (accounting period 00000000-0000-4000-8000-000000002212: a period is never edited; it closes only through close_accountin)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1070: NOTICE:  PASS I1 the -22 guards and the seal roles are as defined
+ admits 
+--------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1073: NOTICE:  PASS I2 close_accounting_period() is a definer owned by tally_close, pinned
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1077: NOTICE:  PASS I3 the application executes the close; the core and PUBLIC do not
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1081: NOTICE:  PASS I4 the new tables are under forced row security (their policies: I5)
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/fable-r7/battery-22-for-26-frozen-r7.sql:1083: NOTICE:  PASS I5 tenant isolation and the core's invariants hold
+ admits 
+--------
+ 
+(1 row)
+
+ROLLBACK
