@@ -101,7 +101,7 @@ Already elsewhere, not repeated here: a void and its rebill (SCN-0002, 0003), a 
 
 **Then**
 - (a)–(d) Refused. The way to change any of them is SCN-0002's void and rebill.
-- (e) The hand-started draft is discarded: it was never issued, and nothing is attached. The run's draft can't simply be deleted while it holds the read, nor voided as a draft (the void refuses a draft): it is put on hold first and then voided, which posts nothing (SCN-0003), or deleted once its read is released. *Corrected 2026-12-01: the earlier text had the draft voided directly, which the database refuses (found by the account-lifecycle family's status inventory).*
+- (e) The hand-started draft is discarded: it was never issued, and nothing is attached. The run's draft can't simply be deleted while it holds the read, nor voided as a draft (the void refuses a draft): it is put on hold first and then voided, which posts nothing (SCN-0003); that is the only way, since its read can leave the lock only through the void. *Corrected 2026-12-01: the earlier text had the draft voided directly, which the database refuses (found by the account-lifecycle family's status inventory).*
 - (f) The copy is the same bill, $65.83, due Dec 1; sending it again changes nothing on the bill and owes nothing more. (How a resend is logged is the communication log's, CI-095, not built.)
 
 ---

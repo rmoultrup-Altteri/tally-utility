@@ -23,6 +23,7 @@ Modelled on **Stinnett** (fee schedule A7.000, ordinance 339-26 of 2/11/2026). A
 | Due | the 1st of the month | Stinnett |
 | Late penalty | 10% of the amount due if not paid in full by the 1st: the full amount owed, not the current bill only, because the tariff says so, but never on an earlier penalty, which never compounds (Kyle 11-03, answer 3 and flag 2; Kyle 11-05, answer 4: the utility's full-amount setting; confirmed by Ryan 2026-11-22). Charged every month an amount stays unpaid, the utility's own setting (Ryan 2026-11-22; **invented** for Pecan Flat, the source says only "10% of the amount due") | Stinnett |
 | Cut-off | unpaid at 1:00 p.m. on the 10th: a $20 service charge is added and service is cut off | Stinnett |
+| A final balance left unpaid | **sent to collections 30 days after the final bill's due date (invented)**; **no write-off age set (invented)**, so the core proposes no write-off (SCN-0052). A due date on a holiday does not move (**invented**; as SCN-0164) | `account-lifecycle.md` SCN-0183 |
 | Deposit | residential $100, commercial $200; an extra $125 after a second disconnection for nonpayment, as a top-up of the one deposit balance; the two disconnections are counted over a rolling 12 months; reconnection is not held for it, since the tariff doesn't say so (Kyle 11-03, answer 15) | Stinnett |
 | Deposit refund | not stated in the source. **(invented)** At move-out the deposit pays the final bill and the rest is returned; no refund while service continues | — |
 | Deposit interest | not stated in the source; **none (invented)**; no state floor binds a city system | — |
@@ -68,7 +69,8 @@ Modelled on **Brenham** (tariff section 500, effective 10/1/2026). About **5,000
 | Deposit | homeowner $150; renter $250; landlord $300; commercial twice the highest monthly bill, at least $300 | Brenham |
 | Deposit refund | two routes only (Kyle 11-03, answer 13): (a) after 12 months with no returned checks, no disconnect notice, no more than two late penalties in a rolling 12 months (answer 14) and no bill past due, credited to future bills, or by check if the customer asks; (b) at disconnection, applied to what is owed and the rest refunded, the customer owing any shortfall. The source's "It is also refunded if no bill is past due" is a condition of route (a), not a third route | Brenham |
 | Deposit interest | not stated in the source; **none (invented)** | — |
-| Turn on or off at the customer's request | $50, plus $25 after hours | Brenham |
+| Turn on or off at the customer's request | $50, plus $25 after hours; office hours 8:00 a.m. – 5:00 p.m. on workdays (**invented**) | Brenham |
+| Service fees and tax | Bluebonnet flags its gas lines taxable, not its service fees (turn on or off, relight) (**invented**; whether a fee is taxable is open with the tax advisor before go-live, SCN-0182) | — |
 | Pilot relight | $15, or $30 after hours | Brenham |
 | Taxes | "all taxes applicable to the sale of natural gas, excluding gross receipts taxes" | Brenham |
 | Local sales tax on residential gas | **kept, city rate 1% (invented)**: the city's sales tax predates Oct 1, 1979 and it kept the tax on residential gas (invented); it applies inside the city limits only, on the lines the city flags taxable (Kyle 11-03, answer 4); Bluebonnet flags every gas line (**invented**) | Tax Code §321.105 |
@@ -81,6 +83,8 @@ Modelled on **Brenham** (tariff section 500, effective 10/1/2026). About **5,000
 ## 3. Gulf Plains Gas Company — the regulated contrast
 
 An investor-owned gas utility regulated by the Railroad Commission, serving the unincorporated area around Bluebonnet. It went live on the platform on **Jan 15, 2026 (invented)**; its meter-test history before that date was migrated, and so were two years of each customer's usage by billing period, so §7.45(6)(D)'s two-year average can be read from its first bills (`disputes.md`). It is the case where the Texas customer-service rules (16 TAC §7.45) bind of their own force, and where a city franchise fee would apply in a city it serves. **Its tariff is not yet drafted**: it will be modelled on a real Railroad Commission tariff when the first scenario needs it. Until then (**invented**): meters are read on the 1st and bills issued on the 5th for the month before; a bill is due 20 days after issue (16 TAC §7.45 sets 15 as the least); the billing period is the calendar month read (`unmatched-cash-and-pledges.md` SCN-0124).
+
+**Late penalty (invented, until the tariff is drafted):** 5% of what is unpaid of a bill after its due date, charged once, the day after (first used in `disputes.md`; also `account-lifecycle.md` SCN-0187). A due date on a weekend does not move (**invented**; the tariff is not drafted).
 
 ## 4. The State of Fremont — a non-Texas set of law rows
 
@@ -131,7 +135,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | Utility | How the figure is set | Billing month: figure |
 |---|---|---|
 | Pecan Flat | the city's purchase price per Mcf for the month before, entered when the supplier's invoice comes, by the 15th | November 2026 bills: $6.10; December 2026: $6.85 |
-| Bluebonnet | the gas cost adjustment per Mcf, locked at the end of a month for the bills of the next | September 2026 bills: $0.30; October and November: $0.42 (`cancel-rebill.md`); December: $0.58; January 2027: $0.71; February 2027: $0.62 (`account-lifecycle.md`); March 2027: $0.49 |
+| Bluebonnet | the gas cost adjustment per Mcf, locked at the end of a month for the bills of the next | September 2026 bills: $0.30; October and November: $0.42 (`cancel-rebill.md`); December: $0.58; January 2027: $0.71; February 2027: $0.62; March 2027: $0.49; June 2027: $0.40 (February and June: `account-lifecycle.md`) |
 | Gulf Plains | a gas cost factor per Mcf that it files by the last business day of a month for bills issued in the next, under its own tariff, which carries the factor in effect forward until a new one is filed (16 TAC §7.5519 lets a regulated utility have such a clause but leaves its terms to the Commission in each case) | $3.40 in every month of 2027 used here, until November 2027: $3.90 (SCN-0149) |
 
 **Gulf Plains' rates** (until its tariff is drafted): customer charge $15.00 a month, delivery $4.10 per Mcf (GP-06's figures, `cash.md`), plus the gas cost factor; no tax line.
@@ -202,22 +206,25 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | PF-13 | Pecan Flat | residential | — | `disputes.md` SCN-0177 |
 | PF-14 | Pecan Flat | residential | — | `disputes.md` SCN-0177 |
 | BB-29 | Bluebonnet | homeowner inside the city, receives the reference bill | R-U | `disputes.md` SCN-0178 |
-| BB-30 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; sells and moves out Feb 11, 2027 | R-U | deposit $150; `account-lifecycle.md` SCN-0181 |
+| BB-30 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; bought the house Jul 1, 2026; sells and moves out Feb 11, 2027 | R-U | deposit $150 posted Jul 1, 2026; `account-lifecycle.md` SCN-0181 |
 | BB-31 | Bluebonnet | buyer of BB-30's house, from Feb 12, 2027 | R-U | SCN-0181 |
-| BB-32 | Bluebonnet | renter inside the city, west of Main, read on the 15th; moves out Feb 5, 2027, gas turned off | R-U | deposit $250; SCN-0182 |
-| BB-33 | Bluebonnet | renter inside the city, west of Main, read on the 15th; leaves without notice in March 2027 | R-U | deposit $250; SCN-0186 |
+| BB-32 | Bluebonnet | renter inside the city, west of Main, read on the 15th, from Sep 15, 2026; moves out Feb 5, 2027, gas turned off | R-U | deposit $250 posted Sep 15, 2026; SCN-0182 |
+| BB-33 | Bluebonnet | renter inside the city, west of Main, read on the 15th, from Oct 15, 2026; leaves without notice in March 2027 | R-U | deposit $250 posted Oct 15, 2026; SCN-0186 |
 | BB-34 | Bluebonnet | applies for BB-33's house on Mar 22, 2027 | R-U | SCN-0186 |
 | BB-35 | Bluebonnet | homeowner; account closed Aug 20, 2026; returns May 17, 2027 to another house inside the city | R-U | deposit $150 each time; SCN-0188 |
-| BB-36 | Bluebonnet | homeowner inside the city; the house burns on Jun 13, 2027 | R-U | deposit $150; SCN-0189 |
-| BB-37 | Bluebonnet | homeowner outside the city; gas off for the summer of 2027 | R-R | deposit $150; SCN-0190 |
+| BB-36 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th, from Oct 15, 2026; the house burns on Jun 13, 2027 | R-U | deposit $150 posted Oct 15, 2026; SCN-0189 |
+| BB-37 | Bluebonnet | homeowner outside the city, read on the 15th, from Sep 15, 2026; gas off for the summer of 2027 | R-R | deposit $150 posted Sep 15, 2026; SCN-0190 |
 | PF-15 | Pecan Flat | renter in a house PF-16 owns; moves out Nov 20, 2026 | — | deposit $100; SCN-0185 |
 | PF-16 | Pecan Flat | landlord: owns PF-15's house and others, and takes the gas between tenants by a written agreement | — | SCN-0185 |
 | PF-17 | Pecan Flat | renter, takes PF-15's house from Dec 9, 2026 | — | SCN-0185 |
 | PF-18 | Pecan Flat | residential; moves out Dec 10, 2026 owing more than its deposit | — | deposit $100; SCN-0183 |
-| GP-18 | Gulf Plains | residential, unincorporated; moves from one house to another on Mar 15 – 16, 2027 | — | $200 cash deposit posted Jan 15, 2026; SCN-0184 |
-| GP-19 | Gulf Plains | residential, unincorporated; dies Feb 3, 2027 | — | $200 cash deposit posted Jan 15, 2026; SCN-0187 |
+| GP-18 | Gulf Plains | residential, unincorporated; moves from one house to another on Mar 15 – 16, 2027 | — | $200 cash deposit posted Mon Aug 17, 2026; SCN-0184 |
+| GP-19 | Gulf Plains | residential, unincorporated; dies Feb 3, 2027 | — | $200 cash deposit posted Tue Sep 1, 2026; SCN-0187 |
 | GP-20 | Gulf Plains | GP-19's surviving spouse, in the same house; takes service from Mar 16, 2027 | — | SCN-0187 |
-| GP-21 | Gulf Plains | residential, unincorporated; asks for the gas off for the summer of 2027 | — | $200 cash deposit; SCN-0190 |
+| GP-21 | Gulf Plains | residential, unincorporated; asks for the gas off for the summer of 2027 | — | $200 cash deposit posted Thu Oct 1, 2026; SCN-0190 |
+| BB-38 | Bluebonnet | homeowner inside the city with a workshop on its own meter outside the city, both read on the 15th | R-U (house), SC-R (workshop) | deposit $150; SCN-0192 |
+| GP-22 | Gulf Plains | residential; leaves a house owing, Mar 2027 | — | SCN-0191 |
+| GP-23 | Gulf Plains | residential, unrelated to GP-22; takes GP-22's house | — | SCN-0191 |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
 | PL-03 | Prairie Line (Fremont) | homeowner in the City of Lakeview (invented) | — | `tax.md` SCN-0112 |
 | PL-04 | Prairie Line (Fremont) | residential | — | `disputes.md` SCN-0179 |
