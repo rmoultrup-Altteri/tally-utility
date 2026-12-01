@@ -222,7 +222,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | GP-19 | Gulf Plains | residential, unincorporated; dies Feb 3, 2027 | — | $200 cash deposit posted Tue Sep 1, 2026; SCN-0187 |
 | GP-20 | Gulf Plains | GP-19's surviving spouse, in the same house; takes service from Mar 16, 2027 | — | SCN-0187 |
 | GP-21 | Gulf Plains | residential, unincorporated; asks for the gas off for the summer of 2027 | — | $200 cash deposit posted Thu Oct 1, 2026; SCN-0190 |
-| BB-38 | Bluebonnet | homeowner inside the city with a workshop on its own meter outside the city, both read on the 15th | R-U (house), SC-R (workshop) | deposit $150; SCN-0192 |
+| BB-38 | Bluebonnet | homeowner inside the city with a workshop on its own meter outside the city, both read on the 15th | R-U (house), SC-R (workshop) | the house since Sep 15, 2026, deposit $150 posted that day; the workshop from Nov 16, 2026, the deposit topped up by $300 that day; SCN-0192 |
 | GP-22 | Gulf Plains | residential; leaves a house owing, Mar 2027 | — | SCN-0191 |
 | GP-23 | Gulf Plains | residential, unrelated to GP-22; takes GP-22's house | — | SCN-0191 |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
