@@ -52,7 +52,7 @@ Taking, holding, refunding and applying a customer's deposit. Invariants: CI-125
 
 **Given**
 - BB-01 holds a $150.00 homeowner deposit (no interest; city system).
-- BB-01 moves out on Apr 2, 2027. The final bill is $41.37 (its own arithmetic belongs to the account-lifecycle family). No other balance or credit.
+- BB-01 moves out on Apr 2, 2027. The final bill is $41.37 (**invented** as a given; a worked final bill at Bluebonnet is `account-lifecycle.md` SCN-0181). No other balance or credit.
 
 **When** the final bill is issued.
 

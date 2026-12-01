@@ -131,7 +131,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | Utility | How the figure is set | Billing month: figure |
 |---|---|---|
 | Pecan Flat | the city's purchase price per Mcf for the month before, entered when the supplier's invoice comes, by the 15th | November 2026 bills: $6.10; December 2026: $6.85 |
-| Bluebonnet | the gas cost adjustment per Mcf, locked at the end of a month for the bills of the next | September 2026 bills: $0.30; October and November: $0.42 (`cancel-rebill.md`); December: $0.58; January 2027: $0.71; March 2027: $0.49 |
+| Bluebonnet | the gas cost adjustment per Mcf, locked at the end of a month for the bills of the next | September 2026 bills: $0.30; October and November: $0.42 (`cancel-rebill.md`); December: $0.58; January 2027: $0.71; February 2027: $0.62 (`account-lifecycle.md`); March 2027: $0.49 |
 | Gulf Plains | a gas cost factor per Mcf that it files by the last business day of a month for bills issued in the next, under its own tariff, which carries the factor in effect forward until a new one is filed (16 TAC §7.5519 lets a regulated utility have such a clause but leaves its terms to the Commission in each case) | $3.40 in every month of 2027 used here, until November 2027: $3.90 (SCN-0149) |
 
 **Gulf Plains' rates** (until its tariff is drafted): customer charge $15.00 a month, delivery $4.10 per Mcf (GP-06's figures, `cash.md`), plus the gas cost factor; no tax line.
@@ -202,6 +202,22 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | PF-13 | Pecan Flat | residential | — | `disputes.md` SCN-0177 |
 | PF-14 | Pecan Flat | residential | — | `disputes.md` SCN-0177 |
 | BB-29 | Bluebonnet | homeowner inside the city, receives the reference bill | R-U | `disputes.md` SCN-0178 |
+| BB-30 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; sells and moves out Feb 11, 2027 | R-U | deposit $150; `account-lifecycle.md` SCN-0181 |
+| BB-31 | Bluebonnet | buyer of BB-30's house, from Feb 12, 2027 | R-U | SCN-0181 |
+| BB-32 | Bluebonnet | renter inside the city, west of Main, read on the 15th; moves out Feb 5, 2027, gas turned off | R-U | deposit $250; SCN-0182 |
+| BB-33 | Bluebonnet | renter inside the city, west of Main, read on the 15th; leaves without notice in March 2027 | R-U | deposit $250; SCN-0186 |
+| BB-34 | Bluebonnet | applies for BB-33's house on Mar 22, 2027 | R-U | SCN-0186 |
+| BB-35 | Bluebonnet | homeowner; account closed Aug 20, 2026; returns May 17, 2027 to another house inside the city | R-U | deposit $150 each time; SCN-0188 |
+| BB-36 | Bluebonnet | homeowner inside the city; the house burns on Jun 13, 2027 | R-U | deposit $150; SCN-0189 |
+| BB-37 | Bluebonnet | homeowner outside the city; gas off for the summer of 2027 | R-R | deposit $150; SCN-0190 |
+| PF-15 | Pecan Flat | renter in a house PF-16 owns; moves out Nov 20, 2026 | — | deposit $100; SCN-0185 |
+| PF-16 | Pecan Flat | landlord: owns PF-15's house and others, and takes the gas between tenants by a written agreement | — | SCN-0185 |
+| PF-17 | Pecan Flat | renter, takes PF-15's house from Dec 9, 2026 | — | SCN-0185 |
+| PF-18 | Pecan Flat | residential; moves out Dec 10, 2026 owing more than its deposit | — | deposit $100; SCN-0183 |
+| GP-18 | Gulf Plains | residential, unincorporated; moves from one house to another on Mar 15 – 16, 2027 | — | $200 cash deposit posted Jan 15, 2026; SCN-0184 |
+| GP-19 | Gulf Plains | residential, unincorporated; dies Feb 3, 2027 | — | $200 cash deposit posted Jan 15, 2026; SCN-0187 |
+| GP-20 | Gulf Plains | GP-19's surviving spouse, in the same house; takes service from Mar 16, 2027 | — | SCN-0187 |
+| GP-21 | Gulf Plains | residential, unincorporated; asks for the gas off for the summer of 2027 | — | $200 cash deposit; SCN-0190 |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
 | PL-03 | Prairie Line (Fremont) | homeowner in the City of Lakeview (invented) | — | `tax.md` SCN-0112 |
 | PL-04 | Prairie Line (Fremont) | residential | — | `disputes.md` SCN-0179 |
