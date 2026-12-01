@@ -6,7 +6,7 @@ and function-body checking on) to a fresh clone of a base that has -25 and
 not -26 (M26_BASE, default ci_pre26 — tests/ci.sh leaves it), with TEMP
 revoked, and runs the script that owns the named check:
 
-  battery check (V C A E F H T U W S)  battery-26.sql
+  battery check (V C A E F H T U W X S) battery-26.sql
   CR1-CR19                             races/collections-26.sh
   APPLY:<phrase>                       the patch itself must refuse, with that phrase
 
@@ -538,11 +538,10 @@ MUTATIONS = [
      rep("        IF NEW.adhoc_charge_id IS NOT NULL AND public.collections_is_late_fee_charge(NEW.adhoc_charge_id) THEN",
          "        IF false THEN")),
     ("M200", "a ledger row of another type names a late-fee charge (r5 item 2)", "U2b",
-     rep("            IF public.collections_is_late_fee_charge(NEW.reference_id)\n               AND (NEW.reverses_ledger_entry_id IS NULL",
-         "            IF public.collections_is_late_fee_charge(NEW.reference_id)\n               AND false AND (NEW.reverses_ledger_entry_id IS NULL")),
+     rep("            -- Not in a late-fee posting's tree: it may not name a late fee.\n            IF public.collections_is_late_fee_charge(NEW.reference_id) THEN",
+         "            -- Not in a late-fee posting's tree: it may not name a late fee.\n            IF false THEN")),
     ("M201", "a row under another charge's posting names a late-fee charge (r5 item 2)", "U2d",
-     rep("AND x.transaction_type = 'late_fee' AND x.reference_type = 'adhoc_charge' AND x.reference_id = NEW.reference_id)) THEN",
-         "AND x.transaction_type = 'late_fee' AND x.reference_type = 'adhoc_charge')) THEN")),
+     rep("                    IF NEW.reference_id IS DISTINCT FROM r.reference_id THEN", "                    IF false THEN")),
     ("M202", "a positive row under another tree names a late-fee charge (r5 item 2)", "U2j",
      rep("                IF public.collections_is_late_fee_charge(NEW.reference_id) THEN", "                IF false THEN")),
     ("M203", "a charge marked billed is posted (r5 item 2)", "U2g",
@@ -588,6 +587,24 @@ MUTATIONS = [
      rep("        SELECT x.* INTO c FROM public.adhoc_charges x WHERE x.id = r.reference_id FOR SHARE;", "        SELECT x.* INTO c FROM public.adhoc_charges x WHERE x.id = r.reference_id;")),
     ("M219", "the invariant does not pin the lines' charge index (r6 item 5)", "S10m",
      rep("        'CREATE INDEX invoice_line_items_adhoc_charge_idx ON public.invoice_line_items USING btree (adhoc_charge_id) WHERE (adhoc_charge_id IS NOT NULL)',\n", "")),
+    # ---- r7: round 6's findings
+    ("M221", "a negative row in a late-fee tree may name an ordinary charge (r6's rule; r7 item 2)", "X2a",
+     rep("                    IF NEW.reference_id IS DISTINCT FROM r.reference_id THEN",
+         "                    IF NEW.reference_id IS DISTINCT FROM r.reference_id AND public.collections_is_late_fee_charge(NEW.reference_id) THEN")),
+    ("M223", "the up-walk counts a positive write-off as one (r7 item 3)", "X3d",
+     rep("    SELECT EXISTS (SELECT 1 FROM up u WHERE u.transaction_type = 'write_off' AND u.amount < 0)",
+         "    SELECT EXISTS (SELECT 1 FROM up u WHERE u.transaction_type = 'write_off')")),
+    ("M224", "the down-walk stops at a positive write-off (r7 item 3)", "X4b",
+     rep("         WHERE t.depth < 1000 AND NOT (t.transaction_type = 'write_off' AND t.amount < 0)\n",
+         "         WHERE t.depth < 1000 AND NOT (t.transaction_type = 'write_off')\n")),
+    # M225 is first seen at X1d: its write-off (XW1) is four levels down too,
+    # so the second restoration passes; X5b (the write-off read as none) follows.
+    ("M225", "the down-walk goes three levels, not 1000 (r7 item 3)", "X1d",
+     rep("         WHERE t.depth < 1000 AND NOT (t.transaction_type = 'write_off' AND t.amount < 0)\n",
+         "         WHERE t.depth < 3 AND NOT (t.transaction_type = 'write_off' AND t.amount < 0)\n")),
+    ("M226", "the up-walk goes three levels, not 1000 (r7 item 3)", "X6b",
+     rep("         WHERE u.depth < 1000\n    )\n    SELECT EXISTS (SELECT 1 FROM up u WHERE u.transaction_type = 'write_off' AND u.amount < 0)",
+         "         WHERE u.depth < 3\n    )\n    SELECT EXISTS (SELECT 1 FROM up u WHERE u.transaction_type = 'write_off' AND u.amount < 0)")),
 ]
 
 
