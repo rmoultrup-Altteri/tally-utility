@@ -1,0 +1,9 @@
+1. **Round-14 reconciliation:** Fixed: Opus S1–S3, S5–S11; Fable B1–B2, S1, S3, S5–S7, S9; Codex 1–9. Partly fixed: Opus S4, Fable S2/S4/S8. Codex 10 remains **deferred, not fixed**. Details below.
+
+2. **Should-fix — new contradiction, [line 74](/Users/ryanscomputer/code/tally-utility-scenarios/scenarios/account-lifecycle.md:74):** The timeout omits a known charge, contradicting lines 24/66; closing afterward would also violate line 19’s “no charge pending.” Require the known charge to be keyed and billed by the next workday, with escalation if necessary. This leaves Fable S8 only partly fixed.
+
+3. **Should-fix — incomplete follow-through:** Opus S4 still lacks worked GP-21 May usage/charges at [line 215](/Users/ryanscomputer/code/tally-utility-scenarios/scenarios/account-lifecycle.md:215). Fable S2’s decision-log updates remain missing. Fable S4/Codex 10’s transition tests are merely listed at [line 267](/Users/ryanscomputer/code/tally-utility-scenarios/scenarios/account-lifecycle.md:267). Add the calculation, decision entries and worked branches.
+
+4. **Should-fix — status walk not completely clean:** [SCN-0191(c), line 232](/Users/ryanscomputer/code/tally-utility-scenarios/scenarios/account-lifecycle.md:232) keeps gas on but leaves the holder/account status during a declined application unstated; specify both. Linked [SCN-0088(a), line 172](/Users/ryanscomputer/code/tally-utility-scenarios/scenarios/cash.md:172) still lacks a final-bill/status fixture. Otherwise the written scenarios fit, including estimated-final closure/reopening, inactive reclassification and withdrawn applicants.
+
+5. **Verification:** Changed figures and dates check out; all **100 named weekdays** match. GP-21 interest is **$1.51 + $1.86 = $3.37**; SCN-0192’s deposit is **$450**, bill **$42.76**, refund **$257.24**. New due dates are correct. **ready — no blocking findings**, with the should-fixes above. No files edited.
