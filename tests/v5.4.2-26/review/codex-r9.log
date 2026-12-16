@@ -1,0 +1,1838 @@
+Reading additional input from stdin...
+2026-12-16T22:24:48.043625Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://bridge.higgsfield.ai/.well-known/oauth-protected-resource/mcp\", scope=\"openid email offline_access\"" })
+OpenAI Codex v0.160.0
+--------
+workdir: /Users/ryanscomputer/code/tally-utility
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a280f5-4321-70a1-907c-b7914fa96317
+--------
+user
+You are Codex, reviewer of patch v5.4.2-26, review round 9.
+
+Read and follow `/Users/ryanscomputer/code/tally-utility/tests/v5.4.2-26/review/review-brief-26-r9.md` exactly. Check the eight frozen md5s (and the brief's md5 in review-brief-26-r9.md5) first and stop if one differs.
+
+You review SOURCE ONLY. Do not run docker, psql, ci.sh, the races or the mutation runner (`collections-26.sh --selftest` needs no database and you may run it). Every database claim must be a probe file in `/Users/ryanscomputer/code/tally-utility/tests/v5.4.2-26/review/codex-r9-probes/` (owner, fresh clone with frozen r9 applied, ends in ROLLBACK, RAISE NOTICE with SQLSTATE and message for caught errors; a COPY probe must print its own error, since psql leaves LAST_ERROR_SQLSTATE at 00000 after a failed COPY; a two-session probe names its files A and B and says the order to run them in). The author will run them.
+
+Do not read `opus-r9.md` (your own earlier reviews, `codex-r1.md` to `codex-r8.md` with their probes' `.author-run.txt` results, and the r9 plan are yours to read). The design, inventory and DECISION-LOG are in tally-utility `application/`; the rulings are in `/Users/ryanscomputer/code/gas-billing-memory/application/`.
+
+Write the full review to `/Users/ryanscomputer/code/tally-utility/tests/v5.4.2-26/review/codex-r9.md`: verdict "confirmed" or not, B/S/N items, each marked executed or predicted. Modify no other file except your probes.
+deprecated: `[features].codex_hooks` is deprecated. Use `[features].hooks` instead.
+Enable it with `--enable hooks` or `[features].hooks` in config.toml. See https://developers.openai.com/codex/config-basic#feature-flags for details.
+warning: clamping SessionEnd hook timeout to 3s in /Users/ryanscomputer/.codex/plugins/cache/openai-codex/codex/1.0.6/hooks/hooks.json
+2026-12-16T22:24:50.062411Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://bridge.higgsfield.ai/.well-known/oauth-protected-resource/mcp\", scope=\"openid email offline_access\"" })
+2026-12-16T22:24:50.069221Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://openai.canva.com/.well-known/oauth-protected-resource/mcp\", error=\"invalid_token\", error_description=\"Missing or invalid access token\"" })
+codex
+I’ll verify the brief and eight frozen hashes first, then review the source and write `codex-r9.md` with any required probes.
+exec
+/bin/zsh -lc 'cat tests/v5.4.2-26/review/review-brief-26-r9.md5 && cat tests/v5.4.2-26/review/review-brief-26-r9.md' in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+da18f1605dcb7f5a27e0585c6295421f
+# Review brief: v5.4.2-26 r9 — confirmation (words only)
+
+**Date:** 2026-12-16. **Kind:** confirmation of a words-only round before the mirror (precedent: -30 r6). **Reviewers:** Opus and Codex, independently. Do not read each other's round-9 files.
+
+## Frozen files
+
+Check the hashes first; if one differs, stop and report it.
+
+| File | md5 |
+|---|---|
+| `tests/v5.4.2-26/review/patch-26-frozen-r9.sql` | `3b880597c2e727a88d3ce572a21350ee` |
+| `tests/v5.4.2-26/review/battery-26-frozen-r9.sql` | `a94df766cc409f2f15946d69a71b9675` |
+| `tests/v5.4.2-26/review/collections-26-frozen-r9.sh` | `7d8261eb0cf1b231e2aaf441d25891c5` |
+| `tests/v5.4.2-26/review/mutations-26-frozen-r9.py` | `1aa0158abbfd872b1e4b08adf2461011` |
+| `tests/v5.4.2-26/review/migration-26-frozen-r9.py` | `607a7f540c80a24dc6cb76f4a6871152` |
+| `tests/v5.4.2-26/review/fill-manifest-26-frozen-r9.py` | `1477cb9fa34c59472d081011bf9f77fc` |
+| `tests/v5.4.2-26/review/battery-21-for-26-frozen-r9.sql` | `6374028ac799c67b2f5ff37f69a6b115` |
+| `tests/v5.4.2-26/review/battery-22-for-26-frozen-r9.sql` | `a2db5166491b92abe67e91afcbdc052f` |
+
+Only the patch changed since round 8; the other seven are byte-identical to their r8 copies. The diff is `tests/v5.4.2-26/review/r8-to-r9.diff`: comments, the function's COMMENT and its pinned body md5 only.
+
+## Background
+
+Round 8: all three ready (`<you>-r8.md`). r9 makes only the wording changes listed in `application/wave3-build-2026-10-18/v5.4.2-26-r9-plan.md` (Codex r8 S1 in three parts; Fable r8 N1; Opus r8 N1, N2). Read the plan first.
+
+## What to answer
+
+1. Does each wording change say what the plan says, and is each statement true of the frozen code (unchanged since r7)? In particular R10's "cannot yet be found", the stuck fee's refusals and the zero-net pair, the void charge, and the COMMENT's order.
+2. Confirm from the diff that no executable line changed.
+3. Verdict: **confirmed** (ready to mirror) or not.
+
+## Results
+
+battery-26 424; mutations-26 222 of 222; `ci.sh` 54 of 56 under host load 10–12, the two failures (races -16 and -20, lock-wait timing) passing rerun alone on fresh `ci_base` clones. Nothing executable differs from r8, on which every test was reproduced by Opus and Fable.
+
+## How
+
+Opus: you may strict-apply the frozen patch to your own clone `rv26opus` (TEMPLATE `ci_pre26`; revoke TEMP from PUBLIC, `tally_app`, `tally_core`) and run the frozen battery; folder `scratchpad/opus-r9/`. Codex: source only; any probe in `tests/v5.4.2-26/review/codex-r9-probes/` (as in round 8). Do not run `mutations-26.py`, `fill-manifest.py` or `tests/ci.sh`. Modify nothing but your output file (and probes).
+
+**Output:** `tests/v5.4.2-26/review/<you>-r9.md` (opus, codex): **confirmed** or not, with any item B/S/N, executed or predicted. Short.
+
+exec
+/bin/zsh -lc "python3 - <<'PY'
+from pathlib import Path
+import hashlib,re
+p=Path('tests/v5.4.2-26/review/review-brief-26-r9.md')
+wanted=p.with_suffix('.md5').read_text().strip()
+actual=hashlib.md5(p.read_bytes()).hexdigest()
+print(('OK' if actual==wanted else 'MISMATCH'),p,actual)
+valid=actual==wanted
+for name,wanted in re.findall(r'\\| "'`([''^`]+)` '"\\| "'`([0-9a-f]{32})` '"\\|',p.read_text()):
+ actual=hashlib.md5(Path(name).read_bytes()).hexdigest()
+ print(('OK' if actual==wanted else 'MISMATCH'),name,actual)
+ valid &= actual==wanted
+raise SystemExit(0 if valid else 1)
+PY" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+OK tests/v5.4.2-26/review/review-brief-26-r9.md da18f1605dcb7f5a27e0585c6295421f
+OK tests/v5.4.2-26/review/patch-26-frozen-r9.sql 3b880597c2e727a88d3ce572a21350ee
+OK tests/v5.4.2-26/review/battery-26-frozen-r9.sql a94df766cc409f2f15946d69a71b9675
+OK tests/v5.4.2-26/review/collections-26-frozen-r9.sh 7d8261eb0cf1b231e2aaf441d25891c5
+OK tests/v5.4.2-26/review/mutations-26-frozen-r9.py 1aa0158abbfd872b1e4b08adf2461011
+OK tests/v5.4.2-26/review/migration-26-frozen-r9.py 607a7f540c80a24dc6cb76f4a6871152
+OK tests/v5.4.2-26/review/fill-manifest-26-frozen-r9.py 1477cb9fa34c59472d081011bf9f77fc
+OK tests/v5.4.2-26/review/battery-21-for-26-frozen-r9.sql 6374028ac799c67b2f5ff37f69a6b115
+OK tests/v5.4.2-26/review/battery-22-for-26-frozen-r9.sql a2db5166491b92abe67e91afcbdc052f
+
+exec
+/bin/zsh -lc 'cat application/wave3-build-2026-10-18/v5.4.2-26-r9-plan.md' in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+# v5.4.2-26 r9 plan — after round 8 (Opus, Fable, Codex: all ready)
+
+**Date:** 2026-12-16. Reviews: `tests/v5.4.2-26/review/{opus,fable,codex}-r8.md`, with their probes (`opus-r8-probes/`, `fable-r8-probes/`, `codex-r8-probes/`). Codex's three probes were run by the author on fresh clones with frozen r8 applied strictly (`codex-r8-probes/*.author-run.txt`): every outcome as predicted (01 the frozen battery 424; 02 M227's first failure Y1b; 03 465 checks, R10's end states and the wording counterexample below).
+
+## Round 8 reviewed
+
+All three **ready**; no blocking item. Item 1 fixed: under M227 the first failure is Y1b (Opus, Fable executed; Codex predicted, author-run probe 02). Item 2: every R10 statement true of the frozen code (Opus, Fable executed). No executable line changed (all three; the pinned body md5 recomputed by Fable and Codex). Opus and Fable reproduced battery-26 424, battery-21 143, battery-22 170; Opus races 35 (CR16 BROKEN once on the lock-wait timing check, passed on rerun) and migration.
+
+### Should fix (wording only)
+
+| # | Finding | Found by | Plan |
+|---|---|---|---|
+| 1 | **R10 is narrower or broader than the code in three places.** (a) "the tree's root is not yet written": the root can exist while an entry on the path to it is written later (Codex r7 probe's R7P2/R7MU). (b) The pre-function r7 sentence still says such a row is "judged only by -23's caps", beside the r8 sentence that it is refused when naming a late-fee charge. (c) "a fee then stuck, refusing every later positive row": a later statement can still add a zero-net pair beneath an existing positive row of a stuck tree (a +1 listed before its −1) without changing what stands or is written off (author-run probe 03, "R8 a stuck fee still admits…"). | Codex S1 | (a) "whose tree's root cannot yet be found (an entry on its path to the root is written later in the same statement)"; (b) the r7 sentence replaced; (c) "refusing every later restoration written in order, a fresh posting and its bill line". |
+
+### Notes taken (wording)
+
+- The write-off end state is reachable on a void charge too, not only a waived one (Fable N1, executed).
+- A write-off on a waived charge is reachable with rows in order too (R7: a waived charge keeps its posting): say so (Opus N1, executed).
+- In the function's COMMENT, "For either" now follows the R10 sentence and reads as covering R10's rows: write "For a posting or a restoration", and move the R10 sentence after the [A14] clause (Opus N2).
+
+### Notes (no change)
+
+- "Or anything beneath it" is implied by the contract's first clause applied link by link; kept for the reader (Opus N3).
+- Host load: one race lock-wait timing failure in Opus's run (CR16), none in Fable's; `ci.sh` as in the r8 brief.
+
+## Next
+
+Build r9 (words only: header R10, the pre-function comment, the NOT FOUND comment, the function's COMMENT), `fill-manifest.py`, battery-26, the mutations of `enforce_late_fee_ledger`, `ci.sh`; freeze; a confirmation by Opus and Codex on the diff (precedent: -30 r6 words only, Opus confirmed); then the mirror on Ryan's approval.
+
+exec
+/bin/zsh -lc "pwd; rg --files -g AGENTS.md -g '*codex-r8*' -g 'r8-to-r9.diff' -g '*DECISION*' -g '*26*' application tests/v5.4.2-26/review /Users/ryanscomputer/code/gas-billing-memory/application" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+/Users/ryanscomputer/code/tally-utility
+/Users/ryanscomputer/code/gas-billing-memory/application/wu5-wu6-kyle-decisions-2026-07-10.md
+/Users/ryanscomputer/code/gas-billing-memory/application/a2-backbilling-caps-kyle-brief-2026-08-31.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-09-03-topic8-cck15.md
+application/deposits-terms-v1-design-2026-10-12.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-08-18-coda-items.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-questions-2026-09-22-a2-straddle-and-last-test.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-09-23-a2-override-and-cause-freeze.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-10-30-credit-shortfall-after-bounce.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-10-21-refund-then-bounce.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-09-02-a2-backbilling-caps.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-09-02-customer-class-keying.md
+/Users/ryanscomputer/code/gas-billing-memory/application/tenant-blind-foreign-keys-2026-09-22.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-outstanding-2026-09-05.md
+application/kyle-brief-2026-11-22-credit-line.md
+application/places-source-inventory-2026-10-06.md
+application/kyle-brief-2026-12-01-scenario-batch-10.md
+application/kyle-brief-2026-11-28-written-off-late-fee.md
+application/kyle-brief-2026-10-13-tax-jurisdictions-and-gas-cost.md
+application/deposits-source-survey-2026-10-06.md
+application/texas-only-architecture-audit-2026-09-28.md
+application/step1-sequencing-2026-10-13.md
+application/invariant-parity-measurement-2026-10-13.md
+tests/v5.4.2-26/review/battery-26-frozen-r3.sql
+tests/v5.4.2-26/review/review-brief-26-r8.md
+tests/v5.4.2-26/review/collections-26-frozen-r8.sh
+tests/v5.4.2-26/review/battery-26-frozen-r2.sql
+application/kyle-brief-2026-10-17-refund-then-bounce.md
+tests/v5.4.2-26/review/fable-r7-probes/mut-m226b.sql
+tests/v5.4.2-26/review/fable-r7-probes/battery-26.log
+tests/v5.4.2-26/review/fable-r7-probes/mut-m226c.sql
+tests/v5.4.2-26/review/fable-r7-probes/bat-m226c.sql
+tests/v5.4.2-26/review/fable-r7-probes/bat-m226b.sql
+tests/v5.4.2-26/review/fable-r7-probes/battery-21-for-26.log
+tests/v5.4.2-26/review/fable-r7-probes/bat-m226.log
+tests/v5.4.2-26/review/fable-r7-probes/bat-m226c.log
+tests/v5.4.2-26/review/fable-r7-probes/bat-m226b.log
+tests/v5.4.2-26/review/fable-r7-probes/mut-m226.sql
+tests/v5.4.2-26/review/fable-r7-probes/bat-m226.sql
+tests/v5.4.2-26/review/fable-r7-probes/battery-22-for-26.log
+tests/v5.4.2-26/review/mutations-26-frozen-r8.py
+tests/v5.4.2-26/review/fill-manifest-26-frozen-r9.py
+tests/v5.4.2-26/review/battery-26-frozen-r1.sql
+tests/v5.4.2-26/review/fill-manifest-26-frozen-r8.py
+tests/v5.4.2-26/review/battery-26-frozen-r5.sql
+tests/v5.4.2-26/review/codex-r8.final.md
+tests/v5.4.2-26/review/battery-26-frozen-r4.sql
+tests/v5.4.2-26/review/battery-26-frozen-r6.sql
+tests/v5.4.2-26/review/patch-26-frozen-r8.sql
+application/kyle-brief-2026-11-22-scenario-batch-4.md
+tests/v5.4.2-26/review/review-brief-26-r9.md
+tests/v5.4.2-26/review/collections-26-frozen-r9.sh
+tests/v5.4.2-26/review/patch-26-frozen-r9.sql
+tests/v5.4.2-26/review/battery-26-frozen-r7.sql
+tests/v5.4.2-26/review/mutations-26-frozen-r9.py
+tests/v5.4.2-26/review/battery-21-for-26-frozen-r8.sql
+tests/v5.4.2-26/review/fill-manifest-26-frozen-r7.py
+tests/v5.4.2-26/review/battery-22-for-26-frozen-r5.sql
+tests/v5.4.2-26/review/battery-22-for-26-frozen-r4.sql
+tests/v5.4.2-26/review/mutations-26-frozen-r2.py
+tests/v5.4.2-26/review/review-brief-26-r2.md
+tests/v5.4.2-26/review/collections-26-frozen-r2.sh
+tests/v5.4.2-26/review/migration-26-frozen-r5.py
+tests/v5.4.2-26/review/battery-21-for-26-frozen-r9.sql
+tests/v5.4.2-26/review/battery-22-for-26-frozen-r6.sql
+tests/v5.4.2-26/review/fill-manifest-26-frozen-r3.py
+tests/v5.4.2-26/review/mutations-26-frozen-r6.py
+tests/v5.4.2-26/review/battery-22-for-26-frozen-r7.sql
+application/wave3-build-2026-10-18/v5.4.2-26-r8-plan.md
+application/wave3-build-2026-10-18/v5.4.2-26-r9-plan.md
+tests/v5.4.2-26/review/migration-26-frozen-r1.py
+tests/v5.4.2-26/review/collections-26-frozen-r6.sh
+tests/v5.4.2-26/review/review-brief-26-r6.md
+tests/v5.4.2-26/review/battery-22-for-26-frozen-r3.sql
+tests/v5.4.2-26/review/review-brief-26-r8.md5
+tests/v5.4.2-26/review/fill-manifest-26-frozen-r2.py
+tests/v5.4.2-26/review/mutations-26-frozen-r7.py
+tests/v5.4.2-26/review/review-brief-26-r9.md5
+tests/v5.4.2-26/review/collections-26-frozen-r7.sh
+tests/v5.4.2-26/review/review-brief-26-r7.md
+tests/v5.4.2-26/review/fill-manifest-26-frozen-r6.py
+application/wave3-build-2026-10-18/v5.4.2-26-r2-plan.md
+tests/v5.4.2-26/review/mutations-26-frozen-r3.py
+tests/v5.4.2-26/review/review-brief-26-r3.md
+tests/v5.4.2-26/review/collections-26-frozen-r3.sh
+tests/v5.4.2-26/review/migration-26-frozen-r4.py
+tests/v5.4.2-26/review/review-brief-26-r7.md5
+tests/v5.4.2-26/review/review-brief-26-r6.md5
+tests/v5.4.2-26/review/mutations-26-frozen-r4.py
+tests/v5.4.2-26/review/collections-26-frozen-r4.sh
+tests/v5.4.2-26/review/migration-26-frozen-r3.py
+tests/v5.4.2-26/review/review-brief-26-r4.md
+tests/v5.4.2-26/review/battery-21-for-26-frozen-r2.sql
+tests/v5.4.2-26/review/fill-manifest-26-frozen-r5.py
+tests/v5.4.2-26/review/review-brief-26-r4.md5
+application/wave3-build-2026-10-18/v5.4.2-26-r3-plan.md
+application/wave3-build-2026-10-18/v5.4.2-26-r6-plan.md
+application/wave3-build-2026-10-18/v5.4.2-26-design.md
+application/wave3-build-2026-10-18/v5.4.2-26-r7-plan.md
+application/wave3-build-2026-10-18/v5.4.2-26-r5-plan.md
+application/wave3-build-2026-10-18/v5.4.2-26-r4-plan.md
+application/kyle-brief-2026-11-24-scenario-batch-5.md
+tests/v5.4.2-26/review/review-brief-26-r5.md5
+application/kyle-brief-2026-11-22-scenario-batch-3.md
+application/kyle-brief-2026-11-28-scenario-batch-9.md
+application/a2-parity-rescope-2026-09-28.md
+application/deposits-parity-rescope-2026-09-30.md
+application/kyle-brief-2026-11-25-scenario-batch-6.md
+application/kyle-brief-2026-11-25-scenario-batch-7.md
+application/rule-terms-convention-proposal-2026-10-06.md
+tests/v5.4.2-26/review/migration-26-frozen-r7.py
+tests/v5.4.2-26/review/battery-21-for-26-frozen-r3.sql
+tests/v5.4.2-26/review/battery-21-for-26-frozen-r7.sql
+tests/v5.4.2-26/review/fill-manifest-26-frozen-r4.py
+tests/v5.4.2-26/review/review-brief-26-r1.md5
+tests/v5.4.2-26/review/fable-r8-probes/battery-26.log
+tests/v5.4.2-26/review/fable-r8-probes/battery-21-for-26.log
+tests/v5.4.2-26/review/fable-r8-probes/battery-22-for-26.log
+tests/v5.4.2-26/review/r8-to-r9.diff
+tests/v5.4.2-26/review/mutations-26-frozen-r1.py
+tests/v5.4.2-26/review/review-brief-26-r1.md
+tests/v5.4.2-26/review/migration-26-frozen-r6.py
+tests/v5.4.2-26/review/collections-26-frozen-r1.sh
+tests/v5.4.2-26/review/battery-21-for-26-frozen-r6.sql
+tests/v5.4.2-26/review/battery-21-for-26-frozen-r4.sql
+tests/v5.4.2-26/review/review-brief-26-r2.md5
+tests/v5.4.2-26/review/battery-22-for-26-frozen-r9.sql
+tests/v5.4.2-26/review/battery-22-for-26-frozen-r8.sql
+tests/v5.4.2-26/review/review-brief-26-r3.md5
+tests/v5.4.2-26/review/mutations-26-frozen-r5.py
+tests/v5.4.2-26/review/collections-26-frozen-r5.sh
+tests/v5.4.2-26/review/migration-26-frozen-r2.py
+tests/v5.4.2-26/review/battery-21-for-26-frozen-r5.sql
+tests/v5.4.2-26/review/review-brief-26-r5.md
+tests/v5.4.2-26/review/patch-26-frozen-r4.sql
+application/rule-terms-convention-v2-2026-10-06.md
+/Users/ryanscomputer/code/gas-billing-memory/application/a1-bitemporal-kyle-brief-2026-08-25.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-11-05-scenario-batch-2.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-08-26-a1-bitemporal.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-08-26-coda-items-4-7.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-questions-2026-09-22-a2-override-and-cause-freeze.md
+/Users/ryanscomputer/code/gas-billing-memory/application/a2-implementation-brief-2026-09-21.md
+/Users/ryanscomputer/code/gas-billing-memory/application/ci091-meter-test-history-implementation-brief-2026-09-22.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-10-15-waves-1-to-7-and-texas-first.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-10-14-tax-jurisdictions-and-gas-cost.md
+tests/v5.4.2-26/review/opus-r7-probes/mut-M226b.sql
+tests/v5.4.2-26/review/opus-r7-probes/battery-26.log
+tests/v5.4.2-26/review/opus-r7-probes/mut-M226c.sql
+tests/v5.4.2-26/review/opus-r7-probes/mut-M226.log
+tests/v5.4.2-26/review/opus-r7-probes/battery-21-for-26.log
+tests/v5.4.2-26/review/opus-r7-probes/mut-M226b.log
+tests/v5.4.2-26/review/opus-r7-probes/mut-M226c.log
+tests/v5.4.2-26/review/opus-r7-probes/mut-M226.sql
+tests/v5.4.2-26/review/opus-r7-probes/battery-22-for-26.log
+tests/v5.4.2-26/review/opus-r7-probes/battery-26-after.log
+application/DECISION-LOG.md
+application/kyle-brief-2026-11-26-scenario-batch-8.md
+application/rule-terms-step2-source-inventory-2026-10-07.md
+/Users/ryanscomputer/code/gas-billing-memory/application/a1-bitemporal-design-review-2026-08-20.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-09-03-topic8-dashboard-composition.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-brief-2026-09-22-a2-two-rulings.md
+/Users/ryanscomputer/code/gas-billing-memory/application/jurisdictions-shared-place-modelling-2026-09-22.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-brief-2026-09-23-oq1-correction-delivery.md
+/Users/ryanscomputer/code/gas-billing-memory/application/a2-part4-item2-tu-rebase-verification-2026-09-04.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-09-22-a2-straddle-and-meter-test-anchor.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-11-03-scenario-batch-1.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-11-06-franchise-fee-base.md
+/Users/ryanscomputer/code/gas-billing-memory/application/kyle-rulings-2026-10-21-refund-then-bounce.md
+tests/v5.4.2-26/review/patch-26-frozen-r2.sql
+tests/v5.4.2-26/review/patch-26-frozen-r3.sql
+tests/v5.4.2-26/review/codex-r8.md
+tests/v5.4.2-26/review/patch-26-frozen-r1.sql
+tests/v5.4.2-26/review/patch-26-frozen-r7.sql
+tests/v5.4.2-26/review/patch-26-frozen-r6.sql
+tests/v5.4.2-26/review/battery-26-frozen-r8.sql
+tests/v5.4.2-26/review/patch-26-frozen-r5.sql
+tests/v5.4.2-26/review/battery-26-frozen-r9.sql
+tests/v5.4.2-26/review/migration-26-frozen-r9.py
+tests/v5.4.2-26/review/codex-r8.log
+tests/v5.4.2-26/review/migration-26-frozen-r8.py
+/Users/ryanscomputer/code/gas-billing-memory/application/invariants/schema-source-hypothesis-test-2026-08-13.md
+
+exec
+/bin/zsh -lc "cat tests/v5.4.2-26/review/r8-to-r9.diff tests/v5.4.2-26/review/codex-r8.md; rg --files -g AGENTS.md -g '"'!node_modules'"' -g '"'!vendor'"' . /Users/ryanscomputer/code | head -60; ls tests/v5.4.2-26/review/codex-r8-probes" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 12ms:
+--- tests/v5.4.2-26/review/patch-26-frozen-r8.sql	2026-12-16 15:22:27
++++ tests/v5.4.2-26/review/patch-26-frozen-r9.sql	2026-12-16 16:24:17
+@@ -200,6 +200,12 @@
+ --   * R10 says what such a row skips and what it can leave (Opus r7 S1,
+ --     Fable r7 N1, Codex r7 N3): wording only.
+ --
++--   r9 (round 8's findings; r9 plan; words only)
++--   * R10: a root that cannot be found (not only one not yet written); a
++--     stuck fee's refusals stated exactly; a write-off on a void charge
++--     too (Codex r8 S1, Fable r8 N1, Opus r8 N1). The comments before and
++--     in enforce_late_fee_ledger and its COMMENT agree (Opus r8 N2).
++--
+ -- ----------------------------------------------------------------------------
+ -- Lock order and isolation (a rule)
+ -- ----------------------------------------------------------------------------
+@@ -331,11 +337,11 @@
+ --       written-off fee then billed on a line cannot have its write-off
+ --       recovered while the line stands.
+ --   R10. (r7, Opus r6 S1, Fable r6 N4; Ryan 2026-12-01; r8, Opus r7 S1,
+---       Fable r7 N1, Codex r7 N3) Rows of one statement are judged in the
+---       order written: a BEFORE ROW trigger sees only the earlier ones. A
+---       row whose tree's root is not yet written (it names an entry later
+---       in the same statement, or an entry whose own ancestor is later)
+---       finds no tree. -26 then applies neither the posting's bound nor the
++--       Fable r7 N1, Codex r7 N3; r9, Codex r8 S1) Rows of one statement
++--       are judged in the order written: a BEFORE ROW trigger sees only the
++--       earlier ones. A row whose tree's root cannot yet be found (an entry
++--       on its path to the root, the one it names or one above that, is
++--       written later in the same statement) finds no tree. -26 then applies neither the posting's bound nor the
+ --       rule that a row in a late-fee tree names that tree's charge [A15]:
+ --       such a row may name an ordinary charge, either sign. It applies
+ --       only the rule for rows outside any tree: one naming a late-fee
+@@ -345,10 +351,13 @@
+ --       can leave, all failing closed (the customer is not charged the fee
+ --       again): what stands plus what is written off above the amount
+ --       ($5 standing with $5 written off; a written-off figure with no
+---       ceiling, $15 from $5); a write-off recorded on a waived charge, or
+---       on a fee billed on a line; and a fee then stuck, refusing every
+---       later positive row (its recovery, a fresh posting) and its bill
+---       line, for good. Refusing such rows would also refuse shapes -22
++--       ceiling, $15 from $5); a write-off recorded on a void or waived
++--       charge (on a waived one it is reachable in order too, R7), or on a
++--       fee billed on a line; and a fee then stuck for good: every later
++--       restoration written in order (its recovery among them), a fresh
++--       posting and its bill line are refused. (A later statement can
++--       still add a pair netting to zero, listed out of order, beneath one
++--       of its rows; it changes neither figure.) Refusing such rows would also refuse shapes -22
+ --       admits for every ledger (a recovery listed before its write-off).
+ --       Nothing in the schema writes so (void_invoice writes one row a
+ --       statement). The core and the history loader write an entry before
+@@ -1477,11 +1486,11 @@
+ -- tree that names a charge names the tree's own [A15] (Codex S1).
+ -- r7: a negative row in a late-fee tree that names a charge names the
+ -- tree's own too [A15] (Codex S1); the two figures are read in one
+--- statement (Fable N5); a row naming an entry written later in its own
+--- statement is judged only by -23's caps (residual R10; Ryan 2026-12-01).
+--- r8: such a row (its tree's root not yet written) skips the bound and the
+--- tree's-own-charge rule; one naming a late-fee charge is still refused
+--- [A15] (R10).
++-- statement (Fable N5). r8, r9: a row whose tree's root cannot yet be
++-- found (an entry on its path is written later in its own statement)
++-- skips the bound and the tree's-own-charge rule, -23's caps holding the
++-- money; one naming a late-fee charge is still refused [A15] (residual
++-- R10; Ryan 2026-12-01).
+ -- tally_app and tally_void write account_ledger; the row's own type, link
+ -- and reference are read first, so a void's reversal (negative, naming its
+ -- invoice_void) and every row that adds nothing to a late-fee tree return
+@@ -1525,8 +1534,9 @@
+     ELSIF NEW.reverses_ledger_entry_id IS NOT NULL AND NEW.amount > 0 THEN
+         -- A row adding to an entry's tree: a late-fee posting's tree only.
+         SELECT x.* INTO r FROM public.account_ledger x WHERE x.id = public.ledger_tree_root(NEW.reverses_ledger_entry_id);
+-        -- Not found: the tree's root is written later in the same
+-        -- statement (a BEFORE ROW trigger sees only the earlier rows). The
++        -- Not found: an entry on the path to the root is written later
++        -- in the same statement (a BEFORE ROW trigger sees only the
++        -- earlier rows). The
+         -- bound and the tree's-own-charge rule are not applied; a row
+         -- naming a late-fee charge is refused below (residual R10, a
+         -- contract).
+@@ -1619,7 +1629,7 @@
+ END;
+ $$;
+ COMMENT ON FUNCTION public.enforce_late_fee_ledger() IS
+-    'v5.4.2-26 (C7, r3-r8). BEFORE INSERT on account_ledger, for every writer. A late_fee posting (no reversal link) posts its late-fee charge (reference_type adhoc_charge), one of its customer that cites a late_fee decision, at the charge''s amount [A13]. A row with a positive amount filed under an entry whose tree''s root is a late-fee posting (restoring part of a reversal, a write-off''s recovery) is held to the same conditions as a posting (r5), and if it names a charge (reference_type adhoc_charge) names the tree''s own (r6) [A15]. A row whose tree''s root is written later in its own statement finds no tree: neither the bound nor the tree''s-own-charge rule is applied, -23''s caps hold the money, and only a row naming a late-fee charge is refused [A15] (R10, r8). For either, under the charge''s lock (READ COMMITTED) with the charge read FOR SHARE: the charge stands (not void, waived or void pending a rebill), and what of it stands on the ledger (collections_late_fee_net) plus what is written off and not recovered (collections_late_fee_written_off) plus the row (a row beneath a negative write-off adds nothing, r6: collections_ledger_beneath_write_off) is no more than its amount [A13]; the charge is not marked billed and no bill that is not void carries its line [A14]. Any other row naming a charge (reference_type adhoc_charge) and filed in a late-fee posting''s tree names that tree''s charge (r7); one outside such a tree may not name a late-fee charge [A15]. A late_fee row naming an entry is the ledger''s CHECK''s to refuse. Rows naming no late-fee charge and adding nothing to a late-fee tree return before a charge is read.';
++    'v5.4.2-26 (C7, r3-r9). BEFORE INSERT on account_ledger, for every writer. A late_fee posting (no reversal link) posts its late-fee charge (reference_type adhoc_charge), one of its customer that cites a late_fee decision, at the charge''s amount [A13]. A row with a positive amount filed under an entry whose tree''s root is a late-fee posting (restoring part of a reversal, a write-off''s recovery) is held to the same conditions as a posting (r5), and if it names a charge (reference_type adhoc_charge) names the tree''s own (r6) [A15]. For a posting or a restoration, under the charge''s lock (READ COMMITTED) with the charge read FOR SHARE: the charge stands (not void, waived or void pending a rebill), and what of it stands on the ledger (collections_late_fee_net) plus what is written off and not recovered (collections_late_fee_written_off) plus the row (a row beneath a negative write-off adds nothing, r6: collections_ledger_beneath_write_off) is no more than its amount [A13]; the charge is not marked billed and no bill that is not void carries its line [A14]. A row whose tree''s root cannot yet be found (an entry on its path is written later in its own statement) finds no tree: neither the bound nor the tree''s-own-charge rule is applied, -23''s caps hold the money, and only a row naming a late-fee charge is refused [A15] (R10, r8-r9). Any other row naming a charge (reference_type adhoc_charge) and filed in a late-fee posting''s tree names that tree''s charge (r7); one outside such a tree may not name a late-fee charge [A15]. A late_fee row naming an entry is the ledger''s CHECK''s to refuse. Rows naming no late-fee charge and adding nothing to a late-fee tree return before a charge is read.';
+ REVOKE ALL ON FUNCTION public.enforce_late_fee_ledger() FROM PUBLIC, tally_app, tally_core;
+ CREATE TRIGGER a_enforce_late_fee_ledger BEFORE INSERT ON public.account_ledger
+     FOR EACH ROW EXECUTE FUNCTION public.enforce_late_fee_ledger();
+@@ -2109,7 +2119,7 @@
+         'enforce_dunning_stage_projection() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | aa535ee6ca418d9d92d23e83ea207a13',
+         'enforce_field_approval() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 84da1f4fb9c30a4c995bd941b7641d58',
+         'enforce_field_visit() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 03006f8bda3335ed3d492ef9839195c7',
+-        'enforce_late_fee_ledger() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 44ec58cd479e290b2182b82f6e7ff67e',
++        'enforce_late_fee_ledger() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | e53776f7d63feb6b9256592933abb117',
+         'enforce_late_fee_line() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 792786c9b663d7a8375c22ef519e5101',
+         'enforce_meter_deployment_history() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 34a44840ded78b0d8414d725d4194a64',
+         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
+# Codex — v5.4.2-26, review round 8
+
+**Verdict: ready** to mirror. No B item. One nonblocking S item: tighten the R10 wording below. This is a source-only, diff-only verdict; database outcomes are **predicted**, not executed by Codex.
+
+**N0 — executed: frozen inputs and scope.** The brief matched `review-brief-26-r8.md5` (`e8479f3b33a5b851139bf7c17b7027cf`), and all eight frozen files matched the brief before substantive review. Read the r8 plan first, my r7 review and relevant author-run results, the three diffs, frozen guard/battery/mutation sources, relevant ledger helpers, design/inventory and DECISION-LOG. Did not read either other reviewer's r8 review. Ran only source inspections and the permitted frozen collections `--selftest`: **28 cases passed**. No Docker, psql, CI, races, migration or mutation runner was run.
+
+**N1 — executed source tracing; database outcomes predicted: item 1 is covered.** Battery lines 1414–1433 implement the intended distinctions:
+
+- Y1a creates distinct ordinary charges CO1/CO2, an ordinary root YO1 referencing CO1, and root YP1 with no charge reference.
+- Y1b inserts a one-cent negative correction under YO1 referencing CO2. The frozen branch excludes this ordinary root from the tree's-own-charge comparison, then checks that CO2 is not a gated late fee.
+- Y1c exercises the same admission under a root with no charge reference.
+- Y1d requires `23514` and the outside-tree diagnostic `is a late fee`. That identifies the A15 branch; it does not merely accept an arbitrary refusal.
+
+No Y check is weaker than its stated label. M227 has exactly one replacement anchor. With `IF FOUND THEN`, YO1 is found and its CO1 differs from CO2, so Y1b fails with A15. No earlier check requires this ordinary-root/different-ordinary-charge admission; the invariant body pin follows Y. **Predicted first failure: Y1b.** Probes 01 and 02 preserve the full preceding check sequence; 02 catches only that precise Y1b failure. This is not an executed confirmation of the author's mutation result.
+
+**S1 — executed wording comparison; counterexample outcomes predicted: item 2 needs three small qualifications.**
+
+1. Header lines 335–337, the pre-function addition, the NOT FOUND comment and the function COMMENT describe the root as not yet written. The root can already exist: an **intermediate ancestor** is missing, making the root undiscoverable. Probe 03 retains my author-run r7 example with existing root R7P2 and later connector R7MU. Prefer “whose root cannot yet be found because an entry on its ancestor path is written later.” The header's parenthetical gestures at this but the lead statement remains too narrow.
+2. The pre-function r7 sentence at 1478–1481 still says “judged only by -23's caps.” The immediately following r8 sentence correctly retains A15. Replace the older sentence rather than leaving both claims together.
+3. “Refusing every later positive row … for good” needs the parent-first contract qualification. Probe 03 appends +1 under an unseen -1 correction, then that -1 under existing positive R7R1 in the already stuck tree. Both rows are predicted admitted; net/off remain 0/10. This does **not** recover the fee or defeat its money boundary. Prefer “refusing subsequent parent-first restorations and fresh postings, and its bill line.”
+
+Otherwise the new account is accurate: unresolved ancestry skips the bound and same-charge comparison; an explicit reference to a visible gated late-fee charge, including its own, still reaches outside-tree A15, for either sign. The listed end states are represented in probe 03: 5 standing/5 off, 0/15 off with repeatable zero-net sibling pairs, write-offs on waived and line-billed fees, and stuck recovery/reposting/billing. The existing base-cap, second-root and line-route attempted bypasses are retained. I found no additional economic end state in this diff review. “No ceiling” describes an extensible construction, not an executed infinite test. The entry-before-any-descendant and history-oldest-first contract expresses the intended restriction; it is not newly enforced. Ryan's accepted R10 decision is not reopened here.
+
+**N2 — executed: item 3 and probe delivery.** Direct r7/r8 comparison agrees with `r7-to-r8.diff`: no executable guard logic changed. Changes are comments, the function COMMENT and its pinned body hash. Independently recomputed hash: `44ec58cd479e290b2182b82f6e7ff67e`. The other five frozen files are byte-identical to r7. The battery adds four check calls (424 total); the mutation source adds M227 and updates its section list.
+
+Author-run probes are in `codex-r8-probes/`:
+
+| File | Purpose |
+|---|---|
+| `01-frozen-battery.sql` | Full frozen r8 battery, adding caught-error notices only. |
+| `02-m227-first-failure.sql` | Transactionally replaces only the guard with its M227 version on an r8 clone; runs every check through Y1b and verifies its exact failure before the invariant pins. |
+| `03-r10-end-states.sql` | Full r8 battery, retained r7 boundary probes, additional header end states, both-sign late-fee references, and the wording counterexample. |
+
+Run each as owner on its own fresh clone with frozen r8 strictly applied and TEMP revoked as specified in its header. Each ends in ROLLBACK; every caught error prints SQLSTATE and message. No COPY or two-session probes. Setup errors or different refusals do not confirm predictions. Author-reported database, CI and race results remain unreproduced here. Only this review and these probes were modified.
+./ui-concepts/AGENTS.md
+/Users/ryanscomputer/code/copy-swarm/AGENTS.md
+/Users/ryanscomputer/code/agent-harness-2/AGENTS.md
+/Users/ryanscomputer/code/agent-harness/AGENTS.md
+/Users/ryanscomputer/code/household-finance/AGENTS.md
+/Users/ryanscomputer/code/tally-utility-rates/ui-concepts/AGENTS.md
+/Users/ryanscomputer/code/tally-utility/ui-concepts/AGENTS.md
+/Users/ryanscomputer/code/ai-repos/ecc/AGENTS.md
+/Users/ryanscomputer/code/agent-harness/docs/tr/AGENTS.md
+/Users/ryanscomputer/code/ai-repos/ecc/docs/tr/AGENTS.md
+/Users/ryanscomputer/code/agent-harness/docs/zh-CN/AGENTS.md
+/Users/ryanscomputer/code/echohello/AGENTS.md
+/Users/ryanscomputer/code/tally-utility-scenarios/ui-concepts/AGENTS.md
+/Users/ryanscomputer/code/echohello/api/AGENTS.md
+/Users/ryanscomputer/code/ai-repos/gstack/AGENTS.md
+/Users/ryanscomputer/code/ai-repos/ecc/docs/zh-CN/AGENTS.md
+/Users/ryanscomputer/code/ai-repos/gbrain/AGENTS.md
+/Users/ryanscomputer/code/ai-repos/ecc/docs/ja-JP/AGENTS.md
+/Users/ryanscomputer/code/ai-repos/gbrain/test/fixtures/openclaw-mixed-merge/AGENTS.md
+/Users/ryanscomputer/code/ai-repos/gbrain/test/fixtures/openclaw-reference-minimal/AGENTS.md
+/Users/ryanscomputer/code/echohello/ui/AGENTS.md
+01-frozen-battery.author-run.txt
+01-frozen-battery.sql
+02-m227-first-failure.author-run.txt
+02-m227-first-failure.sql
+03-r10-end-states.author-run.txt
+03-r10-end-states.sql
+
+codex
+All nine hashes match. The diff covers the planned wording changes, the function COMMENT, and its body-hash pin. I’ll now check the wording against the guard and prepare an r9 probe for the database predictions.
+exec
+/bin/zsh -lc "sed -n '1480,1640p' tests/v5.4.2-26/review/patch-26-frozen-r9.sql; head -45 tests/v5.4.2-26/review/codex-r8-probes/03-r10-end-states.sql; tail -260 tests/v5.4.2-26/review/codex-r8-probes/03-r10-end-states.sql" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+-- sits in one of that charge's postings' trees [A15] (Opus B1); a charge
+-- marked billed is not posted [A14].
+-- r6 (Codex B1, Fable B1, Opus B1): what is written off is counted by
+-- position (collections_late_fee_written_off), and a row adds nothing when
+-- it is filed beneath a negative write-off, whatever its type
+-- (collections_ledger_beneath_write_off); a positive row in a late-fee
+-- tree that names a charge names the tree's own [A15] (Codex S1).
+-- r7: a negative row in a late-fee tree that names a charge names the
+-- tree's own too [A15] (Codex S1); the two figures are read in one
+-- statement (Fable N5). r8, r9: a row whose tree's root cannot yet be
+-- found (an entry on its path is written later in its own statement)
+-- skips the bound and the tree's-own-charge rule, -23's caps holding the
+-- money; one naming a late-fee charge is still refused [A15] (residual
+-- R10; Ryan 2026-12-01).
+-- tally_app and tally_void write account_ledger; the row's own type, link
+-- and reference are read first, so a void's reversal (negative, naming its
+-- invoice_void) and every row that adds nothing to a late-fee tree return
+-- before a charge is read.
+CREATE OR REPLACE FUNCTION public.enforce_late_fee_ledger() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path = public, pg_temp
+    AS $$
+DECLARE
+    c        public.adhoc_charges%ROWTYPE;
+    r        public.account_ledger%ROWTYPE;
+    v_charge uuid;
+    v_net    numeric;
+    v_off    numeric;
+    v_add    numeric;
+    v_what   text;
+BEGIN
+    IF NEW.transaction_type = 'late_fee' AND NEW.reverses_ledger_entry_id IS NULL THEN
+        -- A posting: it must name its gated charge.
+        IF NEW.reference_type = 'adhoc_charge' AND NEW.reference_id IS NOT NULL THEN
+            PERFORM public.collections_late_fee_lock(NEW.reference_id, 'a late-fee ledger posting');
+        END IF;
+        SELECT x.* INTO c FROM public.adhoc_charges x
+         WHERE NEW.reference_type = 'adhoc_charge' AND x.id = NEW.reference_id AND x.collections_decision_id IS NOT NULL
+           AND x.tenant_id = NEW.tenant_id AND x.customer_id = NEW.customer_id
+           FOR SHARE;
+        IF NOT FOUND THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('ledger row %s: a late fee posts its late-fee charge (reference_type adhoc_charge), which cites its late_fee decision; %s %s does not [A13] (v5.4.2-26)',
+                                 NEW.id, coalesce(NEW.reference_type, 'no reference'), coalesce(NEW.reference_id::text, '')),
+                ERRCODE = 'check_violation';
+        END IF;
+        IF NEW.amount IS DISTINCT FROM c.amount THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('ledger row %s: late-fee charge %s is for %s — a late fee posts its charge at its amount, not %s [A13] (v5.4.2-26)',
+                                 NEW.id, c.charge_number, c.amount, NEW.amount),
+                ERRCODE = 'check_violation';
+        END IF;
+        v_add  := NEW.amount;
+        v_what := 'posting';
+    ELSIF NEW.reverses_ledger_entry_id IS NOT NULL AND NEW.amount > 0 THEN
+        -- A row adding to an entry's tree: a late-fee posting's tree only.
+        SELECT x.* INTO r FROM public.account_ledger x WHERE x.id = public.ledger_tree_root(NEW.reverses_ledger_entry_id);
+        -- Not found: an entry on the path to the root is written later
+        -- in the same statement (a BEFORE ROW trigger sees only the
+        -- earlier rows). The
+        -- bound and the tree's-own-charge rule are not applied; a row
+        -- naming a late-fee charge is refused below (residual R10, a
+        -- contract).
+        IF NOT FOUND OR r.transaction_type <> 'late_fee' OR r.reference_type IS DISTINCT FROM 'adhoc_charge' THEN
+            -- Nested, so a writer that names no charge (tally_void's
+            -- invoice_void rows) never calls the helper.
+            IF NEW.reference_type = 'adhoc_charge' AND NEW.reference_id IS NOT NULL THEN
+                IF public.collections_is_late_fee_charge(NEW.reference_id) THEN
+                    RAISE EXCEPTION USING
+                        MESSAGE = format('ledger row %s: charge %s is a late fee; a ledger row names it only as its late_fee posting or within that posting''s reversal tree [A15] (v5.4.2-26)',
+                                         NEW.id, NEW.reference_id),
+                        ERRCODE = 'check_violation';
+                END IF;
+            END IF;
+            RETURN NEW;
+        END IF;
+        -- r6 (Codex S1, Opus S1, Fable S2): a row in this tree that names a
+        -- charge names the tree's own [A15].
+        IF NEW.reference_type = 'adhoc_charge' AND NEW.reference_id IS DISTINCT FROM r.reference_id THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('ledger row %s: it is filed in late-fee posting %s''s tree, of charge %s, and names charge %s — a row in a late-fee posting''s tree names that charge or none [A15] (v5.4.2-26)',
+                                 NEW.id, r.id, r.reference_id, coalesce(NEW.reference_id::text, 'no charge')),
+                ERRCODE = 'check_violation';
+        END IF;
+        PERFORM public.collections_late_fee_lock(r.reference_id, 'a row restoring a late-fee posting');
+        SELECT x.* INTO c FROM public.adhoc_charges x WHERE x.id = r.reference_id FOR SHARE;
+        IF NOT FOUND THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('ledger row %s: late-fee posting %s names charge %s, which is not found — refused [A13] (v5.4.2-26)', NEW.id, r.id, r.reference_id),
+                ERRCODE = 'check_violation';
+        END IF;
+        -- r6 (by position, not by type): a row filed beneath a negative
+        -- write-off (its recovery, or a row restoring a recovery taken back)
+        -- moves written-off money back onto the ledger: what the charge holds
+        -- does not change. How much may come back is -23's cap on the
+        -- write-off's whole tree (between 0 and minus the write-off), which
+        -- refuses a recovery beyond it. Any other positive row adds its
+        -- amount.
+        v_add  := CASE WHEN public.collections_ledger_beneath_write_off(NEW.reverses_ledger_entry_id) THEN 0 ELSE NEW.amount END;
+        v_what := 'restoration';
+    ELSE
+        -- Anything else adds nothing to a late fee; it may not name one.
+        -- Nested, so a writer that names no charge never calls the helper.
+        -- r7 (Codex S1, Opus N2): a row in a late-fee posting's tree that
+        -- names a charge names the tree's own, whatever its sign or the
+        -- charge it names [A15].
+        IF NEW.reference_type = 'adhoc_charge' AND NEW.reference_id IS NOT NULL THEN
+            IF NEW.reverses_ledger_entry_id IS NOT NULL THEN
+                SELECT x.* INTO r FROM public.account_ledger x WHERE x.id = public.ledger_tree_root(NEW.reverses_ledger_entry_id);
+                IF FOUND AND r.transaction_type = 'late_fee' AND r.reference_type = 'adhoc_charge' THEN
+                    IF NEW.reference_id IS DISTINCT FROM r.reference_id THEN
+                        RAISE EXCEPTION USING
+                            MESSAGE = format('ledger row %s: it is filed in late-fee posting %s''s tree, of charge %s, and names charge %s — a row in a late-fee posting''s tree names that charge or none [A15] (v5.4.2-26)',
+                                             NEW.id, r.id, r.reference_id, NEW.reference_id),
+                            ERRCODE = 'check_violation';
+                    END IF;
+                    RETURN NEW;
+                END IF;
+            END IF;
+            -- Not in a late-fee posting's tree: it may not name a late fee.
+            IF public.collections_is_late_fee_charge(NEW.reference_id) THEN
+                RAISE EXCEPTION USING
+                    MESSAGE = format('ledger row %s: charge %s is a late fee; a ledger row names it only as its late_fee posting or within that posting''s reversal tree [A15] (v5.4.2-26)',
+                                     NEW.id, NEW.reference_id),
+                    ERRCODE = 'check_violation';
+            END IF;
+        END IF;
+        RETURN NEW;
+    END IF;
+    -- A posting or a restoration of charge c, under its lock. r7 (Fable N5):
+    -- both figures in one statement, so they read one snapshot (a take-back
+    -- of a recovery takes no charge lock, and one committed between two
+    -- reads would be counted twice).
+    SELECT public.collections_late_fee_net(c.id), public.collections_late_fee_written_off(c.id) INTO v_net, v_off;
+    IF c.status IN ('void', 'waived', 'void_pending_rebill') OR v_net + v_off + v_add > c.amount THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('ledger row %s (a %s): late-fee charge %s is %s for %s, of which %s stands on the ledger and %s is written off — a late fee stands only for a standing charge, and never more of it than its amount [A13] (v5.4.2-26)',
+                             NEW.id, v_what, c.charge_number, c.status, c.amount, v_net, v_off),
+            ERRCODE = 'check_violation';
+    END IF;
+    IF c.status = 'billed'
+       OR EXISTS (SELECT 1 FROM public.invoice_line_items l JOIN public.invoices i ON i.id = l.invoice_id
+                   WHERE l.adhoc_charge_id = c.id AND i.status <> 'void') THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('ledger row %s (a %s): late-fee charge %s is billed, or is a line on a bill that is not void — a charge reaches the account by one route, its posting or a bill line [A14] (v5.4.2-26)',
+                             NEW.id, v_what, c.charge_number),
+            ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+COMMENT ON FUNCTION public.enforce_late_fee_ledger() IS
+    'v5.4.2-26 (C7, r3-r9). BEFORE INSERT on account_ledger, for every writer. A late_fee posting (no reversal link) posts its late-fee charge (reference_type adhoc_charge), one of its customer that cites a late_fee decision, at the charge''s amount [A13]. A row with a positive amount filed under an entry whose tree''s root is a late-fee posting (restoring part of a reversal, a write-off''s recovery) is held to the same conditions as a posting (r5), and if it names a charge (reference_type adhoc_charge) names the tree''s own (r6) [A15]. For a posting or a restoration, under the charge''s lock (READ COMMITTED) with the charge read FOR SHARE: the charge stands (not void, waived or void pending a rebill), and what of it stands on the ledger (collections_late_fee_net) plus what is written off and not recovered (collections_late_fee_written_off) plus the row (a row beneath a negative write-off adds nothing, r6: collections_ledger_beneath_write_off) is no more than its amount [A13]; the charge is not marked billed and no bill that is not void carries its line [A14]. A row whose tree''s root cannot yet be found (an entry on its path is written later in its own statement) finds no tree: neither the bound nor the tree''s-own-charge rule is applied, -23''s caps hold the money, and only a row naming a late-fee charge is refused [A15] (R10, r8-r9). Any other row naming a charge (reference_type adhoc_charge) and filed in a late-fee posting''s tree names that tree''s charge (r7); one outside such a tree may not name a late-fee charge [A15]. A late_fee row naming an entry is the ledger''s CHECK''s to refuse. Rows naming no late-fee charge and adding nothing to a late-fee tree return before a charge is read.';
+REVOKE ALL ON FUNCTION public.enforce_late_fee_ledger() FROM PUBLIC, tally_app, tally_core;
+CREATE TRIGGER a_enforce_late_fee_ledger BEFORE INSERT ON public.account_ledger
+    FOR EACH ROW EXECUTE FUNCTION public.enforce_late_fee_ledger();
+ALTER TABLE public.account_ledger ENABLE ALWAYS TRIGGER a_enforce_late_fee_ledger;
+
+-- r5 (Opus S3): A12 and A14 look a charge's lines up by charge on every
+-- late-fee line and posting; without an index that is a scan of every line.
+CREATE INDEX invoice_line_items_adhoc_charge_idx ON public.invoice_line_items (adhoc_charge_id) WHERE adhoc_charge_id IS NOT NULL;
+-- Codex r8 SOURCE ONLY: predicted; not executed by Codex.
+-- AUTHOR: run as owner on a separate fresh disposable clone with frozen r8
+-- strictly applied (search_path='', check_function_bodies=on). Revoke TEMP
+-- from PUBLIC, tally_app and tally_core immediately after cloning.
+-- No role creation/alteration. Setup errors invalidate the result.
+-- No COPY or two-session work. Drop the clone afterward.
+\set ON_ERROR_STOP on
+\set VERBOSITY verbose
+-- ============================================================================
+-- BATTERY v5.4.2-26 — collections decisions and field verification (2026-10-19)
+-- Run: psql -U tally -d <db-with-23-25-26> -v ON_ERROR_STOP=1 -f battery-26.sql
+-- One transaction, rolled back. Fixtures as the owner; every guard the
+-- application meets is exercised as tally_app under app.user_id.
+-- Each check names its requirement in
+-- application/wave3-build-2026-10-18/v5.4.2-26-design.md.
+--
+--   V  vocabulary, grants, columns           C  the decision record (C2-C5)
+--   A  acts cite their decision (C7)         E  dunning keys, stage, projections (E1-E4)
+--   F  field visits, approvals, orders (F1-F4)
+--   H  history, grants, tenancy, invariants
+--
+-- Written before the patch: it fails first, at the first object -26 creates.
+--
+-- Contract the patch must meet (names fixed here):
+--   tables  collections_conditions (condition_code, kind, description)
+--           collections_decisions (tenant_id, customer_id, act, invoice_id, location_id, meter_id,
+--             evaluation_date, outcome, active_conditions, unevaluable_conditions, governing_condition,
+--             valid_until, supersedes_id, inputs, inputs_fingerprint, calculated_by, record_seq,
+--             recorded_txid, created_at, created_by)
+--           service_order_field_visits (tenant_id, service_order_id, arrived_at, captured_meter_serial,
+--             captured_location_number, expected_location_id, expected_location_number, expected_meter_id,
+--             expected_meter_serial, matched, outcome, abort_reason, collections_decision_id,
+--             mismatch_approval_id, no_evidence_approval_id, evidence_refs, record_seq, created_at, created_by)
+--           service_order_field_approvals (tenant_id, service_order_id, kind, visit_id, reason_code,
+--             evidence_ref, approved_by, created_at)
+--   columns dunning_events.collections_decision_id, adhoc_charges.collections_decision_id,
+--           service_orders.collections_decision_id
+--   Every refusal the patch raises itself names its requirement in brackets,
+--   e.g. "[C3f]"; the checks below match on that tag. Constraint refusals
+--   match on the constraint's name.
+-- What one transaction cannot show (one live decision under two writers, an
+-- act against a concurrent supersession, two acts on one decision, two
+-- executed visits) is in races/collections-26.sh.
+-- ============================================================================
+BEGIN;
+SELECT pg_temp.admits('X1e … taken back, restored and written off, entry first, in one INSERT',
+  pg_temp.rows('XT1', 'PG1', '-5.00', 'adjustment', 'XG1', 'XT1', '5.00', 'adjustment', 'XW1', 'XG1', '-5.00', 'write_off'));
+SELECT pg_temp.ok('X1f … nothing stands, $5 written off', pg_temp.held('CG1', 0, 5));
+
+-- Item 2: a negative row in a late-fee tree names the tree's own charge, whatever the charge (Codex S1, Opus N2).
+SELECT pg_temp.refuses_at('X2a a take-back of a cent under PF7 naming ordinary charge CO1',
+  format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
+            VALUES (%L, %L, DATE '2026-06-05', 'adjustment', 'fee', -0.01, 'adhoc_charge', %L, %L, 'correction')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CO1'), pg_temp.id('PF7')), '23514', 'names that charge or none');
+SELECT pg_temp.admits('X2b … one naming CF7 itself',
+  format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
+            VALUES (%L, %L, DATE '2026-06-05', 'adjustment', 'fee', -0.01, 'adhoc_charge', %L, %L, 'correction')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CF7'), pg_temp.id('PF7')));
+
+-- Item 3: the walks' sign and depth (Fable S1).
+-- A row beneath a positive write-off adds its amount (the up-walk's sign).
+SELECT pg_temp.admits('X3a CG2 posted, taken back, $2 of the credit written off (WX3, positive), and that taken back by its recovery (NX3)', concat_ws('; ',
+  pg_temp.post('PX3', 'CG2', 5.00), pg_temp.undo('UX3', 'PX3', -5.00), pg_temp.undo('WX3', 'UX3', 2.00, 'write_off'),
+  pg_temp.undo('NX3', 'WX3', -2.00, 'write_off_recovery')));
+SELECT pg_temp.ok('X3b … nothing stands, nothing written off', pg_temp.held('CG2', 0, 0));
+SELECT pg_temp.admits('X3c … CG2 posted again (PX3b)', pg_temp.post('PX3b', 'CG2', 5.00));
+SELECT pg_temp.refuses_at('X3d … a $2 row beneath the positive write-off adds $2: refused ($7 from $5)', pg_temp.undo('x', 'NX3', 2.00), '23514', '[A13]');
+-- A negative write-off beneath a positive one is counted (the down-walk's stop).
+SELECT pg_temp.admits('X4a CG3 posted, taken back, $2 of the credit written off (WX4, positive), taken back by its recovery, restored (AX4), and that written off (WN4)', concat_ws('; ',
+  pg_temp.post('PX4', 'CG3', 5.00), pg_temp.undo('UX4', 'PX4', -5.00), pg_temp.undo('WX4', 'UX4', 2.00, 'write_off'),
+  pg_temp.undo('NX4', 'WX4', -2.00, 'write_off_recovery'), pg_temp.undo('AX4', 'NX4', 2.00), pg_temp.undo('WN4', 'AX4', -2.00, 'write_off')));
+SELECT pg_temp.ok('X4b … nothing stands, $2 written off beneath the positive write-off', pg_temp.held('CG3', 0, 2));
+SELECT pg_temp.refuses_at('X4c … CG3 is not posted again ($7 from $5)', pg_temp.post('x', 'CG3', 5.00), '23514', '[A13]');
+-- A write-off four levels down is counted (the down-walk's depth), and a row
+-- five levels beneath a write-off adds nothing (the up-walk's depth).
+SELECT pg_temp.admits('X5a CG4 posted, taken back, restored (RX5), and the restoration written off (WX5, four levels down)', concat_ws('; ',
+  pg_temp.post('PX5', 'CG4', 5.00), pg_temp.undo('UX5', 'PX5', -5.00), pg_temp.undo('RX5', 'UX5', 5.00),
+  pg_temp.undo('WX5', 'RX5', -5.00, 'write_off')));
+SELECT pg_temp.ok('X5b … nothing stands, $5 written off', pg_temp.held('CG4', 0, 5));
+SELECT pg_temp.refuses_at('X5c … CG4 is not posted again ($10 from $5)', pg_temp.post('x', 'CG4', 5.00), '23514', '[A13]');
+SELECT pg_temp.admits('X6a … recovered (CX5), the recovery taken back and restored, and taken back again (TX5b)', concat_ws('; ',
+  pg_temp.undo('CX5', 'WX5', 5.00, 'write_off_recovery'), pg_temp.undo('TX5', 'CX5', -5.00),
+  pg_temp.undo('QX5', 'TX5', 5.00), pg_temp.undo('TX5b', 'QX5', -5.00)));
+SELECT pg_temp.admits('X6b … a row five levels beneath the write-off restores it, adding nothing', pg_temp.undo('QX5b', 'TX5b', 5.00));
+SELECT pg_temp.ok('X6c … $5 stands, none written off', pg_temp.held('CG4', 5, 0));
+SELECT pg_temp.refuses_at('X6d … and CG4 is still not posted again', pg_temp.post('x', 'CG4', 5.00), '23514', '[A13]');
+
+-- ============================================================== Y round 7's findings (r8)
+-- Each check names the r8 plan's item (v5.4.2-26-r8-plan.md).
+-- Item 1: the tree's-own-charge rule for a negative row applies inside a
+-- late-fee posting's tree only (Fable r7 S1). Outside one, a take-back
+-- naming an ordinary charge is admitted, whatever its entry names.
+SELECT pg_temp.admits('Y1a CO2, a second ordinary charge; YO1, a ledger row naming CO1; YP1, a ledger charge naming none', concat_ws('; ',
+  pg_temp.chg('CO2', 'c1', NULL, DATE '2026-04-01', NULL, 'miscellaneous'),
+  format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
+            VALUES (%L, %L, %L, DATE '2026-06-05', 'adjustment', 'fee', 5.00, 'adhoc_charge', %L)$q$, pg_temp.id('YO1'), pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CO1')),
+  format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount)
+            VALUES (%L, %L, %L, DATE '2026-06-05', 'adjustment', 'fee', 5.00)$q$, pg_temp.id('YP1'), pg_temp.u('a1'), pg_temp.u('c1'))));
+SELECT pg_temp.admits('Y1b … a take-back of a cent under YO1 (an ordinary charge''s row) naming ordinary charge CO2',
+  format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
+            VALUES (%L, %L, DATE '2026-06-05', 'adjustment', 'fee', -0.01, 'adhoc_charge', %L, %L, 'correction')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CO2'), pg_temp.id('YO1')));
+SELECT pg_temp.admits('Y1c … a take-back of a cent under YP1 (naming no charge) naming ordinary charge CO1',
+  format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
+            VALUES (%L, %L, DATE '2026-06-05', 'adjustment', 'fee', -0.01, 'adhoc_charge', %L, %L, 'correction')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CO1'), pg_temp.id('YP1')));
+SELECT pg_temp.refuses_at('Y1d … but one under YO1 naming late-fee charge CG1 is refused (outside its tree)',
+  format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
+            VALUES (%L, %L, DATE '2026-06-05', 'adjustment', 'fee', -0.01, 'adhoc_charge', %L, %L, 'correction')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CG1'), pg_temp.id('YO1')), '23514', 'is a late fee');
+
+-- Item 10: the invariant catches the drift round 2 found it missed (Codex S3, Fable S3).
+RESET ROLE;
+SELECT pg_temp.refuses_at('S10a … a policy made allow-all',
+  $q$ALTER POLICY tenant_isolation ON public.collections_decisions USING (true); SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'row-security policies');
+SELECT pg_temp.refuses_at('S10b … a NOT NULL dropped',
+  $q$ALTER TABLE public.service_order_field_visits ALTER COLUMN evidence_refs DROP NOT NULL; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'lost NOT NULL');
+SELECT pg_temp.refuses_at('S10c … a column grant',
+  $q$GRANT SELECT (inputs) ON public.collections_decisions TO tally_core; GRANT UPDATE (inputs) ON public.collections_decisions TO tally_app; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'column grants');
+SELECT pg_temp.refuses_at('S10d … a helper''s volatility changed',
+  $q$ALTER FUNCTION public.collections_live_decision(uuid, text, uuid, uuid, uuid, uuid) VOLATILE; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'function is missing');
+SELECT pg_temp.refuses_at('S10e … dunning_events'' add-only trigger switched to ORIGIN only',
+  $q$ALTER TABLE public.dunning_events ENABLE TRIGGER append_only; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'trigger is missing');
+SELECT pg_temp.refuses_at('S10f … an update granted on dunning_events',
+  $q$GRANT UPDATE ON public.dunning_events TO tally_app; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'grants or row security');
+SELECT pg_temp.refuses_at('S10h … a permissive policy added beside the tenant one',
+  $q$CREATE POLICY extra ON public.collections_decisions USING (true); SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'row-security policies');
+SELECT pg_temp.refuses_at('S10i … a trigger added on dunning_events (r4 item 7)',
+  $q$CREATE TRIGGER c_extra BEFORE INSERT ON public.dunning_events FOR EACH ROW EXECUTE FUNCTION public.stamp_log_created_at(); SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'a trigger was added');
+SELECT pg_temp.refuses_at('S10j … a shared helper''s body replaced (r4 item 7)',
+  $q$CREATE OR REPLACE FUNCTION public.is_invoice_issued(p_status text) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT true'; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'function is missing');
+SELECT pg_temp.refuses_at('S10k … a guard made STRICT (r4 item 9)',
+  $q$ALTER FUNCTION public.collections_dunning_stage(text, text) STRICT; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'function is missing');
+SELECT pg_temp.refuses_at('S10l … service_orders.created_at loses NOT NULL (r4 item 7)',
+  $q$ALTER TABLE public.service_orders ALTER COLUMN created_at DROP NOT NULL; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'lost NOT NULL');
+SELECT pg_temp.refuses_at('S10m … the lines'' charge index dropped (r6 item 5)',
+  $q$DROP INDEX public.invoice_line_items_adhoc_charge_idx; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'index is missing');
+SELECT pg_temp.admits('S10g every invariant holds at the end', $q$SELECT public.assert_collections_guard_invariants(), public.assert_cash_guard_invariants(), public.assert_tenant_isolation_invariants()$q$);
+
+RESET ROLE;
+-- r2 item 11: -26's invariants, and that they catch drift. Every behavioural
+-- check runs before S10a, the first call of the invariant, so a mutated guard
+-- body is caught at its named check first (and then at S10a).
+SELECT pg_temp.admits('R11a -26''s invariants hold', $q$SELECT public.assert_collections_guard_invariants()$q$);
+SELECT pg_temp.refuses_at('R11b … and catch a guard switched to ORIGIN only',
+  $q$ALTER TABLE public.service_order_field_visits ENABLE TRIGGER b_enforce_field_visit; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'trigger is missing');
+SELECT pg_temp.refuses_at('R11c … an update granted on decisions',
+  $q$GRANT UPDATE ON public.collections_decisions TO tally_app; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'grants or row security');
+SELECT pg_temp.refuses_at('R11d … and a guard''s body changed',
+  $q$CREATE OR REPLACE FUNCTION public.collections_dunning_act(p_event_type text) RETURNS text LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp AS 'SELECT NULL::text'; SELECT public.assert_collections_guard_invariants()$q$, '0LP01', 'function is missing');
+SELECT pg_temp.admits('R11e the earlier patches'' invariants hold with -26', $q$SELECT public.assert_dispute_guard_invariants(), public.assert_shortfall_guard_invariants(), public.assert_suspense_pledge_guard_invariants(), public.assert_cash_guard_invariants()$q$);
+
+
+SELECT 'battery-26: all checks passed' AS result;
+
+-- Retained author-run r7 cases, now on r8.
+-- Additional r7 cases; all start with the full frozen battery above.
+RESET ROLE;
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u(x), 'R7-' || x, pg_temp.u('c1'), pg_temp.u('d1'), true)
+FROM unnest(ARRAY['6b','6c','6d','6e']) x;
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('R7 fixture charges', (SELECT string_agg(concat_ws('; ',
+ pg_temp.dec('R7D'||n, 'late_fee', 'c1', x, NULL, NULL, DATE '2026-04-01', 'eligible', NULL, NULL, NULL, DATE '2026-04-05', NULL, 'r7d'||n),
+ pg_temp.chg('R7C'||n, 'c1', x, DATE '2026-04-01', 'R7D'||n)), '; ' ORDER BY n)
+ FROM unnest(ARRAY['6b','6c','6d','6e']) WITH ORDINALITY u(x,n)));
+SELECT pg_temp.admits('R10 root', pg_temp.post('R7P1','R7C1',5));
+SELECT pg_temp.admits('R10 child-first two written-off restorations',
+ pg_temp.rows('R7R1','R7U1','5','adjustment','R7W1','R7R1','-5','write_off',
+              'R7R2','R7U1','5','adjustment','R7W2','R7R2','-5','write_off',
+              'R7U1','R7P1','-5','adjustment'));
+SELECT pg_temp.ok('R10 net zero, off ten from five',pg_temp.held('R7C1',0,10));
+SELECT pg_temp.refuses_at('R10 recovery stuck', pg_temp.undo('R7REC','R7W1',5,'write_off_recovery'),'23514','[A13]');
+SELECT pg_temp.refuses_at('R10 second recovery stuck', pg_temp.undo('R7REC2','R7W2',5,'write_off_recovery'),'23514','[A13]');
+SELECT pg_temp.refuses_at('R10 repost refused',pg_temp.post('R7EXTRA','R7C1',5),'23514','[A13]');
+SELECT pg_temp.refuses_at('R10 line refused',pg_temp.line('0a','R7C1',91),'23514','[A14]');
+
+-- Try to leave $10 net in one root. Both restorations bypass -26; -23 must
+-- refuse the completed tree. It is NOT evidence for a fee-wide mutex.
+SELECT pg_temp.admits('R7 second root fixture',pg_temp.post('R7P2','R7C2',5));
+SELECT pg_temp.refuses_at('R10 two unoffset restorations fail base cap',
+ pg_temp.rows('R7R21','R7U2','5','adjustment','R7R22','R7U2','5','adjustment','R7U2','R7P2','-5','adjustment'),
+ '23514','reversals of an entry total at most');
+SELECT pg_temp.ok('R10 failed statement left root at five',pg_temp.held('R7C2',5,0));
+
+-- Parent is present but its ancestor is not: tree lookup still finds no root.
+-- An ordinary explicit reference can pass A15 through R10, without moving
+-- value to that other charge. The connecting take-back leaves net four.
+SELECT pg_temp.admits('R10 disconnected ordinary-reference descendant',
+ format($q$INSERT INTO public.account_ledger
+ (id,tenant_id,customer_id,transaction_date,transaction_type,description,amount,
+  reference_type,reference_id,reverses_ledger_entry_id,reversal_reason) VALUES
+ (%L,%L,%L,DATE '2026-06-05','adjustment','r7',1,'adhoc_charge',%L,%L,'correction'),
+ (%L,%L,%L,DATE '2026-06-05','adjustment','r7',-1,'adhoc_charge',%L,%L,'correction'),
+ (%L,%L,%L,DATE '2026-06-05','adjustment','r7',-1,NULL,NULL,%L,'correction')$q$,
+ pg_temp.id('R7MR'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('CO1'),pg_temp.id('R7MU'),
+ pg_temp.id('R7MN'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('CO1'),pg_temp.id('R7MR'),
+ pg_temp.id('R7MU'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('R7P2')));
+SELECT pg_temp.ok('R10 explicit other-charge reference persists but net only four',
+ pg_temp.held('R7C2',4,0) AND (SELECT reference_id=pg_temp.id('CO1') FROM public.account_ledger WHERE id=pg_temp.id('R7MN')));
+
+-- A new positive frontier connecting to an existing negative row is visible
+-- and guarded, even if its descendants were listed before it.
+SELECT pg_temp.admits('R7 two-root setup',concat_ws('; ',pg_temp.post('R7P3','R7C3',5),
+ pg_temp.undo('R7U3','R7P3',-5),pg_temp.post('R7Q3','R7C3',5)));
+SELECT pg_temp.refuses_at('R10 hidden descendants do not bypass second-root cap',
+ pg_temp.rows('R7S3','R7N3','5','adjustment','R7N3','R7R3','-5','adjustment','R7R3','R7U3','5','adjustment'),
+ '23514','[A13]');
+SELECT pg_temp.ok('R10 total still five across two roots',pg_temp.held('R7C3',5,0));
+SELECT pg_temp.admits('R7 billed-route setup',concat_ws('; ',pg_temp.post('R7P4','R7C4',5),
+ pg_temp.undo('R7U4','R7P4',-5),pg_temp.line('0a','R7C4',92)));
+SELECT pg_temp.refuses_at('R10 hidden descendants do not bypass live line',
+ pg_temp.rows('R7S4','R7N4','5','adjustment','R7N4','R7R4','-5','adjustment','R7R4','R7U4','5','adjustment'),
+ '23514','[A14]');
+SELECT pg_temp.ok('R10 billed charge ledger still zero',pg_temp.held('R7C4',0,0));
+
+-- Ordinary charge, outside a late-fee tree: new negative branch permits it.
+SELECT pg_temp.admits('ordinary root outside fee tree',format($q$
+ INSERT INTO public.account_ledger (id,tenant_id,customer_id,transaction_date,transaction_type,description,amount,reference_type,reference_id)
+ VALUES (%L,%L,%L,DATE '2026-06-05','adjustment','ordinary',5,'adhoc_charge',%L)$q$,
+ pg_temp.id('R7OP'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('CO1')));
+SELECT pg_temp.admits('ordinary negative outside fee tree',format($q$
+ INSERT INTO public.account_ledger (tenant_id,customer_id,transaction_date,transaction_type,description,amount,reference_type,reference_id,reverses_ledger_entry_id,reversal_reason)
+ VALUES (%L,%L,DATE '2026-06-05','adjustment','ordinary',-1,'adhoc_charge',%L,%L,'correction')$q$,
+ pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('CO1'),pg_temp.id('R7OP')));
+RESET ROLE;
+SELECT pg_temp.ok('both figures and every table-reading arithmetic helper STABLE',
+ (SELECT count(*)=4 AND bool_and(provolatile='s') FROM pg_proc
+ WHERE oid IN ('public.collections_late_fee_net(uuid)'::regprocedure,
+ 'public.collections_late_fee_written_off(uuid)'::regprocedure,
+ 'public.ledger_entry_remaining(uuid)'::regprocedure,'public.ledger_tree_ids(uuid)'::regprocedure)));
+SELECT pg_temp.ok('ledger guard has combined SELECT',
+ strpos(pg_get_functiondef('public.enforce_late_fee_ledger()'::regprocedure),
+ 'SELECT public.collections_late_fee_net(c.id), public.collections_late_fee_written_off(c.id) INTO v_net, v_off;')>0);
+
+-- r8 header's additional end states, independent $5 charges.
+RESET ROLE;
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u(x), 'R8-' || x, pg_temp.u('c1'), pg_temp.u('d1'), true)
+FROM unnest(ARRAY['6f','70','71','72']) x;
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('R8 fixture charges', (SELECT string_agg(concat_ws('; ',
+ pg_temp.dec('R8D'||n, 'late_fee', 'c1', x, NULL, NULL, DATE '2026-04-01', 'eligible', NULL, NULL, NULL, DATE '2026-04-05', NULL, 'r8d'||n),
+ pg_temp.chg('R8C'||n, 'c1', x, DATE '2026-04-01', 'R8D'||n),
+ pg_temp.post('R8P'||n,'R8C'||n,5)), '; ' ORDER BY n)
+ FROM unnest(ARRAY['6f','70','71','72']) WITH ORDINALITY u(x,n)));
+SELECT pg_temp.admits('R8 waived setup', concat_ws('; ',
+ pg_temp.undo('R8U3','R8P3',-5),
+ format($q$UPDATE public.adhoc_charges SET status='waived', waive_reason='r8 probe' WHERE id=%L$q$,pg_temp.id('R8C3'))));
+SELECT pg_temp.admits('R8 line-billed setup', concat_ws('; ',
+ pg_temp.undo('R8U4','R8P4',-5), pg_temp.line('0a','R8C4',93)));
+-- Each branch closes at zero: -5 + 5 -5 +5. The negative connector
+-- is written last; both positive descendants have no discoverable root.
+SELECT pg_temp.admits('R8 standing plus off, waived off, line-billed off',
+ (SELECT string_agg(pg_temp.rows('R8A'||n,'R8N'||n,'5','adjustment',
+   'R8W'||n,'R8A'||n,'-5','write_off','R8B'||n,'R8N'||n,'5','adjustment',
+   'R8N'||n,'R8P'||n,'-5','adjustment'), '; ' ORDER BY n)
+  FROM unnest(ARRAY[1,3,4]) n));
+SELECT pg_temp.ok('R8 five stands and five off',pg_temp.held('R8C1',5,5));
+SELECT pg_temp.ok('R8 waived fee has off five',pg_temp.held('R8C3',0,5)
+ AND (SELECT status='waived' FROM public.adhoc_charges WHERE id=pg_temp.id('R8C3')));
+SELECT pg_temp.ok('R8 line-billed fee has off five',pg_temp.held('R8C4',0,5)
+ AND EXISTS (SELECT 1 FROM public.invoice_line_items WHERE adhoc_charge_id=pg_temp.id('R8C4')));
+SELECT pg_temp.admits('R8 three written-off siblings: fifteen from five',
+ pg_temp.rows('R8A21','R8N2','5','adjustment','R8W21','R8A21','-5','write_off',
+              'R8A22','R8N2','5','adjustment','R8W22','R8A22','-5','write_off',
+              'R8A23','R8N2','5','adjustment','R8W23','R8A23','-5','write_off',
+              'R8N2','R8P2','-5','adjustment'));
+SELECT pg_temp.ok('R8 zero stands and fifteen off',pg_temp.held('R8C2',0,15));
+-- More zero-net (+5,-5 write-off) sibling pairs repeat this construction;
+-- no code predicate limits their count. This is not an infinite execution.
+SELECT pg_temp.refuses_at('R8 standing-plus-off recovery refused',pg_temp.undo('R8X','R8W1',5,'write_off_recovery'),'23514','[A13]');
+SELECT pg_temp.refuses_at('R8 waived recovery refused',pg_temp.undo('R8X','R8W3',5,'write_off_recovery'),'23514','[A13]');
+SELECT pg_temp.refuses_at('R8 line-billed recovery refused',pg_temp.undo('R8X','R8W4',5,'write_off_recovery'),'23514','[A14]');
+
+-- An explicit late-fee reference is refused before the unseen parent is
+-- written. Check both signs, both the eventual tree's own and another fee.
+DO $probe$
+DECLARE ref_name text;
+BEGIN
+ FOREACH ref_name IN ARRAY ARRAY['R7C2','CG1'] LOOP
+  PERFORM pg_temp.refuses_at('R8 unresolved positive naming '||ref_name,
+   format($q$INSERT INTO public.account_ledger
+    (id,tenant_id,customer_id,transaction_date,transaction_type,description,amount,
+     reference_type,reference_id,reverses_ledger_entry_id,reversal_reason) VALUES
+    (%L,%L,%L,DATE '2026-06-05','adjustment','r8',1,'adhoc_charge',%L,%L,'correction'),
+    (%L,%L,%L,DATE '2026-06-05','adjustment','r8',-1,NULL,NULL,%L,'correction')$q$,
+    pg_temp.id('R8REFP'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id(ref_name),pg_temp.id('R8REFN'),
+    pg_temp.id('R8REFN'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('R7P2')),
+   '23514','is a late fee');
+  PERFORM pg_temp.refuses_at('R8 unresolved negative naming '||ref_name,
+   format($q$INSERT INTO public.account_ledger
+    (id,tenant_id,customer_id,transaction_date,transaction_type,description,amount,
+     reference_type,reference_id,reverses_ledger_entry_id,reversal_reason) VALUES
+    (%L,%L,%L,DATE '2026-06-05','adjustment','r8',-1,'adhoc_charge',%L,%L,'correction'),
+    (%L,%L,%L,DATE '2026-06-05','adjustment','r8',1,NULL,NULL,%L,'correction')$q$,
+    pg_temp.id('R8REFN'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id(ref_name),pg_temp.id('R8REFP'),
+    pg_temp.id('R8REFP'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('R7MU')),
+   '23514','is a late fee');
+ END LOOP;
+END $probe$;
+-- Literal boundary of the header's "every later positive row": another
+-- out-of-order statement admits a positive row, but does not unstick the fee.
+SELECT pg_temp.admits('R8 a stuck fee still admits a disconnected positive row in a zero-net branch',
+ pg_temp.rows('R8LATERPOS','R8LATERNEG','1','adjustment',
+              'R8LATERNEG','R7R1','-1','adjustment'));
+SELECT pg_temp.ok('R8 later positive row persists; fee remains net zero off ten',
+ pg_temp.held('R7C1',0,10) AND EXISTS (SELECT 1 FROM public.account_ledger
+ WHERE id=pg_temp.id('R8LATERPOS') AND amount=1));
+ROLLBACK;
+
+exec
+/bin/zsh -lc "rg -n 'R8|R7|ERROR|checks|NOTICE' tests/v5.4.2-26/review/codex-r8-probes/03-r10-end-states.author-run.txt | tail -70; rg -n 'R10|written.off|A15|void|waiv' application/wave3-build-2026-10-18/v5.4.2-26-design.md application/DECISION-LOG.md | tail -40; rg --files application /Users/ryanscomputer/code/gas-billing-memory/application | rg 'inventory|2026-12-01|written-off'" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+3773:psql:<stdin>:1468: NOTICE:  00000: PASS S10k … a guard made STRICT (r4 item 9): refused by function is missing (a v5.4.2-26 function is missing, or its body, security, volatility, strictness, settings or grants have changed:
+3786:psql:<stdin>:1470: NOTICE:  00000: caught SQLSTATE=0LP01 message=a v5.4.2-26 column has lost NOT NULL:
+3789:psql:<stdin>:1470: NOTICE:  00000: PASS S10l … service_orders.created_at loses NOT NULL (r4 item 7): refused by lost NOT NULL (a v5.4.2-26 column has lost NOT NULL:
+3797:psql:<stdin>:1472: NOTICE:  00000: caught SQLSTATE=0LP01 message=a v5.4.2-26 index is missing, changed or not valid:
+3800:psql:<stdin>:1472: NOTICE:  00000: PASS S10m … the lines' charge index dropped (r6 item 5): refused by index is missing (a v5.4.2-26 index is missing, changed or not valid:
+3808:psql:<stdin>:1473: NOTICE:  00000: PASS S10g every invariant holds at the end
+3810:psql:<stdin>:1479: NOTICE:  00000: PASS R11a -26's invariants hold
+3822:psql:<stdin>:1481: NOTICE:  00000: caught SQLSTATE=0LP01 message=a v5.4.2-26 trigger is missing, changed, or not ENABLE ALWAYS:
+3825:psql:<stdin>:1481: NOTICE:  00000: PASS R11b … and catch a guard switched to ORIGIN only: refused by trigger is missing (a v5.4.2-26 trigger is missing, changed, or not ENABLE ALWAYS:
+3828:psql:<stdin>:1483: NOTICE:  00000: caught SQLSTATE=0LP01 message=a v5.4.2-26 table's grants or row security have changed:
+3831:psql:<stdin>:1483: NOTICE:  00000: PASS R11c … an update granted on decisions: refused by grants or row security (a v5.4.2-26 table's grants or row security have changed:
+3844:psql:<stdin>:1485: NOTICE:  00000: caught SQLSTATE=0LP01 message=a v5.4.2-26 function is missing, or its body, security, volatility, strictness, settings or grants have changed:
+3847:psql:<stdin>:1485: NOTICE:  00000: PASS R11d … and a guard's body changed: refused by function is missing (a v5.4.2-26 function is missing, or its body, security, volatility, strictness, settings or grants have changed:
+3850:psql:<stdin>:1486: NOTICE:  00000: PASS R11e the earlier patches' invariants hold with -26
+3859: battery-26: all checks passed
+3880:psql:<stdin>:1501: NOTICE:  00000: PASS R7 fixture charges
+3882:psql:<stdin>:1502: NOTICE:  00000: PASS R10 root
+3889:psql:<stdin>:1506: NOTICE:  00000: PASS R10 child-first two written-off restorations
+3896:psql:<stdin>:1507: NOTICE:  00000: PASS R10 net zero, off ten from five
+3903:psql:<stdin>:1508: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row c6dc587b-97ed-9cdc-d8b9-9fa483fa3c98 (a restoration): late-fee charge B26-R7C1 is pending for 5.00, of which 0.00 stands on the ledger and 10.00 is written off — a late fee stands only for a standing charge, and never more of it than its amount [A13] (v5.4.2-26)
+3905:psql:<stdin>:1508: NOTICE:  00000: PASS R10 recovery stuck: refused by [A13] (ledger row c6dc587b-97ed-9cdc-d8b9-9fa483fa3c98 (a restoration): late-fee charge B26-R7C1 is pending for 5.00, of which )
+3912:psql:<stdin>:1509: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row d9a270a3-0efd-fa12-a890-14a7fe98f65e (a restoration): late-fee charge B26-R7C1 is pending for 5.00, of which 0.00 stands on the ledger and 10.00 is written off — a late fee stands only for a standing charge, and never more of it than its amount [A13] (v5.4.2-26)
+3914:psql:<stdin>:1509: NOTICE:  00000: PASS R10 second recovery stuck: refused by [A13] (ledger row d9a270a3-0efd-fa12-a890-14a7fe98f65e (a restoration): late-fee charge B26-R7C1 is pending for 5.00, of which )
+3926:psql:<stdin>:1510: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row 6d621f8e-53ab-707d-3a5d-2b7804a8e28a (a posting): late-fee charge B26-R7C1 is pending for 5.00, of which 0.00 stands on the ledger and 10.00 is written off — a late fee stands only for a standing charge, and never more of it than its amount [A13] (v5.4.2-26)
+3928:psql:<stdin>:1510: NOTICE:  00000: PASS R10 repost refused: refused by [A13] (ledger row 6d621f8e-53ab-707d-3a5d-2b7804a8e28a (a posting): late-fee charge B26-R7C1 is pending for 5.00, of which 0.00)
+3935:psql:<stdin>:1511: NOTICE:  00000: caught SQLSTATE=23514 message=bill line on bill 00000000-0000-4000-8000-00000000260a: late-fee charge B26-R7C1 already stands on the ledger as its own late fee, or is written off there — a charge reaches the account by one route, its posting or a bill line [A14] (v5.4.2-26)
+3937:psql:<stdin>:1511: NOTICE:  00000: PASS R10 line refused: refused by [A14] (bill line on bill 00000000-0000-4000-8000-00000000260a: late-fee charge B26-R7C1 already stands on the ledger as its own)
+3944:psql:<stdin>:1515: NOTICE:  00000: PASS R7 second root fixture
+3946:psql:<stdin>:1518: NOTICE:  00000: caught SQLSTATE=23514 message=entry b2894acc-547d-09cd-a560-b2c80fa03083 (adjustment, -5.00): on 2026-06-05 the rows netted against it would come to 10.00, outside 0 to 5.00 — reversals of an entry total at most the entry, with the opposite sign (R-02 cap, v5.4.2-23)
+3948:psql:<stdin>:1518: NOTICE:  00000: PASS R10 two unoffset restorations fail base cap: refused by reversals of an entry total at most (entry b2894acc-547d-09cd-a560-b2c80fa03083 (adjustment, -5.00): on 2026-06-05 the rows netted against it would come to 1)
+3960:psql:<stdin>:1519: NOTICE:  00000: PASS R10 failed statement left root at five
+3967:psql:<stdin>:1533: NOTICE:  00000: PASS R10 disconnected ordinary-reference descendant
+3969:psql:<stdin>:1535: NOTICE:  00000: PASS R10 explicit other-charge reference persists but net only four
+3981:psql:<stdin>:1540: NOTICE:  00000: PASS R7 two-root setup
+3983:psql:<stdin>:1543: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row 918347a2-2f51-e6a7-f314-66ba3b6f40ce (a restoration): late-fee charge B26-R7C3 is pending for 5.00, of which 5.00 stands on the ledger and 0 is written off — a late fee stands only for a standing charge, and never more of it than its amount [A13] (v5.4.2-26)
+3985:psql:<stdin>:1543: NOTICE:  00000: PASS R10 hidden descendants do not bypass second-root cap: refused by [A13] (ledger row 918347a2-2f51-e6a7-f314-66ba3b6f40ce (a restoration): late-fee charge B26-R7C3 is pending for 5.00, of which )
+3992:psql:<stdin>:1544: NOTICE:  00000: PASS R10 total still five across two roots
+3999:psql:<stdin>:1546: NOTICE:  00000: PASS R7 billed-route setup
+4006:psql:<stdin>:1549: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row af0240ac-3c72-d497-ee36-96e2b85d7956 (a restoration): late-fee charge B26-R7C4 is billed, or is a line on a bill that is not void — a charge reaches the account by one route, its posting or a bill line [A14] (v5.4.2-26)
+4008:psql:<stdin>:1549: NOTICE:  00000: PASS R10 hidden descendants do not bypass live line: refused by [A14] (ledger row af0240ac-3c72-d497-ee36-96e2b85d7956 (a restoration): late-fee charge B26-R7C4 is billed, or is a line on a b)
+4015:psql:<stdin>:1550: NOTICE:  00000: PASS R10 billed charge ledger still zero
+4027:psql:<stdin>:1556: NOTICE:  00000: PASS ordinary root outside fee tree
+4034:psql:<stdin>:1560: NOTICE:  00000: PASS ordinary negative outside fee tree
+4036:psql:<stdin>:1566: NOTICE:  00000: PASS both figures and every table-reading arithmetic helper STABLE
+4043:psql:<stdin>:1569: NOTICE:  00000: PASS ledger guard has combined SELECT
+4068:psql:<stdin>:1581: NOTICE:  00000: PASS R8 fixture charges
+4070:psql:<stdin>:1584: NOTICE:  00000: PASS R8 waived setup
+4082:psql:<stdin>:1586: NOTICE:  00000: PASS R8 line-billed setup
+4089:psql:<stdin>:1593: NOTICE:  00000: PASS R8 standing plus off, waived off, line-billed off
+4096:psql:<stdin>:1594: NOTICE:  00000: PASS R8 five stands and five off
+4098:psql:<stdin>:1596: NOTICE:  00000: PASS R8 waived fee has off five
+4110:psql:<stdin>:1598: NOTICE:  00000: PASS R8 line-billed fee has off five
+4117:psql:<stdin>:1603: NOTICE:  00000: PASS R8 three written-off siblings: fifteen from five
+4119:psql:<stdin>:1604: NOTICE:  00000: PASS R8 zero stands and fifteen off
+4131:psql:<stdin>:1607: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row f29f6971-842d-f7c8-7d87-ebfc41354254 (a restoration): late-fee charge B26-R8C1 is pending for 5.00, of which 5.00 stands on the ledger and 5.00 is written off — a late fee stands only for a standing charge, and never more of it than its amount [A13] (v5.4.2-26)
+4133:psql:<stdin>:1607: NOTICE:  00000: PASS R8 standing-plus-off recovery refused: refused by [A13] (ledger row f29f6971-842d-f7c8-7d87-ebfc41354254 (a restoration): late-fee charge B26-R8C1 is pending for 5.00, of which )
+4135:psql:<stdin>:1608: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row f29f6971-842d-f7c8-7d87-ebfc41354254 (a restoration): late-fee charge B26-R8C3 is waived for 5.00, of which 0.00 stands on the ledger and 5.00 is written off — a late fee stands only for a standing charge, and never more of it than its amount [A13] (v5.4.2-26)
+4137:psql:<stdin>:1608: NOTICE:  00000: PASS R8 waived recovery refused: refused by [A13] (ledger row f29f6971-842d-f7c8-7d87-ebfc41354254 (a restoration): late-fee charge B26-R8C3 is waived for 5.00, of which 0)
+4144:psql:<stdin>:1609: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row f29f6971-842d-f7c8-7d87-ebfc41354254 (a restoration): late-fee charge B26-R8C4 is billed, or is a line on a bill that is not void — a charge reaches the account by one route, its posting or a bill line [A14] (v5.4.2-26)
+4146:psql:<stdin>:1609: NOTICE:  00000: PASS R8 line-billed recovery refused: refused by [A14] (ledger row f29f6971-842d-f7c8-7d87-ebfc41354254 (a restoration): late-fee charge B26-R8C4 is billed, or is a line on a b)
+4153:psql:<stdin>:1636: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row 46a7070f-b944-706f-9631-38ecceb86e22: charge 6f7fa051-b18f-b01a-f0e5-d276111e8478 is a late fee; a ledger row names it only as its late_fee posting or within that posting's reversal tree [A15] (v5.4.2-26)
+4155:psql:<stdin>:1636: NOTICE:  00000: PASS R8 unresolved positive naming R7C2: refused by is a late fee (ledger row 46a7070f-b944-706f-9631-38ecceb86e22: charge 6f7fa051-b18f-b01a-f0e5-d276111e8478 is a late fee; a ledger row)
+4157:psql:<stdin>:1636: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row 150c862d-4702-3039-aac4-b1ae5c0cbd3e: charge 6f7fa051-b18f-b01a-f0e5-d276111e8478 is a late fee; a ledger row names it only as its late_fee posting or within that posting's reversal tree [A15] (v5.4.2-26)
+4159:psql:<stdin>:1636: NOTICE:  00000: PASS R8 unresolved negative naming R7C2: refused by is a late fee (ledger row 150c862d-4702-3039-aac4-b1ae5c0cbd3e: charge 6f7fa051-b18f-b01a-f0e5-d276111e8478 is a late fee; a ledger row)
+4161:psql:<stdin>:1636: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row 46a7070f-b944-706f-9631-38ecceb86e22: charge 0dcfc854-99e7-e3a9-9d40-b74d6e7bb8c2 is a late fee; a ledger row names it only as its late_fee posting or within that posting's reversal tree [A15] (v5.4.2-26)
+4163:psql:<stdin>:1636: NOTICE:  00000: PASS R8 unresolved positive naming CG1: refused by is a late fee (ledger row 46a7070f-b944-706f-9631-38ecceb86e22: charge 0dcfc854-99e7-e3a9-9d40-b74d6e7bb8c2 is a late fee; a ledger row)
+4165:psql:<stdin>:1636: NOTICE:  00000: caught SQLSTATE=23514 message=ledger row 150c862d-4702-3039-aac4-b1ae5c0cbd3e: charge 0dcfc854-99e7-e3a9-9d40-b74d6e7bb8c2 is a late fee; a ledger row names it only as its late_fee posting or within that posting's reversal tree [A15] (v5.4.2-26)
+4167:psql:<stdin>:1636: NOTICE:  00000: PASS R8 unresolved negative naming CG1: refused by is a late fee (ledger row 150c862d-4702-3039-aac4-b1ae5c0cbd3e: charge 0dcfc854-99e7-e3a9-9d40-b74d6e7bb8c2 is a late fee; a ledger row)
+4169:psql:<stdin>:1641: NOTICE:  00000: PASS R8 a stuck fee still admits a disconnected positive row in a zero-net branch
+4176:psql:<stdin>:1644: NOTICE:  00000: PASS R8 later positive row persists; fee remains net zero off ten
+application/DECISION-LOG.md:553:- the patch, `sql/v5.4.2-20-seal-version-check-and-void.sql`;
+application/DECISION-LOG.md:584:- **Correction invoice:** `invoice_type = 'correction'` requires `replaces_invoice_id`, and the invoice it names must be void.
+application/DECISION-LOG.md:585:- **Ledger reversal:** `transaction_type = 'void_reversal'` requires `reverses_ledger_entry_id` and a `reversal_reason` with at least one alphanumeric character (memory rule on blank checks). `void_invoice()` already writes both. The rule closes every other path.
+application/DECISION-LOG.md:595:- Whether "the named invoice is void" is checked at insert or at issue of the correction.
+application/DECISION-LOG.md:647:**What:** Ryan (2026-10-13): "drop it". `account_ledger.running_balance` and its stamping trigger (`compute_ledger_running_balance`) are dropped in v5.4.2-19 r2; the balance is the sum of the customer's ledger rows (`account_balance_as_of(customer, on, recorded)`), and `void_invoice()` returns the summed balance as `credit_balance`. A screen that shows a running balance beside each line computes it when it shows it.
+application/DECISION-LOG.md:649:*Why this and not the alternatives:* the stored value was taken from the "previous" row ordered by `created_at, id` — rows written in one transaction tie on `created_at` and fell back to a random id — and two writers for one customer read the same prior balance; on an append-only table a wrong value is permanent. Keeping it correct would serialise every posting for a customer behind a lock. Nothing but `void_invoice()`'s return value read it, and the tables are empty, so the drop costs nothing now. *Where it lives:* `sql/v5.4.2-19-hardening-batch-1.sql` section 8 (r2); this entry.
+application/DECISION-LOG.md:747:R1 `void_invoice` stays `public, pg_temp` (body fully qualified — the TEMP premise does not hold on clones). R2 the ~190 trigger functions are not re-pinned to `''` though the A-23 (1c) lift now permits it. R3 non-definer functions are not audited for PUBLIC EXECUTE. R4 `anomalies.entity_id` has no polymorphic FK. R5 the matviews have no tenant-scoped read path, and their refresh is broken. R6 a permissive policy with neither `USING` nor `WITH CHECK` passes the assertion — verified fail-closed, raised by Codex after both had approved, so recorded rather than folded. R7 the matview and definer checks name `tally_app`/PUBLIC, so a future second application role would be unwatched.
+application/DECISION-LOG.md:764:**D-2026-09-08-04 · The replaced bill must be RLS-visible, same-tenant, `void`, and once issued (`first_issued_at`).**
+application/DECISION-LOG.md:765:*Why (round 1 Fable HIGH-2/3, Codex MEDIUM-3; round 2 Fable MEDIUM-1/2):* a live draft as the "original" let the resolver read a `period_end` the attacker moved after the check and let a deletable draft snapshot anchor an original-world replay; only a void bill's period and snapshot are sealed (A-4 / CI-015). A held-then-voided discard is a real void row nobody was billed for — hence `first_issued_at`, stamped by the database on the first draft/held → non-void issued transition, write-once, INSERT values discarded (the app-written `invoice_events` could not serve as the check; it serves only the one-time backfill, stated as an approximation). (Uniqueness: D-08.) *Not chosen:* binding the correction's period or customer to the original's — `service_date_error` and `wrong_customer` are void reasons and the rebill legitimately moves both.
+application/DECISION-LOG.md:777:*Why (round 3, Fable LOW-1 and Codex MEDIUM-HIGH, independently):* per-hop scoping let C correct the void B while D corrected A directly — two live bills for one service, the shape round 2 had closed one level down. A correction of a correction supersedes the whole chain; the customer has one live bill per lineage. `invoice_lineage_root()` is bounded at 64 hops (check_reversal_chain_depth caps chains) and runs invoker-rights, so a chain leaving the caller's tenant ends where visibility ends. Lock order: invoice → lineage root → replaced bill → target → run; an operator transaction touching a void bill and its targets edits the bill first (Fable LOW-2).
+application/DECISION-LOG.md:784:- **Accepting any `void` row as a correction's original** — a held-then-voided discard is void and never billed. The database needs its own "was issued" fact; the app-written event log is not it.
+application/DECISION-LOG.md:793:- GBM: CI-015 text amended (the pair is bound); CI-005 text (target row required; replaced bill void + issued); CI-003 unchanged (the engine's use of the pair is still discipline — R-16); A-23 (1e) → LANDED, new (1f) residue: direct EXECUTE on `get_correction_rate_date` by `tally_app`; AC-15 "one pair per run" unenforced; `duplicate` unbound; parity plan A-3 line amended; ingestion Section BA.
+application/DECISION-LOG.md:839:**D-2026-08-31-11 · A rule correction cannot shrink its cycle out from under existing non-void lines, and a rule with lines in its cycle cannot be retracted.**
+application/DECISION-LOG.md:840:*Why (Codex):* a routine cycle-shortening correction — a legitimate operational act — silently orphaned a billed line: out of the cap sum, out of the compliance view, meter re-billable to the full cap (2.00 on 1.00 reproduced). Retraction had to be fenced too: retract-then-reassert was the route around the successor check. A-1's deferred successor trigger blocks the unlinked-successor and two-hop launderings (probed). Cap-only corrections, extensions, and shrinks that still cover every line stay free; the message directs to void the bills first.
+application/DECISION-LOG.md:869:**D-2026-08-31-03 · "Per service" = per meter; the cap sums only POSITIVE amounts on non-void invoices, drafts included, serialised on a per-(rider, meter) mutex row.**
+application/DECISION-LOG.md:870:*Why:* the fee is per service line; a premise with two gas meters is two service lines, so a capped line without a meter is refused rather than aggregated by location. Drafts count because two concurrent runs would otherwise both pass and both issue. Positives only (Fable HIGH-1, then its round-2 follow-up): any rule that lets a negative line offset lets the discard or void of that line release more than it took — a −5.00 draft let a +6.00 bill issue; the correction path is void + rebill, which releases the voided amount. The mutex row replaces an advisory lock (Fable HIGH-4): an advisory lock serialised the writers but under REPEATABLE READ each summed its own stale snapshot (1.20 on a 1.00 cap); an upsert on a shared row makes the loser fail with a serialization error and retry. Stated gap: a meter change-out mid-cycle resets the cap (candidate Kyle item).
+application/DECISION-LOG.md:890:- **Netting negative lines against the cap** — every variant (drafts positive-only, issued netted) leaks through the discard or void of the negative line's invoice. Positives only.
+application/DECISION-LOG.md:928:**D-2026-08-28-40 · The waiver is a recorded determination (`deposit_waiver_determinations`) with its own dates, in its own RLS table; a §7.45-basis deposit is refused while one is in force; a §366 assurance deposit is not.**
+application/DECISION-LOG.md:944:- Grades: CI-130 → `structurally-enforced` (every rule of the Texas accrual/refund discipline is a refusal); CI-121, CI-125, CI-129, CI-131 → `partially-structurally-enforced` (matrix partial; the accrual job and the annual credit cadence are application; cap derivation and waiver eligibility evaluation are application; the refund job is application); CI-077 → `partially-structurally-enforced` (from `unenforced-gap`). Ryan may re-cut.
+application/DECISION-LOG.md:976:**D-2026-08-28-26 · The read gate refuses every step into approved / released_to_billing / locked while an open exception exists, and an exception cannot be raised on a locked / void_released read.**
+application/DECISION-LOG.md:977:*Why:* the first draft gated only the first billable entry; Fable raised an exception after approval and walked the read into released/locked, and Codex used the `void_released → released_to_billing` re-lock transition (permitted by the v5.2.1 matrix) to do the same. Every status change into a billable state is now checked. A billed read is corrected by a replacement reading (CI-012), so an exception on it is refused. The exception INSERT takes the reading `FOR SHARE` so it serialises with a concurrent approval.
+application/DECISION-LOG.md:1032:*Why:* the snapshot is a child row (it cites the lines, which must exist first), so it cannot be a column on the invoice; the deferred trigger lets one transaction write invoice → lines → snapshot → status flip and still refuse at commit if any piece is missing or stale. Draft/held → `void` is exempt (Fable HIGH-1: `void_invoice()` lists held as voidable and nobody was billed; void is terminal under A-4, so the exemption cannot chain into an unsnapshotted issuance). *Not chosen:* gating on `invoice_type` (consolidated parents, duplicates, credit memos) — a carve-out makes "issued without a snapshot" legal again; the validator accepts empty-but-keyed sections instead. Flagged for Ryan if it proves heavy.
+application/DECISION-LOG.md:1049:**D-2026-08-28-22 · Functions are pinned `SET search_path = public, pg_temp` (the `void_invoice` / A-1 precedent), every reference still qualified — not `''`.**
+application/DECISION-LOG.md:1126:*Why:* design §4.8 suggested reusing `app.void_operation`'s shape for the close transition. The close is instead a row shape the guard recognises (content byte-identical, closing columns set), so there is nothing for a caller to arm and nothing to leak (the A-4 lesson).
+application/DECISION-LOG.md:1167:*Why:* -01's header claimed "every object schema-qualified" and the verification doc recorded "search_path = '' clean"; both were false for the re-issued `void_invoice()` (eleven unqualified refs inherited from v5.4.1-01). The fresh build, and every reviewer's fresh-load, went through `postgres/00_preamble.sql`, whose `check_function_bodies = off` masked it. The strict prelude is now part of the method and is recorded per patch in DEPLOY-VERIFICATION. The -01 patch file's false sentence is left as the historical record; the correction lives in -02's header and in DEPLOY-VERIFICATION.
+application/DECISION-LOG.md:1169:**D-2026-08-20-25 · `void_invoice()` is pinned to `search_path = public, pg_temp`, not `''`.**
+application/DECISION-LOG.md:1170:*Why:* `''` was tried first and broke at runtime — `get_user_tenant_id()`, `is_platform_admin()` and the event/ledger triggers are unqualified v5.2.1 bodies that inherit the caller's path. Pinning to `public` closes the definer-hijack vector (Fable reproduced a cross-tenant void against the -01 body with `evil.is_platform_admin()`) without re-issuing half of tu.sql. Six other SECURITY DEFINER functions (`get_correction_rate_date`, `get_effective_rate`, `get_user_tenant_id`, `is_platform_admin`, `should_charge_tax`, `validate_custom_fields`) still have no pin — flagged below.
+application/DECISION-LOG.md:1172:**D-2026-08-20-26 · Writing `status = 'void'` is gated on the carve-out, from any prior status and on INSERT.**
+application/DECISION-LOG.md:1173:*Why:* the assessment showed a bare `UPDATE … SET status='void', voided_at=now()` voided a sent bill with no reversal, reads still locked, charges still billed — then sealed it. Review of the first -02 draft found the gate sat below the draft/held early-return (held is voidable by `void_invoice()`, so held→void direct was the worst case) and missed INSERT; both fixed. The GUC is caller-settable (AC-12), so this is a fence against accident, not intent — same grade as the read and charge guards; a one-column slip is now a deliberate, greppable act. Alternative rejected: forcing `void_invoice()` by revoking UPDATE on `status` — that is the option-(a) SECURITY-DEFINER seal, still Ryan's call.
+application/DECISION-LOG.md:1181:- Everything from the -01 list (void⇔voided_at CHECK, issued-status ordering, voided balance freeze, `meter_readings` until A-1) and the assessors' judgment calls for Ryan: `pending` = issued, `due_date` frozen, clean drafts deletable / held never, `write_off`/`paid` non-terminal, `payments.status` default `posted`, whether to take the SECURITY-DEFINER seal.
+application/DECISION-LOG.md:1191:- tu.sql 14,030 → 14,499 (pure append; anchors intact). Triggers 147 (80 ENABLE ALWAYS); `void_invoice()` `proconfig = search_path=public, pg_temp`; `enforce_invoice_immutable` fires on INSERT too. Fresh build zero errors; 89-check battery green on the fresh build; strict standalone apply clean ×3.
+application/DECISION-LOG.md:1193:- GBM: A-23 amended (direct-void gap closed; SECURITY DEFINER pin list added); CI-012 text notes the gate; ingestion Section AO; no token changes.
+application/DECISION-LOG.md:1202:*Why:* the status COMMENT gives draft → pending → sent with held as a pre-posting detour; `void_invoice()` already lists pending as voidable (i.e. posted, corrected only by void + rebill). CI-012's "customer-visible" phrase is satisfied by "the ledger has seen it." → `is_invoice_issued(text)`, the single definition every CI-012 guard calls.
+application/DECISION-LOG.md:1205:*Why:* an issued bill keeps living in collections (payments apply, dunning runs, late fees are assessed, delivery is confirmed, the void stamp lands). Freezing the row would break the shipped design; freezing nothing was the defect. The frozen set is "what the customer saw" (identity, lineage, period, dates incl. `due_date`, totals, `tax_breakdown`, estimated-read/anomaly flags, `pdf_url` once set, `id`). `late_fee_*` deliberately NOT frozen. → `enforce_invoice_immutable()`.
+application/DECISION-LOG.md:1208:*Why:* a draft is not posted, not voidable (`void_invoice()` rejects draft) and has no soft-delete path, so forbidding DELETE would leave an abandoned draft with no disposition. Review found `fk_adhoc_invoice` is ON DELETE SET NULL, so a draft carrying a billed charge would strand it as billed-on-nothing; the exception now requires no billed charge and no locked read. Line-item and event guards let the draft's cascade through by detecting "parent gone", which the FK makes unreachable otherwise. Held is not deletable (it carries an operator's reason and is voidable).
+application/DECISION-LOG.md:1213:**D-2026-08-20-20 · The `app.void_operation` carve-out is extended to `adhoc_charges` rather than inventing a second mechanism — and named for what it is.**
+application/DECISION-LOG.md:1214:*Why:* `void_invoice()` must move billed charges to pending/void_pending_rebill; the v5.2.1 GUC already exists for exactly this on `meter_readings`. Both reviewers showed it is caller-settable (so "only via void_invoice()" was false — wording fixed, AC-12) and Codex showed the leak: SET LOCAL never reset, so a later statement in the same transaction un-billed a charge on an unrelated invoice. Consensus overruled the first draft's "application contract, don't touch the 240-line body": `void_invoice()` is re-issued, identical except `set_config('app.void_operation','false',true)` before RETURN. A true seal (SECURITY DEFINER routing + column-level REVOKE) is application architecture — recorded, not taken.
+application/DECISION-LOG.md:1227:- A CHECK pairing `status = 'void'` ⇔ `voided_at IS NOT NULL` (the trigger now enforces the transition; a CHECK would enforce the state).
+application/DECISION-LOG.md:1229:- Whether a voided invoice's `balance`/`amount_paid` should freeze — `void_invoice()` does not touch them.
+application/DECISION-LOG.md:1235:- **Testing GUC-gated guards after calling `void_invoice()` in the same transaction** — the lingering `SET LOCAL` made three negative tests pass-through; reordering the battery exposed the real leak that the patch then fixed.
+application/places-source-inventory-2026-10-06.md
+application/kyle-brief-2026-12-01-scenario-batch-10.md
+application/kyle-brief-2026-11-28-written-off-late-fee.md
+application/a23-seal-review-2026-10-14/source-inventory-20.md
+/Users/ryanscomputer/code/gas-billing-memory/application/configurable-rules/_raw-schema-config-inventory.md
+application/rates-build-2026-11-05/tax-inventory.md
+/Users/ryanscomputer/code/gas-billing-memory/application/configurable-rules/cluster-and-workflow-inventory.md
+application/wave3-build-2026-10-18/source-inventory-wave3.md
+application/wave1-build-2026-10-14/source-inventory-21.md
+application/wave2-build-2026-10-15/source-inventory-wave2.md
+application/rule-terms-step2-source-inventory-2026-10-07.md
+application/scenarios-source-inventory-2026-11-02/README.md
+application/scenarios-source-inventory-2026-11-02/audit-bitemporal-strategy-decision-tables.md
+application/scenarios-source-inventory-2026-11-02/audit-invariant-docs-p-to-w.md
+application/scenarios-source-inventory-2026-11-02/audit-invariant-docs-a-to-m.md
+application/scenarios-source-inventory-2026-11-02/audit-workflows-fixtures.md
+application/scenarios-source-inventory-2026-11-02/rulings-digest.md
+
+exec
+/bin/zsh -lc "sed -n '1490,1680p' tests/v5.4.2-26/review/codex-r8-probes/03-r10-end-states.sql" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+
+-- Retained author-run r7 cases, now on r8.
+-- Additional r7 cases; all start with the full frozen battery above.
+RESET ROLE;
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u(x), 'R7-' || x, pg_temp.u('c1'), pg_temp.u('d1'), true)
+FROM unnest(ARRAY['6b','6c','6d','6e']) x;
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('R7 fixture charges', (SELECT string_agg(concat_ws('; ',
+ pg_temp.dec('R7D'||n, 'late_fee', 'c1', x, NULL, NULL, DATE '2026-04-01', 'eligible', NULL, NULL, NULL, DATE '2026-04-05', NULL, 'r7d'||n),
+ pg_temp.chg('R7C'||n, 'c1', x, DATE '2026-04-01', 'R7D'||n)), '; ' ORDER BY n)
+ FROM unnest(ARRAY['6b','6c','6d','6e']) WITH ORDINALITY u(x,n)));
+SELECT pg_temp.admits('R10 root', pg_temp.post('R7P1','R7C1',5));
+SELECT pg_temp.admits('R10 child-first two written-off restorations',
+ pg_temp.rows('R7R1','R7U1','5','adjustment','R7W1','R7R1','-5','write_off',
+              'R7R2','R7U1','5','adjustment','R7W2','R7R2','-5','write_off',
+              'R7U1','R7P1','-5','adjustment'));
+SELECT pg_temp.ok('R10 net zero, off ten from five',pg_temp.held('R7C1',0,10));
+SELECT pg_temp.refuses_at('R10 recovery stuck', pg_temp.undo('R7REC','R7W1',5,'write_off_recovery'),'23514','[A13]');
+SELECT pg_temp.refuses_at('R10 second recovery stuck', pg_temp.undo('R7REC2','R7W2',5,'write_off_recovery'),'23514','[A13]');
+SELECT pg_temp.refuses_at('R10 repost refused',pg_temp.post('R7EXTRA','R7C1',5),'23514','[A13]');
+SELECT pg_temp.refuses_at('R10 line refused',pg_temp.line('0a','R7C1',91),'23514','[A14]');
+
+-- Try to leave $10 net in one root. Both restorations bypass -26; -23 must
+-- refuse the completed tree. It is NOT evidence for a fee-wide mutex.
+SELECT pg_temp.admits('R7 second root fixture',pg_temp.post('R7P2','R7C2',5));
+SELECT pg_temp.refuses_at('R10 two unoffset restorations fail base cap',
+ pg_temp.rows('R7R21','R7U2','5','adjustment','R7R22','R7U2','5','adjustment','R7U2','R7P2','-5','adjustment'),
+ '23514','reversals of an entry total at most');
+SELECT pg_temp.ok('R10 failed statement left root at five',pg_temp.held('R7C2',5,0));
+
+-- Parent is present but its ancestor is not: tree lookup still finds no root.
+-- An ordinary explicit reference can pass A15 through R10, without moving
+-- value to that other charge. The connecting take-back leaves net four.
+SELECT pg_temp.admits('R10 disconnected ordinary-reference descendant',
+ format($q$INSERT INTO public.account_ledger
+ (id,tenant_id,customer_id,transaction_date,transaction_type,description,amount,
+  reference_type,reference_id,reverses_ledger_entry_id,reversal_reason) VALUES
+ (%L,%L,%L,DATE '2026-06-05','adjustment','r7',1,'adhoc_charge',%L,%L,'correction'),
+ (%L,%L,%L,DATE '2026-06-05','adjustment','r7',-1,'adhoc_charge',%L,%L,'correction'),
+ (%L,%L,%L,DATE '2026-06-05','adjustment','r7',-1,NULL,NULL,%L,'correction')$q$,
+ pg_temp.id('R7MR'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('CO1'),pg_temp.id('R7MU'),
+ pg_temp.id('R7MN'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('CO1'),pg_temp.id('R7MR'),
+ pg_temp.id('R7MU'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('R7P2')));
+SELECT pg_temp.ok('R10 explicit other-charge reference persists but net only four',
+ pg_temp.held('R7C2',4,0) AND (SELECT reference_id=pg_temp.id('CO1') FROM public.account_ledger WHERE id=pg_temp.id('R7MN')));
+
+-- A new positive frontier connecting to an existing negative row is visible
+-- and guarded, even if its descendants were listed before it.
+SELECT pg_temp.admits('R7 two-root setup',concat_ws('; ',pg_temp.post('R7P3','R7C3',5),
+ pg_temp.undo('R7U3','R7P3',-5),pg_temp.post('R7Q3','R7C3',5)));
+SELECT pg_temp.refuses_at('R10 hidden descendants do not bypass second-root cap',
+ pg_temp.rows('R7S3','R7N3','5','adjustment','R7N3','R7R3','-5','adjustment','R7R3','R7U3','5','adjustment'),
+ '23514','[A13]');
+SELECT pg_temp.ok('R10 total still five across two roots',pg_temp.held('R7C3',5,0));
+SELECT pg_temp.admits('R7 billed-route setup',concat_ws('; ',pg_temp.post('R7P4','R7C4',5),
+ pg_temp.undo('R7U4','R7P4',-5),pg_temp.line('0a','R7C4',92)));
+SELECT pg_temp.refuses_at('R10 hidden descendants do not bypass live line',
+ pg_temp.rows('R7S4','R7N4','5','adjustment','R7N4','R7R4','-5','adjustment','R7R4','R7U4','5','adjustment'),
+ '23514','[A14]');
+SELECT pg_temp.ok('R10 billed charge ledger still zero',pg_temp.held('R7C4',0,0));
+
+-- Ordinary charge, outside a late-fee tree: new negative branch permits it.
+SELECT pg_temp.admits('ordinary root outside fee tree',format($q$
+ INSERT INTO public.account_ledger (id,tenant_id,customer_id,transaction_date,transaction_type,description,amount,reference_type,reference_id)
+ VALUES (%L,%L,%L,DATE '2026-06-05','adjustment','ordinary',5,'adhoc_charge',%L)$q$,
+ pg_temp.id('R7OP'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('CO1')));
+SELECT pg_temp.admits('ordinary negative outside fee tree',format($q$
+ INSERT INTO public.account_ledger (tenant_id,customer_id,transaction_date,transaction_type,description,amount,reference_type,reference_id,reverses_ledger_entry_id,reversal_reason)
+ VALUES (%L,%L,DATE '2026-06-05','adjustment','ordinary',-1,'adhoc_charge',%L,%L,'correction')$q$,
+ pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('CO1'),pg_temp.id('R7OP')));
+RESET ROLE;
+SELECT pg_temp.ok('both figures and every table-reading arithmetic helper STABLE',
+ (SELECT count(*)=4 AND bool_and(provolatile='s') FROM pg_proc
+ WHERE oid IN ('public.collections_late_fee_net(uuid)'::regprocedure,
+ 'public.collections_late_fee_written_off(uuid)'::regprocedure,
+ 'public.ledger_entry_remaining(uuid)'::regprocedure,'public.ledger_tree_ids(uuid)'::regprocedure)));
+SELECT pg_temp.ok('ledger guard has combined SELECT',
+ strpos(pg_get_functiondef('public.enforce_late_fee_ledger()'::regprocedure),
+ 'SELECT public.collections_late_fee_net(c.id), public.collections_late_fee_written_off(c.id) INTO v_net, v_off;')>0);
+
+-- r8 header's additional end states, independent $5 charges.
+RESET ROLE;
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u(x), 'R8-' || x, pg_temp.u('c1'), pg_temp.u('d1'), true)
+FROM unnest(ARRAY['6f','70','71','72']) x;
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('R8 fixture charges', (SELECT string_agg(concat_ws('; ',
+ pg_temp.dec('R8D'||n, 'late_fee', 'c1', x, NULL, NULL, DATE '2026-04-01', 'eligible', NULL, NULL, NULL, DATE '2026-04-05', NULL, 'r8d'||n),
+ pg_temp.chg('R8C'||n, 'c1', x, DATE '2026-04-01', 'R8D'||n),
+ pg_temp.post('R8P'||n,'R8C'||n,5)), '; ' ORDER BY n)
+ FROM unnest(ARRAY['6f','70','71','72']) WITH ORDINALITY u(x,n)));
+SELECT pg_temp.admits('R8 waived setup', concat_ws('; ',
+ pg_temp.undo('R8U3','R8P3',-5),
+ format($q$UPDATE public.adhoc_charges SET status='waived', waive_reason='r8 probe' WHERE id=%L$q$,pg_temp.id('R8C3'))));
+SELECT pg_temp.admits('R8 line-billed setup', concat_ws('; ',
+ pg_temp.undo('R8U4','R8P4',-5), pg_temp.line('0a','R8C4',93)));
+-- Each branch closes at zero: -5 + 5 -5 +5. The negative connector
+-- is written last; both positive descendants have no discoverable root.
+SELECT pg_temp.admits('R8 standing plus off, waived off, line-billed off',
+ (SELECT string_agg(pg_temp.rows('R8A'||n,'R8N'||n,'5','adjustment',
+   'R8W'||n,'R8A'||n,'-5','write_off','R8B'||n,'R8N'||n,'5','adjustment',
+   'R8N'||n,'R8P'||n,'-5','adjustment'), '; ' ORDER BY n)
+  FROM unnest(ARRAY[1,3,4]) n));
+SELECT pg_temp.ok('R8 five stands and five off',pg_temp.held('R8C1',5,5));
+SELECT pg_temp.ok('R8 waived fee has off five',pg_temp.held('R8C3',0,5)
+ AND (SELECT status='waived' FROM public.adhoc_charges WHERE id=pg_temp.id('R8C3')));
+SELECT pg_temp.ok('R8 line-billed fee has off five',pg_temp.held('R8C4',0,5)
+ AND EXISTS (SELECT 1 FROM public.invoice_line_items WHERE adhoc_charge_id=pg_temp.id('R8C4')));
+SELECT pg_temp.admits('R8 three written-off siblings: fifteen from five',
+ pg_temp.rows('R8A21','R8N2','5','adjustment','R8W21','R8A21','-5','write_off',
+              'R8A22','R8N2','5','adjustment','R8W22','R8A22','-5','write_off',
+              'R8A23','R8N2','5','adjustment','R8W23','R8A23','-5','write_off',
+              'R8N2','R8P2','-5','adjustment'));
+SELECT pg_temp.ok('R8 zero stands and fifteen off',pg_temp.held('R8C2',0,15));
+-- More zero-net (+5,-5 write-off) sibling pairs repeat this construction;
+-- no code predicate limits their count. This is not an infinite execution.
+SELECT pg_temp.refuses_at('R8 standing-plus-off recovery refused',pg_temp.undo('R8X','R8W1',5,'write_off_recovery'),'23514','[A13]');
+SELECT pg_temp.refuses_at('R8 waived recovery refused',pg_temp.undo('R8X','R8W3',5,'write_off_recovery'),'23514','[A13]');
+SELECT pg_temp.refuses_at('R8 line-billed recovery refused',pg_temp.undo('R8X','R8W4',5,'write_off_recovery'),'23514','[A14]');
+
+-- An explicit late-fee reference is refused before the unseen parent is
+-- written. Check both signs, both the eventual tree's own and another fee.
+DO $probe$
+DECLARE ref_name text;
+BEGIN
+ FOREACH ref_name IN ARRAY ARRAY['R7C2','CG1'] LOOP
+  PERFORM pg_temp.refuses_at('R8 unresolved positive naming '||ref_name,
+   format($q$INSERT INTO public.account_ledger
+    (id,tenant_id,customer_id,transaction_date,transaction_type,description,amount,
+     reference_type,reference_id,reverses_ledger_entry_id,reversal_reason) VALUES
+    (%L,%L,%L,DATE '2026-06-05','adjustment','r8',1,'adhoc_charge',%L,%L,'correction'),
+    (%L,%L,%L,DATE '2026-06-05','adjustment','r8',-1,NULL,NULL,%L,'correction')$q$,
+    pg_temp.id('R8REFP'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id(ref_name),pg_temp.id('R8REFN'),
+    pg_temp.id('R8REFN'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('R7P2')),
+   '23514','is a late fee');
+  PERFORM pg_temp.refuses_at('R8 unresolved negative naming '||ref_name,
+   format($q$INSERT INTO public.account_ledger
+    (id,tenant_id,customer_id,transaction_date,transaction_type,description,amount,
+     reference_type,reference_id,reverses_ledger_entry_id,reversal_reason) VALUES
+    (%L,%L,%L,DATE '2026-06-05','adjustment','r8',-1,'adhoc_charge',%L,%L,'correction'),
+    (%L,%L,%L,DATE '2026-06-05','adjustment','r8',1,NULL,NULL,%L,'correction')$q$,
+    pg_temp.id('R8REFN'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id(ref_name),pg_temp.id('R8REFP'),
+    pg_temp.id('R8REFP'),pg_temp.u('a1'),pg_temp.u('c1'),pg_temp.id('R7MU')),
+   '23514','is a late fee');
+ END LOOP;
+END $probe$;
+-- Literal boundary of the header's "every later positive row": another
+-- out-of-order statement admits a positive row, but does not unstick the fee.
+SELECT pg_temp.admits('R8 a stuck fee still admits a disconnected positive row in a zero-net branch',
+ pg_temp.rows('R8LATERPOS','R8LATERNEG','1','adjustment',
+              'R8LATERNEG','R7R1','-1','adjustment'));
+SELECT pg_temp.ok('R8 later positive row persists; fee remains net zero off ten',
+ pg_temp.held('R7C1',0,10) AND EXISTS (SELECT 1 FROM public.account_ledger
+ WHERE id=pg_temp.id('R8LATERPOS') AND amount=1));
+ROLLBACK;
+
+exec
+/bin/zsh -lc "rg -n 'R10|2026-12-01|written.off late|A13|A14|A15' application/DECISION-LOG.md application/wave3-build-2026-10-18/v5.4.2-26-design.md application/wave3-build-2026-10-18/source-inventory-wave3.md /Users/ryanscomputer/code/gas-billing-memory/application/configurable-rules/cluster-and-workflow-inventory.md | head -45; rg -n 'void|waiv|CREATE.*(held|rows)|EXCEPTION|SQLSTATE|md5' tests/v5.4.2-26/review/codex-r8-probes/03-r10-end-states.sql | tail -45" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+application/wave3-build-2026-10-18/v5.4.2-26-design.md:106:  - **`matched`, computed by the database:** the captured serial and location number equal the expected ones (case and surrounding blanks aside), and the expected meter is deployed at the order's location on the arrival date. So "the address matches but the meter drifted" is a mismatch (axis A14). With no single deployed meter to expect, nothing can match;
+/Users/ryanscomputer/code/gas-billing-memory/application/configurable-rules/cluster-and-workflow-inventory.md:145:| 41 | `nsf-and-ach-return-handling` | Route ACH return / NOC codes (R01/R02/R10/C0x); NSF fee + re-debit rule | return code, retry count | first-match | failure-walk Stage 8 |
+application/DECISION-LOG.md:9:## 2026-12-01 (money, -26) — Ryan: ledger rows saved out of order in one statement are a written rule, not a refusal
+application/DECISION-LOG.md:11:- **A ledger row that names an entry written later in the same statement is left to -23's caps, and the core and the history loader save an entry before any row correcting it, loading history oldest first (Ryan, 2026-12-01: "go with the written rule").** Round 6 of -26 (Opus S1, Fable N4) found that -26 checks each ledger row as it is saved, so a correction listed before the entry it corrects finds no late-fee tree and is not judged. No money is collected twice (-23's caps still hold), but one ordered statement can leave a $5 late fee reading $10 written off, after which no recovery of it can be recorded. *Options put to Ryan:* (1) a second check at the end of each statement, when every row is visible, that the late fee still holds no more than its amount (closes the stuck state; one more trigger, and in a multi-row statement the fee lock can come after the tree lock, a deadlock that is retried); (2) a written rule. Refusing every such row outright was built first and dropped: it also refuses shapes -22 admits for every ledger, such as a recovery listed just before the write-off it recovers. *Why the written rule:* nothing in the schema saves ledger rows several at a time (void_invoice writes one per statement), so the only writers that could are the core and a history loader we have not built, and saving an entry before its corrections (oldest first) is natural for both; the worst outcome is one fee's written-off figure stuck, which a report can find, never an overcharge. *Why not the end-of-statement check:* a new trigger and a review round to guard against a shape no current code produces. *Migration cost:* none now; the rule becomes a contract at -26's mirror (APPLICATION-CONTRACTS, DEPLOY-VERIFICATION's history-load order). *Where it lives:* -26 residual R10; `application/wave3-build-2026-10-18/v5.4.2-26-r7-plan.md`.
+application/DECISION-LOG.md:13:## 2026-12-01 (scenarios, later) — the account's-life family: calls settled by standing rule, and what goes to Kyle and to Ryan
+application/DECISION-LOG.md:15:Review rounds 13 and 14 (`scenarios/review/2026-12-01-account-lifecycle/`, `…-2/`; Opus, Fable, Codex) settled by Ryan's standing rule (money, law and rule conflicts to Kyle; a utility's own policy a setting whose default Ryan rules; the rest settled here):
+application/DECISION-LOG.md:20:- **For Kyle (batch 10, K-24, drafted, not sent):** 12 questions (`application/kyle-brief-2026-12-01-scenario-batch-10.md`).
+application/DECISION-LOG.md:21:*Where it lives:* `scenarios/account-lifecycle.md`; the board note "scenarios → money and rates (2026-12-01)" and the Unassigned item for who holds a premise and a death.
+application/DECISION-LOG.md:25:## 2026-12-01 (scenarios) — Ryan: the state-machine work starts with the account's life, written ahead of the schema for who holds a premise and for a death
+application/DECISION-LOG.md:27:**What:** Ryan (2026-12-01: "start the state machines", then "yes, start with the account's life"). Of the three ways offered (the account's life first; every record with a status, one scenario per move; only the records whose moves are already guarded), the account's life goes first: moving in and out, final bills, closing, a final balance owed, moves within the territory, a landlord between tenants, a departure with no notice, a death, a returning customer, a premise destroyed, a summer shut-off (`scenarios/account-lifecycle.md`, SCN-0181 – 0190). Bills (what "paid" and "overdue" mean when nothing sets them), then meters and readings, then service orders come after. Kyle's two unbuilt rulings (who holds a premise, R-10; a death, R-08) are written ahead of their schema, as the gas family was (2026-11-25), so the scenarios become their specification. The account's table of allowed moves, left to Kyle when the status log was built (D-2026-08-28-34), is written as this stream's proposal and goes to Kyle (batch 10).
+application/DECISION-LOG.md:33:## 2026-11-28 (money, -26) — Ryan: whether a written-off late fee may be charged again is Kyle's (K-22); -26 builds "only by recovery" meanwhile
+application/DECISION-LOG.md:35:- **A written-off late fee: asked of Kyle (Ryan, 2026-11-28: "We have to ask Kyle"; sent by Ryan the same day, K-22).** The -26 round-4 review (Fable B1(b), Opus N4) found that a write-off counted as nothing standing, so a written-off fee could be billed or posted again, and its later recovery was then refused. Options put to Ryan: leave it chargeable again, or keep it written off so it returns only by its recovery. *Why ask Kyle:* how a utility treats written-off debt when a customer returns is billing practice, and it decides where money ends up. *Until he answers,* -26 builds "only by recovery" (Opus's and Fable's default, and the one that keeps bad-debt accounting true: a write-off means collecting stopped, not that the fee was never owed); it fails closed, and the alternative is a local change (three terms, with its own tests: r5 review). → `application/kyle-brief-2026-11-28-written-off-late-fee.md`, `application/wave3-build-2026-10-18/v5.4.2-26-r5-plan.md`, `-r6-plan.md`
+application/DECISION-LOG.md:45:## 2026-11-27 (money, -25) — Ryan: R10's wrong sentence fixed in the patch, then -25 mirrored
+application/DECISION-LOG.md:47:- **R10's last sentence corrected in a ninth round rather than at the mirror (Ryan, 2026-11-27: "go ahead, build r9").** Round 8 found the sentence "no seeded law row has a stage that is not final where a policy's could be" untrue: 7.45's first stage, the employee's decision, is not final (Opus S1, Codex S1). No behaviour was wrong: before the law's last stage, the law's later appeals always follow. *Why now:* the patch text cannot be edited once it is mirrored, so carrying the correction only in the contracts would have left a false sentence in `tu.sql` with its fix elsewhere. *Cost:* one diff-only round, all three ready. → `application/wave3-build-2026-10-18/v5.4.2-25-r9-plan.md`.
+application/DECISION-LOG.md:239:- **Confirmed -18's reading (Ryan, 2026-11-05; option 1, as recommended; roadmap R-20; v5.4.2-18 residual R10).** Texas's backbilling limit (16 TAC §7.45) protects residential and small commercial customers only. -18 made the eight Texas law rows for the unprotected class delegations: the row claims no window and no collection scope, and sends the case to the utility's filed tariff and ordinary limitations law. With no tariff record stating a rule, a backbill for such a customer is refused, and the refusal names what is missing. *Why:* it fails toward protection, and the value belongs to the utility (memory rule "the utility owns regulated values"): the platform never bills a large customer back on its own say-so. Relaxing a refusal later is additive; tightening an "uncapped" rule later would change what bills already sent meant. *Why not the older -13 reading ("uncapped"):* the platform would be answering for a limit the utility owns, and a utility whose tariff or limitations law caps the charge would get an overcharge through. *Cost:* a utility with unprotected-class customers states its backbilling rule at onboarding, or cannot backbill them. Mostly investor-owned utilities, since §7.45 does not bind city systems. Kyle's question on whether limitations law caps the reach (SCN-0036, batch K-13) would become a term the utility records, inside this rule. *Where it lives:* v5.4.2-18 (mirrored; no schema change); `scenarios/backbilling.md` SCN-0036 (b); roadmap R-20.
+application/DECISION-LOG.md:398:*Why:* the draft proposed 64, on the evidence of -22's stress test, which posts a whole 1,000-deep chain in one statement and ran for over ten minutes (the cap costs about the cube of the depth that way). Ryan asked what is wrong with slow if deep chains are rare. Measured one correction at a time, as real postings arrive: about 2 ms at 64 deep, 70–170 ms at 500, and 0.3–0.8 s at 1,000. Separate corrections to one charge stay near 1 ms at 500, because they don't add depth. So the bound costs nothing in practice. *Not 64:* it would refuse chains for no real gain, and lowering a bound later is the hard direction. A correction past 1,000 is refused and posted as a new, unlinked entry. *Tests:* -22's R11b and R11c plant the first entries with the chain guards off, then post the last ones live within 5 s; R11d checks depth 500 within 1 s; R10g builds a 200-deep chain in one statement, within 30 s.
+application/DECISION-LOG.md:434:*Why:* memory rules "guard the act, not the label" (the act is what aging nets into the write-off, and aging is read at a date and at a recorded instant), "design permanent" (no weaker promise because the gap is narrow) and "count-guards need a lock handshake". *Where it lives:* v5.4.2-22 r4 (header r4 paragraph, lock order, R8, R10, R11).
+application/DECISION-LOG.md:445:*Why:* memory rules "guard the act, not the label", "app-written logs are not guards" and "guard the act" (irreversibility is what earns the supervisor gate). *Where it lives:* v5.4.2-22 r3 (header, residuals R8 and R10).
+77:  RAISE EXCEPTION 'FAIL %: refused with % (%)', p_label, SQLSTATE, SQLERRM;
+79:CREATE FUNCTION pg_temp.admits_undone(p_label text, p_sql text) RETURNS void
+84:    RAISE EXCEPTION 'undo' USING ERRCODE = 'P0098';
+85:  EXCEPTION WHEN SQLSTATE 'P0098' THEN
+86:    RAISE NOTICE 'caught SQLSTATE=% message=%', SQLSTATE, SQLERRM;
+90:    RAISE NOTICE 'caught SQLSTATE=% message=%', SQLSTATE, SQLERRM;
+91:    RAISE EXCEPTION 'FAIL %: refused with % (%)', p_label, SQLSTATE, SQLERRM;
+96:CREATE FUNCTION pg_temp.id(p_name text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT CASE WHEN p_name IS NULL THEN NULL ELSE md5('b26/' || p_name)::uuid END $$;
+99:CREATE FUNCTION pg_temp.as_user(p_code text) RETURNS void LANGUAGE sql AS $$ SELECT set_config('app.user_id', pg_temp.u(p_code)::text, true) $$;
+156:CREATE FUNCTION pg_temp.snap(p_inv uuid, p_valid date, p_rec timestamptz) RETURNS void LANGUAGE plpgsql AS $$
+172:CREATE FUNCTION pg_temp.bill(p_tenant uuid, p_id uuid, p_num text, p_customer uuid, p_loc uuid, p_issue boolean) RETURNS void LANGUAGE plpgsql AS $$
+732:-- Fixtures: bills 06 and 07 (C1 at L1), 08 (C1 at L1, to be voided), 09 (C2
+819:SELECT pg_temp.admits('R6c May''s late fee (LA2), its charge voided before it is logged', concat_ws('; ',
+822:  format($q$UPDATE public.adhoc_charges SET status = 'void', void_reason = 'keyed twice' WHERE id = %L$q$, pg_temp.id('CA2'))));
+823:SELECT pg_temp.refuses_at('R15 a late fee logged whose only charge is void',
+831:  (SELECT count(*) FROM public.adhoc_charges WHERE triggered_by_invoice_id = pg_temp.u('07') AND charge_type = 'late_fee' AND status <> 'void') = 2
+873:-- Item 12: a void bill.
+874:SELECT pg_temp.admits('R12a an eligible late-fee decision for bill 08 (LV1), then bill 08 voided', concat_ws('; ',
+876:  format($q$SELECT public.void_invoice(%L, %L, 'wrong_rate', 'battery-26 R12', true)$q$, pg_temp.u('08'), pg_temp.u('b1'))));
+877:SELECT pg_temp.refuses_at('R12b a late fee on the void bill under LV1',
+879:SELECT pg_temp.refuses_at('R12c a new decision about the void bill',
+915:CREATE FUNCTION pg_temp.dec_at(p_sql text, p_at timestamptz) RETURNS void LANGUAGE plpgsql AS $$
+989:SELECT pg_temp.refuses_at('S3c a line billing CA2, which is void',
+1008:SELECT pg_temp.refuses_at('S4e … posting CA2, which is void',
+1024:-- Note: a step on a void bill.
+1025:SELECT pg_temp.refuses_at('S12 a reminder on void bill 08', pg_temp.ev('x', '08', 'c1', 'reminder_sent', TIMESTAMPTZ '2026-04-09 12:00Z', NULL), '23514', '[E2c]');
+1031:-- for a line that is voided with its bill; issued bills 1b, 1c (C2 at L2);
+1101:-- A charge billed again after its bill is voided (Fable S4).
+1111:SELECT pg_temp.admits('T3h … bill 1a voided', format($q$SELECT public.void_invoice(%L, %L, 'wrong_rate', 'battery-26 T3', true)$q$, pg_temp.u('1a'), pg_temp.u('b1')));
+1187:SELECT pg_temp.admits('U1i … CD2 waived', format($q$UPDATE public.adhoc_charges SET status = 'waived', waive_reason = 'bat26' WHERE id = %L$q$, pg_temp.id('CD2')));
+1188:SELECT pg_temp.refuses_at('U1j … restoring UD2 for a waived charge', pg_temp.undo('x', 'UD2', 5.00), '23514', '[A13]');
+1194:SELECT pg_temp.refuses_at('U1m … CD3 waived (its write-off standing): its recovery is refused (fails closed)', concat_ws('; ',
+1195:  format($q$UPDATE public.adhoc_charges SET status = 'waived', waive_reason = 'bat26' WHERE id = %L$q$, pg_temp.id('CD3')),
+1220:SELECT pg_temp.refuses_at('U2h … CD5 billed on another bill that is not void', pg_temp.line('0a', 'CD5', 22), '23514', '[A12]');
+1260:CREATE FUNCTION pg_temp.held(p_charge text, p_net numeric, p_off numeric) RETURNS boolean LANGUAGE sql STABLE AS $$
+1330:SELECT pg_temp.admits('W7a CF7 posted (PF7) and taken back (UF7); CF8 waived', concat_ws('; ',
+1332:  format($q$UPDATE public.adhoc_charges SET status = 'waived', waive_reason = 'bat26' WHERE id = %L$q$, pg_temp.id('CF8'))));
+1333:SELECT pg_temp.refuses_at('W7b … a row restoring UF7 that names waived CF8',
+1361:CREATE FUNCTION pg_temp.rows(VARIADIC p text[]) RETURNS text LANGUAGE sql STABLE AS $$
+1582:SELECT pg_temp.admits('R8 waived setup', concat_ws('; ',
+1584: format($q$UPDATE public.adhoc_charges SET status='waived', waive_reason='r8 probe' WHERE id=%L$q$,pg_temp.id('R8C3'))));
+1589:SELECT pg_temp.admits('R8 standing plus off, waived off, line-billed off',
+1595:SELECT pg_temp.ok('R8 waived fee has off five',pg_temp.held('R8C3',0,5)
+1596: AND (SELECT status='waived' FROM public.adhoc_charges WHERE id=pg_temp.id('R8C3')));
+1608:SELECT pg_temp.refuses_at('R8 waived recovery refused',pg_temp.undo('R8X','R8W3',5,'write_off_recovery'),'23514','[A13]');
+
+exec
+/bin/zsh -lc "python3 - <<'PY'
+from pathlib import Path
+import re,hashlib,difflib
+p=Path('tests/v5.4.2-26/review')
+a=(p/'patch-26-frozen-r8.sql').read_text(); b=(p/'patch-26-frozen-r9.sql').read_text()
+d=list(difflib.unified_diff(a.splitlines(True),b.splitlines(True)))
+sup=(p/'r8-to-r9.diff').read_text().splitlines(True)
+print('Supplied diff matches actual hunks:',d[2:]==sup[2:])
+for f in ['battery-26','collections-26','mutations-26','migration-26','fill-manifest-26','battery-21-for-26','battery-22-for-26']:
+ ext= 'sh' if f=='collections-26' else 'py' if f in ['mutations-26','migration-26','fill-manifest-26'] else 'sql'
+ print(f,'byte-identical:',(p/f'{f}-frozen-r8.{ext}').read_bytes()==(p/f'{f}-frozen-r9.{ext}').read_bytes())
+for version,s in [('r8',a),('r9',b)]:
+ body=re.search(r'CREATE OR REPLACE FUNCTION public.enforce_late_fee_ledger\\(\\).*?AS \\"'$'"\\"'$(.*?)'"\\"'$'"\\"'$;'"',s,re.S).group(1)
+ print(version,'body md5',hashlib.md5(body.encode()).hexdigest())
+# All remaining differing lines after removing full-line SQL comments,
+# the changed COMMENT literal, and the single expected manifest entry.
+def normalized(s):
+ s=re.sub(r\"COMMENT ON FUNCTION public.enforce_late_fee_ledger\\(\\) IS\\n    '(?:["'^'"']|'')*';\",'',s)
+ s=re.sub(r\"('enforce_late_fee_ledger\\(\\) \\|["'^'"\\n]*? \\| )[0-9a-f]{32}\",r'\\1<HASH>',s)
+ return '\\n'.join(x for x in s.splitlines() if not x.lstrip().startswith('--'))
+print('All other source identical:',normalized(a)==normalized(b))
+PY" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+Supplied diff matches actual hunks: True
+battery-26 byte-identical: True
+collections-26 byte-identical: True
+mutations-26 byte-identical: True
+migration-26 byte-identical: True
+fill-manifest-26 byte-identical: True
+battery-21-for-26 byte-identical: True
+battery-22-for-26 byte-identical: True
+r8 body md5 44ec58cd479e290b2182b82f6e7ff67e
+r9 body md5 e53776f7d63feb6b9256592933abb117
+All other source identical: True
+
+exec
+/bin/zsh -lc "rg -n 'CREATE.*ledger_tree_root|CREATE.*collections_late_fee_(net|written_off)|R7\\.' tests/v5.4.2-26/review/patch-26-frozen-r9.sql patches postgres | head -25; sed -n '1,65p' application/wave3-build-2026-10-18/v5.4.2-26-design.md; rg -n 'late.fee|waiv|written.off' application/wave3-build-2026-10-18/source-inventory-wave3.md /Users/ryanscomputer/code/gas-billing-memory/application/kyle-decisions-2026-11-05-scenario-batch-2.md | head -25" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+rg: patches: No such file or directory (os error 2)
+tests/v5.4.2-26/review/patch-26-frozen-r9.sql:278:--   R7. (r2, Opus N2-N5) What the database does not judge: an eligible
+tests/v5.4.2-26/review/patch-26-frozen-r9.sql:1305:CREATE OR REPLACE FUNCTION public.collections_late_fee_net(p_charge_id uuid) RETURNS numeric
+tests/v5.4.2-26/review/patch-26-frozen-r9.sql:1334:CREATE OR REPLACE FUNCTION public.collections_late_fee_written_off(p_charge_id uuid) RETURNS numeric
+# v5.4.2-26 design: collections decisions and field verification (2026-10-19)
+
+**Authority:** Ryan, 2026-10-19: "go ahead with -26" (after -23 r3 stayed blocked on Kyle's K-10). Rulings: K-CCK (fail toward protection; CCK-7 grain), D9-1 (no-photo disconnect needs supervisor approval with a reason code), D3A-1 (the field tool is external), R-38 attachment 2 (a protection-lifting act needs a supervisor and an evidence reference), K-07 (no assumed defaults). Invariants: CI-067, CI-069, CI-071, CI-075, and CI-070's link to the decision.
+**Spec:** `source-inventory-wave3.md`, sections E and F. Sources: `sources/gbm-sources.md` (CI-067/069/071/075, O1–O3, O8, O15, C5) and `sources/live-schema-at-22.md` (dunning_events, service_orders, invoices, customers, adhoc_charges).
+**Builds on:** -25 (`pending_dispute` is no longer protective; disputes feed the core's `dispute` condition), -23 (invoices' `(id, tenant_id, customer_id)` key), -13 (`session_is_supervisor()`), the meter deployment record. It mirrors only after -23 and -25.
+**Migration cost:** additive (three tables, a vocabulary, columns on four tables), plus four tightenings of existing tables: `dunning_events`, `service_orders`, the `invoices` projections (two columns dropped, one moved by the database) and `customers.do_not_disconnect`. Every table touched is empty everywhere. The patch stops, naming the row, if a database holds collections history it would have to reinterpret (the standing precondition, Ryan 2026-09-28: nothing is live).
+
+As in -25: a call marked **(rule)** is settled by a standing rule and reported, not asked. **Corrections** are places where this design departs from the inventory's sketch, each with the rule that decides it.
+
+## C: the decision record (CI-067, CI-069, CI-075)
+
+- **C1. `collections_conditions`, a vocabulary.** The conditions a decision can name, platform-held:
+  - **protections:** `dispute`, `payment_arrangement`, `agency_pledge`, `medical_hold`, `military_scra`, `weather_moratorium`, `regulatory_moratorium`, `bankruptcy_stay`, `deceased_hold`, `protected_status`, `tariff_protection` (a utility's own extra protection, Q-6);
+  - **bars on the act:** `payment_pending`, `aged_suspense`, `third_party_notice_pending`, `notice_sequence_incomplete`, `arrears_below_floor`, `closed_day`, `elderly_due_date_delay`, `non_disconnectable_debt` (F-1, unregulated debt, carve-outs);
+  - **missing rules:** `no_rule_in_force` (K-07: a city with no rule entered).
+
+  Which conditions count for which act in which place is wave 7's rule data (A-14). The vocabulary only names them, so a decision can be read later.
+- **C2. `collections_decisions`.** The core writes one row each time it decides whether a collections act may happen. Each row holds:
+  - **the act:** `notice` (a disconnection notice), `late_fee`, `disconnect_order` (issuing the order), `disconnect_execute` (carrying it out) or `collections_referral`;
+  - **the subject**, by act:
+
+    | Act | Bill | Service location | Meter |
+    |---|---|---|---|
+    | `notice` | required | required | optional |
+    | `late_fee`, `collections_referral` | required | none | none |
+    | `disconnect_order`, `disconnect_execute` | none | required | optional |
+
+    **Correction (rule: CCK-7).** The inventory put a notice at bill grain. Kyle's grain table puts a disconnect notice at "meter / service", so a notice names the bill it is for and the service it threatens. A late fee and a referral stay on the bill (dunning_events are per bill).
+  - **the evaluation date** (the caller's; CI-075's "evaluation date", never the database's clock);
+  - **the outcome:** `eligible`, `blocked` or `unevaluable`;
+  - **`active_conditions`** (every bar that was active, CI-069's composition) and **`governing_condition`** (the one credited, for attribution only; C5 in the sources);
+  - **`unevaluable_conditions`**: the conditions the core could not evaluate (O3);
+  - **`valid_until`**, the last day an eligible decision authorizes an act (inclusive);
+  - **its record:** `inputs`, `inputs_fingerprint`, `calculated_by` (the core version), a supersession link, a sequence number, `recorded_txid`, and `created_at` and `created_by`, both stamped.
+
+  Written by `tally_app` with `calculated_by`, as `dispute_determinations` and `deposit_return_due` are. Add-only.
+- **C3. What the database checks on a decision** (record integrity, not evaluation; memory `schema-represents-core-evaluates`):
+  - **The subject's shape** follows the table above.
+  - **The bill** is the customer's (composite FK) and issued.
+  - **The service location** is the customer's. For a notice, it is the bill's own location when the bill names one.
+  - **A meter** is deployed at the location on the evaluation date (`meter_deployments`).
+  - **The outcome's shape:**
+    - `eligible` has no conditions of either kind and a `valid_until` on or after the evaluation date;
+    - `blocked` has at least one active condition, and the governing one is among them;
+    - `unevaluable` has no active condition and at least one unevaluable one. If something is both active and unevaluable, the decision is `blocked`: a bar that is known holds whatever else is unknown;
+    - a non-eligible decision has no `valid_until` and holds until the next decision;
+    - every condition comes from the vocabulary, with no repeats.
+  - **An execute decision holds for its own day only:** an eligible `disconnect_execute` has `valid_until` equal to its evaluation date. **(Rule: fail toward protection.)** EWE is evaluated per day, and GBM's rank 0 refuses a disconnect that relies on an older evaluation.
+  - **No future evaluation:** the evaluation date is on or before the database's current UTC date (the -23 convention for a timestamp's date). Otherwise a core could pre-authorize tomorrow's execution on today's facts.
+- **C4. One live decision per act and subject.** A first decision for an (act, subject) names nothing. A later one names the live decision it supersedes, under the subject's advisory lock, as `dispute_determinations` do (memory `count-guards-need-lock-handshake`). Its evaluation date is no earlier than the live one's.
+- **C5. Idempotent against the live decision (CI-075).** A decision whose evaluation date and fingerprint equal the live decision's is refused: the engine re-ran on the same facts. Different facts on the same date (a payment arrived) give a new row.
+
+  **Correction (rule: memory `append-only-vs-unique-deadlock`).** The inventory sketched a unique key over (act, subject, date, fingerprint) across all rows. That wedges: a payment arrives (inputs A to B), then bounces the same day (B back to A), and the unique key refuses the decision that would restore "eligible" for ever. The check compares against the live row only.
+- **C6. Unevaluable blocks (rule: fail toward protection; K-CCK, R-26, R-30).** No law says it; it is a design rule, recorded here and in the vocabulary's comment. Only an `eligible` decision authorizes an act (C7).
+- **C7. Acts cite their decision.** Each act names an eligible, live decision for the same act and subject, whose window (evaluation date to `valid_until`) covers the act's date. The act takes the subject's lock first, so a newer decision that commits first is seen and the act is refused. One act per decision.
+
+  | Act recorded as | Decision act | Act's date | Also needs |
+  |---|---|---|---|
+  | `dunning_events` `shutoff_notice_sent` | `notice` | `event_date` (UTC date) | |
+  | `dunning_events` `late_fee_applied` | `late_fee` | `event_date` | the late-fee charge citing the decision |
+  | `adhoc_charges` of type `late_fee` | `late_fee` | `effective_date` | names its bill (`triggered_by_invoice_id`) |
+  | `service_orders` of type `disconnect`, at insert | `disconnect_order` | the insert's UTC date | the order's customer, location and meter match |
+  | `dunning_events` `shutoff_scheduled` | `disconnect_order` | `event_date` | the disconnect order citing the decision |
+  | `service_order_field_visits` with outcome `executed` | `disconnect_execute` | `arrived_at` (UTC date) | (F1) |
+  | `dunning_events` `disconnected` | `disconnect_execute` | `event_date` | the executed visit citing the decision |
+application/wave3-build-2026-10-18/source-inventory-wave3.md:20:| K-1015 | GBM `kyle-decisions-2026-10-15-…` | Standing rule: each jurisdiction owns dated rule sets with citations, Texas is data, and rules attach per service location. K-07: municipal rules are entered per utility, with no assumed defaults. R-11: late fees and program exclusions become dated rule data (wave 7). |
+application/wave3-build-2026-10-18/source-inventory-wave3.md:28:| OTHER | PA 52 Pa. Code ch. 56; FL 25-22.032, 25-7.089; CA Pub. Util. Code §10010; TX electric §25.28–.30 | **PA:** a dispute blocks *issuing* notices, not just executing them; the field tech must abort the disconnect when shown proof of payment, illness or a pending dispute; no late fee on a disputed estimated bill. **FL:** the disputed amount can be set by a regulator's interim estimate. **CA:** cities are bound, with an appeal to the governing body. **TX electric:** the hold lasts through the regulator stage. |
+application/wave3-build-2026-10-18/source-inventory-wave3.md:35:- **Projections with no guard.** `invoices.dunning_stage`, `late_fee_assessed`, `late_fee_amount` and `customers.do_not_disconnect` can all be written by the app after issue. `do_not_disconnect` is kept in step with enrollments by `recompute_do_not_disconnect`, but nothing refuses a direct write.
+application/wave3-build-2026-10-18/source-inventory-wave3.md:75:  - **What the shelter blocks:** notices, disconnects, late fees, credit reporting.
+application/wave3-build-2026-10-18/source-inventory-wave3.md:84:  - resolved (`sustained | adjusted | waived | withdrawn`);
+application/wave3-build-2026-10-18/source-inventory-wave3.md:88:- **D5. A reader**, `dispute_shelter_as_of(bill, on, recorded)`: the sheltered amount per bill and line as of a date, with both coordinates required and no fallback to live columns (memory `temporal-helper-no-live-fallback`). The late-fee base, the notice amount and the eligibility inputs all read it.
+application/wave3-build-2026-10-18/source-inventory-wave3.md:105:  - **the act:** a notice, a late fee, issuing a disconnect order, executing a disconnect, or a collections referral;
+application/wave3-build-2026-10-18/source-inventory-wave3.md:106:  - **the subject**, at Kyle's grain (CCK-7): the bill for a notice or late fee; the customer, location and meter for a disconnect;
+application/wave3-build-2026-10-18/source-inventory-wave3.md:122:  - `dunning_events` of type `shutoff_notice_sent`, `late_fee_applied`, `shutoff_scheduled`, `disconnected` and `sent_to_collections`;
+application/wave3-build-2026-10-18/source-inventory-wave3.md:123:  - a `late_fee` one-off charge;
+application/wave3-build-2026-10-18/source-inventory-wave3.md:133:  - `invoices.late_fee_assessed`/`late_fee_amount` go. They are derived from the late-fee charges (wave 2 rule M1: derive, do not store).
+application/wave3-build-2026-10-18/source-inventory-wave3.md:167:- **The late-fee rule rows** (rate, base, cap, grace, exempt programs): wave 7 (R-11). Wave 3 supplies only the dispute shelter they read.
+application/wave3-build-2026-10-18/source-inventory-wave3.md:172:- **Governmental payers** (Gov't Code §2251: 21-day window, 110% withholding, interest instead of a late fee): a payer-type shape for wave 7's late-fee rows. Recorded here because the dispute terms (D6) need a strategy for it.
+application/wave3-build-2026-10-18/source-inventory-wave3.md:185:1. **The "day-26" elderly bar is misread.** GBM's disconnect-eligibility table blocks a disconnect when the calendar day of the month is 26 or later. Util. Code §182.002 says something else: a customer aged 60+ can push the bill's due date to the 25th day after issue, with no late fee. The statute's "26th day" counts days after the bill date and only decides which utilities the law exempts. The exemption needs a utility regulated under Title 2, which covers electric and telecom, so **a city gas system can never qualify, and the delay binds our first customers.** It belongs in wave 7's due-date and late-fee rows.
+
+codex
+The seven companion files are byte-identical to r8, and the recomputed function-body hash matches the r9 pin. No executable logic changed. The wording also resolves all three parts of my r8 S1; I’m adding probe cases for the void-charge write-off and the waived-charge write-off written in order.
+exec
+/bin/zsh -lc "sed -n '278,294p' tests/v5.4.2-26/review/patch-26-frozen-r9.sql; sed -n '1300,1410p' tests/v5.4.2-26/review/patch-26-frozen-r9.sql; sed -n '45,96p' tests/v5.4.2-26/review/codex-r8-probes/03-r10-end-states.sql; rg -n 'CREATE.*ledger_tree_root' --glob '*.sql' sql | head -10" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+--   R7. (r2, Opus N2-N5) What the database does not judge: an eligible
+--       disconnect for a customer whose do_not_disconnect is set (not every
+--       protective program is absolute: the core's); the length of an
+--       eligible window (only an execute decision is bounded, to its day);
+--       ending an enrollment, which lifts the protection, is an operator's
+--       act on the enrollment table (R-38's supervisor rule there is a later
+--       patch's); credit reporting has no table yet, so no gate; (r3) an
+--       ungated step on a draft bill (gated ones need an issued bill); (r4)
+--       an app-written meter removal frees a location from that meter's
+--       block (the execution then expects another meter, so a true capture
+--       is a mismatch needing a supervisor: it fails closed); a bill voided
+--       while in collections keeps its stage (no step is recorded on it);
+--       a late fee written under a type the database cannot tie to a gated
+--       charge (one naming no charge; r5: a row naming one is the guard's,
+--       whatever its type); (r5) a charge waived or voided after its
+--       posting commits keeps the posting (the core takes it back, a
+--       contract), and a written-off fee whose charge was then waived is not
+
+-- r4 (Codex B1, Opus B1c, Fable S1): what of a late-fee charge stands on the
+-- ledger — each late_fee posting of it plus everything filed under it
+-- (ledger_entry_remaining, -23: the posting and its whole reversal tree), so
+-- a partial reversal leaves the rest standing, and a restored one counts.
+CREATE OR REPLACE FUNCTION public.collections_late_fee_net(p_charge_id uuid) RETURNS numeric
+    LANGUAGE sql STABLE
+    SET search_path = public, pg_temp
+    AS $$
+    SELECT coalesce(sum(public.ledger_entry_remaining(l.id)), 0)
+      FROM public.account_ledger l
+     WHERE l.transaction_type = 'late_fee' AND l.reference_type = 'adhoc_charge' AND l.reference_id = p_charge_id
+       AND l.reverses_ledger_entry_id IS NULL
+$$;
+COMMENT ON FUNCTION public.collections_late_fee_net(uuid) IS
+    'v5.4.2-26 (r4). What of a late-fee charge stands on the ledger: the sum over its late_fee postings of each posting''s remaining amount (ledger_entry_remaining: the posting plus its reversal tree). Live; the caller holds the charge''s lock.';
+REVOKE ALL ON FUNCTION public.collections_late_fee_net(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.collections_late_fee_net(uuid) TO tally_app, tally_core;
+
+-- r5 (Fable B1(b), Opus N4; K-22 asked, default by rule): a write-off gives
+-- up collecting a late fee, it does not take it back. What of a charge is
+-- written off and not yet recovered still holds the charge's route: the
+-- charge is not billed or posted again while it stands, and it returns only
+-- by its recovery.
+-- r6 (Codex B1, Fable B1, Opus B1; a-row-is-not-its-subtree): counted by
+-- position, not by the rows' labels and signs. A negative write_off not
+-- beneath another is one write-off; what of it is not recovered is minus
+-- what is left of it (ledger_entry_remaining: the row and everything filed
+-- beneath it — recoveries, a recovery taken back, a write-off within it), so
+-- a recovery taken back counts as written off again, and a write-off beneath
+-- another counts within it, never twice. A positive write_off (a credit
+-- written off under a take-back, which -23 admits) is not one: it adds to
+-- what stands (collections_late_fee_net). The walk goes down each posting's
+-- tree by link alone and stops at a negative write-off.
+CREATE OR REPLACE FUNCTION public.collections_late_fee_written_off(p_charge_id uuid) RETURNS numeric
+    LANGUAGE sql STABLE
+    SET search_path = public, pg_temp
+    SET enable_seqscan = off
+    SET enable_hashjoin = off
+    SET enable_mergejoin = off
+    AS $$
+    WITH RECURSIVE t(id, transaction_type, amount, depth) AS (
+        SELECT l.id, l.transaction_type, l.amount, 1
+          FROM public.account_ledger l
+         WHERE l.transaction_type = 'late_fee' AND l.reference_type = 'adhoc_charge' AND l.reference_id = p_charge_id
+           AND l.reverses_ledger_entry_id IS NULL
+        UNION ALL
+        SELECT x.id, x.transaction_type, x.amount, t.depth + 1
+          FROM t JOIN public.account_ledger x ON x.reverses_ledger_entry_id = t.id
+         WHERE t.depth < 1000 AND NOT (t.transaction_type = 'write_off' AND t.amount < 0)
+    )
+    SELECT coalesce(-sum(public.ledger_entry_remaining(t.id)), 0)
+      FROM t WHERE t.transaction_type = 'write_off' AND t.amount < 0
+$$;
+COMMENT ON FUNCTION public.collections_late_fee_written_off(uuid) IS
+    'v5.4.2-26 (r5, r6). What of a late-fee charge is written off and not yet recovered, by position (r6): over its late_fee postings'' trees, minus what is left (ledger_entry_remaining) of each negative write_off not beneath another negative write_off. A recovery taken back counts as written off again; a write-off beneath another counts within it; a positive write_off is not a write-off. With collections_late_fee_net, what the charge holds on the ledger (a written-off fee keeps its route; K-22 asked, default by rule). Walks by link alone, bounded at 1000 (the lineage walk''s bound), plan pinned. Live; the caller holds the charge''s lock.';
+REVOKE ALL ON FUNCTION public.collections_late_fee_written_off(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.collections_late_fee_written_off(uuid) TO tally_app, tally_core;
+
+-- r6 (plan item 1): whether an entry is, or sits beneath, a negative
+-- write_off. A row filed beneath one moves money between the ledger and the
+-- write-off, so it adds nothing to what its charge holds.
+CREATE OR REPLACE FUNCTION public.collections_ledger_beneath_write_off(p_entry uuid) RETURNS boolean
+    LANGUAGE sql STABLE
+    SET search_path = public, pg_temp
+    SET enable_seqscan = off
+    SET enable_hashjoin = off
+    SET enable_mergejoin = off
+    AS $$
+    WITH RECURSIVE up(id, next_id, transaction_type, amount, depth) AS (
+        SELECT l.id, l.reverses_ledger_entry_id, l.transaction_type, l.amount, 1 FROM public.account_ledger l WHERE l.id = p_entry
+        UNION ALL
+        SELECT l.id, l.reverses_ledger_entry_id, l.transaction_type, l.amount, u.depth + 1
+          FROM up u JOIN public.account_ledger l ON l.id = u.next_id
+         WHERE u.depth < 1000
+    )
+    SELECT EXISTS (SELECT 1 FROM up u WHERE u.transaction_type = 'write_off' AND u.amount < 0)
+$$;
+COMMENT ON FUNCTION public.collections_ledger_beneath_write_off(uuid) IS
+    'v5.4.2-26 (r6). True when the entry, or an entry above it on its reversal chain, is a negative write_off. Walks up by link alone, bounded at 1000 as ledger_tree_root is, plan pinned. A row filed beneath a negative write-off adds nothing to what its late-fee charge holds (enforce_late_fee_ledger).';
+REVOKE ALL ON FUNCTION public.collections_ledger_beneath_write_off(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.collections_ledger_beneath_write_off(uuid) TO tally_app, tally_core;
+
+-- r5 (Opus B1, guard-the-act-not-the-label): whether a charge is a gated late
+-- fee, read from the charge, not from the line or ledger row's own type.
+CREATE OR REPLACE FUNCTION public.collections_is_late_fee_charge(p_charge_id uuid) RETURNS boolean
+    LANGUAGE sql STABLE
+    SET search_path = public, pg_temp
+    AS $$
+    SELECT EXISTS (SELECT 1 FROM public.adhoc_charges x WHERE x.id = p_charge_id AND x.collections_decision_id IS NOT NULL)
+$$;
+COMMENT ON FUNCTION public.collections_is_late_fee_charge(uuid) IS
+    'v5.4.2-26 (r5). True when the charge cites a late_fee decision (a gated late fee or penalty). The decision is written once and no charge becomes or stops being a late fee [A9], so no lock is needed to read it.';
+REVOKE ALL ON FUNCTION public.collections_is_late_fee_charge(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.collections_is_late_fee_charge(uuid) TO tally_app, tally_core;
+
+-- r2 (Opus S2, Fable note): a late fee reaches a bill only as the line of
+-- its late-fee charge, never as a bare line. r3 (Fable B1, Opus S1): the
+-- charge stands (not void, waived or void pending a rebill), the line bills
+-- its amount, and a charge has one such line on a bill that is not void.
+-- r4: under the charge's lock at READ COMMITTED (Opus B1, Fable B1, Codex
+-- B2); and a charge reaches the account by one route (Fable S2; settled by
+-- rule): no line while a posting of it stands on the ledger [A14].
+-- r5: a line of another type never names a late-fee charge [A15] (Opus B1);
+-- a charge marked billed on another bill that is not void is not billed
+-- here [A12]; a written-off charge still holds the ledger route [A14].
+CREATE OR REPLACE FUNCTION public.enforce_late_fee_line() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path = public, pg_temp
+    AS $$
+DECLARE
+BEGIN;
+
+CREATE FUNCTION pg_temp.refuses_at(p_label text, p_sql text, p_state text, p_guard text) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE v_con text;
+BEGIN
+  BEGIN
+    EXECUTE p_sql;
+  EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'caught SQLSTATE=% message=%', SQLSTATE, SQLERRM;
+    GET STACKED DIAGNOSTICS v_con = CONSTRAINT_NAME;
+    IF SQLSTATE = p_state AND (v_con = p_guard OR strpos(SQLERRM, p_guard) > 0) THEN
+      RAISE NOTICE 'PASS %: refused by % (%)', p_label, p_guard, left(SQLERRM, 120);
+      RETURN;
+    END IF;
+    RAISE EXCEPTION 'FAIL %: refused with % [%] (%), expected % by %', p_label, SQLSTATE, v_con, SQLERRM, p_state, p_guard;
+  END;
+  RAISE EXCEPTION 'FAIL %: accepted', p_label;
+END $$;
+CREATE FUNCTION pg_temp.ok(p_label text, p_cond boolean) RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF p_cond IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL %', p_label; END IF;
+  RAISE NOTICE 'PASS %', p_label;
+END $$;
+CREATE FUNCTION pg_temp.admits(p_label text, p_sql text) RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+  EXECUTE p_sql;
+  RAISE NOTICE 'PASS %', p_label;
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'caught SQLSTATE=% message=%', SQLSTATE, SQLERRM;
+  RAISE EXCEPTION 'FAIL %: refused with % (%)', p_label, SQLSTATE, SQLERRM;
+END $$;
+CREATE FUNCTION pg_temp.admits_undone(p_label text, p_sql text) RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN
+    EXECUTE p_sql;
+    RAISE EXCEPTION 'undo' USING ERRCODE = 'P0098';
+  EXCEPTION WHEN SQLSTATE 'P0098' THEN
+    RAISE NOTICE 'caught SQLSTATE=% message=%', SQLSTATE, SQLERRM;
+    RAISE NOTICE 'PASS %', p_label;
+    RETURN;
+  WHEN OTHERS THEN
+    RAISE NOTICE 'caught SQLSTATE=% message=%', SQLSTATE, SQLERRM;
+    RAISE EXCEPTION 'FAIL %: refused with % (%)', p_label, SQLSTATE, SQLERRM;
+  END;
+END $$;
+-- u('c1') is the fixture uuid ending 26c1; id('name') a named record's uuid.
+CREATE FUNCTION pg_temp.u(p_code text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT ('00000000-0000-4000-8000-00000000' || '26' || p_code)::uuid $$;
+CREATE FUNCTION pg_temp.id(p_name text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT CASE WHEN p_name IS NULL THEN NULL ELSE md5('b26/' || p_name)::uuid END $$;
+sql/v5.4.2-23-cash-reversals-positions-application.sql:599:CREATE OR REPLACE FUNCTION public.ledger_tree_root(p_entry uuid) RETURNS uuid
+sql/tu.sql:42976:CREATE OR REPLACE FUNCTION public.ledger_tree_root(p_entry uuid) RETURNS uuid
+
+exec
+/bin/zsh -lc "sed -n '599,625p' sql/v5.4.2-23-cash-reversals-positions-application.sql; rg -n \"status.*void|status.*waived|waive_reason|void_reason\" sql/tu.sql | head -25; tail -14 tests/v5.4.2-26/review/codex-r8-probes/03-r10-end-states.author-run.txt; git status --short" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+CREATE OR REPLACE FUNCTION public.ledger_tree_root(p_entry uuid) RETURNS uuid
+    LANGUAGE sql STABLE
+    SET search_path = public, pg_temp
+    SET enable_seqscan = off
+    SET enable_hashjoin = off
+    SET enable_mergejoin = off
+    AS $$
+    -- The root of p_entry's tree: follow the reversal link up until an entry
+    -- names nothing. Bounded as the lineage walk is (1000).
+    WITH RECURSIVE up(id, next_id, depth) AS (
+        SELECT l.id, l.reverses_ledger_entry_id, 1 FROM public.account_ledger l WHERE l.id = p_entry
+        UNION ALL
+        SELECT l.id, l.reverses_ledger_entry_id, u.depth + 1
+          FROM up u JOIN public.account_ledger l ON l.id = u.next_id
+         WHERE u.depth < 1000
+    )
+    SELECT u.id FROM up u WHERE u.next_id IS NULL
+$$;
+COMMENT ON FUNCTION public.ledger_tree_root(uuid) IS
+    'v5.4.2-23 (X2, X3). The root of a ledger entry''s tree (the entry itself when it names nothing). NULL for an unknown or invisible entry, or a chain past 1000 (which the lineage walk refuses at insert). void_invoice() locks the root of the charge it reverses, found by this walk rather than assumed: the lock is the tree''s (r3, Codex S3: a charge names no entry under X1, and the walk does not rely on it).';
+REVOKE ALL ON FUNCTION public.ledger_tree_root(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.ledger_tree_root(uuid) TO tally_app, tally_core, tally_void;
+
+CREATE OR REPLACE FUNCTION public.ledger_tree_lock_key(p_root uuid) RETURNS bigint
+    LANGUAGE sql IMMUTABLE
+    SET search_path = public, pg_temp
+    AS $$ SELECT pg_catalog.hashtextextended('ledger_tree:' || p_root::text, 0) $$;
+262:            IF v_is_void_operation AND NEW.validation_status = 'void_released' THEN
+288:            OR (OLD.validation_status = 'void_released'
+328:       AND NOT (v_is_void_operation AND NEW.validation_status = 'void_released')
+1126:CREATE FUNCTION public.void_invoice(p_invoice_id uuid, p_voided_by uuid DEFAULT NULL::uuid, p_void_reason_code text DEFAULT NULL::text, p_void_reason_notes text DEFAULT NULL::text, p_rebill_expected boolean DEFAULT true) RETURNS jsonb
+1140:    v_invoice_status_at_void     TEXT;
+1182:    IF p_void_reason_code IS NULL THEN
+1183:        RAISE EXCEPTION 'void_reason_code is required.';
+1186:    IF p_void_reason_code = 'other'
+1187:       AND (p_void_reason_notes IS NULL OR trim(p_void_reason_notes) = '')
+1190:            'void_reason_notes is required when void_reason_code = ''other''.';
+1194:    v_invoice_status_at_void := v_invoice.status;
+1210:    IF p_void_reason_code = 'duplicate' THEN
+1216:              AND status         NOT IN ('void','draft')
+1233:        validation_status      = 'void_released'
+1242:    IF p_void_reason_code = ANY(v_auto_revert_codes) THEN
+1260:            status                 = 'void_pending_rebill',
+1282:        p_void_reason_code,
+1283:        CASE WHEN p_void_reason_notes IS NOT NULL
+1284:             THEN '. Notes: ' || p_void_reason_notes
+1320:        status               = 'void',
+1323:        void_reason_code     = p_void_reason_code,
+1324:        void_reason_notes    = p_void_reason_notes,
+1350:            'void_reason_code',       p_void_reason_code,
+1351:            'void_reason_notes',      p_void_reason_notes,
+1359:            'invoice_status_at_void', v_invoice_status_at_void,
+psql:<stdin>:1641: NOTICE:  00000: PASS R8 a stuck fee still admits a disconnected positive row in a zero-net branch
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1644: NOTICE:  00000: PASS R8 later positive row persists; fee remains net zero off ten
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ ok 
+----
+ 
+(1 row)
+
+?? tests/v5.4.2-26/review/codex-r9.log
+
+exec
+/bin/zsh -lc "python3 - <<'PY'
+from pathlib import Path
+root=Path('tests/v5.4.2-26/review')
+s=(root/'codex-r8-probes/03-r10-end-states.sql').read_text()
+s=s.replace('-- Codex r8 SOURCE ONLY:', '-- Codex r9 SOURCE ONLY:',1).replace('clone with frozen r8','clone with frozen r9',1).replace('-- Retained author-run r7 cases, now on r8.','-- Retained author-run r7/r8 cases, now predicted on frozen r9.')
+assert s.rstrip().endswith('ROLLBACK;')
+s=s.rstrip()[:-len('ROLLBACK;')]+'''-- r9 wording additions: independent void and waived charges.
+-- Predicted: all admissions and held/status assertions pass; each refusal
+-- prints SQLSTATE 23514 and an A13 diagnostic. No database was run by Codex.
+RESET ROLE;
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u(x), 'R9-' || x, pg_temp.u('c1'), pg_temp.u('d1'), true)
+FROM unnest(ARRAY['73','74']) x;
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('R9 fixture charges', (SELECT string_agg(concat_ws('; ',
+ pg_temp.dec('R9D'||n, 'late_fee', 'c1', x, NULL, NULL, DATE '2026-04-01', 'eligible', NULL, NULL, NULL, DATE '2026-04-05', NULL, 'r9d'||n),
+ pg_temp.chg('R9C'||n, 'c1', x, DATE '2026-04-01', 'R9D'||n),
+ pg_temp.post('R9P'||n,'R9C'||n,5)), '; ' ORDER BY n)
+ FROM unnest(ARRAY['73','74']) WITH ORDINALITY u(x,n)));
+SELECT pg_temp.admits('R9 void setup', concat_ws('; ',
+ pg_temp.undo('R9U1','R9P1',-5),
+ format("'$q$UPDATE public.adhoc_charges SET status='"'void', void_reason='r9 probe' WHERE id=%L"'$q$,pg_temp.id('"'R9C1'))));
+SELECT pg_temp.admits('R9 void charge acquires a write-off through unresolved ancestry',
+ pg_temp.rows('R9A1','R9N1','5','adjustment',
+              'R9W1','R9A1','-5','write_off',
+              'R9B1','R9N1','5','adjustment',
+              'R9N1','R9P1','-5','adjustment'));
+SELECT pg_temp.ok('R9 void charge: zero stands, five written off',
+ pg_temp.held('R9C1',0,5) AND
+ (SELECT status='void' FROM public.adhoc_charges WHERE id=pg_temp.id('R9C1')));
+SELECT pg_temp.refuses_at('R9 void recovery refused',
+ pg_temp.undo('R9REC1','R9W1',5,'write_off_recovery'),'23514','[A13]');
+SELECT pg_temp.admits('R9 waive charge while posting remains',
+ format("'$q$UPDATE public.adhoc_charges SET status='"'waived', waive_reason='r9 probe' WHERE id=%L"'$q$,pg_temp.id('"'R9C2')));
+SELECT pg_temp.ok('R9 waived charge retains five standing',pg_temp.held('R9C2',5,0));
+SELECT pg_temp.admits('R9 write off waived charge in order',
+ pg_temp.undo('R9W2','R9P2',-5,'write_off'));
+SELECT pg_temp.ok('R9 waived charge: zero stands, five written off',
+ pg_temp.held('R9C2',0,5) AND
+ (SELECT status='waived' FROM public.adhoc_charges WHERE id=pg_temp.id('R9C2')));
+SELECT pg_temp.refuses_at('R9 waived in-order write-off recovery refused',
+ pg_temp.undo('R9REC2','R9W2',5,'write_off_recovery'),'23514','[A13]');
+ROLLBACK;
+'''
+out=root/'codex-r9-probes/01-r10-wording.sql'
+out.parent.mkdir(exist_ok=True)
+out.write_text(s)
+print(out, len(s.splitlines()), 'lines; ends in ROLLBACK')
+PY" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+tests/v5.4.2-26/review/codex-r9-probes/01-r10-wording.sql 1681 lines; ends in ROLLBACK
+
+exec
+/bin/zsh -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('tests/v5.4.2-26/review/codex-r9-probes/01-r10-wording.sql')
+s=p.read_text()
+assert s.rstrip().endswith('ROLLBACK;')
+assert 'clone with frozen r9' in s
+lines=s.splitlines()
+for i,line in enumerate(lines):
+ if 'EXCEPTION WHEN' in line or line.strip()=='WHEN OTHERS THEN':
+  assert \"RAISE NOTICE 'caught SQLSTATE=% message=%', SQLSTATE, SQLERRM;\" in lines[i+1], (i+1,line)
+assert not any(x.lstrip().upper().startswith(('COPY ', '\\\\COPY ')) for x in lines)
+assert s.count('BEGIN;')==1 and s.count('\\nROLLBACK;')==1
+print('Probe source checks passed: owner/frozen-r9 header, error notices, no COPY, one transaction ending ROLLBACK.')
+PY" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 8ms:
+Probe source checks passed: owner/frozen-r9 header, error notices, no COPY, one transaction ending ROLLBACK.
+
+exec
+/bin/zsh -lc "sed -n '1361,1375p' tests/v5.4.2-26/review/codex-r9-probes/01-r10-wording.sql; rg -n 'CREATE.*enforce_adhoc|waive_reason|void_reason' sql/tu.sql | tail -18" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 0ms:
+CREATE FUNCTION pg_temp.rows(VARIADIC p text[]) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT 'INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reverses_ledger_entry_id, reversal_reason) VALUES '
+         || string_agg(format('(%L, %L, %L, DATE ''2026-06-05'', %L, ''correction'', %s, %L, ''correction'')',
+                              pg_temp.id(p[i]), pg_temp.u('a1'), pg_temp.u('c1'), p[i + 3], p[i + 2], pg_temp.id(p[i + 1])), ', ' ORDER BY i)
+    FROM generate_series(1, cardinality(p), 4) i
+$$;
+DO $$
+BEGIN
+  EXECUTE 'GRANT EXECUTE ON FUNCTION pg_temp.rows(text[]) TO tally_app';
+END $$;
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('X0 four late fees, each on its own bill: decisions LG1..LG4 and their $5 charges CG1..CG4; and CO1, an ordinary charge',
+  concat_ws('; ', (SELECT string_agg(concat_ws('; ',
+     pg_temp.dec('LG' || n, 'late_fee', 'c1', x, NULL, NULL, DATE '2026-04-01', 'eligible', NULL, NULL, NULL, DATE '2026-04-05', NULL, 'lg' || n),
+43628:            CASE WHEN p_void_reason_notes IS NOT NULL
+43629:                 THEN '. Notes: ' || p_void_reason_notes
+43660:            p_void_reason_code || CASE WHEN p_void_reason_notes IS NOT NULL
+43661:                                        THEN ': ' || p_void_reason_notes
+43676:        void_reason_code     = p_void_reason_code,
+43677:        void_reason_notes    = p_void_reason_notes,
+43703:            'void_reason_code',       p_void_reason_code,
+43704:            'void_reason_notes',      p_void_reason_notes,
+43734:        'void_reason_code',            p_void_reason_code,
+45168:CREATE OR REPLACE FUNCTION public.enforce_adhoc_charge_immutable()
+45260:    ADD CONSTRAINT adhoc_charges_void_reason_check CHECK (status <> 'void' OR coalesce(void_reason ~ '[[:alnum:]]', false)),
+45261:    ADD CONSTRAINT adhoc_charges_waive_reason_check CHECK (status <> 'waived' OR coalesce(waive_reason ~ '[[:alnum:]]', false));
+46707:        'tally_void', '["column public.accounting_close_heads.updated_at UPDATE", "column public.adhoc_charges.billed_at UPDATE", "column public.adhoc_charges.billed_on_invoice_id UPDATE", "column public.adhoc_charges.billed_on_line_item_id UPDATE", "column public.adhoc_charges.status UPDATE", "column public.adhoc_charges.target_billing_period UPDATE", "column public.adhoc_charges.updated_at UPDATE", "column public.adhoc_charges.voided_from_invoice_id UPDATE", "column public.invoices.status UPDATE", "column public.invoices.updated_at UPDATE", "column public.invoices.void_reason_code UPDATE", "column public.invoices.void_reason_notes UPDATE", "column public.invoices.void_rebill_expected UPDATE", "column public.invoices.voided_at UPDATE", "column public.invoices.voided_by UPDATE", "column public.meter_readings.locked_by_invoice_id UPDATE", "column public.meter_readings.validation_status UPDATE", "column public.meter_readings.voided_from_invoice_id UPDATE", "function public.get_user_tenant_id() EXECUTE", "function public.is_platform_admin() EXECUTE", "function public.ledger_entry_remaining(p_entry uuid) EXECUTE", "function public.ledger_tree_ids(p_root uuid) EXECUTE", "function public.ledger_tree_lock_key(p_root uuid) EXECUTE", "function public.ledger_tree_root(p_entry uuid) EXECUTE", "schema public USAGE", "table public.account_ledger INSERT", "table public.account_ledger SELECT", "table public.accounting_close_heads SELECT", "table public.adhoc_charges SELECT", "table public.invoice_events INSERT", "table public.invoices SELECT", "table public.meter_readings SELECT"]'::jsonb,
+46728:        'CREATE TRIGGER enforce_adhoc_charge_immutable BEFORE UPDATE ON public.adhoc_charges FOR EACH ROW EXECUTE FUNCTION enforce_adhoc_charge_immutable()',
+47090:        'adhoc_charges adhoc_charges_void_reason_check CHECK (((status <> ''void''::text) OR COALESCE((void_reason ~ ''[[:alnum:]]''::text), false)))',
+47091:        'adhoc_charges adhoc_charges_waive_reason_check CHECK (((status <> ''waived''::text) OR COALESCE((waive_reason ~ ''[[:alnum:]]''::text), false)))',
+55539:        'tally_void', '["column public.accounting_close_heads.updated_at UPDATE", "column public.adhoc_charges.billed_at UPDATE", "column public.adhoc_charges.billed_on_invoice_id UPDATE", "column public.adhoc_charges.billed_on_line_item_id UPDATE", "column public.adhoc_charges.status UPDATE", "column public.adhoc_charges.target_billing_period UPDATE", "column public.adhoc_charges.updated_at UPDATE", "column public.adhoc_charges.voided_from_invoice_id UPDATE", "column public.invoices.status UPDATE", "column public.invoices.updated_at UPDATE", "column public.invoices.void_reason_code UPDATE", "column public.invoices.void_reason_notes UPDATE", "column public.invoices.void_rebill_expected UPDATE", "column public.invoices.voided_at UPDATE", "column public.invoices.voided_by UPDATE", "column public.meter_readings.locked_by_invoice_id UPDATE", "column public.meter_readings.validation_status UPDATE", "column public.meter_readings.voided_from_invoice_id UPDATE", "function public.get_user_tenant_id() EXECUTE", "function public.is_platform_admin() EXECUTE", "function public.ledger_entry_remaining(p_entry uuid) EXECUTE", "function public.ledger_tree_ids(p_root uuid) EXECUTE", "function public.ledger_tree_lock_key(p_root uuid) EXECUTE", "function public.ledger_tree_root(p_entry uuid) EXECUTE", "schema public USAGE", "table public.account_ledger INSERT", "table public.account_ledger SELECT", "table public.accounting_close_heads SELECT", "table public.adhoc_charges SELECT", "table public.invoice_events INSERT", "table public.invoices SELECT", "table public.meter_readings SELECT"]'::jsonb,
+55562:        'CREATE TRIGGER enforce_adhoc_charge_immutable BEFORE UPDATE ON public.adhoc_charges FOR EACH ROW EXECUTE FUNCTION enforce_adhoc_charge_immutable()',
+
+exec
+/bin/zsh -lc "cat > tests/v5.4.2-26/review/codex-r9.md <<'EOF'
+# Codex — v5.4.2-26, review round 9
+
+**Verdict: confirmed (ready to mirror).** No B or S items. This confirms the words-only round by source review; database outcomes below are **predicted**, not executed by Codex.
+
+**N0 — executed: frozen inputs and scope.** Before substantive review, the brief matched "'`review-brief-26-r9.md5` (`da18f1605dcb7f5a27e0585c6295421f`), and all eight frozen files matched their listed md5s. Read the r9 plan first, then the diff, my r8 review and relevant probe source/author-run results, the frozen guard and arithmetic helpers, and relevant design, inventory and DECISION-LOG context. Did not read `opus-r9.md`. No Docker, psql, CI, races, migration, mutation or manifest runner was run. Earlier author-run results are background, not r9 execution evidence.
+
+**N1 — executed: diff and body pin.** Independently generated r8/r9 diff hunks exactly match `r8-to-r9.diff`. All seven companion files are byte-identical to r8. The patch changes only SQL comments, the function'"'s COMMENT text and its pinned body md5. Removing precisely those categories leaves identical source. Recomputed "'`enforce_late_fee_ledger` body md5: `e53776f7d63feb6b9256592933abb117`, matching the new pin. No executable logic changed; strictly, COMMENT metadata and the invariant'"'s expected hash literal do change, as the brief explicitly allows.
+
+**N2 — executed wording/source comparison; database outcomes predicted: every planned wording change is satisfied.**
+
+- **Root lookup:** header R10 (lines 340–346), the pre-function comment and NOT FOUND comment now cover a missing intermediate ancestor even when the root already exists. "'`ledger_tree_root` follows links to an entry with no parent; an incomplete path does not yield that root. The old “judged only by -23'"'s caps” sentence is replaced, preserving the outside-tree A15 refusal for an explicit late-fee-charge reference, either sign.
+- **Stuck fee:** R10 now qualifies restorations as “written in order,” separately lists fresh posting and bill-line refusals, and explicitly permits the later out-of-order zero-net pair without changing either figure. That matches the guard's early return for unresolved ancestry and its bound once ancestry is visible. It resolves r8 S1's overbroad “every later positive row.”
+- **Void and waived charges:** R10 includes the void-charge write-off and says a waived-charge write-off is reachable in order too (R7). Negative rows without a charge reference return before the status/bound checks; the retained-posting case therefore supports the waived qualification. The probe adds independent cases for both additions, including subsequent recovery refusals.
+- **COMMENT order:** “For a posting or a restoration” immediately follows those two cases and their A15 condition. The unresolved-root sentence now follows the complete A13/A14 paragraph. It no longer makes that paragraph read as covering the unresolved-root exception. All four wording locations agree with the plan and frozen branches.
+
+**N3 — predicted: author-run probe supplied.** "'`codex-r9-probes/01-r10-wording.sql` retains the full frozen battery and my r8 end-state probes, then adds the two r9 cases. It covers existing-root/missing-connector ancestry, both-sign A15 refusals, 5 standing/5 off, 0/15 off, waived/void/line-billed write-offs, stuck recovery/reposting/line refusals, and the later zero-net pair. All labeled admissions and assertions are predicted to pass; expected refusals check SQLSTATE and diagnostic. Extending the sibling-pair construction is a source inference, not an infinite execution.
+
+Run as owner on a fresh disposable clone with frozen r9 strictly applied, following its header (including TEMP revocation). Each caught error prints SQLSTATE and message; the file ends in ROLLBACK. No COPY or two-session probe. Setup failures or different diagnostics do not confirm predictions. Only this review and that probe were written.
+EOF
+python3 - <<'"'PY'
+from pathlib import Path
+p=Path('tests/v5.4.2-26/review/codex-r9.md')
+print(p, len(p.read_text().split()), 'words')
+PY" in /Users/ryanscomputer/code/tally-utility
+ succeeded in 372ms:
+tests/v5.4.2-26/review/codex-r9.md 547 words
+
+codex
+**Confirmed — ready to mirror.** All nine hashes match; no executable logic changed. No B or S items.
+
+Wrote [codex-r9.md](/Users/ryanscomputer/code/tally-utility/tests/v5.4.2-26/review/codex-r9.md) and the author-run probe. Database outcomes are marked predicted; no database commands were run.
+tokens used
+64,948
+**Confirmed — ready to mirror.** All nine hashes match; no executable logic changed. No B or S items.
+
+Wrote [codex-r9.md](/Users/ryanscomputer/code/tally-utility/tests/v5.4.2-26/review/codex-r9.md) and the author-run probe. Database outcomes are marked predicted; no database commands were run.
