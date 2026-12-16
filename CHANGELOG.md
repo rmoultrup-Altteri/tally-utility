@@ -6,6 +6,17 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-15 to 12-16 (money) — v5.4.2-26 rounds 8 and 9 built and reviewed; -26 mirrored (Ryan, with K-22 open)
+
+**What was done:**
+- **-26 r8 built** (`a9d445f`, on Ryan's "build r8"): battery section Y (a correction naming an ordinary charge outside a late fee's tree is admitted; Fable r7 S1), mutation M227 caught at Y1b; R10's wording (Opus r7 S1). Frozen (`e16d625`) and reviewed on the diff: **all three ready**; Codex S1 (R10's wording, three parts), notes from Opus and Fable. Codex's 3 probes author-run, every outcome as predicted.
+- **-26 r9 built** (`c68a34d`, words only: a root that cannot be found; a stuck fee's refusals exactly; a write-off on a void charge; the COMMENT's "For a posting or a restoration"). Frozen (`faeda1c`), **confirmed by Opus and Codex** (precedent: -30 r6). No function body changed after r7.
+- **-26 mirrored** (`2ef841c`, Ryan: "mirror it"): tu.sql 56,306 → 58,223 (pure append, body byte-identical); `ci.sh` 56/56 before, `ci.sh --build` 53/53; schema dumps and catalog identity of the build equal to `tally` + frozen r9; TEMP off for every app role; PENDING now empty. AC-61 to AC-68 and AC-10's update; parity update (CI-071, CI-075 PARTIAL → REP+PROT; CI-067, -069, -070 stay PARTIAL; **90 of 135**); DEPLOY-VERIFICATION -26; board (queue empty; note to rates and scenarios, including the nine shared helpers -26's invariant pins, one of them rates' `enforce_meter_deployment_history`); GBM Section CD.
+- Results on r9: battery-26 424, races 35, self-test 28, migration P0–P7b, mutations 222/222, battery-21 143, battery-22 170.
+**Decisions made:** **Ryan 2026-12-16: mirror -26 now, with K-22 still open** (R9's default by rule; if Kyle says "charged again", a small follow-up patch; DECISION-LOG). Settled by rule: the r9 words-only round with Opus and Codex confirming; the parity grades; AC-61 to AC-68.
+**Failed approaches:** none in the patch. Process: `ci.sh` under host load averages of 9–12 failed three times, only on race lock-wait timing checks (a different check each time, right outcomes); rerunning the failed suites alone, then a run at load 4, passed. Two scripting slips cost reruns: zsh does not split a `$X` command string, and a race script run inside a bash heredoc swallows the heredoc's remaining lines (give it `< /dev/null`). `git pull --rebase --autostash` during a mutation run briefly swapped the patch file back (identical code; avoid).
+**Next steps:** enrollments (goal item 3). K-22 with Kyle (a follow-up patch if "charged again"). Roadmap: P1's -26 line done.
+
 ## 2026-12-01 (money) — v5.4.2-26 rounds 6 and 7 built and reviewed; round 7 all three ready; Ryan's written rule for out-of-order ledger rows
 
 **What was done:**
@@ -145,103 +156,3 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 **Next:** Ryan sends batches 3 – 7; round 8's small remaining gaps (handoff item 1) or another family, Ryan's choice.
 
-## 2026-11-25 (scenarios) — unmatched cash and pledges (SCN-0117 – 0129), reviewed; two of Ryan's rulings; the transit rate fixed; Kyle batch 6
-
-**What was done:**
-- **`scenarios/unmatched-cash-and-pledges.md`, 13 scenarios** after -24 mirrored: money held with no customer (never guessed; split; returned to sender; to unclaimed property after Texas's three years, a city's small amounts to its own treasurer), aged receipts barring their candidates' cut-off, misposted money returned, a held check bouncing, one provider transaction; agency pledges at Gulf Plains under 16 TAC §7.460(b)(2) and at cities, two agencies, lapse, refunds to the agency, no agreement on file, remittance batches. Cast §5 (settings, agencies); Gulf Plains billing days; Pecan Flat's payment date.
-- **Review round 6** (Opus, Fable, Codex) applied, including the tax second-pass edits.
-- **Tax:** transit authority 0.25% (Transportation Code allows no lower rate), hospital district removed; SCN-0115 BB-13 $202.86; reviewed by Opus.
-- **Kyle batch 6** (K-19, 16 questions) drafted as a file. None sent. Roadmap and dashboard updated.
-- **Board notes** to money: four gaps (a found-late receipt's date, a miskeyed pledge's ending, the eligibility hold, a check keyed as another agency's) and the two rulings.
-
-**Decisions (Ryan, DECISION-LOG 2026-11-25):** a utility cannot go live until it states its held-money service level, retention and pledge rule; a pledge carries the day the utility received it.
-
-**Failed approaches:** a silent city tariff stated as blocking (an unmade decision); a contract term stated as settled beside its own Open; skipping penalties that posted before money was identified; a Codex wait loop matching "error" in its own output.
-
-**Open:** Kyle's batches 3–6; three citation checks (transit boundary on annexation; §321.3025 and a crime-control district; Property Code §76.601–.602).
-
-**Next:** the rates stream's gas cost, zones and reads, if Ryan agrees.
-
----
-
-## 2026-11-24 (scenarios) — tax by location (SCN-0104 – 0116), reviewed twice; Kyle batches 3 and 5 as files
-
-**What was done:**
-- **`scenarios/tax.md`, 13 scenarios** after -30 mirrored: the tax stack per place, residential gas, exempt customers' $0.00 lines, annexation's two dates, published rate changes and the gaps report, a wrong jurisdiction, Pecan Flat's business-only tax, a tax on a tax, refused tax rows, the liability, overlapping places, a line outside the base. Cast: six Bluebonnet tax rows, new customers.
-- **Review round 5** (Opus, Fable, Codex) applied; SCN-0115, 0116 came from it. **Second pass** (Opus 2 / 3 / 6; Fable 3 / 7 / 7) applied: every local tax counts toward the 2% limit, transit included (§321.101(f)), so the east-of-Main district and transit authority are 0.125% each and end Sep 30, 2027 (BB-13 $202.85); the fee's exclusion cited to 34 TAC §3.295(j); §321.3025 reaches only the city's part. Its own edits are not re-reviewed.
-- **Corrected elsewhere:** SCN-0055 (c) $447.32; SCN-0054 (a) $66.99.
-- **Kyle:** batch 3 (K-14) rebuilt as a file from the Slack draft, item 6 edited; batch 5 (K-18, 11 questions) drafted. None sent. Roadmap and dashboard updated.
-- **Board notes** to rates (six tax gaps) and money (tax lines, the liability).
-
-**Decisions:** none by Ryan; statutory readings recorded in `tax.md` (see the handoff's table).
-
-**Failed approaches:** §321.102(h) misread as transit outside the 2% limit; an undated cast place reaching old bills; a statute cited without its scope (§121.211(g)).
-
-**Open:** Kyle's batches 3–5; the rates and money board notes; two leaked postgres-mcp containers.
-
-**Next:** the rates stream's gas cost, zones and reads, if Ryan agrees.
-
----
-
-## 2026-11-22 (money) — the dispute conflict settled; -24 rounds 9 and 10 reviewed, r11 built; a bill's credit line goes to Kyle
-
-**What was done:**
-- **Ryan's dispute rulings** (DECISION-LOG, four entries with scenarios): the scenarios version of the late-penalty rule stands; the silent-city default reaches every customer, and also stops both disconnection steps. AC-46 rewritten, -25 r2 plan item 9 settled, board notes.
-- **-25:** the default row designed. First design (inside the delegation document) drafted in a worktree and refused by -17's template; corrected to its own table. Nothing built.
-- **-24:**
-  - r9 frozen after ci.sh 63/63 and mutations 119/119. Reviews: all three not yet (the returns-due reader was wrong at past dates: found by each alone; a partly misposted payment could strand its share: Opus). Author ran Codex's ten probes and Opus's sequence: all confirmed.
-  - r10 (reader at its coordinates; bounced payments return their misposted part; conservation both ways): battery 309, mutations 142, ci.sh 63/63. Reviews: Fable ready, Opus and Codex not yet (what the bank took was ambiguous at the ending: three shapes; author ran Codex's 14 probes, as predicted).
-  - r11 built (ending rules; a code only with the move; pending postings not undone; payments not born ended; conservation over every receipt; races SU13 to SU15b): battery 335, races 29. The first ci.sh run failed 8 steps: the new ledger trigger refused every bill void (`tally_void` may not read `payments`); fixed. Then ci.sh 61/61 (while rates was mirroring -30, so to be run again) and mutations 161/161 (M98's check named, run alone).
-- **A bill's credit line** (scenarios' finding): confirmed by reading -23; options laid out twice; Ryan asks Kyle (K-17, Slack draft, roadmap).
-
-**Decisions:** three of Ryan's here on disputes (DECISION-LOG 2026-11-22, money -25), day 60 in the scenarios session; the -24 findings by rule (plans r10, r11).
-
-**Lessons:** PATCH-LESSONS `as-of-readers-take-no-final-figure`, `triggers-run-as-every-writer`.
-
-**Failed approaches:** see `handoffs/schema-money.md`.
-
-**Next:** -24 r11 on the base with -30 mirrored, freeze, review; -25 r2's default table; K-17.
-
----
-
-## 2026-11-22 (scenarios) — the cash family (SCN-0081 – 0103), five of Ryan's rulings, two batches for Kyle
-
-**What was done:**
-- **Rulings written in** (SCN-0033, 0024, 0053, 0089, cast): the dispute conflict, day 60, Pecan Flat's penalty, the corrected bill, the hidden $13.23 as one charge with part due later.
-- **`scenarios/cash.md`, 23 scenarios:** allocation, overpayment, refunds, bounces, the pot, unclaimed money, paid-bill corrections, undo, designation, regulated first, duplicates, bank returns, closed months, the customer's date.
-- **Review round 4** (Codex 2 must / 8 should; Opus 9 / 9 / 2 notes; Fable 2 must / 4 fix / 8 add / 6 notes) applied; SCN-0099 – 0103 came from it. **Second pass** on the changed and new scenarios (Opus 5 / 7 / 2; Fable 3 / 5 / 6) applied; its own edits are not re-reviewed.
-- **Second pass's main fixes:** the later-due record per line ($4.44, $8.03, $0.63, $0.13), since one figure per bill left $12.45 of priced lines open ($1.25 penalty, not $1.31); the next bill prints the $13.23 and holds no line; SCN-0087 and 0103 agree on when netting is recorded.
-- **Kyle:** K-14 drafted in Slack (item 6 to be edited by Ryan); K-16 drafted, `application/kyle-brief-2026-11-22-scenario-batch-4.md` (22 questions). Neither sent. Roadmap decisions uploaded.
-
-**Decisions:** DECISION-LOG 2026-11-22 (scenarios): four entries, with corrections and what was settled by rule after the re-review.
-
-**Failed approaches:** see `handoffs/scenarios.md` (the matched pair; a shown amount as a line; cast facts reused unchecked; an on-time test that could not fail).
-
-**Open:** the money stream's board notes (the per-line due-later record is the main one); Kyle's answers.
-
-**Next:** tax by location (-30 is mirrored), if Ryan agrees.
-
----
-
-## 2026-11-22 (rates) — v5.4.2-30 (tax levies and taxability): rounds 3 to 6, mirrored
-
-**What was done:**
-- **r3:** Codex's review (its 11-06 job never ran): not yet. A past read of a premise's places answered one place twice, or both within and outside (its probe confirmed).
-- **r4:** one live set; alike repeats answer once, disagreeing ones refuse. Known limit L7 restated. All three ready.
-- **r5:** Opus r4 found a regression from -16: the plain read, at `now()`, answered a voided district beside its replacement in a transaction begun between two corrections. It now reads what is committed. The counted memberships are picked once; race verdicts name their proof. All three ready: Fable 13,920 and Opus 132,912 reads against -16's reader, no difference.
-- **r6:** words only (schema dumps of r5 and r6 differ in one comment; Opus confirmed).
-- **Numbers (r5/r6):** battery 127, preconditions 9/9, races 8/8, mutations 78/78, ci.sh 63/63.
-- **Mirrored** on Ryan's approval, ahead of -25, -26 and -24, once money's reviewers and suite run had ended: tu.sql 49,958 lines, md5 `373668c9…`, schema parity 0 lines, `ci.sh --build` 61/61.
-- **Records:** DEPLOY-VERIFICATION, parity update (no class change; 85 of 135), AC-47, board, GBM Section CA, roadmap.
-
-**Decisions:** DECISION-LOG 2026-11-22 (rates): the two read rules, AC-47, the mirror order (Ryan).
-
-**Lessons:** PATCH-LESSONS `as-of-now-is-not-committed`, `race-catch-names-its-damage`.
-
-**Failed approaches:** see `handoffs/schema-rates.md` (a read at `now()` for a plain read; waiting for an instant's writers; filters written twice; a shared premise; a bare FAIL label).
-
-**Open:** battery -22's R11d failed once in `ci.sh` (1.34 s against 1 s), cause not established; 0.3 s with and without -30, passed since.
-
-**Next:** -31 (franchise fees).
-
----
