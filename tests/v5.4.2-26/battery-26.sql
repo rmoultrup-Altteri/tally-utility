@@ -1411,6 +1411,27 @@ SELECT pg_temp.admits('X6b … a row five levels beneath the write-off restores 
 SELECT pg_temp.ok('X6c … $5 stands, none written off', pg_temp.held('CG4', 5, 0));
 SELECT pg_temp.refuses_at('X6d … and CG4 is still not posted again', pg_temp.post('x', 'CG4', 5.00), '23514', '[A13]');
 
+-- ============================================================== Y round 7's findings (r8)
+-- Each check names the r8 plan's item (v5.4.2-26-r8-plan.md).
+-- Item 1: the tree's-own-charge rule for a negative row applies inside a
+-- late-fee posting's tree only (Fable r7 S1). Outside one, a take-back
+-- naming an ordinary charge is admitted, whatever its entry names.
+SELECT pg_temp.admits('Y1a CO2, a second ordinary charge; YO1, a ledger row naming CO1; YP1, a ledger charge naming none', concat_ws('; ',
+  pg_temp.chg('CO2', 'c1', NULL, DATE '2026-04-01', NULL, 'miscellaneous'),
+  format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
+            VALUES (%L, %L, %L, DATE '2026-06-05', 'adjustment', 'fee', 5.00, 'adhoc_charge', %L)$q$, pg_temp.id('YO1'), pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CO1')),
+  format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount)
+            VALUES (%L, %L, %L, DATE '2026-06-05', 'adjustment', 'fee', 5.00)$q$, pg_temp.id('YP1'), pg_temp.u('a1'), pg_temp.u('c1'))));
+SELECT pg_temp.admits('Y1b … a take-back of a cent under YO1 (an ordinary charge''s row) naming ordinary charge CO2',
+  format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
+            VALUES (%L, %L, DATE '2026-06-05', 'adjustment', 'fee', -0.01, 'adhoc_charge', %L, %L, 'correction')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CO2'), pg_temp.id('YO1')));
+SELECT pg_temp.admits('Y1c … a take-back of a cent under YP1 (naming no charge) naming ordinary charge CO1',
+  format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
+            VALUES (%L, %L, DATE '2026-06-05', 'adjustment', 'fee', -0.01, 'adhoc_charge', %L, %L, 'correction')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CO1'), pg_temp.id('YP1')));
+SELECT pg_temp.refuses_at('Y1d … but one under YO1 naming late-fee charge CG1 is refused (outside its tree)',
+  format($q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
+            VALUES (%L, %L, DATE '2026-06-05', 'adjustment', 'fee', -0.01, 'adhoc_charge', %L, %L, 'correction')$q$, pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.id('CG1'), pg_temp.id('YO1')), '23514', 'is a late fee');
+
 -- Item 10: the invariant catches the drift round 2 found it missed (Codex S3, Fable S3).
 RESET ROLE;
 SELECT pg_temp.refuses_at('S10a … a policy made allow-all',
