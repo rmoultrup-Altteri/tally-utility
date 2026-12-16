@@ -144,7 +144,7 @@ lock or `SERIALIZABLE`) in any code path that rewires hierarchies in bulk.
 ### AC-10 — Correct an issued invoice with `void_invoice()` + rebill; never edit, never delete — REJECTS
 *Introduced by v5.4.2-01.*
 
-Once `invoices.status` leaves `draft`/`held` (`pending` counts as issued), the billed content — identity, lineage pointers, period, dates including `due_date`, every total, `tax_breakdown`, the estimated-read/anomaly flags, `pdf_url` once set — is frozen and the line items reject INSERT/UPDATE/DELETE. Lifecycle columns (status forward, `amount_paid`, `balance`, `dunning_stage`, `late_fee_*`, `write_off_*`, `delivery_*`, `notes`, `metadata`) stay writable. `status = 'void'` is written by `void_invoice()` only — from v5.4.2-02 a direct UPDATE to `void` (from *any* status, held and draft included) or an INSERT as `void` is rejected unless the `app.void_operation` carve-out is armed, because a bare void skips the ledger reversal, read release and charge disposition and is then sealed forever; a void is terminal (notes/metadata only). Only a `draft` invoice may be hard-deleted, and only if no billed adhoc charge or locked read points at it; note that `dunning_events` and `invoice_applications` cascade from `invoices` and are in the CI-014 set, so a draft carrying either cannot be deleted (the error names the child table). Everything else retires through status.
+Once `invoices.status` leaves `draft`/`held` (`pending` counts as issued), the billed content — identity, lineage pointers, period, dates including `due_date`, every total, `tax_breakdown`, the estimated-read/anomaly flags, `pdf_url` once set — is frozen and the line items reject INSERT/UPDATE/DELETE. Lifecycle columns (status forward, `amount_paid`, `balance`, `write_off_*`, `delivery_*`, `notes`, `metadata`) stay writable. *Updated by v5.4.2-26 (mirrored 2026-12-16):* `late_fee_assessed` and `late_fee_amount` are gone (a bill's late fees are its `late_fee` ad-hoc charges, AC-63), and `dunning_stage` is moved only by the database from a `dunning_events` row: a direct write is refused [E2a] (AC-62). `status = 'void'` is written by `void_invoice()` only — from v5.4.2-02 a direct UPDATE to `void` (from *any* status, held and draft included) or an INSERT as `void` is rejected unless the `app.void_operation` carve-out is armed, because a bare void skips the ledger reversal, read release and charge disposition and is then sealed forever; a void is terminal (notes/metadata only). Only a `draft` invoice may be hard-deleted, and only if no billed adhoc charge or locked read points at it; note that `dunning_events` and `invoice_applications` cascade from `invoices` and are in the CI-014 set, so a draft carrying either cannot be deleted (the error names the child table). Everything else retires through status.
 
 ### AC-11 — `payments.status` DEFAULTs to `posted`; insert intake rows as `pending` explicitly or they are frozen on arrival — REJECTS
 *Introduced by v5.4.2-01.*
@@ -443,6 +443,48 @@ A rate carries at most four decimals as stored (Kyle K-06). For a percentage rat
 - **Show:** in the form the utility prefers. The display preference is the app's, not the schema's.
 - The `decimal` unit is not used for new rates. It stays in the schema's list for now; retiring it is a later rates patch.
 ---
+
+## Collections decisions and field verification (v5.4.2-26)
+
+*AC-61 to AC-68 were introduced by v5.4.2-26 (mirrored 2026-12-16, Ryan; nine review rounds, plans `application/wave3-build-2026-10-18/v5.4.2-26-r2-plan.md` to `-r9-plan.md`; Opus, Fable and Codex ready on r8, r9 words only, Opus and Codex confirmed). The patch header's lock order and residuals R1–R10 are their source.*
+
+### AC-61 — Write a collections decision for every act, when the answer changes; the core evaluates, the database checks the record — REJECTS
+- Every notice, late fee, disconnect order, disconnect execution and collections referral cites an **eligible**, **live** decision for its act and subject whose window covers the act's date [A1–A6]. A blocked or unevaluable decision authorizes nothing (fail toward protection; K-CCK). The subject is Kyle's grain (CCK-7): a notice names its bill and the service location it threatens; a late fee and a referral, the bill; a disconnect, the location and optionally the meter.
+- **The core decides** (R4): which conditions are active, whether a city owes *Craft* due process, and how long an eligible decision holds (only an execute decision is bounded, to its own day). It writes the decision as `tally_app` with `calculated_by`, its inputs and their fingerprint, and the rule versions it read in its inputs until wave 7's rule tables exist (R2). A re-run on the live decision's date and facts is refused (CI-075): write a decision only when the answer changes; a successor names the decision it supersedes.
+- **Dates are UTC dates** (R1). The core writes an execute decision on the utility's local day of the visit, after that day's weather check.
+- **Batch notices:** a notice recorded after a re-evaluation has superseded its decision fails [A4]; the core re-decides and mails it again.
+- **A notice's waiting period** counts from the later of the notice's date and the day it was recorded.
+- The core logs a disconnection on the unpaid bills it was for.
+
+### AC-62 — Record dunning steps as `dunning_events` rows; the database fills the stages and moves the bill — REJECTS
+The database fills `previous_stage` and `new_stage` from a fixed mapping (a caller's that disagree are refused [E2b]) and moves `invoices.dunning_stage`. A step is refused on a bill that is not issued, or is void. A step that logs an act with its own record (`late_fee_applied`, `shutoff_scheduled`, `disconnected`) cites that record [A8]. Ungated steps (payment plan, written off, resolved) move the stage on the core's word (R6): the core records them only when true. `reconnected` and `payment_plan_broken` move no stage (R3). `customers.do_not_disconnect` is written only by the enrollment trigger [E4]; an operator ending an enrollment lifts the protection (R7; R-38's supervisor rule is a later patch).
+
+### AC-63 — A late fee is a gated `late_fee` charge; post it once, or bill it on one line, never both — REJECTS
+- A late fee is an `adhoc_charges` row of type `late_fee` citing its `late_fee` decision; its decision and bill are written once [A9]. It reaches the account by **one route**: its ledger posting (`late_fee`, naming the charge, at the charge's amount [A13]) or a bill line, never both [A14]. A row naming a late-fee charge stands only inside that charge's posting's reversal tree [A15]. Post a charge once, whatever bill carries it.
+- **The core marks a late-fee charge billed only with its line** (R7): marking it billed is not itself guarded.
+- **The core takes a posting back when it waives or voids a posted fee** (R7): a charge waived or voided after its posting commits keeps the posting until the core reverses it.
+- A written-off late fee returns only by its recovery; it is not posted or billed again (R9; default by rule while K-22 is with Kyle).
+- A late fee written under another type, naming no charge, is not caught by the gate (R7): write it as `late_fee`.
+
+### AC-64 — Save a ledger entry before any row naming it or anything beneath it; load history oldest first — SILENT
+*Ryan, 2026-12-01 ("go with the written rule"); residual R10.* A BEFORE ROW trigger sees only the earlier rows of its statement. A row whose tree's root cannot yet be found (an entry on its path to the root is written later in the same statement) is not judged by -26: neither the posting's bound nor the tree's-own-charge rule applies, though -23's caps still hold the money and a row naming a late-fee charge is still refused. Such a statement can leave a late fee with more written off than its amount, a write-off on a void, waived or line-billed fee, and the fee stuck for good. The core and the history loader therefore write an entry before any row that names it or sits beneath it, and load history oldest first. `void_invoice` already writes one row per statement.
+
+### AC-65 — Take the locks in the header's order; write at READ COMMITTED; retry 40P01 and 40001 — REJECTS
+Every write that takes a collections subject's or a late-fee charge's lock refuses any other isolation level (25000). Outside the guards:
+- a transaction writing several decisions at one location writes `disconnect_order`'s before `disconnect_execute`'s;
+- one that transfers premises and cancels their orders cancels the orders first;
+- a transaction that edits a late-fee charge, marks it billed, or takes back or writes off one of its postings and then writes or bills another row of it takes the locks the other way from a line, posting or restoration: it writes the line before marking the charge billed, and retries 40P01 if it loses;
+- it does not take the fee lock ahead of its first ledger row (a three-party deadlock with a period close).
+Each order the other way can deadlock; the retry of the whole transaction gives the right outcome.
+
+### AC-66 — Write decisions in short transactions, one subject at a time; order a decision and a sync by `record_seq` — REJECTS
+*Residual R8.* A decision is recorded at its transaction's start, so a long batch transaction can refuse a crew's sync (40001 the other way). A crew that arrives before the day's execute decision is recorded cannot record the execution: write the decision first. `record_seq`, not `created_at`, gives the true order of a decision and a sync.
+
+### AC-67 — A disconnect execution is a field visit with captured values, evidence and, where needed, a supervisor's approval — REJECTS
+*D9-1, D3A-1, R-38 attachment 2.* The field tool (external) records a visit to an open disconnect order: its arrival, the captured meter serial and service point, executed or aborted with a reason, and evidence references. An execution captures both values [F2e], cites its execute decision, and needs a match or a supervisor's mismatch approval, and evidence or a supervisor's no-evidence approval [F2b, F2c]. An approval is a `tenant_admin` of the order's own utility (never a platform administrator as themselves) [F3a]. **The arrival is the field tool's word** (R8): the database records, at the sync, any block recorded after the arrival (`later_blocks`), so a supervisor's report finds every such execution. A late sync after the premises changed hands is refused [F2g].
+
+### AC-68 — Load collections history in order — REJECTS
+*DEPLOY-VERIFICATION -26.* Program types, then customers with `do_not_disconnect` false, then enrollments (the trigger sets the flag). An approval loads only under an active `tenant_admin` of its utility. A loaded `late_fee` ledger row or restoration needs its gated, standing charge at the same amount, loaded first. Ledger history loads oldest first (AC-64).
 
 ## Disputes (v5.4.2-25)
 

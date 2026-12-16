@@ -8,6 +8,30 @@
 
 **This document is the live parity record** (Ryan, 2026-10-15). The grades in `gas-billing-memory/application/canonical-invariants.md` are frozen as of v5.4.2-12 (2026-09-23); GBM's ingestion manifest points here. Re-grade here, in a dated update section, after each mirrored patch.
 
+## Update — 2026-12-16 (after v5.4.2-26)
+
+**How this was graded.** Read against -26's header (the lock order, residuals R1–R10), its design (`application/wave3-build-2026-10-18/v5.4.2-26-design.md`), nine review rounds (Opus, Fable and Codex ready on r8; r9 words only, Opus and Codex confirmed), its battery (424 checks), races (35), mutations (222) and AC-61 to AC-68, and each invariant's statement in GBM. -26's design maps five CIs to it: CI-067, CI-069, CI-071, CI-075, and CI-070's link to the decision. Two change class. The other three gain what -26 built but keep a named missing piece: the per-jurisdiction rule data is wave 7's (A-14), and the execution evidence lacks its final read and notice-left record.
+
+| Class | After -25 | Now | Change |
+|---|---|---|---|
+| REP+PROT | 62 | **64** | +2 |
+| REP | 26 | **26** | 0 |
+| PARTIAL | 38 | **36** | −2 |
+| GAP | 8 | **8** | 0 |
+| BLOCKED | 0 | **0** | 0 |
+| N/A | 1 | **1** | 0 |
+| **Total** | 135 | 135 | |
+
+**Done for step 1** (REP+PROT + REP): **90 of 135**, plus CI-036 ruled out of platform scope. **Open: 44** (36 PARTIAL, 8 GAP).
+
+| CI | Was | Now | Conf | By | What closed it | What is left |
+|---|---|---|---|---|---|---|
+| CI-071 | PARTIAL | REP+PROT | med | -26 (D9-1, D3A-1) | A disconnect execution is an add-only `service_order_field_visits` row on an open disconnect order: the captured meter serial and service point beside what the database expected (the order's meter, or the one deployed at the location that day) and whether they match. An execution needs a match or a supervisor's mismatch approval naming its aborted unmatched visit with an evidence reference (`service_order_field_approvals`, a `tenant_admin` of the order's utility). An order is completed only by an executed visit. Reviewable after the fact by query. | The technician honoring the halt in the field is the field tool's (D3A-1, AC-67). |
+| CI-075 | PARTIAL | REP+PROT | med | -26 (K-CCK) | Every collections act cites an add-only decision recording the caller's evaluation date, outcome, active and unevaluable conditions, inputs, their fingerprint and the core version. A re-run on the live decision's date and facts is refused; one act per decision (unique); dunning stages are filled by the database from a fixed mapping. A replay therefore cannot duplicate a notice, a late fee, an order or an escalation. | The engine's own purity (no `now()`, same inputs, same answer) is the core's (AC-61). Rule-version citations wait for wave 7's rule tables (R2). |
+| CI-067 | PARTIAL | PARTIAL | med | -26 (K-CCK) | The single funnel is enforced: a disconnect order and its execution each cite an eligible, live decision for their subject whose window covers the act; a blocked or unevaluable decision authorizes nothing (fail toward protection); every decision is reproducible from its record. | The per-jurisdiction rule set (moratorium windows, temperature holds, arrears floors) has no rule rows: wave 7 (A-14). The core evaluates it (AC-61). |
+| CI-069 | PARTIAL | PARTIAL | med | -26 | Every gated step (notice, late fee, disconnect order and execution, referral) cites its own decision, recording every active condition (composition, not precedence) and every condition the core could not evaluate, from one vocabulary (`collections_conditions`). | The per-jurisdiction bypass-set membership (Q-6, A-14) and a temperature observation store: wave 7. |
+| CI-070 | PARTIAL | PARTIAL | med | -26 (D9-1; the decision link) | An execution records its arrival, cites its execute decision, carries evidence references (none blank) or a supervisor's no-evidence approval with a reason code, and names who recorded it. | The final meter read at disconnect and the notice-left flag with its content version have no columns. |
+
 ## Update — 2026-11-27 (after v5.4.2-25)
 
 **How this was graded.** Read against -25's header (the lock rule, residuals R1–R10), its design (`application/wave3-build-2026-10-18/v5.4.2-25-design.md`), nine review rounds (Opus, Fable and Codex ready on r9), its battery (351 checks), races (30), mutations (199) and AC-54 to AC-60. -25's design maps two CIs to it: CI-074, and the dispute side of CI-054. One changes class. Two more (CI-067, CI-069) read `pending_dispute` as an input; they stay PARTIAL with that input replaced. -26 (collections decisions) is still pending, so a dispute's effect on a collection step stays the core's.
