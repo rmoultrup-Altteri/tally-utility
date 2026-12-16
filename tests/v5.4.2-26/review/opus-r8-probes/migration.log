@@ -1,0 +1,32 @@
+PASS P0 the patch applies strictly to the base
+PASS P1 a second application succeeds
+PASS P1b … and says nothing to do
+PASS P1c … and changes nothing (conditions, triggers, constraints, columns)
+PASS P2 a dunning event: the patch stops
+PASS P2 a dunning event: … naming the row
+PASS P2 a dunning event: … and the database is untouched
+PASS P3 a bill past stage current: the patch stops
+PASS P3 a bill past stage current: … naming the row
+PASS P3 a bill past stage current: … and the database is untouched
+PASS P4 a bill with a late fee recorded on it: the patch stops
+PASS P4 a bill with a late fee recorded on it: … naming the row
+PASS P4 a bill with a late fee recorded on it: … and the database is untouched
+PASS P5 a late-fee charge: the patch stops
+PASS P5 a late-fee charge: … naming the row
+PASS P5 a late-fee charge: … and the database is untouched
+PASS P5b a penalty charge: the patch stops
+PASS P5b a penalty charge: … naming the row
+PASS P5b a penalty charge: … and the database is untouched
+PASS P5c a late-fee bill line: the patch stops
+PASS P5c a late-fee bill line: … naming the row
+PASS P5c a late-fee bill line: … and the database is untouched
+PASS P6 a disconnect order: the patch stops
+PASS P6 a disconnect order: … naming the row
+PASS P6 a disconnect order: … and the database is untouched
+PASS P7 a customer protected with no protective enrollment: the patch stops
+PASS P7 a customer protected with no protective enrollment: … naming the row
+PASS P7 a customer protected with no protective enrollment: … and the database is untouched
+PASS P7b a customer enrolled in a protective program and not flagged: the patch stops
+PASS P7b a customer enrolled in a protective program and not flagged: … naming the row
+PASS P7b a customer enrolled in a protective program and not flagged: … and the database is untouched
+0 failure(s)

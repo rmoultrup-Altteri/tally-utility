@@ -1,0 +1,16 @@
+ADMITTED  C0 K1 posted, taken back
+ADMITTED  C1 ONE INSERT: e -5 naming c (later); x +5 naming e, naming ordinary CO; c +5 restoring T1
+ HELD C1 (K1): net=5.00 written_off=0
+REFUSED   C2 same shape, x names K1 itself -> 23514 ledger row 00000000-0000-4000-8000-0077000001fb: charge 00000000-0000-4000-8000-007700000bcd is a late fee; a ledger row names it only as its late_fee posting or within that posting's reversal tree [A15] (v5.4.2-26)
+ADMITTED  D0 K2 posted
+ADMITTED  D1 ONE INSERT: g1 +5 naming n (later), w -5 write_off under g1, g2 +5 naming n, n -5 under P2
+ HELD D1 (K2): net=5.00 written_off=5.00
+REFUSED   D2 recovery of w -> 23514 ledger row 00000000-0000-4000-8000-007700000204 (a restoration): late-fee charge OP7-K22 is pending for 5.00, of which 5.00 stands on the ledger and 5.00 is written off — a late fee stands only for a standing charge, and never mor
+REFUSED   D3 line of K2 -> 23514 bill line on bill 00000000-0000-4000-8000-0077000003e7: late-fee charge OP7-K22 already stands on the ledger as its own late fee, or is written off there — a charge reaches the account by one route, its posting or a bill line [A14
+ADMITTED  E0 K3 posted, taken back, billed on a line
+ADMITTED  E1 ONE INSERT: same D1 shape under P3
+ HELD E1 (K3): net=0.00 written_off=5.00
+ADMITTED  F0 K4 posted
+ K4 status waived
+ADMITTED  F1 in order: write-off -5 under P4 (waived charge)
+ HELD F1 (K4): net=0.00 written_off=5.00
