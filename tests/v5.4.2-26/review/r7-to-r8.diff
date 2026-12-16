@@ -1,0 +1,104 @@
+--- tests/v5.4.2-26/review/patch-26-frozen-r7.sql	2026-12-01 15:12:38
++++ tests/v5.4.2-26/review/patch-26-frozen-r8.sql	2026-12-16 15:22:27
+@@ -194,6 +194,12 @@
+ --   * A row naming an entry written later in its own statement: residual
+ --     R10 (Ryan 2026-12-01: a written rule, not a refusal).
+ --
++--   r8 (round 7's findings; r8 plan items 1-2; no guard change)
++--   * A test that a negative row naming an ordinary charge, under an
++--     entry outside any late-fee tree, is admitted (Fable r7 S1).
++--   * R10 says what such a row skips and what it can leave (Opus r7 S1,
++--     Fable r7 N1, Codex r7 N3): wording only.
++--
+ -- ----------------------------------------------------------------------------
+ -- Lock order and isolation (a rule)
+ -- ----------------------------------------------------------------------------
+@@ -324,22 +330,34 @@
+ --       from $5: Codex r5 probe 08), among them (r7, Opus r6 N3): a
+ --       written-off fee then billed on a line cannot have its write-off
+ --       recovered while the line stands.
+---   R10. (r7, Opus r6 S1, Fable r6 N4; Ryan 2026-12-01) Rows of one
+---       statement are judged in the order written: a BEFORE ROW trigger sees
+---       only the earlier ones. A row naming an entry written later in the
+---       same statement finds no tree, so -26 does not judge it; -23's caps
+---       still hold the money (nothing is collected twice), but a statement
+---       listing corrections before the entries they correct can leave a
+---       late fee's written-off figure above its amount, and its recovery
+---       then refused. Refusing such rows would also refuse shapes -22
++--   R10. (r7, Opus r6 S1, Fable r6 N4; Ryan 2026-12-01; r8, Opus r7 S1,
++--       Fable r7 N1, Codex r7 N3) Rows of one statement are judged in the
++--       order written: a BEFORE ROW trigger sees only the earlier ones. A
++--       row whose tree's root is not yet written (it names an entry later
++--       in the same statement, or an entry whose own ancestor is later)
++--       finds no tree. -26 then applies neither the posting's bound nor the
++--       rule that a row in a late-fee tree names that tree's charge [A15]:
++--       such a row may name an ordinary charge, either sign. It applies
++--       only the rule for rows outside any tree: one naming a late-fee
++--       charge, even the tree's own, is refused [A15] (with that rule's
++--       message). -23's caps still hold the money: no fee stands above its
++--       amount or reaches the account by two routes. What such a statement
++--       can leave, all failing closed (the customer is not charged the fee
++--       again): what stands plus what is written off above the amount
++--       ($5 standing with $5 written off; a written-off figure with no
++--       ceiling, $15 from $5); a write-off recorded on a waived charge, or
++--       on a fee billed on a line; and a fee then stuck, refusing every
++--       later positive row (its recovery, a fresh posting) and its bill
++--       line, for good. Refusing such rows would also refuse shapes -22
+ --       admits for every ledger (a recovery listed before its write-off).
+ --       Nothing in the schema writes so (void_invoice writes one row a
+ --       statement). The core and the history loader write an entry before
+---       any row naming it, and load history oldest first (a contract).
++--       any row naming it or anything beneath it, and load history oldest
++--       first (a contract).
+ --
+--- Tests. battery-26 (420 checks), races/collections-26.sh (CR1-CR19, 35
++-- Tests. battery-26 (424 checks), races/collections-26.sh (CR1-CR19, 35
+ --   results; --selftest drives its verdicts with literal psql outputs, 28
+---   cases), migration-26.py (P0-P7b), mutations-26.py (221 mutations, its
++--   cases), migration-26.py (P0-P7b), mutations-26.py (222 mutations, its
+ --   classifier and the race script's verdicts self-tested), fill-manifest.py
+ --   (the invariant's lists).
+ --   battery-21's late-fee line and battery-22's late-fee ledger row bill
+@@ -1461,6 +1479,9 @@
+ -- tree's own too [A15] (Codex S1); the two figures are read in one
+ -- statement (Fable N5); a row naming an entry written later in its own
+ -- statement is judged only by -23's caps (residual R10; Ryan 2026-12-01).
++-- r8: such a row (its tree's root not yet written) skips the bound and the
++-- tree's-own-charge rule; one naming a late-fee charge is still refused
++-- [A15] (R10).
+ -- tally_app and tally_void write account_ledger; the row's own type, link
+ -- and reference are read first, so a void's reversal (negative, naming its
+ -- invoice_void) and every row that adds nothing to a late-fee tree return
+@@ -1504,9 +1525,11 @@
+     ELSIF NEW.reverses_ledger_entry_id IS NOT NULL AND NEW.amount > 0 THEN
+         -- A row adding to an entry's tree: a late-fee posting's tree only.
+         SELECT x.* INTO r FROM public.account_ledger x WHERE x.id = public.ledger_tree_root(NEW.reverses_ledger_entry_id);
+-        -- Not found: the entry it names is written later in the same
+-        -- statement (a BEFORE ROW trigger sees only the earlier rows); it is
+-        -- judged only by -23's caps (residual R10, a contract).
++        -- Not found: the tree's root is written later in the same
++        -- statement (a BEFORE ROW trigger sees only the earlier rows). The
++        -- bound and the tree's-own-charge rule are not applied; a row
++        -- naming a late-fee charge is refused below (residual R10, a
++        -- contract).
+         IF NOT FOUND OR r.transaction_type <> 'late_fee' OR r.reference_type IS DISTINCT FROM 'adhoc_charge' THEN
+             -- Nested, so a writer that names no charge (tally_void's
+             -- invoice_void rows) never calls the helper.
+@@ -1596,7 +1619,7 @@
+ END;
+ $$;
+ COMMENT ON FUNCTION public.enforce_late_fee_ledger() IS
+-    'v5.4.2-26 (C7, r3-r7). BEFORE INSERT on account_ledger, for every writer. A late_fee posting (no reversal link) posts its late-fee charge (reference_type adhoc_charge), one of its customer that cites a late_fee decision, at the charge''s amount [A13]. A row with a positive amount filed under an entry whose tree''s root is a late-fee posting (restoring part of a reversal, a write-off''s recovery) is held to the same conditions as a posting (r5), and if it names a charge (reference_type adhoc_charge) names the tree''s own (r6) [A15]. A row naming an entry written later in its own statement is judged only by -23''s caps (R10). For either, under the charge''s lock (READ COMMITTED) with the charge read FOR SHARE: the charge stands (not void, waived or void pending a rebill), and what of it stands on the ledger (collections_late_fee_net) plus what is written off and not recovered (collections_late_fee_written_off) plus the row (a row beneath a negative write-off adds nothing, r6: collections_ledger_beneath_write_off) is no more than its amount [A13]; the charge is not marked billed and no bill that is not void carries its line [A14]. Any other row naming a charge (reference_type adhoc_charge) and filed in a late-fee posting''s tree names that tree''s charge (r7); one outside such a tree may not name a late-fee charge [A15]. A late_fee row naming an entry is the ledger''s CHECK''s to refuse. Rows naming no late-fee charge and adding nothing to a late-fee tree return before a charge is read.';
++    'v5.4.2-26 (C7, r3-r8). BEFORE INSERT on account_ledger, for every writer. A late_fee posting (no reversal link) posts its late-fee charge (reference_type adhoc_charge), one of its customer that cites a late_fee decision, at the charge''s amount [A13]. A row with a positive amount filed under an entry whose tree''s root is a late-fee posting (restoring part of a reversal, a write-off''s recovery) is held to the same conditions as a posting (r5), and if it names a charge (reference_type adhoc_charge) names the tree''s own (r6) [A15]. A row whose tree''s root is written later in its own statement finds no tree: neither the bound nor the tree''s-own-charge rule is applied, -23''s caps hold the money, and only a row naming a late-fee charge is refused [A15] (R10, r8). For either, under the charge''s lock (READ COMMITTED) with the charge read FOR SHARE: the charge stands (not void, waived or void pending a rebill), and what of it stands on the ledger (collections_late_fee_net) plus what is written off and not recovered (collections_late_fee_written_off) plus the row (a row beneath a negative write-off adds nothing, r6: collections_ledger_beneath_write_off) is no more than its amount [A13]; the charge is not marked billed and no bill that is not void carries its line [A14]. Any other row naming a charge (reference_type adhoc_charge) and filed in a late-fee posting''s tree names that tree''s charge (r7); one outside such a tree may not name a late-fee charge [A15]. A late_fee row naming an entry is the ledger''s CHECK''s to refuse. Rows naming no late-fee charge and adding nothing to a late-fee tree return before a charge is read.';
+ REVOKE ALL ON FUNCTION public.enforce_late_fee_ledger() FROM PUBLIC, tally_app, tally_core;
+ CREATE TRIGGER a_enforce_late_fee_ledger BEFORE INSERT ON public.account_ledger
+     FOR EACH ROW EXECUTE FUNCTION public.enforce_late_fee_ledger();
+@@ -2086,7 +2109,7 @@
+         'enforce_dunning_stage_projection() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | aa535ee6ca418d9d92d23e83ea207a13',
+         'enforce_field_approval() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 84da1f4fb9c30a4c995bd941b7641d58',
+         'enforce_field_visit() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 03006f8bda3335ed3d492ef9839195c7',
+-        'enforce_late_fee_ledger() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | e9fdca68fbc621956d59100e823a26b6',
++        'enforce_late_fee_ledger() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 44ec58cd479e290b2182b82f6e7ff67e',
+         'enforce_late_fee_line() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 792786c9b663d7a8375c22ef519e5101',
+         'enforce_meter_deployment_history() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 34a44840ded78b0d8414d725d4194a64',
+         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',

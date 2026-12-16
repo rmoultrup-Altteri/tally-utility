@@ -1,0 +1,22 @@
+--- tests/v5.4.2-26/review/mutations-26-frozen-r7.py	2026-12-01 15:12:38
++++ tests/v5.4.2-26/review/mutations-26-frozen-r8.py	2026-12-16 15:22:27
+@@ -6,7 +6,7 @@
+ not -26 (M26_BASE, default ci_pre26 — tests/ci.sh leaves it), with TEMP
+ revoked, and runs the script that owns the named check:
+ 
+-  battery check (V C A E F H T U W X S) battery-26.sql
++  battery check (V C A E F H T U W X Y S) battery-26.sql
+   CR1-CR19                             races/collections-26.sh
+   APPLY:<phrase>                       the patch itself must refuse, with that phrase
+ 
+@@ -605,6 +605,10 @@
+     ("M226", "the up-walk goes three levels, not 1000 (r7 item 3)", "X6b",
+      rep("         WHERE u.depth < 1000\n    )\n    SELECT EXISTS (SELECT 1 FROM up u WHERE u.transaction_type = 'write_off' AND u.amount < 0)",
+          "         WHERE u.depth < 3\n    )\n    SELECT EXISTS (SELECT 1 FROM up u WHERE u.transaction_type = 'write_off' AND u.amount < 0)")),
++    # ---- r8: round 7's findings
++    ("M227", "a negative row naming a charge is held to the tree's own charge outside a late-fee tree too (r8 item 1)", "Y1b",
++     rep("                IF FOUND AND r.transaction_type = 'late_fee' AND r.reference_type = 'adhoc_charge' THEN",
++         "                IF FOUND THEN")),
+ ]
+ 
+ 
