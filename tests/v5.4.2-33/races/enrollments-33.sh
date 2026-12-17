@@ -16,6 +16,7 @@
 #        on K1, then is refused (canceled is final) [S3].
 #   ER5  an event under REPEATABLE READ is refused (25000: a guard that reads
 #        other rows after a lock runs only under READ COMMITTED).
+#   ER6  an installment written under REPEATABLE READ is refused (25000).
 # Harness (verdict, one, expect, waiting, two, readback, --selftest) carried
 # from races/collections-26.sh (r5): every leg proves its outcome by a
 # readback, a lock wait not seen is BROKEN, a FAIL names its damage.
@@ -341,5 +342,11 @@ one "ER5 an event under REPEATABLE READ is refused" "BEGIN ISOLATION LEVEL REPEA
 $AS_OP
 $(ev 00000000-0000-4000-8000-00000000330c $G2 completed "$TODAY")
 COMMIT;" "25000" "$(evcount 00000000-0000-4000-8000-00000000330c)"
+
+# ER6
+one "ER6 an installment written under REPEATABLE READ is refused" "BEGIN ISOLATION LEVEL REPEATABLE READ;
+$AS_OP
+$(inst 00000000-0000-4000-8000-00000000330d $P1 4 "$TODAY + 89" 1.00)
+COMMIT;" "25000" "SELECT count(*) FROM public.payment_plan_installments WHERE id = '00000000-0000-4000-8000-00000000330d'"
 
 exit $fail

@@ -1229,8 +1229,8 @@ SET ROLE tally_app;
 SELECT set_config('app.user_id', '00000000-0000-4000-8000-0000000025b1', true);
 SELECT pg_temp.refuses_at('T1c a new pending_dispute enrollment is refused (a dispute is a disputes row)',
   $q$INSERT INTO public.customer_program_enrollments (tenant_id, customer_id, program_type, effective_start_date, status)
-     VALUES ('00000000-0000-4000-8000-0000000025a1', '00000000-0000-4000-8000-0000000025c1', 'pending_dispute', DATE '2026-03-12', 'active')$q$,
-  '23514', '[T1]');
+     VALUES ('00000000-0000-4000-8000-0000000025a1', '00000000-0000-4000-8000-0000000025c1', 'pending_dispute', DATE '2026-03-12', 'pending_application')$q$,
+  '23514', '[T1]');  -- born pending since v5.4.2-33
 RESET ROLE;
 SELECT pg_temp.ok('T2a the reading''s six dispute columns are gone',
   NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'meter_readings' AND column_name LIKE 'dispute%'));

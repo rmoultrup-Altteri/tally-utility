@@ -112,10 +112,13 @@ CREATE FUNCTION pg_temp.ev(p_name text, p_enr text, p_to text, p_eff date,
                 pg_temp.id(p_name), pg_temp.u(p_tenant), pg_temp.id(p_enr), p_to, p_eff, p_reason,
                 p_evidence, p_notice, p_notice_on, p_cause, pg_temp.id(p_inst), p_load)
 $$;
--- act(): activate an enrollment on its start date.
+-- act(): activate an enrollment on its start date (read when the statement
+-- runs, so an enrollment created earlier in the same string is seen).
 CREATE FUNCTION pg_temp.act(p_enr text) RETURNS text LANGUAGE sql STABLE AS $$
-  SELECT pg_temp.ev('act/' || p_enr, p_enr, 'active',
-                    (SELECT e.effective_start_date FROM public.customer_program_enrollments e WHERE e.id = pg_temp.id(p_enr)))
+  SELECT format($q$INSERT INTO public.customer_program_enrollment_events (id, tenant_id, enrollment_id, to_status, effective_date, reason)
+                   SELECT %L, e.tenant_id, e.id, 'active', e.effective_start_date, 'bat33 reason'
+                     FROM public.customer_program_enrollments e WHERE e.id = %L$q$,
+                pg_temp.id('act/' || p_enr), pg_temp.id(p_enr))
 $$;
 -- terms(), inst(): a payment plan's terms and an installment, as SQL.
 CREATE FUNCTION pg_temp.terms(p_enr text, p_amount numeric, p_current boolean) RETURNS text LANGUAGE sql STABLE AS $$
@@ -132,6 +135,14 @@ $$;
 CREATE FUNCTION pg_temp.flag(p_customer text) RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT do_not_disconnect FROM public.customers WHERE id = pg_temp.u(p_customer)
 $$;
+
+DO $$
+DECLARE f regprocedure;
+BEGIN
+  FOR f IN SELECT p.oid::regprocedure FROM pg_proc p WHERE p.pronamespace = pg_my_temp_schema() LOOP
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO tally_app', f);
+  END LOOP;
+END $$;
 
 -- ============================================================== fixtures (owner)
 -- a1 went live 400 days ago; a2 has not gone live.
@@ -390,6 +401,9 @@ SELECT pg_temp.refuses_at('P3e … activation refused: installment 4 is missing'
 SELECT pg_temp.admits('P2e … renumbered 4, but dated before 3',
   format($q$UPDATE public.payment_plan_installments SET installment_number = 4, due_date = %L WHERE id = %L$q$, pg_temp.today() + 10, pg_temp.id('EP-i5')));
 SELECT pg_temp.refuses_at('P3e2 … activation refused: due dates out of order', pg_temp.act('EP'), '23514', '[P3e]');
+SELECT pg_temp.admits('P2e3 … dated the same day as 3',
+  format($q$UPDATE public.payment_plan_installments SET due_date = %L WHERE id = %L$q$, pg_temp.today() + 50, pg_temp.id('EP-i5')));
+SELECT pg_temp.refuses_at('P3e3 … activation refused: two installments due the same day', pg_temp.act('EP'), '23514', '[P3e]');
 SELECT pg_temp.admits('P2f … dated after 3, and the plan activated',
   format($q$UPDATE public.payment_plan_installments SET due_date = %L WHERE id = %L$q$, pg_temp.today() + 80, pg_temp.id('EP-i5'))
   || '; ' || pg_temp.act('EP'));
@@ -415,6 +429,8 @@ SELECT pg_temp.admits('P6e the hold names c6''s plan, and is activated',
   format($q$UPDATE public.customer_program_enrollments SET installment_agreement_id = %L WHERE id = %L$q$, pg_temp.id('EP'), pg_temp.id('EM'))
   || '; ' || pg_temp.act('EM'));
 SELECT pg_temp.admits('P6f a second plan of c6, pending', pg_temp.enr('EP2', 'c6', 'payment_arrangement', pg_temp.today(), NULL));
+SELECT pg_temp.refuses_at('P3c4 an installment moved to another plan (both pending)',
+  format($q$UPDATE public.payment_plan_installments SET enrollment_id = %L WHERE id = %L$q$, pg_temp.id('EP2'), pg_temp.id('EQ-i1')), '23514', '[P3c]');
 SELECT pg_temp.refuses_at('P6g the hold''s agreement changed',
   format($q$UPDATE public.customer_program_enrollments SET installment_agreement_id = %L WHERE id = %L$q$, pg_temp.id('EP2'), pg_temp.id('EM')), '23514', '[P6b]');
 SELECT pg_temp.refuses_at('P6h … or cleared',
@@ -464,6 +480,9 @@ SELECT pg_temp.admits('M2e a1: a load dated before go-live, ended by an operator
   pg_temp.enr('EL1', 'c8', 'regulatory_moratorium', pg_temp.today() - 500, NULL, 'event') || '; '
   || pg_temp.ev('EL1-a', 'EL1', 'active', pg_temp.today() - 500, 'loaded', p_load => true) || '; '
   || pg_temp.ev('EL1-c', 'EL1', 'expired', pg_temp.today() - 410, 'loaded: moratorium lifted', p_load => true));
+SELECT pg_temp.admits('M2i a1: a load dated on go-live day itself',
+  pg_temp.enr('EL4', 'c4', 'other', pg_temp.today() - 400, NULL, 'event') || '; '
+  || pg_temp.ev('EL4-a', 'EL4', 'active', pg_temp.today() - 400, 'loaded', p_load => true));
 SELECT pg_temp.admits('M2f a1: a moratorium enrolled the ordinary way', pg_temp.enr('EL2', 'c7', 'regulatory_moratorium', pg_temp.today() - 30, NULL, 'event') || '; ' || pg_temp.act('EL2'));
 SELECT pg_temp.refuses_at('M2g … a "load" dated after go-live (the go-live exception is spent)',
   pg_temp.ev('x40', 'EL2', 'expired', pg_temp.today() - 1, 'loaded', p_load => true), '23514', '[M2]');
