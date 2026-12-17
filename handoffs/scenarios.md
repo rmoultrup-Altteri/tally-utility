@@ -2,9 +2,9 @@ Folder: `~/code/tally-utility-scenarios`. If your working directory is not this 
 
 # Handoff: scenarios and test strategy (roadmap P2, gate step 2)
 
-**Generated**: 2026-12-01, end of the tenth scenarios session (the account's-life family, SCN-0181 – 0192: the first state-machine family).
-**Branch**: `main`. `git pull --ff-only` first, and check GBM `HEAD..origin/main` for Kyle's answers (Kyle also posts in the Slack DM, D0B0GRDQYLR; this session had no Slack tool, so the DM was not read).
-**Status**: 192 scenarios (SCN-0001 – 0192). **The account's-life family (`scenarios/account-lifecycle.md`) is written, reviewed (rounds 13, 14 and a Codex check: ready, no blocking) and applied.** Kyle batch 10 (K-24) is **drafted, not sent**. **One question to Ryan is pending** (below). Kyle's batches 3 – 9 are all sent, none answered.
+**Generated**: 2026-12-17, end of the eleventh scenarios session (short: looking for Kyle's answers; batch 3's original draft recovered).
+**Branch**: `main`. `git pull --ff-only` first, and check GBM `HEAD..origin/main` for Kyle's answers (Kyle also posts in the Slack DM, D0B0GRDQYLR; no Slack tool so far, so Ryan pastes).
+**Status**: 192 scenarios (SCN-0001 – 0192), unchanged. **Kyle says (Slack, 2026-12-17) he has ruled on batches 3 – 8 (K-14, K-16, K-18 – K-21) in GBM `application/kyle-decisions-2026-12-02-batches-3-to-8.md`, but the file is not pushed**: on 2026-12-17 it was in no clone, branch or PR of GBM or tally-utility, nor anywhere in the home folder. Ryan is asking Kyle to push it. Kyle says every figure checked out; each ruling lists its scenario edits, among them **SCN-0155 rewritten to refund-only sharing** and **new figures for SCN-0084, 0130, 0141**. Still open on Kyle's side: K-17 (the money stream's credit line), batch 9 (K-23) not mentioned. Kyle batch 10 (K-24) still **drafted, not sent**. **One question to Ryan is pending** (R-34, below).
 
 ## Goal
 
@@ -19,7 +19,12 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 - Reviews: `scenarios/review/<date>/`; **round 13 `2026-12-01-account-lifecycle/`, round 14 `2026-12-01-account-lifecycle-2/`** (with `codex-check.md`).
 - Kyle briefs: batches 3 – 9 (K-14, K-16, K-18 – K-21, K-23), all sent; **batch 10 `application/kyle-brief-2026-12-01-scenario-batch-10.md` (K-24), 12 questions and a figures check, DRAFT**.
 
-## Completed this session
+## Completed this session (2026-12-17)
+
+- [x] Searched every repo for Kyle's decision file (not pushed; above). Drafted a reply for Ryan asking Kyle to push or paste it.
+- [x] Kyle asked where "four Nov 22 questions that dropped out of the re-send" went. The original nine-question batch 3 draft was recovered from the 2026-11-22 session's transcript (`46e9338f-…jsonl`, line 374) and appended to `application/kyle-brief-2026-11-22-scenario-batch-3.md` with a table of what happened to each. The four are draft questions 3 (notices during a dispute: Ryan 11-22), 4 (Pecan Flat's monthly penalty: Ryan 11-22), 8 (bank-error returned check in the deposit count: settled by rule 11-25) and 9 (senior's late proof: settled by rule 11-25), all already decided. Ryan has a reply to send Kyle saying so.
+
+## Completed 2026-12-01
 
 - [x] Ryan: "start the state machines", then "start with the account's life" (DECISION-LOG 2026-12-01; roadmap R-33). Two status inventories by background readers.
 - [x] `scenarios/account-lifecycle.md`, 12 scenarios with worked bills; three review rounds applied (every figure and weekday verified by all three reviewers).
@@ -74,6 +79,7 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 
 ## Warnings
 
+- **Kyle can name a file in Slack before it is pushed.** Check `git -C ../gas-billing-memory ls-remote origin` and `gh api repos/rmoultrup-Altteri/gas-billing-memory/branches` before telling Ryan it is missing; a dropped or merged question's wording lives in the session transcripts (`~/.ccs/instances/ryan/projects/-Users-ryanscomputer-code-tally-utility-scenarios/*.jsonl`).
 - **Don't turn every open point into a question for Kyle.** Settle bookkeeping by rule ("Settled by rule"); money, law and rule conflicts to Kyle; a utility's own policy to Ryan as a setting with a default. **One decision per message to Ryan**, in prose, with one worked example and a recommendation.
 - Other streams rule on the same topics. Before recording a ruling, pull and grep the DECISION-LOG and the board.
 - Before writing "built" or "refused", find the guard in `sql/tu.sql` (last definition wins).
@@ -85,6 +91,6 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 ## Resume
 
 1. `git pull --ff-only`; GBM fetch; read the board's notes for this stream.
-2. Read the DM (D0B0GRDQYLR) if a Slack tool is available; fold in any answers first.
+2. **If GBM has `application/kyle-decisions-2026-12-02-batches-3-to-8.md`** (or Ryan pastes it: then save it to GBM and log it in `wiki-ingestion-pending.md` in the same edit), fold it in first: apply each ruling's listed scenario edits (SCN-0155 refund-only sharing; SCN-0084, 0130, 0141 figures), mark batches 3 – 8 answered in their briefs and K-14, K-16, K-18 – K-21 in `decisions.json` (one entry per line, keep the rest verbatim), DECISION-LOG entry, board note to money/rates for rulings they own. Check whether Kyle reacted to the four dropped questions.
 3. Ask Ryan for his answer on R-34's first setting (when an unpaid final balance goes to collections), if he hasn't given it; apply it; then the next three, one per message.
 4. Then the bills state machine (Not yet done, item 2).

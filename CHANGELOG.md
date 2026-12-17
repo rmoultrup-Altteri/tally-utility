@@ -6,6 +6,15 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-17 (scenarios) — Kyle's batches 3 to 8 announced but not pushed; batch 3's original draft recovered
+
+**What was done:**
+- Pulled all four repos. Kyle (Slack, 2026-12-17) says he ruled on batches 3 – 8 (K-14, K-16, K-18 – K-21) in GBM `application/kyle-decisions-2026-12-02-batches-3-to-8.md`: every figure checked, edits listed per ruling (SCN-0155 to refund-only sharing; new figures for SCN-0084, 0130, 0141); K-17 still open. **The file is not on GitHub**: not in any clone, branch or PR of GBM or tally-utility, nor in the home folder. Ryan asks Kyle to push it.
+- Kyle asked where four Nov 22 questions went. The original nine-question batch 3 draft was recovered from the 2026-11-22 transcript and appended to `application/kyle-brief-2026-11-22-scenario-batch-3.md` (`29a1011`) with what happened to each: draft 3, 4 (Ryan's rulings of 11-22), 8, 9 (settled by rule in the 11-25 triage) were dropped as already decided. Reply drafted for Ryan.
+**Decisions made:** none new.
+**Failed approaches:** none; the first search missed nothing, the file is simply unpushed.
+**Next steps:** fold in Kyle's file once pushed; R-34's first setting with Ryan; send batch 10; bills state machine.
+
 ## 2026-12-15 to 12-16 (money) — v5.4.2-26 rounds 8 and 9 built and reviewed; -26 mirrored (Ryan, with K-22 open)
 
 **What was done:**
