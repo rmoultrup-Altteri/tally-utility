@@ -24,3 +24,50 @@ Kyle, thanks for the batch 2 answers. They're folded into the scenarios. Here's 
 
 *Figures*
 4. Your flag 6: batch 2's figures. New since then: SCN-0069, 0070 and 0078, and SCN-0033's re-based penalties ($6.52 + $0.07 = $6.59) and later-due amount ($13.23, of which $13.10 is penalty base, so $1.31 + $0.01 if the December bill goes unpaid); $85.65 owed on December 4 (of which $13.23 isn't due yet); and $13.23 for SCN-0089 (b).
+
+---
+
+## Appendix: the original 2026-11-22 draft (nine questions)
+
+Added 2026-12-17. Kyle (Slack, 2026-12-17) asked where "the four Nov 22 questions that dropped out of the re-send" went: the 2026-11-22 draft below was still in his DM. Recovered word for word from the 2026-11-22 scenarios session's transcript. Not to be sent.
+
+How each question was handled in what was sent:
+
+| Draft question | What happened |
+|---|---|
+| 1, 2 (the 60-day end; Brenham's "should still be paid") | merged into sent question 1 |
+| 3 (notices during a dispute) | dropped: Ryan ruled 2026-11-22 that the silent-city default blocks the late fee and disconnection only, not notices, collections referral or credit reporting (DECISION-LOG 2026-11-22) |
+| 4 (Pecan Flat's penalty repeating monthly) | dropped: Ryan ruled 2026-11-22 that a utility on the full-amount base states "once or every month", no default; Pecan Flat every month (SCN-0053) |
+| 5 (the error's extra on the next bill, for every upward correction?) | sent question 2 |
+| 6 (the moved $13.23 line) | replaced by the opening note: Ryan's 2026-11-22 ruling (one charge, part due later) |
+| 7 (pre-go-live refunds where §7.45 binds) | sent question 3 |
+| 8 (a check the bank's own error returned, in the deposit count) | dropped: settled by rule in the 2026-11-25 triage, left out of the count (SCN-0045); the fee half is batch 4 question 4 |
+| 9 (a senior's late proof of age) | dropped: settled by rule in the 2026-11-25 triage, the same date-of-birth check, no time limit unless the tariff states one (SCN-0011) |
+
+The four Kyle means are 3, 4, 8 and 9.
+
+> Kyle, thanks for the batch 2 answers. They're folded into the scenarios. Here's a short third batch: 9 questions and a figure check. Each SCN number points to the full worked case in [tally-utility/scenarios](https://github.com/rmoultrup-Altteri/tally-utility/tree/main/scenarios). A one-line answer to each is plenty.
+>
+> **Disputes (your batch 2 answer 1, and flag 1)**
+> I settled the start and end, and it came out narrower than "no late penalty at all":
+> - A city's own dispute rule wins. Where Texas law binds, the law's rule governs.
+> - Only a city with no rule gets our default: a dispute raised before the due date protects the disputed amount (the whole bill if no amount is recorded), for every customer class, until it's resolved or the 60 days run out, counting the issue day as day 1. It blocks the late fee and ordering or carrying out a disconnection.
+> - If the 60 days run out unresolved, the disputed amount moves to the next bill's due date, and a penalty posts only if that date passes unpaid. It's reversed if the customer wins.
+>
+> 1. (SCN-0033) CI-054 and CI-074 bar a late fee on a disputed amount while the dispute is active, with no time limit. The 60-day end departs from that. Do you accept it?
+> 2. (SCN-0033) Brenham says the disputed bill "should still be paid" and doesn't mention penalties. We read that as: the penalty still posts on an unpaid disputed bill. That also departs from CI-054. Agree?
+> 3. CI-074 also bars dunning notices on the disputed amount. Our default doesn't block notices, collections referral or credit reporting. Is that OK?
+>
+> **Penalties and corrections**
+> 4. (SCN-0053) Pecan Flat's "10% of the amount due" on the full-amount base means the same unpaid $95 is penalized again every month ($9.50 in February, $9.50 again in March). I've made "once or every month" a setting each city on that base must answer, with Pecan Flat set to every month. Did you mean it to repeat, and should tariff counsel check it?
+> 5. (SCN-0027, 0028, 0033, 0069) You put the extra our error hid on the next regular bill. Is that for every upward correction (for example a rate misapplication), or only a misread rebill? The scenarios outside SCN-0033 still keep the increase on the correction itself.
+> 6. (SCN-0033) The corrected bill now shows the full true figure ($79.06), then a line moving the hidden $13.23 to the next bill, so $65.83 is due. The next bill carries the $13.23. Any objection?
+>
+> **Backbilling and deposits**
+> 7. (SCN-0039) Your answer 12 (pre-go-live refunds paid month by month with the legacy record and a supervisor's approval; nothing for a month with no record) was for silent cities. Does it also apply where §7.45 binds?
+> 8. (SCN-0045) Your flag 2: is a check returned through the bank's own error left out of the returned-check count?
+> 9. (SCN-0011) Your flag 2: when a senior proves age later, is it the same identity check as at sign-up, and is there a time limit on the $60 correction?
+>
+> **Figures to check**
+> - Your flag 6: batch 2's figures.
+> - New since then: SCN-0069, 0070 and 0078, and SCN-0033's re-based penalties ($6.52 + $0.07 = $6.59) and carry-over ($13.23 moved, of which $13.10 is penalty base, so $1.31 + $0.01 if the December bill goes unpaid).
