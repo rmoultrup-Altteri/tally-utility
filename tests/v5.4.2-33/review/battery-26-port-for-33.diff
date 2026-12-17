@@ -1,0 +1,43 @@
+diff --git a/tests/v5.4.2-26/battery-26.sql b/tests/v5.4.2-26/battery-26.sql
+index 3fb1e0d..7071cb2 100644
+--- a/tests/v5.4.2-26/battery-26.sql
++++ b/tests/v5.4.2-26/battery-26.sql
+@@ -521,13 +521,20 @@ SELECT pg_temp.refuses_at('E4a the application sets do_not_disconnect directly',
+ SELECT pg_temp.refuses_at('E4b a customer born protected with no enrollment',
+   format($q$INSERT INTO public.customers (tenant_id, customer_number, customer_type, do_not_disconnect) VALUES (%L, 'B26-CX', 'residential', true)$q$,
+          pg_temp.u('a1')), '23514', '[E4]');
++-- Ported at v5.4.2-33: an enrollment is born pending and moves by an event;
++-- ending a protection early is a supervisor's act with evidence.
+ SELECT pg_temp.admits('E4c C2 enrolled in a protective program (SCRA) …',
+-  format($q$INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date, status)
+-            VALUES (%L, %L, %L, 'military_deployment_scra', DATE '2026-04-01', 'active')$q$, pg_temp.id('EN1'), pg_temp.u('a1'), pg_temp.u('c2')));
++  format($q$INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date)
++            VALUES (%L, %L, %L, 'military_deployment_scra', DATE '2026-04-01');
++            INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason)
++            VALUES (%2$L, %1$L, 'active', DATE '2026-04-01', 'bat26')$q$, pg_temp.id('EN1'), pg_temp.u('a1'), pg_temp.u('c2')));
+ SELECT pg_temp.ok('E4d … is protected, by the enrollment trigger',
+   (SELECT do_not_disconnect FROM public.customers WHERE id = pg_temp.u('c2')));
++SELECT pg_temp.as_user('b2');
+ SELECT pg_temp.admits('E4e the enrollment canceled …',
+-  format($q$UPDATE public.customer_program_enrollments SET status = 'canceled' WHERE id = %L$q$, pg_temp.id('EN1')));
++  format($q$INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason, evidence_ref)
++            VALUES (%L, %L, 'canceled', (now() AT TIME ZONE 'UTC')::date, 'bat26', 'orders ended')$q$, pg_temp.u('a1'), pg_temp.id('EN1')));
++SELECT pg_temp.as_user('b1');
+ SELECT pg_temp.ok('E4f … and the protection is gone',
+   NOT (SELECT do_not_disconnect FROM public.customers WHERE id = pg_temp.u('c2')));
+ SELECT pg_temp.admits('E4g a write to another column leaves the flag alone',
+@@ -870,8 +877,12 @@ SELECT pg_temp.refuses_at('R12c a new decision about the void bill',
+ -- Item 10: a replica-mode load recomputes do_not_disconnect (Opus S4).
+ RESET ROLE;
+ SET LOCAL session_replication_role = replica;
+-INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date, status)
+-VALUES (pg_temp.id('EN2'), pg_temp.u('a1'), pg_temp.u('c1'), 'military_deployment_scra', DATE '2026-04-01', 'active');
++-- Ported at v5.4.2-33: born pending, activated by an event (both guards run ALWAYS).
++SELECT pg_temp.as_user('b1');
++INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date)
++VALUES (pg_temp.id('EN2'), pg_temp.u('a1'), pg_temp.u('c1'), 'military_deployment_scra', DATE '2026-04-01');
++INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason)
++VALUES (pg_temp.u('a1'), pg_temp.id('EN2'), 'active', DATE '2026-04-01', 'bat26 replica load');
+ SET LOCAL session_replication_role = origin;
+ SELECT pg_temp.ok('R10 a protective enrollment loaded in replica mode protects its customer',
+   (SELECT do_not_disconnect FROM public.customers WHERE id = pg_temp.u('c1')));

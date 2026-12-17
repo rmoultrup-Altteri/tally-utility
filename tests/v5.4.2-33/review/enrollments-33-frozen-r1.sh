@@ -1,0 +1,352 @@
+#!/usr/bin/env bash
+# v5.4.2-33: what one transaction cannot show — two writers on one
+# enrollment, a renewal against an end of its predecessor, a plan's schedule
+# against its activation, and the READ COMMITTED pin.
+#   ER1  A activates a renewal (G2) of G1 and holds; B activates another
+#        renewal (G3) of G1: waits on G1, then is refused (one active per type).
+#   ER2  A activates a renewal (H2) of H1 and holds; B, a supervisor, ends H1:
+#        waits on H1, then is refused (H1 is superseded, a final status) [S3].
+#   ER2b A, a supervisor, ends J1 and holds; B activates a renewal (J2) of J1:
+#        waits on J1, then is admitted, and J1 stays canceled (S6).
+#   ER3  A adds an installment to a pending plan (P1) and holds; B activates
+#        P1: waits on the plan, then is refused (the sum no longer matches) [P3b].
+#   ER3b A activates a plan (P2) and holds; B changes an installment of P2:
+#        waits on the plan, then is refused (frozen) [P3c].
+#   ER4  A, a supervisor, ends K1 and holds; B records K1's completion: waits
+#        on K1, then is refused (canceled is final) [S3].
+#   ER5  an event under REPEATABLE READ is refused (25000: a guard that reads
+#        other rows after a lock runs only under READ COMMITTED).
+#   ER6  an installment written under REPEATABLE READ is refused (25000).
+# Harness (verdict, one, expect, waiting, two, readback, --selftest) carried
+# from races/collections-26.sh (r5): every leg proves its outcome by a
+# readback, a lock wait not seen is BROKEN, a FAIL names its damage.
+# Setup failures exit 2. Runs against a THROWAWAY clone (it commits rows).
+#   usage: enrollments-33.sh <db>      (default: r33)
+#          enrollments-33.sh --selftest
+set -uo pipefail
+DB="${1:-r33}"
+SELFTEST=0; [ "$DB" = --selftest ] && SELFTEST=1
+PSQL=(docker exec -i tally-pg psql -U tally -d "$DB" -v ON_ERROR_STOP=1 -v VERBOSITY=verbose -q -At)
+MON=(docker exec -i tally-pg psql -U tally -d "$DB" -At)
+
+T=00000000-0000-4000-8000-0000000033f0
+OP=00000000-0000-4000-8000-0000000033f1
+SUP=00000000-0000-4000-8000-0000000033f2
+C1=00000000-0000-4000-8000-0000000033c1
+C2=00000000-0000-4000-8000-0000000033c2
+C3=00000000-0000-4000-8000-0000000033c3
+C4=00000000-0000-4000-8000-0000000033c4
+C5=00000000-0000-4000-8000-0000000033c5
+C6=00000000-0000-4000-8000-0000000033c6
+G1=00000000-0000-4000-8000-0000000033a1; G2=00000000-0000-4000-8000-0000000033a2; G3=00000000-0000-4000-8000-0000000033a3
+H1=00000000-0000-4000-8000-0000000033b1; H2=00000000-0000-4000-8000-0000000033b2
+J1=00000000-0000-4000-8000-0000000033d1; J2=00000000-0000-4000-8000-0000000033d2
+P1=00000000-0000-4000-8000-0000000033e1; P2=00000000-0000-4000-8000-0000000033e2
+P2I1=00000000-0000-4000-8000-0000000033e3
+K1=00000000-0000-4000-8000-0000000033e4
+A_OUT=$(mktemp); B_OUT=$(mktemp)
+trap 'rm -f "$A_OUT" "$B_OUT" "$FAKE_NF"' EXIT
+fail=0
+TODAY="(now() AT TIME ZONE 'UTC')::date"
+AS_SUP="SELECT set_config('app.user_id', '$SUP', true);"
+
+enr() {  # $1 id, $2 customer, $3 type, $4 start (SQL), $5 end (SQL or NULL), $6 expiry, $7 supersedes (or NULL)
+local sup="NULL"; [ "${7:-NULL}" != NULL ] && sup="'$7'"
+echo "INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date, effective_end_date, expiry_type, supersedes_enrollment_id) VALUES ('$1', '$T', '$2', '$3', $4, $5, '${6:-calendar}', $sup);"
+}
+ev() {  # $1 event id, $2 enrollment, $3 to, $4 effective (SQL), $5 evidence (or empty)
+local evd="NULL"; [ -n "${5:-}" ] && evd="'$5'"
+echo "INSERT INTO public.customer_program_enrollment_events (id, tenant_id, enrollment_id, to_status, effective_date, reason, evidence_ref) VALUES ('$1', '$T', '$2', '$3', $4, 'race33', $evd);"
+}
+act() {  # $1 event id, $2 enrollment: activate on its start date
+ev "$1" "$2" active "(SELECT effective_start_date FROM public.customer_program_enrollments WHERE id = '$2')"
+}
+inst() {  # $1 id, $2 plan, $3 number, $4 due (SQL), $5 amount
+echo "INSERT INTO public.payment_plan_installments (id, tenant_id, enrollment_id, installment_number, due_date, amount) VALUES ('$1', '$T', '$2', $3, $4, $5);"
+}
+terms() {  # $1 plan, $2 amount
+echo "INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required) VALUES ('$1', '$T', $2, true);"
+}
+evcount() {  # $1 event id
+echo "SELECT count(*) FROM public.customer_program_enrollment_events WHERE id = '$1'"
+}
+
+
+# psqlq: every producer's database call; --selftest answers from a script of
+# literal outputs and exit statuses instead (FAKE_OUT, FAKE_ST: one per call).
+# The call counter lives in a file: producers call psqlq inside $(...).
+FAKE_OUT=(); FAKE_ST=(); FAKE_NF=$(mktemp)
+fake_reset() { echo 0 >"$FAKE_NF"; }
+psqlq() {
+if [ "$SELFTEST" = 1 ]; then
+  cat >/dev/null 2>&1 || true
+  local n; n=$(cat "$FAKE_NF")
+  local o="${FAKE_OUT[$n]-}" st="${FAKE_ST[$n]-1}"
+  echo $((n + 1)) >"$FAKE_NF"
+  printf '%s' "$o"; [ -n "$o" ] && echo
+  return "$st"
+fi
+"${PSQL[@]}" "$@"
+}
+monq() {
+if [ "$SELFTEST" = 1 ]; then psqlq "$@" </dev/null; return; fi
+"${MON[@]}" "$@"
+}
+
+[ "$SELFTEST" = 1 ] || "${PSQL[@]}" >/dev/null <<SQL || { echo "SETUP FAIL: fixtures"; exit 2; }
+BEGIN;
+INSERT INTO public.tenants (id, name, slug) VALUES ('$T', 'Race33', 'race33');
+INSERT INTO public.users (id, tenant_id, display_name, email, role) VALUES
+  ('$OP', '$T', 'Op', 'op@race33.test', 'operator'), ('$SUP', '$T', 'Sup', 'sup@race33.test', 'tenant_admin');
+INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES
+  ('$C1', '$T', 'R33-C1', 'residential'), ('$C2', '$T', 'R33-C2', 'residential'), ('$C3', '$T', 'R33-C3', 'residential'),
+  ('$C4', '$T', 'R33-C4', 'residential'), ('$C5', '$T', 'R33-C5', 'residential'), ('$C6', '$T', 'R33-C6', 'residential');
+SET LOCAL app.user_id = '$OP';
+SET LOCAL ROLE tally_app;
+$(enr $G1 $C1 elderly_disabled "$TODAY - 100" "$TODAY + 5")
+$(act 00000000-0000-4000-8000-0000000033f3 $G1)
+$(enr $G2 $C1 elderly_disabled "$TODAY" "$TODAY + 365" calendar $G1)
+$(enr $G3 $C1 elderly_disabled "$TODAY" "$TODAY + 365" calendar $G1)
+$(enr $H1 $C2 elderly_disabled "$TODAY - 100" "$TODAY + 5")
+$(act 00000000-0000-4000-8000-0000000033f4 $H1)
+$(enr $H2 $C2 elderly_disabled "$TODAY" "$TODAY + 365" calendar $H1)
+$(enr $J1 $C3 elderly_disabled "$TODAY - 100" "$TODAY + 5")
+$(act 00000000-0000-4000-8000-0000000033f5 $J1)
+$(enr $J2 $C3 elderly_disabled "$TODAY" "$TODAY + 365" calendar $J1)
+$(enr $P1 $C4 payment_arrangement "$TODAY" "$TODAY + 90")
+$(terms $P1 200.00)
+$(inst 00000000-0000-4000-8000-0000000033f6 $P1 1 "$TODAY + 30" 100.00)
+$(inst 00000000-0000-4000-8000-0000000033f7 $P1 2 "$TODAY + 60" 100.00)
+$(enr $P2 $C5 payment_arrangement "$TODAY" "$TODAY + 90")
+$(terms $P2 100.00)
+$(inst $P2I1 $P2 1 "$TODAY + 30" 100.00)
+$(enr $K1 $C6 elderly_disabled "$TODAY - 10" "$TODAY + 50")
+$(act 00000000-0000-4000-8000-0000000033f8 $K1)
+COMMIT;
+SQL
+
+waiting() {  # 1: B seen blocked by A; 0: never seen; E: the monitor query itself failed every time (r5, Codex S1)
+local n i ok=0 o
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  if o=$(monq -c "SELECT pg_stat_clear_snapshot(); SELECT count(*) FROM pg_stat_activity b JOIN pg_stat_activity a ON a.datname = b.datname AND a.application_name = 'race33_a' WHERE b.datname = current_database() AND b.application_name = 'race33_b' AND a.pid = ANY (pg_blocking_pids(b.pid))" 2>/dev/null); then
+    n=$(printf '%s\n' "$o" | tail -1)
+    if [[ "$n" =~ ^[0-9]+$ ]]; then
+      ok=1
+      if [ "$n" -ge 1 ]; then echo 1; return; fi
+    fi
+  fi
+  [ "$SELFTEST" = 1 ] || sleep 0.15
+done
+if [ "$ok" = 1 ]; then echo 0; else echo E; fi
+}
+AS_OP="SET LOCAL app.user_id = '$OP'; SET ROLE tally_app;"
+
+two() {  # $1 A's statement, $2 B's statement, $3 B's isolation (optional, e.g. "ISOLATION LEVEL REPEATABLE READ")
+"${PSQL[@]}" >"$A_OUT" 2>&1 <<SQL &
+SET application_name = 'race33_a';
+BEGIN;
+$AS_OP
+$1
+SELECT pg_sleep(3);
+COMMIT;
+SQL
+APID=$!
+sleep 1
+"${PSQL[@]}" >"$B_OUT" 2>&1 <<SQL &
+SET application_name = 'race33_b';
+BEGIN ${3:-};
+$AS_OP
+$2
+COMMIT;
+SQL
+BPID=$!
+sleep 1
+WAITED=$(waiting)
+wait $APID; AST=$?
+wait $BPID; BST=$?
+OUT=$(cat "$B_OUT")
+}
+readback() {  # $1 a query returning a count: prints it, or nothing when the call fails
+local o
+o=$(psqlq -c "$1" 2>/dev/null </dev/null) || return 1
+[[ "$o" =~ ^[0-9]+$ ]] || return 1
+echo "$o"
+}
+verdict() {  # $1 label, $2 want B to fail (1) or pass (0), $3 expected fragment when it fails, $4 a count query of B's row (required)
+# r3 (Codex r2 S2, race-catch-names-its-damage): a FAIL carries its damage —
+# B admitted where it must be refused, or refused by a guard (SQLSTATE class
+# 23) where it must pass. Anything else (A failed, a timeout, a lost
+# connection, a permission error, the lock monitor failing, or the right
+# outcome with no wait seen) is BROKEN: not a catch. r5 (Codex r4 S1): every
+# outcome is proved by reading B's row back — present (>= 1) where B passed,
+# absent (0) where B was refused; a readback that fails is BROKEN.
+local damage="" broken="" n
+if [ -z "${4:-}" ]; then echo "BROKEN $1: no readback query given"; fail=1; return; fi
+if [ "${AST:-0}" -ne 0 ]; then echo "BROKEN $1: session A itself failed: $(cat "$A_OUT" 2>/dev/null)"; fail=1; return; fi
+if [ "${WAITED:-0}" = E ]; then echo "BROKEN $1: the lock monitor's query failed"; fail=1; return; fi
+n=$(readback "$4") || { echo "BROKEN $1: B's row could not be read back"; fail=1; return; }
+if [ "$2" = 1 ]; then
+  if [ "$BST" -ne 0 ] && echo "$OUT" | grep -qF "$3"; then
+    [ "$n" -eq 0 ] || damage="B was refused, yet $n row of it reads back"
+  elif [ "$BST" -eq 0 ]; then
+    if [ "$n" -ge 1 ]; then damage="B was admitted ($n row read back), not refused with '$3'"
+    else broken="B succeeded and wrote nothing (a zero-row write is not an admission)"; fi
+  else broken="B failed for another reason: $OUT"; fi
+else
+  if [ "$BST" -eq 0 ]; then
+    [ "$n" -ge 1 ] || broken="B succeeded and wrote nothing"
+  elif echo "$OUT" | grep -qE 'ERROR:  23[0-9A-Z]{3}'; then damage="B was refused by a guard: $OUT"
+  else broken="B failed for another reason: $OUT"; fi
+fi
+if [ -n "$broken" ]; then echo "BROKEN $1: $broken"; fail=1; return; fi
+if [ "${WAITED:-0}" != 1 ]; then
+  if [ -n "$damage" ]; then echo "FAIL $1: no lock wait, and the damage: $damage"
+  else echo "BROKEN $1: B was never seen waiting on a lock (outcome as expected: sequential, inconclusive)"; fi
+  fail=1; return
+fi
+if [ -n "$damage" ]; then echo "FAIL $1: damage: $damage"; fail=1; else echo "PASS $1"; fi
+}
+expect() {  # $1 label, $2 a query, $3 expected (r4, Codex S1: a failed readback is BROKEN, not a value)
+local got
+if ! got=$(psqlq -c "$2" 2>&1 </dev/null); then echo "BROKEN $1: the readback failed: $got"; fail=1; return; fi
+if [ "$got" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1: got [$got], expected [$3]"; fail=1; fi
+}
+one() {  # $1 label, $2 SQL (one session), $3 expected fragment of its refusal, $4 a count query of the row it must not write
+local st n
+OUT=$(psqlq 2>&1 <<SQL
+$2
+SQL
+); st=$?
+if [ "$st" -ne 0 ] && echo "$OUT" | grep -qF "$3"; then
+  # r5 (Codex S1): the refusal is proved by the row's absence too.
+  n=$(readback "$4") || { echo "BROKEN $1: refused, and the row could not be read back"; fail=1; return; }
+  if [ "$n" -eq 0 ]; then echo "PASS $1"; else echo "FAIL $1: damage: refused, yet $n row reads back"; fail=1; fi
+  return
+fi
+if [ "$st" -eq 0 ]; then
+  n=$(readback "$4") || { echo "BROKEN $1: admitted, and the row could not be read back"; fail=1; return; }
+  if [ "$n" -ge 1 ]; then echo "FAIL $1: damage: admitted ($n row read back)"; else echo "BROKEN $1: admitted and wrote nothing"; fi
+else echo "BROKEN $1: $OUT"; fi
+fail=1
+}
+
+# --selftest (r5, Codex r4 S1): the producers themselves, fed literal psql
+# outputs and exit statuses; each case names the verdict class it must print.
+selftest() {
+local bad=0 got want lab
+st_case() {  # $1 label, $2 want (PASS|FAIL|BROKEN), then: the call to make
+  lab=$1 want=$2; shift 2
+  fail=0; fake_reset
+  got=$("$@" | head -1 | cut -d' ' -f1)
+  if [ "$got" = "$want" ]; then echo "ok   $lab: $got"; else echo "BAD  $lab: got [$got], want [$want]"; bad=1; fi
+}
+# verdict, a refusal leg
+AST=0 WAITED=1
+BST=2 OUT='psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  database "r33" does not exist'
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: B's connection fails (FATAL)" BROKEN verdict t 1 "[A12]" "q"
+BST=1 OUT='psql: error: connection to server on socket failed: Connection refused'
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: B's connection is refused" BROKEN verdict t 1 "[A12]" "q"
+BST=0 OUT=''
+FAKE_OUT=('') FAKE_ST=(2); st_case "verdict: B exit 0, its readback fails" BROKEN verdict t 1 "[A12]" "q"
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: B exit 0, zero rows (a zero-row insert)" BROKEN verdict t 1 "[A12]" "q"
+FAKE_OUT=(1) FAKE_ST=(0); st_case "verdict: B exit 0, its row reads back (real damage)" FAIL verdict t 1 "[A12]" "q"
+BST=3 OUT='ERROR:  23514: bill line on bill x: ... [A12] (v5.4.2-26)'
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: B refused as expected, nothing reads back" PASS verdict t 1 "[A12]" "q"
+FAKE_OUT=('') FAKE_ST=(2); st_case "verdict: B refused as expected, the readback fails" BROKEN verdict t 1 "[A12]" "q"
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: no readback query given" BROKEN verdict t 1 "[A12]"
+BST=3 OUT='ERROR:  42501: permission denied for table invoice_line_items'
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: B refused for another reason (permission)" BROKEN verdict t 1 "[A12]" "q"
+BST=3 OUT='ERROR:  57014: canceling statement due to statement timeout'
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: B timed out" BROKEN verdict t 1 "[A12]" "q"
+BST=0 OUT='' WAITED=0
+FAKE_OUT=(1) FAKE_ST=(0); st_case "verdict: damage with no wait seen is still a FAIL" FAIL verdict t 1 "[A12]" "q"
+BST=3 OUT='ERROR:  23514: ... [A12]' WAITED=0
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: the right refusal, never seen waiting" BROKEN verdict t 1 "[A12]" "q"
+WAITED=E
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: the lock monitor failed" BROKEN verdict t 1 "[A12]" "q"
+WAITED=1 AST=1
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: session A failed" BROKEN verdict t 1 "[A12]" "q"
+AST=0
+# verdict, a leg that must pass
+BST=0 OUT=''
+FAKE_OUT=(1) FAKE_ST=(0); st_case "verdict pass leg: B admitted, its row reads back" PASS verdict t 0 "" "q"
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict pass leg: B exit 0 and wrote nothing" BROKEN verdict t 0 "" "q"
+BST=3 OUT='ERROR:  23514: ... [A14]'
+FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict pass leg: B refused by a guard (real damage)" FAIL verdict t 0 "" "q"
+# one()
+FAKE_OUT=('psql: error: connection to server failed: FATAL:  the database system is starting up' 0) FAKE_ST=(2 0)
+st_case "one: the session's connection fails" BROKEN one t "BEGIN;" "25000" "q"
+FAKE_OUT=('ERROR:  25000: a late-fee bill line runs only under READ COMMITTED' 0) FAKE_ST=(3 0)
+st_case "one: refused as expected, nothing reads back" PASS one t "BEGIN;" "25000" "q"
+FAKE_OUT=('ERROR:  25000: ...' '') FAKE_ST=(3 2)
+st_case "one: refused as expected, the readback fails" BROKEN one t "BEGIN;" "25000" "q"
+FAKE_OUT=('' 1) FAKE_ST=(0 0)
+st_case "one: admitted, its row reads back (real damage)" FAIL one t "BEGIN;" "25000" "q"
+FAKE_OUT=('' 0) FAKE_ST=(0 0)
+st_case "one: admitted and wrote nothing" BROKEN one t "BEGIN;" "25000" "q"
+# expect()
+FAKE_OUT=('psql: error: FATAL:  terminating connection due to administrator command') FAKE_ST=(2)
+st_case "expect: the readback fails" BROKEN expect t "q" "open/1"
+FAKE_OUT=('open/1') FAKE_ST=(0); st_case "expect: the value matches" PASS expect t "q" "open/1"
+FAKE_OUT=('cancelled/1') FAKE_ST=(0); st_case "expect: another value (real damage)" FAIL expect t "q" "open/1"
+# waiting()
+fake_reset; FAKE_OUT=('' '' '' '' '' '' '' '' '' '') FAKE_ST=(2 2 2 2 2 2 2 2 2 2)
+got=$(waiting); [ "$got" = E ] && echo "ok   waiting: every monitor query fails: E" || { echo "BAD  waiting: monitor failing gave [$got]"; bad=1; }
+fake_reset; FAKE_OUT=(0 0 0 0 0 0 0 0 0 0) FAKE_ST=(0 0 0 0 0 0 0 0 0 0)
+got=$(waiting); [ "$got" = 0 ] && echo "ok   waiting: never blocked: 0" || { echo "BAD  waiting: never blocked gave [$got]"; bad=1; }
+fake_reset; FAKE_OUT=('' 0 1) FAKE_ST=(2 0 0)
+got=$(waiting); [ "$got" = 1 ] && echo "ok   waiting: blocked after a failed poll: 1" || { echo "BAD  waiting: blocked gave [$got]"; bad=1; }
+[ "$bad" = 0 ] && echo "selftest: all cases pass" || echo "selftest: FAILED"
+return $bad
+}
+if [ "$SELFTEST" = 1 ]; then selftest; exit $?; fi
+
+# ER1
+two "$(act 00000000-0000-4000-8000-000000003301 $G2)" "$(act 00000000-0000-4000-8000-000000003302 $G3)"
+verdict "ER1 two renewals of one enrollment: the second waits on it, then is refused (one active per type)" 1 "idx_cpe_one_active_per_type" \
+  "$(evcount 00000000-0000-4000-8000-000000003302)"
+expect "ER1b … G1 superseded once, G2 active, G3 pending" \
+  "SELECT string_agg(status, '/' ORDER BY id) FROM public.customer_program_enrollments WHERE id IN ('$G1', '$G2', '$G3')" \
+  "superseded/active/pending_application"
+
+# ER2
+two "$(act 00000000-0000-4000-8000-000000003303 $H2)" "$AS_SUP $(ev 00000000-0000-4000-8000-000000003304 $H1 canceled "$TODAY" 'letter 1')"
+verdict "ER2 a supervisor ends an enrollment being renewed: waits, then is refused (superseded is final)" 1 "[S3]" \
+  "$(evcount 00000000-0000-4000-8000-000000003304)"
+
+# ER2b
+two "$AS_SUP $(ev 00000000-0000-4000-8000-000000003305 $J1 canceled "$TODAY" 'letter 2')" "$(act 00000000-0000-4000-8000-000000003306 $J2)"
+verdict "ER2b a renewal of an enrollment being ended: waits, then is admitted" 0 "" \
+  "$(evcount 00000000-0000-4000-8000-000000003306)"
+expect "ER2c … J1 stays canceled, J2 active" \
+  "SELECT string_agg(status, '/' ORDER BY id) FROM public.customer_program_enrollments WHERE id IN ('$J1', '$J2')" \
+  "canceled/active"
+
+# ER3
+two "$(inst 00000000-0000-4000-8000-000000003307 $P1 3 "$TODAY + 85" 50.00)" "$(act 00000000-0000-4000-8000-000000003308 $P1)"
+verdict "ER3 a plan activated while an installment is added: waits, then is refused (the sum no longer matches)" 1 "[P3b]" \
+  "$(evcount 00000000-0000-4000-8000-000000003308)"
+
+# ER3b
+two "$(act 00000000-0000-4000-8000-000000003309 $P2)" "UPDATE public.payment_plan_installments SET amount = 90.00 WHERE id = '$P2I1';"
+verdict "ER3b an installment changed while its plan is activated: waits, then is refused (frozen)" 1 "[P3c]" \
+  "SELECT count(*) FROM public.payment_plan_installments WHERE id = '$P2I1' AND amount = 90.00"
+
+# ER4
+two "$AS_SUP $(ev 00000000-0000-4000-8000-00000000330a $K1 canceled "$TODAY" 'letter 3')" "$(ev 00000000-0000-4000-8000-00000000330b $K1 completed "$TODAY")"
+verdict "ER4 a completion recorded while the enrollment is being ended: waits, then is refused (canceled is final)" 1 "[S3]" \
+  "$(evcount 00000000-0000-4000-8000-00000000330b)"
+
+# ER5
+one "ER5 an event under REPEATABLE READ is refused" "BEGIN ISOLATION LEVEL REPEATABLE READ;
+$AS_OP
+$(ev 00000000-0000-4000-8000-00000000330c $G2 completed "$TODAY")
+COMMIT;" "25000" "$(evcount 00000000-0000-4000-8000-00000000330c)"
+
+# ER6
+one "ER6 an installment written under REPEATABLE READ is refused" "BEGIN ISOLATION LEVEL REPEATABLE READ;
+$AS_OP
+$(inst 00000000-0000-4000-8000-00000000330d $P1 4 "$TODAY + 89" 1.00)
+COMMIT;" "25000" "SELECT count(*) FROM public.payment_plan_installments WHERE id = '00000000-0000-4000-8000-00000000330d'"
+
+exit $fail

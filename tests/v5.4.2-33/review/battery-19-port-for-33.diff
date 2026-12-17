@@ -1,0 +1,44 @@
+diff --git a/tests/v5.4.2-19/battery-19.sql b/tests/v5.4.2-19/battery-19.sql
+index 0827f19..d633053 100644
+--- a/tests/v5.4.2-19/battery-19.sql
++++ b/tests/v5.4.2-19/battery-19.sql
+@@ -739,26 +739,31 @@ RESET ROLE;
+ 
+ -- ================================================================= E. programs
+ SET ROLE tally_app;
+-SELECT pg_temp.refuses('E1 an active medical hold with no certificate',
+-  $q$INSERT INTO public.customer_program_enrollments (tenant_id, customer_id, program_type, effective_start_date, status)
+-     VALUES ('00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019c1', 'medical_certificate', DATE '2026-01-01', 'active')$q$, '23514');
++-- Ported at v5.4.2-33: an enrollment is born pending and moves by an event
++-- (customer_program_enrollment_events); -19's certificate rule now meets the
++-- activation event.
+ INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date, status)
+ VALUES ('00000000-0000-4000-8000-0000000019b4', '00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019c1', 'medical_certificate', DATE '2026-01-01', 'pending_application');
+ DO $$ BEGIN RAISE NOTICE 'PASS E2: an application may wait for its certificate'; END $$;
+-SELECT pg_temp.refuses('E3 activated before the certificate arrives',
+-  $q$UPDATE public.customer_program_enrollments SET status = 'active' WHERE id = '00000000-0000-4000-8000-0000000019b4'$q$, '23514');
++SELECT pg_temp.refuses('E1/E3 activated before the certificate arrives',
++  $q$INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason)
++     VALUES ('00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019b4', 'active', DATE '2026-01-01', 'bat19')$q$, '23514');
+ SELECT pg_temp.refuses('E3b verified with no verifier',
+   $q$UPDATE public.customer_program_enrollments SET attestation_received_at = now(), attestation_verified_at = now() WHERE id = '00000000-0000-4000-8000-0000000019b4'$q$, '23514');
+ SELECT pg_temp.refuses('E3c verified before it was received',
+   $q$UPDATE public.customer_program_enrollments SET attestation_received_at = now(), attestation_verified_at = now() - interval '1 day',
+             attestation_verified_by = '00000000-0000-4000-8000-0000000019b1' WHERE id = '00000000-0000-4000-8000-0000000019b4'$q$, '23514');
+ UPDATE public.customer_program_enrollments
+-   SET status = 'active', attestation_artifact_url = 's3://certs/c1.pdf', attestation_received_at = now()
++   SET attestation_artifact_url = 's3://certs/c1.pdf', attestation_received_at = now()
+  WHERE id = '00000000-0000-4000-8000-0000000019b4';
++INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason)
++VALUES ('00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019b4', 'active', DATE '2026-01-01', 'bat19');
+ SELECT pg_temp.refuses('E4 the certificate removed from an active hold',
+   $q$UPDATE public.customer_program_enrollments SET attestation_artifact_url = NULL WHERE id = '00000000-0000-4000-8000-0000000019b4'$q$, '23514');
+-INSERT INTO public.customer_program_enrollments (tenant_id, customer_id, program_type, effective_start_date, status)
+-VALUES ('00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019c2', 'budget_billing', DATE '2026-01-01', 'active');
++INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date)
++VALUES ('00000000-0000-4000-8000-0000000019b5', '00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019c2', 'budget_billing', DATE '2026-01-01');
++INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason)
++VALUES ('00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019b5', 'active', DATE '2026-01-01', 'bat19');
+ DO $$ BEGIN RAISE NOTICE 'PASS E5: an active hold carries its certificate (CI-062); other programs need none'; END $$;
+ RESET ROLE;
+ 
