@@ -1,0 +1,16 @@
+01164a87-1640-32c4-ad67-ab3f3b57ecb2
+
+
+
+00000
+NOTICE:  00000: B1 conflicting activation: SQLSTATE=00000 message=accepted row_count=0
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+{"name": "victim", "events": null, "status": "active", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": true}
+NOTICE:  00000: B1 conflicting completion: SQLSTATE=00000 message=accepted row_count=0
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+00000
+{"name": "victim", "events": null, "status": "completed", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": false}
+NOTICE:  00000: B1 end with own activation id: SQLSTATE=00000 message=accepted row_count=0
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+00000
+{"name": "anchor", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-17"}], "status": "completed", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": false}

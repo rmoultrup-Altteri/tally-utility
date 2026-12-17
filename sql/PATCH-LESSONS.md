@@ -22,6 +22,8 @@ Lessons from writing, testing and reviewing the `sql/v5.4.x-NN-*.sql` patches, e
 
 **Guard predicates**
 - [guard-the-act-not-the-label](#guard-the-act-not-the-label) — key a guard on what happened, not on the type/status name the caller chose
+- [before-trigger-effects-survive-on-conflict](#before-trigger-effects-survive-on-conflict) — a BEFORE INSERT trigger that writes other rows still runs when ON CONFLICT DO NOTHING then drops its row: the effect stays, the record is gone; fill the row's key in the trigger
+- [effective-date-of-an-immediate-move](#effective-date-of-an-immediate-move) — when a move takes effect as it is recorded, its effective date is bounded above too (today), or a future date is a lie the gates believe
 - [optional-key-splits-a-subject](#optional-key-splits-a-subject) — an optional, narrowing key part (a meter under a location) makes the broad and narrow decisions separate subjects; an act must honour every live decision that covers it, and their lock is keyed on the broad part
 - [app-written-logs-are-not-guards](#app-written-logs-are-not-guards) — A fact a guard depends on must be written by the database (trigger stamp, write-once); an app-writable log or event table can be forged by tally_app and only serves a one-time backfill, stated as an approximation
 - [guards-must-act-not-record](#guards-must-act-not-record) — a guard that writes its own enforcement to a log without performing it is worse than no guard
@@ -566,3 +568,17 @@ v5.4.2-25 r2 (2026-11-25) carried `assert_seal_role_invariants()` forward from -
 -26 r1 pinned READ COMMITTED on every write that took a subject's advisory lock, but not on a disconnect order's status update, whose guard reads whether a field visit executed the order. A visit holds the order `FOR SHARE`, so the update waits; under REPEATABLE READ it then proceeds on its old snapshot, which never saw the execution, and cancels an executed order (Opus, Fable and Codex r1). The lock was right; the read after it was stale.
 
 **How to apply:** any guard that decides from other rows after waiting on a lock must read what the writer it waited for committed: pin READ COMMITTED (25000 otherwise) on that write too, not only on the writes that take the named lock. Race it at REPEATABLE READ, not only at the default.
+
+<a id="before-trigger-effects-survive-on-conflict"></a>
+## before-trigger-effects-survive-on-conflict
+
+-33 r1 moved an enrollment's status inside the BEFORE INSERT trigger of its event (so the next row of the same statement reads it). `INSERT … ON CONFLICT (id) DO NOTHING` with an existing event's id ran the trigger, which moved the status (even out of protection), and then the conflict dropped the event row: a status change with no history (Codex and Fable r1, executed). No check or mutation used ON CONFLICT.
+
+**How to apply:** a BEFORE INSERT trigger with effects on other rows must make its own row impossible to skip: fill every unique key it has in the trigger (`NEW.id := gen_random_uuid()`), or move the effect to AFTER with the same-statement reads rechecked. Test the ON CONFLICT DO NOTHING shape (and DO UPDATE where granted) against every such trigger.
+
+<a id="effective-date-of-an-immediate-move"></a>
+## effective-date-of-an-immediate-move
+
+-33 r1 applied an enrollment's move the moment its event was recorded but checked only that a lift was not dated before today. A lapse dated months ahead, a notice "sent" in the future, a breach citing an installment due later were all believed, and the protection ended now (all three reviewers r1). The dates were checked against each other, never against the clock that actually applied them.
+
+**How to apply:** if the database applies a change now, its effective date is now (or, for a move toward protection, may be earlier); bound every date the gates compare (notice sent, installment due) by today as well. A future-dated change needs a scheduled row and a job, not an immediate path.

@@ -1,0 +1,18 @@
+01164a87-1640-32c4-ad67-ab3f3b57ecb2
+
+
+NOTICE:  00000: B5 cross-type successor under replica mode: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+00000
+NOTICE:  00000: B5 activate cross-type successor: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+00000
+{"name": "protected", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-17"}, {"to": "superseded", "from": "active", "load": false, "effective": "2026-12-17"}], "status": "superseded", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": false}|{"name": "nonprotective", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-17"}], "status": "active", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "budget_billing", "protected_now": false}
+
+
+NOTICE:  00000: replica customer rewrite: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+00000
+{"name": "movable", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-17"}], "status": "active", "customer": "3f4c1d1b-8dbf-bd2c-67e2-b570ac1e5482", "program_type": "elderly_disabled", "protected_now": true}
+CODEX33-2|t
+CODEX33-3|t

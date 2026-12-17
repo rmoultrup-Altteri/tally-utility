@@ -1,0 +1,14 @@
+01164a87-1640-32c4-ad67-ab3f3b57ecb2
+
+
+{"name": "future", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-17"}], "status": "active", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": true}
+00000
+NOTICE:  00000: B3 future notice and future expiry: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+{"name": "future", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-17"}, {"to": "expired", "from": "active", "load": false, "effective": "2027-01-17"}], "status": "expired", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": false}
+
+
+NOTICE:  00000: B3 installment not yet due in real time: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+00000
+{"name": "plan", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-17"}, {"to": "breached", "from": "active", "load": false, "effective": "2027-02-15"}], "status": "breached", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "payment_arrangement", "protected_now": false}

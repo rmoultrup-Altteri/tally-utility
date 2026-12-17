@@ -1,0 +1,16 @@
+01164a87-1640-32c4-ad67-ab3f3b57ecb2
+
+
+NOTICE:  00000: B2 ordinary operator normal expiry control: SQLSTATE=23514 message=enrollment af8fe058-db8b-74bb-2929-c44a059ac233: ending a protection early, or on a document, is a supervisor's act (a tenant_admin of the enrollment's own utility) [S4a] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+23514
+NOTICE:  00000: B2 operator flags live protection as old load: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+00000
+{"name": "live", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-17"}, {"to": "expired", "from": "active", "load": true, "effective": "2025-11-12"}], "status": "expired", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "regulatory_moratorium", "protected_now": false}
+
+
+NOTICE:  00000: B2 load skips end date AND notice: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+00000
+{"name": "dated", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2025-08-04"}, {"to": "expired", "from": "active", "load": true, "effective": "2025-11-12"}], "status": "expired", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": false}
