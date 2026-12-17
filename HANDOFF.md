@@ -36,8 +36,9 @@ Claim the next free number here, commit and push, before creating the file. Numb
 | -29 | rates | every Texas county and its time zone, loaded once as shared place data (Ryan 2026-11-04); data only. **Mirrored 2026-11-05** (Ryan; Opus, Fable and Codex ready on r3). Older tests no longer plant real Texas county codes (moved to even codes 48990-48998, never real): a new fixture must not use a real one either |
 | -30 | rates | tax rows keyed to places (the utility's levies, the Comptroller's rates as reference), required taxability, a per-charge late-penalty base, exemptions per service type, rates in percent, places read as known at a past instant, a state-agency setting's basis (`application/rates-build-2026-11-05/tax-design.md`). **Mirrored 2026-11-22** (Ryan; Opus, Fable and Codex ready on r5; r6 words only, Opus confirmed). -31 (franchise fees) next: Kyle's answers are in (K-15); -32 (Texas cities and districts, data) after |
 | -28 | rates | small fixes: state-agency time zone (CI-010), dated rider order (CI-101), four-decimal rates (CI-109). **Mirrored 2026-11-04** (Ryan; ahead of -23/-25/-26). The meter test fee (CI-091) moved to its own patch after dated history |
+| -33 | money | program enrollments: an add-only history of status changes, allowed moves, `completed`, dates fixed once active, the supervisor rule on ending a protection, typed payment plans, a medical hold naming its plan (`application/enrollments-build-2026-12-16/`; Ryan 2026-12-16: an end date alone does not end a protection). -31 and -32 left to rates (franchise fees; Texas cities) |
 
-**Next free: -31.**
+**Next free: -31** (rates plans -31 and -32), **then -34.**
 
 ## Mirror queue
 

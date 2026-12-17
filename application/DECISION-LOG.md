@@ -6,6 +6,14 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-16 (money, enrollments) — Ryan: an end date alone does not end a protection; enrollments scope as inventoried; patch -33
+
+- **A protective enrollment leaves `active` only by a recorded status change; reaching its end date does not by itself end the protection (Ryan, 2026-12-16: "go with your default").** Example: a medical hold ending Jan 31 whose renewal never arrives still protects on Feb 1, until the lapse is recorded after its notice. *Why:* Kyle R-07 (a lapse triggers a notice before protection ends and never silently drops the customer) and K-CCK (fail toward protection); R-07 is newer and specific, so it wins over CI-065's "auto-revert on expiry". *Cost:* if the notice or the lapse record is late, the utility cannot disconnect until someone records it. *Rejected:* protection dropping by itself at the end date (CI-065's wording): it drops a customer without warning when the notice job is late or fails.
+- **The enrollments patch's scope is the inventory's (Ryan, same message: "start the design"):** an add-only history of status changes (when, why, who), allowed moves, `completed`, dates fixed once active, the supervisor-and-evidence rule on an operator ending a protection (Kyle R-38 attachment 2, CCK-15's shape), typed payment-plan installments and breach, a medical hold naming its payment plan. Out, each by rule: exclusion sets (wave 7, Kyle R-11), a death (a customer status, Kyle R-08), the adequate-assurance demand (no source), the senior delay (a per-account setting, Kyle 11-05). → `application/enrollments-build-2026-12-16/source-inventory.md`
+- **Numbered -33** (the board's -31 and -32 are planned by rates, unclaimed).
+
+---
+
 ## 2026-12-16 (money, -26) — Ryan: mirror -26 now, with K-22 still open
 
 - **-26 (collections decisions) is mirrored without waiting for Kyle's answer on K-22 (may a written-off late fee be charged again, or only recovered?) (Ryan, 2026-12-16: "mirror it").** -26 builds "only by its recovery" by rule (residual R9; AC-63). *Why:* nine review rounds ended with all three reviewers ready on r8 and Opus and Codex confirming r9's words; if Kyle answers "it may be charged again", the three terms R9 names (the line's check and the posting's bound stop counting what is written off; a row beneath a write-off counts its amount) are a small follow-up patch with its own tests, and nothing is live. *Why not wait:* holding the patch keeps CI-071 and CI-075 open and the other streams on an older `tally` for one answer whose change is already written down.
