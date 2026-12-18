@@ -1,0 +1,79 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ act 
+-----
+ 
+(1 row)
+
+SET
+psql:<stdin>:51: NOTICE:  00000: B5 cross-type successor under replica mode: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+psql:<stdin>:52: NOTICE:  00000: B5 activate cross-type successor: SQLSTATE=23514 message=enrollment ca6ec830-a1e2-ea8d-6383-3c1d0915b87d: a renewal names another enrollment of the same utility, customer and program type, not itself [S6c] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+                                                                                                                              show                                                                                                                               |                                                                                          show                                                                                           
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "protected", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": true} | {"name": "nonprotective", "events": null, "status": "pending_application", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "budget_billing", "protected_now": true}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ act 
+-----
+ 
+(1 row)
+
+psql:<stdin>:57: NOTICE:  00000: replica customer rewrite: SQLSTATE=23514 message=enrollment f4a0f076-6c56-3b16-9763-12f82af7478f: once an enrollment has left pending its type, dates, expiry type and renewal link are fixed, and its utility and customer always are; to correct one, end it with a reason and enroll anew [F1] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+                                                                                                                             show                                                                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "movable", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+ customer_number | do_not_disconnect 
+-----------------+-------------------
+ CODEX33-2       | t
+ CODEX33-3       | f
+(2 rows)
+
+SET
+RESET
+ROLLBACK

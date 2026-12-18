@@ -1,0 +1,162 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+UPDATE 1
+SET
+ enr 
+-----
+ 
+(1 row)
+
+ act 
+-----
+ 
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:53: NOTICE:  00000: open window but live history: M3: SQLSTATE=23514 message=enrollment af8fe058-db8b-74bb-2929-c44a059ac233: it has live history; a load from the old system never follows a recorded move [M3] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ enr 
+-----
+ 
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:58: NOTICE:  00000: load renewal of live predecessor: M3 and rollback both projections: SQLSTATE=23514 message=enrollment af8fe058-db8b-74bb-2929-c44a059ac233: it has live history; a load from the old system never follows a recorded move [M3] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+                                                                                                                            show                                                                                                                            |                                                                                           show                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "live", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": true} | {"name": "load-renewal", "events": null, "status": "pending_application", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+psql:<stdin>:63: NOTICE:  00000: null cutover allows load activation: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+psql:<stdin>:66: NOTICE:  00000: future load end refused S5a: SQLSTATE=23514 message=enrollment f087bfd3-bf1c-cb32-3504-2311832d4eba: a move out of active takes effect the day it is recorded, today (2026-12-18): never later (it applies now), never earlier (never retroactive) [S5a] (v5.4.2-33, CCK-15)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:69: NOTICE:  00000: historical load end accepted without supervisor: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                     show                                                                                                                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "loaded", "events": [{"to": "active", "from": "pending_application", "load": true, "effective": "2026-11-18"}, {"to": "canceled", "from": "active", "load": true, "effective": "2026-12-08"}], "status": "canceled", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+psql:<stdin>:75: NOTICE:  00000: live then load in one VALUES statement: M3, no partial activation: SQLSTATE=23514 message=enrollment d61a99ce-47bb-96e6-c604-c8445251ff55: it has live history; a load from the old system never follows a recorded move [M3] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+                                                                                            show                                                                                             
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "same-statement", "events": null, "status": "pending_application", "customer": "3f4c1d1b-8dbf-bd2c-67e2-b570ac1e5482", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+RESET
+UPDATE 1
+SET
+ enr 
+-----
+ 
+(1 row)
+
+psql:<stdin>:83: NOTICE:  00000: cutover day and future activation allowed: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                               show                                                                                                                               
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "cutover-day", "events": [{"to": "active", "from": "pending_application", "load": true, "effective": "2026-12-28"}], "status": "active", "customer": "30dd4cd4-dabc-5c24-9365-1c06f08e2f26", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+ enr 
+-----
+ 
+(1 row)
+
+ attempt 
+---------
+ 00000
+(1 row)
+
+psql:<stdin>:91: NOTICE:  00000: load renewal of loaded predecessor allowed, nested event dated today: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+                                                                                                                                                                        show                                                                                                                                                                         |                                                                                                                              show                                                                                                                              
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "load-pred", "events": [{"to": "active", "from": "pending_application", "load": true, "effective": "2026-12-08"}, {"to": "superseded", "from": "active", "load": true, "effective": "2026-12-18"}], "status": "superseded", "customer": "158b1a8e-9373-22c4-f71b-eb76ca9f3a44", "program_type": "elderly_disabled", "protected_now": true} | {"name": "load-succ", "events": [{"to": "active", "from": "pending_application", "load": true, "effective": "2026-12-18"}], "status": "active", "customer": "158b1a8e-9373-22c4-f71b-eb76ca9f3a44", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+RESET
+UPDATE 1
+SET
+ enr 
+-----
+ 
+(1 row)
+
+psql:<stdin>:100: NOTICE:  00000: owner replica after go-live M2: SQLSTATE=23514 message=enrollment c3a59825-b48b-9bc4-f228-2a6c40fdac81: loads from the old system close when go-live (2026-12-17) has passed; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+SET
+ROLLBACK

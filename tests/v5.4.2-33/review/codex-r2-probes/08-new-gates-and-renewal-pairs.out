@@ -1,0 +1,217 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+SET
+ enr 
+-----
+ 
+(1 row)
+
+ act 
+-----
+ 
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:52: NOTICE:  00000: completion operator: expect S4a: SQLSTATE=23514 message=enrollment 6aa37b9a-928b-848a-4d9f-d99124b21f5d: ending a protection early, on a document, or as completed is a supervisor's act (a tenant_admin of the enrollment's own utility) [S4a] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+              set_config              
+--------------------------------------
+ e72ce2b1-2a69-238f-26d2-231a80b85ce3
+(1 row)
+
+psql:<stdin>:56: NOTICE:  00000: completion admin without evidence: expect S4b: SQLSTATE=23514 message=enrollment 6aa37b9a-928b-848a-4d9f-d99124b21f5d: ending a protection cites its evidence (a reference with at least one letter or digit) [S4b] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:60: NOTICE:  00000: future completion with supervisor and evidence S5a: SQLSTATE=23514 message=enrollment 6aa37b9a-928b-848a-4d9f-d99124b21f5d: a move out of active takes effect the day it is recorded, today (2026-12-18): never later (it applies now), never earlier (never retroactive) [S5a] (v5.4.2-33, CCK-15)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:63: NOTICE:  00000: completion admin with evidence: accepted: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                        show                                                                                                                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "complete", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}, {"to": "completed", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "completed", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+psql:<stdin>:88: NOTICE:  00000: expiry pair 2 expected S6d: SQLSTATE=23514 message=enrollment 04235855-d883-29d9-f44e-d478079826bf: this renewal ends the protection earlier than the one it replaces, which is a supervisor's act (a tenant_admin of the enrollment's own utility) [S6d] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: pair 2 predecessor={"name": "matrix/p2", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}], "status": "active", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": true} successor={"name": "matrix/s2", "events": null, "status": "pending_application", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": true}
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: expiry pair 3 expected 00000: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: pair 3 predecessor={"name": "matrix/p3", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}, {"to": "superseded", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "superseded", "customer": "3f4c1d1b-8dbf-bd2c-67e2-b570ac1e5482", "program_type": "elderly_disabled", "protected_now": true} successor={"name": "matrix/s3", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "3f4c1d1b-8dbf-bd2c-67e2-b570ac1e5482", "program_type": "elderly_disabled", "protected_now": true}
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: expiry pair 4 expected 00000: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: pair 4 predecessor={"name": "matrix/p4", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}, {"to": "superseded", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "superseded", "customer": "30dd4cd4-dabc-5c24-9365-1c06f08e2f26", "program_type": "elderly_disabled", "protected_now": true} successor={"name": "matrix/s4", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "30dd4cd4-dabc-5c24-9365-1c06f08e2f26", "program_type": "elderly_disabled", "protected_now": true}
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: expiry pair 5 expected S6d: SQLSTATE=23514 message=enrollment ef2d8f42-efed-3792-413a-937b174964ad: this renewal ends the protection earlier than the one it replaces, which is a supervisor's act (a tenant_admin of the enrollment's own utility) [S6d] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: pair 5 predecessor={"name": "matrix/p5", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}], "status": "active", "customer": "158b1a8e-9373-22c4-f71b-eb76ca9f3a44", "program_type": "elderly_disabled", "protected_now": true} successor={"name": "matrix/s5", "events": null, "status": "pending_application", "customer": "158b1a8e-9373-22c4-f71b-eb76ca9f3a44", "program_type": "elderly_disabled", "protected_now": true}
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: expiry pair 6 expected S6d: SQLSTATE=23514 message=enrollment 8967bb45-a4b1-725e-8d7f-c4ea6b621357: this renewal ends the protection earlier than the one it replaces, which is a supervisor's act (a tenant_admin of the enrollment's own utility) [S6d] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: pair 6 predecessor={"name": "matrix/p6", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}], "status": "active", "customer": "0ec7af9d-4968-fb9a-ef16-85f23b758315", "program_type": "elderly_disabled", "protected_now": true} successor={"name": "matrix/s6", "events": null, "status": "pending_application", "customer": "0ec7af9d-4968-fb9a-ef16-85f23b758315", "program_type": "elderly_disabled", "protected_now": true}
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: expiry pair 7 expected S6d: SQLSTATE=23514 message=enrollment bf031f43-9390-32f3-3da1-8b05d2dbd44b: this renewal ends the protection earlier than the one it replaces, which is a supervisor's act (a tenant_admin of the enrollment's own utility) [S6d] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: pair 7 predecessor={"name": "matrix/p7", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}], "status": "active", "customer": "be605f02-2f4c-c08d-1ee4-de0e5a0cf036", "program_type": "elderly_disabled", "protected_now": true} successor={"name": "matrix/s7", "events": null, "status": "pending_application", "customer": "be605f02-2f4c-c08d-1ee4-de0e5a0cf036", "program_type": "elderly_disabled", "protected_now": true}
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: expiry pair 8 expected 00000: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: pair 8 predecessor={"name": "matrix/p8", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}, {"to": "superseded", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "superseded", "customer": "174acc29-d80d-3943-b891-7c47b739e0fe", "program_type": "elderly_disabled", "protected_now": true} successor={"name": "matrix/s8", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "174acc29-d80d-3943-b891-7c47b739e0fe", "program_type": "elderly_disabled", "protected_now": true}
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: expiry pair 9 expected 00000: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: pair 9 predecessor={"name": "matrix/p9", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}, {"to": "superseded", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "superseded", "customer": "571e54fe-6c6c-3489-4ba0-277135ea3c45", "program_type": "elderly_disabled", "protected_now": true} successor={"name": "matrix/s9", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "571e54fe-6c6c-3489-4ba0-277135ea3c45", "program_type": "elderly_disabled", "protected_now": true}
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: expiry pair 10 expected 00000: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:88: NOTICE:  00000: pair 10 predecessor={"name": "matrix/p10", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}, {"to": "superseded", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "superseded", "customer": "b1d35c1b-99f0-f515-a822-d8583152c5e5", "program_type": "elderly_disabled", "protected_now": true} successor={"name": "matrix/s10", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "b1d35c1b-99f0-f515-a822-d8583152c5e5", "program_type": "elderly_disabled", "protected_now": true}
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+              set_config              
+--------------------------------------
+ e72ce2b1-2a69-238f-26d2-231a80b85ce3
+(1 row)
+
+psql:<stdin>:91: NOTICE:  00000: shorter renewal supervisor no evidence S6e: SQLSTATE=23514 message=enrollment 04235855-d883-29d9-f44e-d478079826bf: a renewal that ends the protection earlier cites its evidence (a reference with at least one letter or digit) [S6e] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:94: NOTICE:  00000: shorter renewal supervisor with evidence accepted: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                         show                                                                                                                                                                          |                                                                                                                              show                                                                                                                               
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "matrix/p2", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}, {"to": "superseded", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "superseded", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": true} | {"name": "matrix/s2", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+psql:<stdin>:100: NOTICE:  00000: terms-only retype F2: SQLSTATE=23514 message=enrollment 363a02f4-5f85-cd3a-0b22-af5ef4b65fb3: its type is fixed once a payment plan's terms or installments, an installment agreement it names, or a hold naming it hang on it; to correct one, cancel it and enroll anew [F2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+psql:<stdin>:104: NOTICE:  00000: installment-only retype F2: SQLSTATE=23514 message=enrollment 040d0839-f205-bad1-c8bb-9884617ac33e: its type is fixed once a payment plan's terms or installments, an installment agreement it names, or a hold naming it hang on it; to correct one, cancel it and enroll anew [F2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:110: NOTICE:  00000: operator multi-row completion S4a, no partial activation: SQLSTATE=23514 message=enrollment f8655aff-075b-2195-5090-9451eb393de9: ending a protection early, on a document, or as completed is a supervisor's act (a tenant_admin of the enrollment's own utility) [S4a] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+                                                                                             show                                                                                              
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "protective-multi", "events": null, "status": "pending_application", "customer": "a45cf200-1a35-9c2d-b981-c3604c5adc2c", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+psql:<stdin>:119: NOTICE:  00000: protective CTE operator completion S4a, atomic rollback: SQLSTATE=23514 message=enrollment 7a3afde2-08ad-571c-4e93-491191ef2b98: ending a protection early, on a document, or as completed is a supervisor's act (a tenant_admin of the enrollment's own utility) [S4a] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+                                                                                            show                                                                                             
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "protective-cte", "events": null, "status": "pending_application", "customer": "9d01f41d-3b73-9ab5-98d7-d9a85a58f456", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ act 
+-----
+ 
+(1 row)
+
+psql:<stdin>:129: NOTICE:  00000: budget end offset -1: SQLSTATE=23514 message=enrollment d6ade593-a566-109f-baab-e400a19dd1e9: a move out of active takes effect the day it is recorded, today (2026-12-18): never later (it applies now), never earlier (never retroactive) [S5a] (v5.4.2-33, CCK-15)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:129: NOTICE:  00000: budget end offset 1: SQLSTATE=23514 message=enrollment d6ade593-a566-109f-baab-e400a19dd1e9: a move out of active takes effect the day it is recorded, today (2026-12-18): never later (it applies now), never earlier (never retroactive) [S5a] (v5.4.2-33, CCK-15)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+psql:<stdin>:129: NOTICE:  00000: budget end offset 0: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+RESET
+ROLLBACK

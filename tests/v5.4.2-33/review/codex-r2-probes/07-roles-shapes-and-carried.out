@@ -1,0 +1,287 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+INSERT 0 1
+INSERT 0 3
+ enr 
+-----
+ 
+(1 row)
+
+psql:<stdin>:65: NOTICE:  00000: direct status as tally: SQLSTATE=23514 message=enrollment c74fd1ed-c1c1-c223-5233-c38913a0aa68: status is the database's — it moves when an event is recorded in customer_program_enrollment_events [S2a] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:65: NOTICE:  00000: direct status as tally_app: SQLSTATE=23514 message=enrollment c74fd1ed-c1c1-c223-5233-c38913a0aa68: status is the database's — it moves when an event is recorded in customer_program_enrollment_events [S2a] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:65: NOTICE:  00000: role tally_close: SQLSTATE=42501 message=permission denied for function attempt
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:65: NOTICE:  00000: direct status as tally_core: SQLSTATE=42501 message=permission denied for table customer_program_enrollments
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:65: NOTICE:  00000: role tally_dispute: SQLSTATE=42501 message=permission denied for function attempt
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:65: NOTICE:  00000: role tally_seal: SQLSTATE=42501 message=permission denied for function attempt
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:65: NOTICE:  00000: role tally_void: SQLSTATE=42501 message=permission denied for function attempt
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+SET
+ enr 
+-----
+ 
+(1 row)
+
+psql:<stdin>:71: NOTICE:  00000: multi-row activation then completion: SQLSTATE=00000 message=accepted row_count=2
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                      show                                                                                                                                                                      
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "multi", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}, {"to": "completed", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "completed", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "budget_billing", "protected_now": false}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ attempt 
+---------
+ 00000
+(1 row)
+
+psql:<stdin>:79: NOTICE:  00000: dependent writable CTE: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+                                                                                                                                                                     show                                                                                                                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "cte", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}, {"to": "completed", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "completed", "customer": "3f4c1d1b-8dbf-bd2c-67e2-b570ac1e5482", "program_type": "budget_billing", "protected_now": false}
+(1 row)
+
+psql:<stdin>:84: NOTICE:  00000: backfill forgery no user: SQLSTATE=23514 message=enrollment event: recorded by the session's own user (app.user_id), an active user of the utility; the database fills recorded_by [S1c] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+psql:<stdin>:87: NOTICE:  00000: -19 certificate required: SQLSTATE=23514 message=enrollment c99afe28-c25d-43f1-3491-5d0b3f3c063b: an active medical_certificate enrollment carries its attestation document and the time it was received (CI-062, v5.4.2-19)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:88: NOTICE:  00000: -24 retired pledge: SQLSTATE=23514 message=program enrollment: agency_pledge is retired — a pledge is an agency_pledges row (v5.4.2-24)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:89: NOTICE:  00000: -25 retired dispute: SQLSTATE=23514 message=program enrollment: pending_dispute is retired — a dispute is a disputes row, whose shelter its determination records [T1] (v5.4.2-25)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ enr 
+-----
+ 
+(1 row)
+
+ act 
+-----
+ 
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+RESET
+ history_before 
+----------------
+              2
+(1 row)
+
+SET
+psql:<stdin>:95: NOTICE:  00000: normal renewal: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                       show                                                                                                                                                                       |                                                                                                                            show                                                                                                                            
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "pred", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}, {"to": "superseded", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "superseded", "customer": "0ec7af9d-4968-fb9a-ef16-85f23b758315", "program_type": "elderly_disabled", "protected_now": true} | {"name": "succ", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "0ec7af9d-4968-fb9a-ef16-85f23b758315", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+RESET
+ history_after 
+---------------
+             2
+(1 row)
+
+SET
+psql:<stdin>:101: NOTICE:  00000: second independent active refused: SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "idx_cpe_one_active_per_type"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23P01
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:102: NOTICE:  00000: facts frozen: SQLSTATE=23514 message=enrollment b7d16e12-d6e3-9318-7efe-bdff00f5b2a1: once an enrollment has left pending its type, dates, expiry type and renewal link are fixed, and its utility and customer always are; to correct one, end it with a reason and enroll anew [F1] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:105: NOTICE:  00000: operator cancel gate: SQLSTATE=23514 message=enrollment b7d16e12-d6e3-9318-7efe-bdff00f5b2a1: ending a protection early, on a document, or as completed is a supervisor's act (a tenant_admin of the enrollment's own utility) [S4a] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+              set_config              
+--------------------------------------
+ 6fb0bf06-9e51-abf5-5d9b-567713ae7b20
+(1 row)
+
+psql:<stdin>:109: NOTICE:  00000: platform cannot cancel: SQLSTATE=23514 message=enrollment b7d16e12-d6e3-9318-7efe-bdff00f5b2a1: ending a protection early, on a document, or as completed is a supervisor's act (a tenant_admin of the enrollment's own utility) [S4a] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+              set_config              
+--------------------------------------
+ 7ea3b204-1308-4e68-4542-2210f67c6b51
+(1 row)
+
+psql:<stdin>:113: NOTICE:  00000: otheradmin cannot cancel: SQLSTATE=23514 message=enrollment event: recorded by the session's own user (app.user_id), an active user of the utility; the database fills recorded_by [S1c] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+              set_config              
+--------------------------------------
+ 0bde2af3-13f0-ebd7-15d8-5dcf83d8ecec
+(1 row)
+
+psql:<stdin>:117: NOTICE:  00000: inactive cannot cancel: SQLSTATE=23514 message=enrollment event: recorded by the session's own user (app.user_id), an active user of the utility; the database fills recorded_by [S1c] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+              set_config              
+--------------------------------------
+ e72ce2b1-2a69-238f-26d2-231a80b85ce3
+(1 row)
+
+ attempt 
+---------
+ 00000
+(1 row)
+
+psql:<stdin>:121: NOTICE:  00000: supervisor cancellation: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+                                                                                                                                                                     show                                                                                                                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "succ", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}, {"to": "canceled", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "canceled", "customer": "0ec7af9d-4968-fb9a-ef16-85f23b758315", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+psql:<stdin>:123: NOTICE:  00000: final stays final: SQLSTATE=23514 message=enrollment b7d16e12-d6e3-9318-7efe-bdff00f5b2a1: no move from canceled to active (pending becomes active or canceled; active becomes expired, breached, completed, canceled or superseded; the rest are final) [S3] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+RESET
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+SAVEPOINT
+psql:<stdin>:133: ERROR:  23514: enrollment 5b666a23-f0ac-4455-8af0-db70aea84ff0: a new enrollment starts pending_application; it becomes active by an event in customer_program_enrollment_events [S2b] (v5.4.2-33)
+CONTEXT:  PL/pgSQL function enforce_enrollment_lifecycle() line 17 at RAISE
+COPY customer_program_enrollments, line 1: "2486567b-2d63-15dc-7c6c-3a1c43de86d7	174acc29-d80d-3943-b891-7c47b739e0fe	elderly_disabled	2026-01-0..."
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:134: error: ERROR:  23514: enrollment 5b666a23-f0ac-4455-8af0-db70aea84ff0: a new enrollment starts pending_application; it becomes active by an event in customer_program_enrollment_events [S2b] (v5.4.2-33)
+CONTEXT:  PL/pgSQL function enforce_enrollment_lifecycle() line 17 at RAISE
+COPY customer_program_enrollments, line 1: "2486567b-2d63-15dc-7c6c-3a1c43de86d7	174acc29-d80d-3943-b891-7c47b739e0fe	elderly_disabled	2026-01-0..."
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ROLLBACK
+COPY 1
+                                                                                                                            show                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "copy", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-01-01"}], "status": "active", "customer": "be605f02-2f4c-c08d-1ee4-de0e5a0cf036", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+SAVEPOINT
+psql:<stdin>:145: ERROR:  23514: enrollment 0087528d-8614-f81b-64b2-9b406a6aa67a: only a renewal supersedes an enrollment — activate the enrollment that names it [S6b] (v5.4.2-33)
+CONTEXT:  PL/pgSQL function enforce_enrollment_event() line 63 at RAISE
+COPY customer_program_enrollment_events, line 1: "2486567b-2d63-15dc-7c6c-3a1c43de86d7	0087528d-8614-f81b-64b2-9b406a6aa67a	superseded	2026-01-01	COPY..."
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:146: error: ERROR:  23514: enrollment 0087528d-8614-f81b-64b2-9b406a6aa67a: only a renewal supersedes an enrollment — activate the enrollment that names it [S6b] (v5.4.2-33)
+CONTEXT:  PL/pgSQL function enforce_enrollment_event() line 63 at RAISE
+COPY customer_program_enrollment_events, line 1: "2486567b-2d63-15dc-7c6c-3a1c43de86d7	0087528d-8614-f81b-64b2-9b406a6aa67a	superseded	2026-01-01	COPY..."
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ROLLBACK
+ROLLBACK
+BEGIN
+SET
+psql:<stdin>:159: NOTICE:  00000: RR event: SQLSTATE=25000 message=enrollment event: recorded only under READ COMMITTED (this transaction is repeatable read): its checks read rows after waiting on their locks (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+RESET
+ROLLBACK
+BEGIN
+SET
+psql:<stdin>:170: NOTICE:  00000: serializable plan: SQLSTATE=25000 message=payment_plan_terms: a payment plan is written only under READ COMMITTED (this transaction is serializable): its activation check must see it (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+RESET
+ROLLBACK

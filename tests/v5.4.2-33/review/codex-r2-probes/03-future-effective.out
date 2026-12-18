@@ -1,0 +1,72 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+SET
+ enr 
+-----
+ 
+(1 row)
+
+ act 
+-----
+ 
+(1 row)
+
+                                                                                                                             show                                                                                                                             
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "future", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}], "status": "active", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:53: NOTICE:  00000: B3 future notice and future expiry: SQLSTATE=23514 message=enrollment 0380ccf1-0fef-16f0-7743-21f9423174d4: a move out of active takes effect the day it is recorded, today (2026-12-18): never later (it applies now), never earlier (never retroactive) [S5a] (v5.4.2-33, CCK-15)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+                                                                                                                             show                                                                                                                             
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "future", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}], "status": "active", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+ act 
+-----
+ 
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+psql:<stdin>:63: NOTICE:  00000: B3 installment not yet due in real time: SQLSTATE=23514 message=enrollment 4a3254a7-b72d-dd8f-ede3-4f7f19bae482: a move out of active takes effect the day it is recorded, today (2026-12-18): never later (it applies now), never earlier (never retroactive) [S5a] (v5.4.2-33, CCK-15)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+                                                                                                                             show                                                                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "plan", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "payment_arrangement", "protected_now": true}
+(1 row)
+
+RESET
+ROLLBACK

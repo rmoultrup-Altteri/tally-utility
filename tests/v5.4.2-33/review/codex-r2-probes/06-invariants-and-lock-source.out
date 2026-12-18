@@ -1,0 +1,423 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+psql:<stdin>:55: NOTICE:  00000: assert_enrollment_guard_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_collections_guard_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_dispute_guard_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_suspense_pledge_guard_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_wave1_guard_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_shortfall_guard_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_cash_guard_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_periods_guard_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_seal_role_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_core_role_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_tenant_isolation_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_rule_table_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+psql:<stdin>:55: NOTICE:  00000: assert_no_hard_delete_invariants: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+SAVEPOINT
+GRANT
+ attempt 
+---------
+ 0LP01
+(1 row)
+
+psql:<stdin>:58: NOTICE:  00000: S invariant should detect column grant: SQLSTATE=0LP01 message=a v5.4.2-33 column's nullability or column grants have changed:
+  customer_program_enrollment_events.reason | true | -
+  customer_program_enrollment_events.reason | true | {tally_core=w/tally}
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ROLLBACK
+SAVEPOINT
+ALTER TABLE
+ attempt 
+---------
+ 0LP01
+(1 row)
+
+psql:<stdin>:62: NOTICE:  00000: S invariant should detect missing required value: SQLSTATE=0LP01 message=a v5.4.2-33 column's nullability or column grants have changed:
+  payment_plan_terms.current_bills_required | false | -
+  payment_plan_terms.current_bills_required | true | -
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ROLLBACK
+SAVEPOINT
+CREATE TRIGGER
+psql:<stdin>:66: NOTICE:  00000: control extra trigger should fail: SQLSTATE=0LP01 message=a v5.4.2-33 trigger is missing, changed, added or not ENABLE ALWAYS:
+  CREATE TRIGGER codex_extra BEFORE UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION update_updated_at() | O
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 0LP01
+(1 row)
+
+ROLLBACK
+SAVEPOINT
+GRANT
+psql:<stdin>:70: NOTICE:  00000: control table grant should fail: SQLSTATE=0LP01 message=a v5.4.2-33 table's grants or row security have changed:
+  customer_program_enrollment_events | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 0LP01
+(1 row)
+
+ROLLBACK
+SAVEPOINT
+ALTER TABLE
+psql:<stdin>:74: NOTICE:  00000: renewal_fk must be detected: SQLSTATE=0LP01 message=a v5.4.2-33 constraint is missing, changed or not validated:
+  customer_program_enrollments customer_program_enrollments_supersedes_enrollment_id_fkey FOREIGN KEY (supersedes_enrollment_id) REFERENCES customer_program_enrollments(id)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 0LP01
+(1 row)
+
+ROLLBACK
+SAVEPOINT
+ALTER TABLE
+psql:<stdin>:78: NOTICE:  00000: expiry_check must be detected: SQLSTATE=0LP01 message=a v5.4.2-33 constraint is missing, changed or not validated:
+  customer_program_enrollments customer_program_enrollments_expiry_type_check CHECK ((expiry_type = ANY (ARRAY['calendar'::text, 'event'::text])))
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 0LP01
+(1 row)
+
+ROLLBACK
+SAVEPOINT
+GRANT
+psql:<stdin>:82: NOTICE:  00000: type_acl must be detected: SQLSTATE=0LP01 message=a v5.4.2-33 table's grants or row security have changed:
+  program_types | {tally=arwdDxt/tally,tally_app=r/tally,tally_core=r/tally} | false | false
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 0LP01
+(1 row)
+
+ROLLBACK
+SAVEPOINT
+GRANT
+psql:<stdin>:86: NOTICE:  00000: type_column_acl must be detected: SQLSTATE=0LP01 message=a v5.4.2-33 column's nullability or column grants have changed:
+  program_types.is_disconnect_protective | true | {tally_app=w/tally}
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 0LP01
+(1 row)
+
+ROLLBACK
+ combined | insert_priv | update_priv | select_priv 
+----------+-------------+-------------+-------------
+ t        | f           | f           | t
+(1 row)
+
+                                                                                                                   pg_get_functiondef                                                                                                                    |                            pg_get_functiondef                             
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------
+ CREATE OR REPLACE FUNCTION public.enforce_enrollment_event()                                                                                                                                                                                           +| CREATE OR REPLACE FUNCTION public.recompute_do_not_disconnect()          +
+  RETURNS trigger                                                                                                                                                                                                                                       +|  RETURNS trigger                                                         +
+  LANGUAGE plpgsql                                                                                                                                                                                                                                      +|  LANGUAGE plpgsql                                                        +
+  SET search_path TO 'public', 'pg_temp'                                                                                                                                                                                                                +| AS $function$                                                            +
+ AS $function$                                                                                                                                                                                                                                          +| DECLARE                                                                  +
+ DECLARE                                                                                                                                                                                                                                                +|     v_customer_id uuid;                                                  +
+     v_user       uuid;                                                                                                                                                                                                                                 +| BEGIN                                                                    +
+     v_u          public.users%ROWTYPE;                                                                                                                                                                                                                 +|     v_customer_id := COALESCE(NEW.customer_id, OLD.customer_id);         +
+     v_e          public.customer_program_enrollments%ROWTYPE;                                                                                                                                                                                          +|     UPDATE public.customers c                                            +
+     v_p          public.customer_program_enrollments%ROWTYPE;                                                                                                                                                                                          +|        SET do_not_disconnect = EXISTS (                                  +
+     v_type       public.program_types%ROWTYPE;                                                                                                                                                                                                         +|                SELECT 1                                                  +
+     v_today      date := (pg_catalog.now() AT TIME ZONE 'UTC')::date;                                                                                                                                                                                  +|                  FROM public.customer_program_enrollments e              +
+     v_cutover    date;                                                                                                                                                                                                                                 +|                  JOIN public.program_types pt ON pt.code = e.program_type+
+     v_lifting    boolean;                                                                                                                                                                                                                              +|                 WHERE e.customer_id = v_customer_id                      +
+     v_covered    numeric;                                                                                                                                                                                                                              +|                   AND e.status = 'active'                                +
+     v_n          integer;                                                                                                                                                                                                                              +|                   AND pt.is_disconnect_protective)                       +
+     v_max        integer;                                                                                                                                                                                                                              +|      WHERE c.id = v_customer_id;                                         +
+     v_sum        numeric;                                                                                                                                                                                                                              +|     RETURN COALESCE(NEW, OLD);                                           +
+     v_disorder   boolean;                                                                                                                                                                                                                              +| END;                                                                     +
+ BEGIN                                                                                                                                                                                                                                                  +| $function$                                                               +
+     IF pg_catalog.current_setting('transaction_isolation') <> 'read committed' THEN                                                                                                                                                                    +| 
+         RAISE EXCEPTION USING                                                                                                                                                                                                                          +| 
+             MESSAGE = format('enrollment event: recorded only under READ COMMITTED (this transaction is %s): its checks read rows after waiting on their locks (v5.4.2-33)', pg_catalog.current_setting('transaction_isolation')),                     +| 
+             ERRCODE = 'invalid_transaction_state';                                                                                                                                                                                                     +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     -- S1c: the recorder is the session's user, active, of this utility (a                                                                                                                                                                             +| 
+     -- platform administrator acts through the utility's Tally User).                                                                                                                                                                                  +| 
+     BEGIN                                                                                                                                                                                                                                              +| 
+         v_user := NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid;                                                                                                                                                                   +| 
+     EXCEPTION WHEN OTHERS THEN                                                                                                                                                                                                                         +| 
+         v_user := NULL;                                                                                                                                                                                                                                +| 
+     END;                                                                                                                                                                                                                                               +| 
+     IF v_user IS NOT NULL THEN                                                                                                                                                                                                                         +| 
+         SELECT * INTO v_u FROM public.users u WHERE u.id = v_user AND u.is_active;                                                                                                                                                                     +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     IF v_user IS NULL OR v_u.id IS NULL OR (v_u.tenant_id IS DISTINCT FROM NEW.tenant_id AND v_u.role <> 'platform_admin')                                                                                                                             +| 
+        OR (NEW.recorded_by IS NOT NULL AND NEW.recorded_by IS DISTINCT FROM v_user) THEN                                                                                                                                                               +| 
+         RAISE EXCEPTION USING                                                                                                                                                                                                                          +| 
+             MESSAGE = 'enrollment event: recorded by the session''s own user (app.user_id), an active user of the utility; the database fills recorded_by [S1c] (v5.4.2-33)',                                                                          +| 
+             ERRCODE = 'check_violation';                                                                                                                                                                                                               +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     NEW.recorded_by := v_user;                                                                                                                                                                                                                         +| 
+     NEW.recorded_at := pg_catalog.now();                                                                                                                                                                                                               +| 
+     -- r2 (lesson before-trigger-effects-survive-on-conflict): this trigger                                                                                                                                                                            +| 
+     -- moves the status, so no caller's row may conflict and be dropped after                                                                                                                                                                          +| 
+     -- it ran. The id is the table's only unique key.                                                                                                                                                                                                  +| 
+     NEW.id := pg_catalog.gen_random_uuid();                                                                                                                                                                                                            +| 
+     IF NEW.reason IS NULL OR NEW.reason !~ '[[:alnum:]]' THEN                                                                                                                                                                                          +| 
+         RAISE EXCEPTION USING                                                                                                                                                                                                                          +| 
+             MESSAGE = 'enrollment event: every move states its reason (at least one letter or digit) [S1a] (v5.4.2-33)',                                                                                                                               +| 
+             ERRCODE = 'check_violation';                                                                                                                                                                                                               +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     -- Lock order: the enrollment first.                                                                                                                                                                                                               +| 
+     SELECT * INTO v_e FROM public.customer_program_enrollments WHERE id = NEW.enrollment_id FOR UPDATE;                                                                                                                                                +| 
+     IF NOT FOUND OR v_e.tenant_id IS DISTINCT FROM NEW.tenant_id THEN                                                                                                                                                                                  +| 
+         RAISE EXCEPTION USING                                                                                                                                                                                                                          +| 
+             MESSAGE = format('enrollment event: %s is not an enrollment of this utility [S1e] (v5.4.2-33)', NEW.enrollment_id),                                                                                                                        +| 
+             ERRCODE = 'check_violation';                                                                                                                                                                                                               +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     IF NEW.from_status IS NOT NULL AND NEW.from_status IS DISTINCT FROM v_e.status THEN                                                                                                                                                                +| 
+         RAISE EXCEPTION USING                                                                                                                                                                                                                          +| 
+             MESSAGE = format('enrollment event: enrollment %s is %s, not %s; the database fills from_status [S1b] (v5.4.2-33)', v_e.id, v_e.status, NEW.from_status),                                                                                  +| 
+             ERRCODE = 'check_violation';                                                                                                                                                                                                               +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     NEW.from_status := v_e.status;                                                                                                                                                                                                                     +| 
+     IF NEW.to_status = 'superseded' AND pg_catalog.pg_trigger_depth() < 2 THEN                                                                                                                                                                         +| 
+         RAISE EXCEPTION USING                                                                                                                                                                                                                          +| 
+             MESSAGE = format('enrollment %s: only a renewal supersedes an enrollment — activate the enrollment that names it [S6b] (v5.4.2-33)', v_e.id),                                                                                              +| 
+             ERRCODE = 'check_violation';                                                                                                                                                                                                               +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     IF NOT ((v_e.status = 'pending_application' AND NEW.to_status IN ('active', 'canceled'))                                                                                                                                                           +| 
+             OR (v_e.status = 'active' AND NEW.to_status IN ('expired', 'breached', 'completed', 'canceled', 'superseded'))) THEN                                                                                                                       +| 
+         RAISE EXCEPTION USING                                                                                                                                                                                                                          +| 
+             MESSAGE = format('enrollment %s: no move from %s to %s (pending becomes active or canceled; active becomes expired, breached, completed, canceled or superseded; the rest are final) [S3] (v5.4.2-33)', v_e.id, v_e.status, NEW.to_status),+| 
+             ERRCODE = 'check_violation';                                                                                                                                                                                                               +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     IF NEW.to_status = 'active' AND NEW.effective_date IS DISTINCT FROM v_e.effective_start_date THEN                                                                                                                                                  +| 
+         RAISE EXCEPTION USING                                                                                                                                                                                                                          +| 
+             MESSAGE = format('enrollment %s: an activation takes effect on the start date, %s [S3b] (v5.4.2-33)', v_e.id, v_e.effective_start_date),                                                                                                   +| 
+             ERRCODE = 'check_violation';                                                                                                                                                                                                               +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     -- S5 (r2; lesson effective-date-of-an-immediate-move): a move out of                                                                                                                                                                              +| 
+     -- active applies now, so it is dated today: never later, and never                                                                                                                                                                                +| 
+     -- earlier unless it is a load (CCK-15).                                                                                                                                                                                                           +| 
+     IF v_e.status = 'active'                                                                                                                                                                                                                           +| 
+        AND (NEW.effective_date > v_today OR (NEW.effective_date < v_today AND NOT NEW.is_load)) THEN                                                                                                                                                   +| 
+         RAISE EXCEPTION USING                                                                                                                                                                                                                          +| 
+             MESSAGE = format('enrollment %s: a move out of active takes effect the day it is recorded, today (%s): never later (it applies now), never earlier (never retroactive) [S5a] (v5.4.2-33, CCK-15)', v_e.id, v_today),                       +| 
+             ERRCODE = 'check_violation';                                                                                                                                                                                                               +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     SELECT * INTO v_type FROM public.program_types WHERE code = v_e.program_type;                                                                                                                                                                      +| 
+     -- P4, P5: a breach and its cause.                                                                                                                                                                                                                 +| 
+     IF NEW.to_status = 'breached' THEN                                                                                                                                                                                                                 +| 
+         IF NOT v_type.breach_applies THEN                                                                                                                                                                                                              +| 
+             RAISE EXCEPTION USING                                                                                                                                                                                                                      +| 
+                 MESSAGE = format('enrollment %s: a %s enrollment has no terms to breach [P5] (v5.4.2-33)', v_e.id, v_e.program_type),                                                                                                                  +| 
+                 ERRCODE = 'check_violation';                                                                                                                                                                                                           +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+         IF NEW.breach_cause IS NULL THEN                                                                                                                                                                                                               +| 
+             RAISE EXCEPTION USING                                                                                                                                                                                                                      +| 
+                 MESSAGE = format('enrollment %s: a breach names its cause (missed_installment, new_arrears, late_payments) [P4a] (v5.4.2-33, CI-060)', v_e.id),                                                                                        +| 
+                 ERRCODE = 'check_violation';                                                                                                                                                                                                           +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+         IF (NEW.breach_cause = 'missed_installment') <> (NEW.installment_id IS NOT NULL)                                                                                                                                                               +| 
+            OR (NEW.installment_id IS NOT NULL AND NOT EXISTS (                                                                                                                                                                                         +| 
+                    SELECT 1 FROM public.payment_plan_installments i                                                                                                                                                                                    +| 
+                     WHERE i.id = NEW.installment_id AND i.enrollment_id = v_e.id AND i.due_date <= NEW.effective_date)) THEN                                                                                                                           +| 
+             RAISE EXCEPTION USING                                                                                                                                                                                                                      +| 
+                 MESSAGE = format('enrollment %s: a missed installment names one of this plan''s installments, due on or before the breach; no other cause names one [P4b] (v5.4.2-33)', v_e.id),                                                       +| 
+                 ERRCODE = 'check_violation';                                                                                                                                                                                                           +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+     ELSIF NEW.breach_cause IS NOT NULL OR NEW.installment_id IS NOT NULL THEN                                                                                                                                                                          +| 
+         RAISE EXCEPTION USING                                                                                                                                                                                                                          +| 
+             MESSAGE = format('enrollment %s: only a breach names a cause or an installment [P4a] (v5.4.2-33)', v_e.id),                                                                                                                                +| 
+             ERRCODE = 'check_violation';                                                                                                                                                                                                               +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     -- M2, M3 (r2): loads are recorded only until go-live day has passed,                                                                                                                                                                              +| 
+     -- and never on an enrollment with a live event.                                                                                                                                                                                                   +| 
+     IF NEW.is_load THEN                                                                                                                                                                                                                                +| 
+         SELECT t.cutover_date INTO v_cutover FROM public.tenants t WHERE t.id = v_e.tenant_id;                                                                                                                                                         +| 
+         IF v_cutover IS NOT NULL AND v_today > v_cutover THEN                                                                                                                                                                                          +| 
+             RAISE EXCEPTION USING                                                                                                                                                                                                                      +| 
+                 MESSAGE = format('enrollment %s: loads from the old system close when go-live (%s) has passed; record the move the ordinary way, through its gates [M2] (v5.4.2-33)', v_e.id, v_cutover),                                              +| 
+                 ERRCODE = 'check_violation';                                                                                                                                                                                                           +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+         IF EXISTS (SELECT 1 FROM public.customer_program_enrollment_events x WHERE x.enrollment_id = v_e.id AND NOT x.is_load) THEN                                                                                                                    +| 
+             RAISE EXCEPTION USING                                                                                                                                                                                                                      +| 
+                 MESSAGE = format('enrollment %s: it has live history; a load from the old system never follows a recorded move [M3] (v5.4.2-33)', v_e.id),                                                                                             +| 
+                 ERRCODE = 'check_violation';                                                                                                                                                                                                           +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     -- S4, S5: lifting a protection.                                                                                                                                                                                                                   +| 
+     v_lifting := v_type.is_disconnect_protective AND v_e.status = 'active'                                                                                                                                                                             +| 
+                  AND NEW.to_status IN ('expired', 'breached', 'completed', 'canceled');                                                                                                                                                                +| 
+     IF v_lifting AND NOT NEW.is_load THEN                                                                                                                                                                                                              +| 
+         IF NEW.to_status IN ('canceled', 'completed') OR (NEW.to_status = 'expired' AND v_e.expiry_type = 'event') THEN                                                                                                                                +| 
+             IF NOT (v_u.role = 'tenant_admin' AND v_u.tenant_id = v_e.tenant_id) THEN                                                                                                                                                                  +| 
+                 RAISE EXCEPTION USING                                                                                                                                                                                                                  +| 
+                     MESSAGE = format('enrollment %s: ending a protection early, on a document, or as completed is a supervisor''s act (a tenant_admin of the enrollment''s own utility) [S4a] (v5.4.2-33, R-38 attachment 2)', v_e.id),                +| 
+                     ERRCODE = 'check_violation';                                                                                                                                                                                                       +| 
+             END IF;                                                                                                                                                                                                                                    +| 
+             IF NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]' THEN                                                                                                                                                                      +| 
+                 RAISE EXCEPTION USING                                                                                                                                                                                                                  +| 
+                     MESSAGE = format('enrollment %s: ending a protection cites its evidence (a reference with at least one letter or digit) [S4b] (v5.4.2-33, R-38 attachment 2)', v_e.id),                                                            +| 
+                     ERRCODE = 'check_violation';                                                                                                                                                                                                       +| 
+             END IF;                                                                                                                                                                                                                                    +| 
+         ELSIF NEW.to_status = 'expired' THEN                                                                                                                                                                                                           +| 
+             IF v_e.effective_end_date IS NULL OR NEW.effective_date <= v_e.effective_end_date THEN                                                                                                                                                     +| 
+                 RAISE EXCEPTION USING                                                                                                                                                                                                                  +| 
+                     MESSAGE = format('enrollment %s: a lapse takes effect after the end date (%s, the last protected day); an earlier end is a cancel [S4d] (v5.4.2-33)', v_e.id, coalesce(v_e.effective_end_date::text, 'none')),                     +| 
+                     ERRCODE = 'check_violation';                                                                                                                                                                                                       +| 
+             END IF;                                                                                                                                                                                                                                    +| 
+             IF NEW.notice_ref IS NULL OR NEW.notice_ref !~ '[[:alnum:]]' OR NEW.notice_sent_on IS NULL                                                                                                                                                 +| 
+                OR NEW.notice_sent_on >= NEW.effective_date THEN                                                                                                                                                                                        +| 
+                 RAISE EXCEPTION USING                                                                                                                                                                                                                  +| 
+                     MESSAGE = format('enrollment %s: a lapse names the notice sent before it takes effect (notice_ref, notice_sent_on) [S4e] (v5.4.2-33, Kyle R-07)', v_e.id),                                                                         +| 
+                     ERRCODE = 'check_violation';                                                                                                                                                                                                       +| 
+             END IF;                                                                                                                                                                                                                                    +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     -- S6 (r2): the renewal's predecessor, locked before the successor's                                                                                                                                                                               +| 
+     -- update takes the customer (the lock order); its identity checked here,                                                                                                                                                                          +| 
+     -- since -19's chain check runs ORIGIN only; a shorter protection is a lift.                                                                                                                                                                       +| 
+     IF NEW.to_status = 'active' AND v_e.supersedes_enrollment_id IS NOT NULL THEN                                                                                                                                                                      +| 
+         SELECT * INTO v_p FROM public.customer_program_enrollments p WHERE p.id = v_e.supersedes_enrollment_id FOR UPDATE;                                                                                                                             +| 
+         IF v_p.id IS NOT DISTINCT FROM v_e.id                                                                                                                                                                                                          +| 
+            OR v_p.tenant_id IS DISTINCT FROM v_e.tenant_id                                                                                                                                                                                             +| 
+            OR v_p.customer_id IS DISTINCT FROM v_e.customer_id                                                                                                                                                                                         +| 
+            OR v_p.program_type IS DISTINCT FROM v_e.program_type THEN                                                                                                                                                                                  +| 
+             RAISE EXCEPTION USING                                                                                                                                                                                                                      +| 
+                 MESSAGE = format('enrollment %s: a renewal names another enrollment of the same utility, customer and program type, not itself [S6c] (v5.4.2-33)', v_e.id),                                                                            +| 
+                 ERRCODE = 'check_violation';                                                                                                                                                                                                           +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+         IF v_p.status = 'active' AND v_type.is_disconnect_protective AND NOT NEW.is_load                                                                                                                                                               +| 
+            AND v_e.expiry_type = 'calendar' AND v_e.effective_end_date IS NOT NULL                                                                                                                                                                     +| 
+            AND (v_p.expiry_type = 'event' OR v_p.effective_end_date IS NULL OR v_e.effective_end_date < v_p.effective_end_date) THEN                                                                                                                   +| 
+             IF NOT (v_u.role = 'tenant_admin' AND v_u.tenant_id = v_e.tenant_id) THEN                                                                                                                                                                  +| 
+                 RAISE EXCEPTION USING                                                                                                                                                                                                                  +| 
+                     MESSAGE = format('enrollment %s: this renewal ends the protection earlier than the one it replaces, which is a supervisor''s act (a tenant_admin of the enrollment''s own utility) [S6d] (v5.4.2-33, R-38 attachment 2)', v_e.id), +| 
+                     ERRCODE = 'check_violation';                                                                                                                                                                                                       +| 
+             END IF;                                                                                                                                                                                                                                    +| 
+             IF NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]' THEN                                                                                                                                                                      +| 
+                 RAISE EXCEPTION USING                                                                                                                                                                                                                  +| 
+                     MESSAGE = format('enrollment %s: a renewal that ends the protection earlier cites its evidence (a reference with at least one letter or digit) [S6e] (v5.4.2-33, R-38 attachment 2)', v_e.id),                                     +| 
+                     ERRCODE = 'check_violation';                                                                                                                                                                                                       +| 
+             END IF;                                                                                                                                                                                                                                    +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     -- P3: a plan activates only with its whole schedule.                                                                                                                                                                                              +| 
+     IF NEW.to_status = 'active' AND v_e.program_type = 'payment_arrangement' THEN                                                                                                                                                                      +| 
+         SELECT t.covered_amount INTO v_covered FROM public.payment_plan_terms t WHERE t.enrollment_id = v_e.id;                                                                                                                                        +| 
+         SELECT count(*), max(i.installment_number), sum(i.amount),                                                                                                                                                                                     +| 
+                bool_or(i.due_date <= coalesce(lag_due, i.due_date - 1))                                                                                                                                                                                +| 
+           INTO v_n, v_max, v_sum, v_disorder                                                                                                                                                                                                           +| 
+           FROM (SELECT i2.*, lag(i2.due_date) OVER (ORDER BY i2.installment_number) AS lag_due                                                                                                                                                         +| 
+                   FROM public.payment_plan_installments i2 WHERE i2.enrollment_id = v_e.id) i;                                                                                                                                                         +| 
+         IF v_covered IS NULL OR v_n = 0 THEN                                                                                                                                                                                                           +| 
+             RAISE EXCEPTION USING                                                                                                                                                                                                                      +| 
+                 MESSAGE = format('enrollment %s: a payment plan activates with its terms and at least one installment [P3a] (v5.4.2-33, CI-060)', v_e.id),                                                                                             +| 
+                 ERRCODE = 'check_violation';                                                                                                                                                                                                           +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+         IF v_max <> v_n OR v_disorder THEN                                                                                                                                                                                                             +| 
+             RAISE EXCEPTION USING                                                                                                                                                                                                                      +| 
+                 MESSAGE = format('enrollment %s: installments are numbered 1 to %s with no gap, each due after the one before [P3e] (v5.4.2-33)', v_e.id, v_n),                                                                                        +| 
+                 ERRCODE = 'check_violation';                                                                                                                                                                                                           +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+         IF v_sum <> v_covered THEN                                                                                                                                                                                                                     +| 
+             RAISE EXCEPTION USING                                                                                                                                                                                                                      +| 
+                 MESSAGE = format('enrollment %s: the installments sum to %s, not the covered amount %s [P3b] (v5.4.2-33)', v_e.id, v_sum, v_covered),                                                                                                  +| 
+                 ERRCODE = 'check_violation';                                                                                                                                                                                                           +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     -- The move. An activation renewing an active predecessor supersedes it in                                                                                                                                                                         +| 
+     -- the same act, successor first, the one-active rule deferred across both                                                                                                                                                                         +| 
+     -- (S6): the protection flag is never recomputed false between them.                                                                                                                                                                               +| 
+     IF NEW.to_status = 'active' THEN                                                                                                                                                                                                                   +| 
+         SET CONSTRAINTS public.idx_cpe_one_active_per_type DEFERRED;                                                                                                                                                                                   +| 
+         UPDATE public.customer_program_enrollments SET status = 'active' WHERE id = v_e.id;                                                                                                                                                            +| 
+         IF v_p.status = 'active' THEN                                                                                                                                                                                                                  +| 
+             INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason, is_load)                                                                                                               +| 
+             VALUES (v_e.tenant_id, v_p.id, 'superseded', v_today,                                                                                                                                                                                      +| 
+                     format('superseded by renewal %s (v5.4.2-33)', v_e.id), NEW.is_load);                                                                                                                                                              +| 
+         END IF;                                                                                                                                                                                                                                        +| 
+         SET CONSTRAINTS public.idx_cpe_one_active_per_type IMMEDIATE;                                                                                                                                                                                  +| 
+     ELSE                                                                                                                                                                                                                                               +| 
+         UPDATE public.customer_program_enrollments SET status = NEW.to_status WHERE id = v_e.id;                                                                                                                                                       +| 
+     END IF;                                                                                                                                                                                                                                            +| 
+     RETURN NEW;                                                                                                                                                                                                                                        +| 
+ END;                                                                                                                                                                                                                                                   +| 
+ $function$                                                                                                                                                                                                                                             +| 
+                                                                                                                                                                                                                                                         | 
+(1 row)
+
+                  tgname                  | tgenabled |                                                                                       pg_get_triggerdef                                                                                       
+------------------------------------------+-----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ a_enforce_enrollment_attestation         | A         | CREATE TRIGGER a_enforce_enrollment_attestation BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_attestation()
+ a_enforce_enrollment_lifecycle           | A         | CREATE TRIGGER a_enforce_enrollment_lifecycle BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_lifecycle()
+ a_enforce_enrollment_not_pending_dispute | A         | CREATE TRIGGER a_enforce_enrollment_not_pending_dispute BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_not_pending_dispute()
+ enforce_enrollment_not_agency_pledge     | A         | CREATE TRIGGER enforce_enrollment_not_agency_pledge BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_not_agency_pledge()
+ enrollment_customer_immutable            | O         | CREATE TRIGGER enrollment_customer_immutable BEFORE UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_customer_immutable()
+ enrollment_recompute_dnd                 | A         | CREATE TRIGGER enrollment_recompute_dnd AFTER INSERT OR DELETE OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION recompute_do_not_disconnect()
+ enrollment_supersedes_chain              | O         | CREATE TRIGGER enrollment_supersedes_chain BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION validate_enrollment_supersedes_chain()
+ no_hard_delete                           | A         | CREATE TRIGGER no_hard_delete BEFORE DELETE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_no_hard_delete()
+ no_truncate                              | A         | CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.customer_program_enrollments FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete()
+ set_updated_at                           | O         | CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION update_updated_at()
+(10 rows)
+
+    rolname    |              relname               | can_read | can_insert | can_update | any_update_column | has_temp 
+---------------+------------------------------------+----------+------------+------------+-------------------+----------
+ tally         | customer_program_enrollment_events | t        | t          | t          | t                 | t
+ tally         | customer_program_enrollments       | t        | t          | t          | t                 | t
+ tally         | payment_plan_installments          | t        | t          | t          | t                 | t
+ tally         | payment_plan_terms                 | t        | t          | t          | t                 | t
+ tally_app     | customer_program_enrollment_events | t        | t          | f          | f                 | f
+ tally_app     | customer_program_enrollments       | t        | t          | t          | t                 | f
+ tally_app     | payment_plan_installments          | t        | t          | t          | t                 | f
+ tally_app     | payment_plan_terms                 | t        | t          | t          | t                 | f
+ tally_close   | customer_program_enrollment_events | f        | f          | f          | f                 | f
+ tally_close   | customer_program_enrollments       | f        | f          | f          | f                 | f
+ tally_close   | payment_plan_installments          | f        | f          | f          | f                 | f
+ tally_close   | payment_plan_terms                 | f        | f          | f          | f                 | f
+ tally_core    | customer_program_enrollment_events | t        | f          | f          | f                 | f
+ tally_core    | customer_program_enrollments       | t        | f          | f          | f                 | f
+ tally_core    | payment_plan_installments          | t        | f          | f          | f                 | f
+ tally_core    | payment_plan_terms                 | t        | f          | f          | f                 | f
+ tally_dispute | customer_program_enrollment_events | f        | f          | f          | f                 | f
+ tally_dispute | customer_program_enrollments       | f        | f          | f          | f                 | f
+ tally_dispute | payment_plan_installments          | f        | f          | f          | f                 | f
+ tally_dispute | payment_plan_terms                 | f        | f          | f          | f                 | f
+ tally_seal    | customer_program_enrollment_events | f        | f          | f          | f                 | f
+ tally_seal    | customer_program_enrollments       | f        | f          | f          | f                 | f
+ tally_seal    | payment_plan_installments          | f        | f          | f          | f                 | f
+ tally_seal    | payment_plan_terms                 | f        | f          | f          | f                 | f
+ tally_void    | customer_program_enrollment_events | f        | f          | f          | f                 | f
+ tally_void    | customer_program_enrollments       | f        | f          | f          | f                 | f
+ tally_void    | payment_plan_installments          | f        | f          | f          | f                 | f
+ tally_void    | payment_plan_terms                 | f        | f          | f          | f                 | f
+(28 rows)
+
+RESET
+ROLLBACK
