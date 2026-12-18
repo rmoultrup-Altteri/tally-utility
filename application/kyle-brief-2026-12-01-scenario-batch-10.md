@@ -46,7 +46,7 @@ The customer dies Feb 3. The daughter phones Feb 9. Your hold (no shut-off, no c
 
 *A previous holder's debt (SCN-0191, Gulf Plains)*
 
-12. A partner stays in the house, with the gas on, after the account holder leaves owing $126.40, and applies in their own name. §7.45 lets the utility decline an application made to evade another customer's bill at the same address, but lists no ground to cut off for it, and bars a cut-off for a previous occupant's debt. If the supervisor finds evasion, may Gulf Plains cut the gas off, or only decline the new account while the gas stays on? Until you answer, the gas stays on.
+12. A partner stays in the house, with the gas on, after the account holder leaves owing $126.40, and applies in their own name. §7.45 lets the utility decline an application made to evade another customer's bill at the same address, but lists no ground to cut off for it, and bars a cut-off for a previous occupant's debt. If the supervisor finds evasion, may Gulf Plains cut the gas off, or only decline the new account while the gas stays on? Until you answer, the gas stays on. At a Texas city the answer is the law's: Local Gov't Code §552.0025(a) bars making a customer pay for service furnished to "another customer at the same service connection" as a condition of connecting or continuing service, with no evasion exception, so we serve the partner there. One check: do you read "another customer" as reaching a household member who stayed in the house?
 
 *Figures check*
 
