@@ -1,0 +1,111 @@
+--- mutations-33-frozen-r2.py	2026-12-17 18:45:40
++++ mutations-33-frozen-r3.py	2026-12-17 20:11:33
+@@ -50,13 +50,15 @@
+ SUCC_FIRST_OLD = """        UPDATE public.customer_program_enrollments SET status = 'active' WHERE id = v_e.id;
+         IF v_p.status = 'active' THEN
+             INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason, is_load)
+-            VALUES (v_e.tenant_id, v_p.id, 'superseded', v_today,
++            VALUES (v_e.tenant_id, v_p.id, 'superseded',
++                    CASE WHEN NEW.is_load THEN LEAST(NEW.effective_date, v_today) ELSE v_today END,
+                     format('superseded by renewal %s (v5.4.2-33)', v_e.id), NEW.is_load);
+         END IF;
+ """
+ SUCC_FIRST_NEW = """        IF v_p.status = 'active' THEN
+             INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason, is_load)
+-            VALUES (v_e.tenant_id, v_p.id, 'superseded', v_today,
++            VALUES (v_e.tenant_id, v_p.id, 'superseded',
++                    CASE WHEN NEW.is_load THEN LEAST(NEW.effective_date, v_today) ELSE v_today END,
+                     format('superseded by renewal %s (v5.4.2-33)', v_e.id), NEW.is_load);
+         END IF;
+         UPDATE public.customer_program_enrollments SET status = 'active' WHERE id = v_e.id;
+@@ -169,8 +171,12 @@
+      rep("        SET CONSTRAINTS public.idx_cpe_one_active_per_type DEFERRED;\n", "")),
+     ("M31", "a renewal supersedes first (the flag flips)", "S6d",
+      rep(SUCC_FIRST_OLD, SUCC_FIRST_NEW)),
+-    ("M32", "two renewals both active", "ER1",
+-     rep("program_type WITH =) WHERE (status = 'active')", "program_type WITH =, id WITH =) WHERE (status = 'active')")),
++    # r3: S6f now backs the exclusion constraint in every mode, so widening
++    # the constraint alone is refused there (measured: ER1 refused [S6f]).
++    # M32 removes both; M85 removes S6f alone (under replica mode, S6t).
++    ("M32", "two renewals both active (constraint and S6f both gone)", "ER1",
++     both(rep("program_type WITH =) WHERE (status = 'active')", "program_type WITH =, id WITH =) WHERE (status = 'active')"),
++          rep("IF EXISTS (SELECT 1 FROM public.customer_program_enrollments o", "IF false AND EXISTS (SELECT 1 FROM public.customer_program_enrollments o"))),
+     ("M33", "an event takes no lock on its enrollment", "ER2",
+      rep("WHERE id = NEW.enrollment_id FOR UPDATE;", "WHERE id = NEW.enrollment_id;")),
+     # r2 (Opus S1, Fable S3): M34 is back. The predecessor is now locked
+@@ -195,9 +201,9 @@
+      rep("ELSIF NEW.breach_cause IS NOT NULL OR NEW.installment_id IS NOT NULL THEN", "ELSIF false THEN")),
+     # ---- M2: loads
+     ("M41", "loads still open after go-live", "M2e",
+-     rep("IF v_cutover IS NOT NULL AND v_today > v_cutover THEN", "IF false THEN")),
++     rep("IF (v_cutover IS NOT NULL AND v_today > v_cutover)\n", "IF (false)\n")),
+     ("M42", "loads closed on go-live day itself (boundary)", "M2i",
+-     rep("IF v_cutover IS NOT NULL AND v_today > v_cutover THEN", "IF v_cutover IS NOT NULL AND v_today >= v_cutover THEN")),
++     rep("IF (v_cutover IS NOT NULL AND v_today > v_cutover)\n", "IF (v_cutover IS NOT NULL AND v_today >= v_cutover)\n")),
+     ("M42b", "a load after live history", "M2j",
+      rep("IF EXISTS (SELECT 1 FROM public.customer_program_enrollment_events x WHERE x.enrollment_id = v_e.id AND NOT x.is_load) THEN", "IF false THEN")),
+     ("M43", "a load meets the supervisor gate", "M2a",
+@@ -288,11 +294,48 @@
+      rep("OR EXISTS (SELECT 1 FROM public.payment_plan_installments i WHERE i.enrollment_id = OLD.id)", "OR false")),
+     ("M78d", "a plan named by a hold retyped", "F2f",
+      rep("OR EXISTS (SELECT 1 FROM public.customer_program_enrollments h WHERE h.installment_agreement_id = OLD.id)) THEN", "OR false) THEN")),
++    # r3 (Fable S2): the pin's two halves, each with its own race leg.
+     ("M79", "a retype under REPEATABLE READ", "ER8",
+-     rep("       AND pg_catalog.current_setting('transaction_isolation') <> 'read committed' THEN\n        RAISE EXCEPTION USING\n            MESSAGE = format('enrollment %s: a type change",
+-         "       AND false THEN\n        RAISE EXCEPTION USING\n            MESSAGE = format('enrollment %s: a type change")),
++     rep("IF ((TG_OP = 'UPDATE' AND NEW.program_type IS DISTINCT FROM OLD.program_type)\n        OR", "IF (false\n        OR")),
++    ("M79b", "a link under REPEATABLE READ", "ER8b",
++     rep("        OR (NEW.installment_agreement_id IS NOT NULL\n            AND (TG_OP = 'INSERT' OR NEW.installment_agreement_id IS DISTINCT FROM OLD.installment_agreement_id)))\n       AND pg_catalog",
++         "        OR false)\n       AND pg_catalog")),
+     ("M80", "a link takes no lock on its plan", "ER7",
+      rep("WHERE id = NEW.installment_agreement_id FOR SHARE;", "WHERE id = NEW.installment_agreement_id;")),
++    # ---- r3 (review round 2)
++    ("M85", "two actives of one type under replica mode", "S6t",
++     rep("IF EXISTS (SELECT 1 FROM public.customer_program_enrollments o", "IF false AND EXISTS (SELECT 1 FROM public.customer_program_enrollments o")),
++    ("M86", "a passed go-live moved later reopens loads", "M2l",
++     rep("           OR EXISTS (SELECT 1 FROM public.tenant_configuration_history h", "           OR false AND EXISTS (SELECT 1 FROM public.tenant_configuration_history h")),
++    ("M86b", "a go-live moved on its own day counted as passed (boundary)", "M2o",
++     rep("::date > (h.old_value #>> '{}')::date", "::date >= (h.old_value #>> '{}')::date")),
++    ("M87", "a breach for new arrears cites nothing", "P4e",
++     rep("IF NEW.breach_cause IN ('new_arrears', 'late_payments') AND NOT NEW.is_load", "IF false AND NOT NEW.is_load")),
++    ("M87b", "a breach's evidence of spaces", "P4f",
++     rep("           AND (NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]') THEN\n            RAISE EXCEPTION USING\n                MESSAGE = format('enrollment %s: a breach for new arrears",
++         "           AND (NEW.evidence_ref IS NULL) THEN\n            RAISE EXCEPTION USING\n                MESSAGE = format('enrollment %s: a breach for new arrears")),
++    ("M87c", "a loaded breach must cite evidence", "M2r",
++     rep("IF NEW.breach_cause IN ('new_arrears', 'late_payments') AND NOT NEW.is_load", "IF NEW.breach_cause IN ('new_arrears', 'late_payments')")),
++    ("M88", "a plan born overdue", "P3f",
++     rep("IF v_first_due < v_e.effective_start_date THEN", "IF false THEN")),
++    ("M88b", "a first installment on the start date refused (boundary)", "P3f2",
++     rep("IF v_first_due < v_e.effective_start_date THEN", "IF v_first_due <= v_e.effective_start_date THEN")),
++    ("M89", "a load renewal's superseded event not a load", "M2p",
++     rep("format('superseded by renewal %s (v5.4.2-33)', v_e.id), NEW.is_load);", "format('superseded by renewal %s (v5.4.2-33)', v_e.id), false);")),
++    ("M89b", "a load renewal's superseded event dated today", "M2q",
++     rep("CASE WHEN NEW.is_load THEN LEAST(NEW.effective_date, v_today) ELSE v_today END", "v_today")),
++    ("M90", "a load renewal meets the shortening gate", "M2p",
++     rep("AND v_type.is_disconnect_protective AND NOT NEW.is_load\n", "AND v_type.is_disconnect_protective\n")),
++    ("M91", "an event-terminated successor counted as shorter", "S6u",
++     rep("AND v_e.expiry_type = 'calendar' AND v_e.effective_end_date IS NOT NULL", "AND v_e.effective_end_date IS NOT NULL")),
++    ("M92", "a renewal across customers (replica mode)", "S6x",
++     rep("           OR v_p.customer_id IS DISTINCT FROM v_e.customer_id\n", "")),
++    ("M93", "a renewal across utilities (replica mode)", "S6y",
++     rep("           OR v_p.tenant_id IS DISTINCT FROM v_e.tenant_id\n", "")),
++    ("M94", "the shortening gate on an ended predecessor", "S6v",
++     rep("IF v_p.status = 'active' AND v_type.is_disconnect_protective AND NOT NEW.is_load", "IF v_type.is_disconnect_protective AND NOT NEW.is_load")),
++    ("M95", "the shortening gate on a type that protects nothing", "S6w",
++     rep("IF v_p.status = 'active' AND v_type.is_disconnect_protective AND NOT NEW.is_load", "IF v_p.status = 'active' AND NOT NEW.is_load")),
+     # ---- the invariant
+     ("M67", "a guard switched to ORIGIN only", "APPLY:a v5.4.2-33 trigger",
+      tail("ALTER TABLE public.customer_program_enrollment_events ENABLE TRIGGER a_enforce_enrollment_event;")),
+@@ -307,6 +350,12 @@
+      tail("ALTER TABLE public.payment_plan_terms ALTER COLUMN current_bills_required DROP NOT NULL;")),
+     ("M83", "an update granted on program_types", "APPLY:grants or row security",
+      tail("GRANT UPDATE ON public.program_types TO tally_app;")),
++    ("M96", "NOT NULL dropped from the enrollments' expiry type", "APPLY:column",
++     tail("ALTER TABLE public.customer_program_enrollments ALTER COLUMN expiry_type DROP NOT NULL;")),
++    ("M97", "a unique index added on events", "APPLY:index on customer_program_enrollment_events",
++     tail("CREATE UNIQUE INDEX m33_x ON public.customer_program_enrollment_events (enrollment_id, id);")),
++    ("M98", "the go-live history recorder switched to ORIGIN only", "APPLY:a v5.4.2-33 trigger",
++     tail("ALTER TABLE public.tenants ENABLE TRIGGER trg_record_tenant_configuration_change;")),
+     ("M84", "the expiry-type check dropped", "APPLY:a v5.4.2-33 constraint",
+      tail("ALTER TABLE public.customer_program_enrollments DROP CONSTRAINT customer_program_enrollments_expiry_type_check;")),
+ ]

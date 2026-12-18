@@ -1,0 +1,46 @@
+--- fill-manifest-33-frozen-r2.py	2026-12-17 18:45:40
++++ fill-manifest-33-frozen-r3.py	2026-12-17 20:11:33
+@@ -22,7 +22,7 @@
+ PATCH = ROOT / "sql/v5.4.2-33-program-enrollments.sql"
+ BASE = sys.argv[1] if len(sys.argv) > 1 else "tally"
+ DB = "fill33"
+-LISTS = ["TRIGGERS", "CONSTRAINTS", "TABLES", "FUNCS", "POLICIES", "COLUMNS"]
++LISTS = ["TRIGGERS", "CONSTRAINTS", "TABLES", "FUNCS", "POLICIES", "COLUMNS", "INDEXES"]
+ 
+ NEW_TABLES = ["customer_program_enrollment_events", "payment_plan_terms", "payment_plan_installments"]
+ PINNED_TABLES = ["customer_program_enrollments"] + NEW_TABLES
+@@ -35,7 +35,10 @@
+ # The earlier functions the enrollment table's guards run (every trigger function on it).
+ HELPER_FUNCS = ["enforce_enrollment_attestation", "enforce_enrollment_not_pending_dispute", "enforce_enrollment_not_agency_pledge",
+                 "validate_enrollment_supersedes_chain", "enforce_enrollment_customer_immutable", "recompute_do_not_disconnect",
+-                "update_updated_at", "enforce_no_hard_delete"]
++                "update_updated_at", "enforce_no_hard_delete",
++                # r3: M2 reads the go-live history this function records.
++                "record_tenant_configuration_change"]
++GATE_COLS = ["tenant_id", "customer_id", "program_type", "status", "effective_start_date", "expiry_type"]
+ SELF = "assert_enrollment_guard_invariants"
+ 
+ 
+@@ -76,7 +79,9 @@
+     funcs = sorted(set(f for f in funcs if f != SELF) | set(HELPER_FUNCS))
+     q = {
+         "TRIGGERS": f"""SELECT pg_get_triggerdef(t.oid) || ' | ' || t.tgenabled::text FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+-                         WHERE NOT t.tgisinternal AND c.relnamespace = 'public'::regnamespace AND c.relname = ANY ({arr(PINNED_TABLES)})
++                         WHERE NOT t.tgisinternal AND c.relnamespace = 'public'::regnamespace
++                           AND (c.relname = ANY ({arr(PINNED_TABLES)})
++                                OR (c.relname = 'tenants' AND t.tgname = 'trg_record_tenant_configuration_change'))
+                          ORDER BY 1""",
+         "CONSTRAINTS": f"""SELECT k.conrelid::regclass::text || ' ' || k.conname || ' ' || pg_get_constraintdef(k.oid)
+                             FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid
+@@ -99,8 +104,11 @@
+                          FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
+                         WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped
+                           AND (c.relname = ANY ({arr(NEW_TABLES)})
++                               OR (c.relname = 'customer_program_enrollments' AND a.attname = ANY ({arr(GATE_COLS)}))
+                                OR (c.relname IN ('customer_program_enrollments', 'program_types') AND a.attacl IS NOT NULL))
+                         ORDER BY 1""",
++        # r3 (Fable N2): the events' indexes.
++        "INDEXES": """SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'customer_program_enrollment_events' ORDER BY 1""",
+     }
+     for name in LISTS:
+         rows = [r for r in psql(DB, q[name]).split("\n") if r]

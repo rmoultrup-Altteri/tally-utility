@@ -54,6 +54,17 @@
 --   * the invariant pins column grants, NOT NULL, two older constraints and
 --     program_types' grants (item 10); V5 split, F2a's type, P4b2's label,
 --     future-dated S4o, S4s (item 11).
+-- r3 (review round 2; .../v5.4.2-33-r3-plan.md):
+--   * one active per type checked by the event path, also under replica
+--     mode [S6f] (item 1);
+--   * the load window stays closed once any go-live has passed, though the
+--     date is moved later or cleared [M2] (item 2);
+--   * a breach for new arrears or late payments cites its evidence [P4c]
+--     (item 3, Ryan 2026-12-17); a plan's first installment is due on or
+--     after its start [P3f] (item 4);
+--   * a check for each r2 guard that had none (item 5); the invariant pins
+--     the enrollments' NOT NULL, the events' indexes, and the go-live
+--     history recorder (item 6).
 -- ============================================================================
 BEGIN;
 
@@ -178,7 +189,10 @@ END $$;
 INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
   (pg_temp.u('a1'), 'T1 City Gas 33', 'bat33-t1', pg_temp.today() - 400),
   (pg_temp.u('a2'), 'T2 Gas 33', 'bat33-t2', NULL),
-  (pg_temp.u('a3'), 'T3 Gas 33', 'bat33-t3', pg_temp.today());
+  (pg_temp.u('a3'), 'T3 Gas 33', 'bat33-t3', pg_temp.today()),
+  (pg_temp.u('a4'), 'T4 Gas 33', 'bat33-t4', pg_temp.today() - 300),
+  (pg_temp.u('a5'), 'T5 Gas 33', 'bat33-t5', pg_temp.today() + 30),
+  (pg_temp.u('a6'), 'T6 Gas 33', 'bat33-t6', pg_temp.today());
 INSERT INTO public.users (id, tenant_id, display_name, email, role, is_active) VALUES
   (pg_temp.u('b1'), pg_temp.u('a1'), 'Op1', 'op1@bat33.test', 'operator', true),
   (pg_temp.u('b2'), pg_temp.u('a1'), 'Sup1', 'sup1@bat33.test', 'tenant_admin', true),
@@ -186,7 +200,10 @@ INSERT INTO public.users (id, tenant_id, display_name, email, role, is_active) V
   (pg_temp.u('b4'), pg_temp.u('a2'), 'Plat', 'plat@bat33.test', 'platform_admin', true),
   (pg_temp.u('b5'), pg_temp.u('a1'), 'SupGone', 'supgone@bat33.test', 'tenant_admin', false),
   (pg_temp.u('b6'), pg_temp.u('a2'), 'Sup2', 'sup2@bat33.test', 'tenant_admin', true),
-  (pg_temp.u('b7'), pg_temp.u('a3'), 'Op7', 'op7@bat33.test', 'operator', true);
+  (pg_temp.u('b7'), pg_temp.u('a3'), 'Op7', 'op7@bat33.test', 'operator', true),
+  (pg_temp.u('b8'), pg_temp.u('a4'), 'Op8', 'op8@bat33.test', 'operator', true),
+  (pg_temp.u('b9'), pg_temp.u('a5'), 'Op9', 'op9@bat33.test', 'operator', true),
+  (pg_temp.u('ba'), pg_temp.u('a6'), 'OpA', 'opa@bat33.test', 'operator', true);
 INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES
   (pg_temp.u('c1'), pg_temp.u('a1'), 'B33-C1', 'residential'),
   (pg_temp.u('c2'), pg_temp.u('a1'), 'B33-C2', 'residential'),
@@ -208,7 +225,10 @@ INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VAL
   (pg_temp.u('d4'), pg_temp.u('a1'), 'B33-D4', 'residential'),
   (pg_temp.u('d5'), pg_temp.u('a1'), 'B33-D5', 'residential'),
   (pg_temp.u('d6'), pg_temp.u('a2'), 'B33-D6', 'residential'),
-  (pg_temp.u('d7'), pg_temp.u('a3'), 'B33-D7', 'residential');
+  (pg_temp.u('d7'), pg_temp.u('a3'), 'B33-D7', 'residential'),
+  (pg_temp.u('d8'), pg_temp.u('a4'), 'B33-D8', 'residential'),
+  (pg_temp.u('d9'), pg_temp.u('a5'), 'B33-D9', 'residential'),
+  (pg_temp.u('da'), pg_temp.u('a6'), 'B33-DA', 'residential');
 
 -- ============================================================== V objects, grants
 SELECT pg_temp.ok('V1 the status list adds completed (S3)',
@@ -454,7 +474,34 @@ SELECT pg_temp.refuses_at('F1h under replica mode, an active enrollment moved to
   'SET LOCAL session_replication_role = replica; ' || format($q$UPDATE public.customer_program_enrollments SET customer_id = %L WHERE id = %L$q$, pg_temp.u('c1'), pg_temp.id('EG2')), '23514', '[F1]');
 SET session_replication_role = origin;
 SELECT pg_temp.ok('S6s … EG2 as it was', pg_temp.st('EG2') = 'active' AND (SELECT customer_id FROM public.customer_program_enrollments WHERE id = pg_temp.id('EG2')) = pg_temp.u('c5') AND pg_temp.flag('c5'));
+-- r3 item 1 (Fable B1): the one-active rule's recheck is ORIGIN only; the event path checks it too.
+SELECT pg_temp.refuses_at('S6t under replica mode, a second active moratorium for one customer, no renewal link',
+  'SET LOCAL session_replication_role = replica; '
+  || pg_temp.enr('EZ1', 'd3', 'regulatory_moratorium', pg_temp.today() - 5, NULL, 'event') || '; ' || pg_temp.act('EZ1') || '; '
+  || pg_temp.enr('EZ2', 'd3', 'regulatory_moratorium', pg_temp.today() - 2, NULL, 'event') || '; ' || pg_temp.act('EZ2'), '23514', '[S6f]');
+SET session_replication_role = origin;
+SELECT pg_temp.refuses_at('S6t2 … a second active payment plan',
+  'SET LOCAL session_replication_role = replica; '
+  || pg_temp.enr('EZP1', 'd4', 'payment_arrangement', pg_temp.today(), NULL) || '; ' || pg_temp.terms('EZP1', 20.00, true) || '; '
+  || pg_temp.inst('EZP1-i1', 'EZP1', 1, pg_temp.today() + 10, 20.00) || '; ' || pg_temp.act('EZP1') || '; '
+  || pg_temp.enr('EZP2', 'd4', 'payment_arrangement', pg_temp.today(), NULL) || '; ' || pg_temp.terms('EZP2', 30.00, true) || '; '
+  || pg_temp.inst('EZP2-i1', 'EZP2', 1, pg_temp.today() + 10, 30.00) || '; ' || pg_temp.act('EZP2'), '23514', '[S6f]');
+SET session_replication_role = origin;
 SET ROLE tally_app;
+-- r3 item 5 (Fable S2): what the shortening gate spares.
+SELECT pg_temp.admits('S6u an event-terminated renewal with an expected end date, of a calendar protection, by an operator (not shorter: it ends on its event)',
+  pg_temp.enr('EW1', 'cf', 'other', pg_temp.today() - 10, pg_temp.today() + 60) || '; ' || pg_temp.act('EW1') || '; '
+  || pg_temp.enr('EW2', 'cf', 'other', pg_temp.today(), pg_temp.today() + 10, 'event', p_sup => 'EW1') || '; ' || pg_temp.act('EW2'));
+SELECT pg_temp.admits('S6v0 EX1 active, then ended by a supervisor',
+  pg_temp.enr('EX1', 'd2', 'elderly_disabled', pg_temp.today() - 10, pg_temp.today() + 60) || '; ' || pg_temp.act('EX1'));
+SELECT pg_temp.as_user('b2');
+SELECT pg_temp.admits('S6v1 …', pg_temp.ev('EX1-end', 'EX1', 'canceled', pg_temp.today(), p_evidence => 'customer request form 9'));
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('S6v a shorter renewal of an ended protection, by an operator (nothing is lifted)',
+  pg_temp.enr('EX2', 'd2', 'elderly_disabled', pg_temp.today(), pg_temp.today() + 10, p_sup => 'EX1') || '; ' || pg_temp.act('EX2'));
+SELECT pg_temp.admits('S6w a shorter budget-billing renewal, by an operator (not protective)',
+  pg_temp.enr('EY1', 'd4', 'budget_billing', pg_temp.today() - 10, pg_temp.today() + 60) || '; ' || pg_temp.act('EY1') || '; '
+  || pg_temp.enr('EY2', 'd4', 'budget_billing', pg_temp.today(), pg_temp.today() + 30, p_sup => 'EY1') || '; ' || pg_temp.act('EY2'));
 
 -- ============================================================== F facts frozen once active
 SELECT pg_temp.admits('F2a a pending enrollment''s dates and type may be corrected (nothing hangs on it)',
@@ -587,10 +634,22 @@ SELECT pg_temp.refuses_at('P5a a breach of a program no breach applies to',
   pg_temp.ev('x37', 'EG2', 'breached', pg_temp.today(), p_cause => 'new_arrears'), '23514', '[P5]');
 SELECT pg_temp.refuses_at('S5c a breach dated yesterday',
   pg_temp.ev('x38', 'EP', 'breached', pg_temp.today() - 1, p_cause => 'missed_installment', p_inst => 'EP-i1'), '23514', '[S5a]');
+-- r3 item 3 (Ryan 2026-12-17): new arrears and late payments cite their evidence.
+SELECT pg_temp.refuses_at('P4e a breach for new arrears with no evidence', pg_temp.ev('x36b', 'EP', 'breached', pg_temp.today(), p_cause => 'new_arrears'), '23514', '[P4c]');
+SELECT pg_temp.refuses_at('P4f … for late payments, evidence of spaces', pg_temp.ev('x36c', 'EP', 'breached', pg_temp.today(), p_cause => 'late_payments', p_evidence => '  '), '23514', '[P4c]');
 SELECT pg_temp.admits('P4c an operator records the missed first installment, today (no supervisor: the rule''s outcome)',
   pg_temp.ev('EP-breach', 'EP', 'breached', pg_temp.today(), 'installment 1 unpaid', p_cause => 'missed_installment', p_inst => 'EP-i1'));
 SELECT pg_temp.ok('P4d … breached; the medical hold still protects (composition)',
   pg_temp.st('EP') = 'breached' AND pg_temp.st('EM') = 'active' AND pg_temp.flag('c6'));
+-- r3 item 4 (Fable S1): a plan is never born overdue.
+SELECT pg_temp.refuses_at('P3f a plan whose first installment was due before its start',
+  pg_temp.enr('EP6', 'd5', 'payment_arrangement', pg_temp.today(), NULL) || '; ' || pg_temp.terms('EP6', 40.00, true) || '; '
+  || pg_temp.inst('EP6-i1', 'EP6', 1, pg_temp.today() - 1, 40.00) || '; ' || pg_temp.act('EP6'), '23514', '[P3f]');
+SELECT pg_temp.admits('P3f2 … its first installment due on its start date (boundary)',
+  pg_temp.enr('EP5', 'd1', 'payment_arrangement', pg_temp.today(), NULL) || '; ' || pg_temp.terms('EP5', 50.00, true) || '; '
+  || pg_temp.inst('EP5-i1', 'EP5', 1, pg_temp.today(), 50.00) || '; ' || pg_temp.act('EP5'));
+SELECT pg_temp.admits('P4g a breach for new arrears citing the unpaid bill, by an operator',
+  pg_temp.ev('EP5-b', 'EP5', 'breached', pg_temp.today(), 'bill unpaid', p_cause => 'new_arrears', p_evidence => 'bill 2026-11 unpaid'));
 
 -- ============================================================== M loads from the old system before go-live
 -- a2 has not gone live: a load may backdate an end and needs no supervisor.
@@ -631,6 +690,58 @@ SELECT pg_temp.refuses_at('M2g … a "load" ending it, dated on go-live day (the
   pg_temp.ev('x40', 'EL2', 'expired', pg_temp.today() - 400, 'loaded', p_load => true), '23514', '[M2]');
 SELECT pg_temp.refuses_at('M2h … a load dated today',
   pg_temp.ev('x41', 'EL2', 'canceled', pg_temp.today(), 'loaded', p_load => true), '23514', '[M2]');
+-- r3 item 2 (Opus S1): a go-live once passed keeps the window closed, though
+-- the date is moved later or cleared. a4 went live 300 days ago; a5 goes live
+-- in 30 days; a6 today: each date is moved later now.
+RESET ROLE;
+UPDATE public.tenants SET cutover_date = pg_temp.today() + 10 WHERE id = pg_temp.u('a4');
+UPDATE public.tenants SET cutover_date = pg_temp.today() + 60 WHERE id = pg_temp.u('a5');
+UPDATE public.tenants SET cutover_date = pg_temp.today() + 10 WHERE id = pg_temp.u('a6');
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b8');
+SELECT pg_temp.refuses_at('M2l a4: its passed go-live moved to a later day; a load',
+  pg_temp.enr('EL8', 'd8', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'a4') || '; '
+  || pg_temp.ev('EL8-a', 'EL8', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'a4'), '23514', '[M2]');
+RESET ROLE;
+UPDATE public.tenants SET cutover_date = NULL WHERE id = pg_temp.u('a4');
+SET ROLE tally_app;
+SELECT pg_temp.refuses_at('M2m … then cleared; a load',
+  pg_temp.enr('EL8', 'd8', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'a4') || '; '
+  || pg_temp.ev('EL8-a', 'EL8', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'a4'), '23514', '[M2]');
+SELECT pg_temp.as_user('b9');
+SELECT pg_temp.admits('M2n a5: go-live moved later before it came; a load',
+  pg_temp.enr('EL5', 'd9', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'a5') || '; '
+  || pg_temp.ev('EL5-a', 'EL5', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'a5'));
+SELECT pg_temp.as_user('ba');
+SELECT pg_temp.admits('M2o a6: go-live moved later on go-live day itself (not yet passed); a load (boundary)',
+  pg_temp.enr('EL6', 'da', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'a6') || '; '
+  || pg_temp.ev('EL6-a', 'EL6', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'a6'));
+-- r3 item 5 (Fable S2), item 8 (Opus N5): a load renewal before go-live.
+SELECT pg_temp.as_user('b3');
+SELECT pg_temp.admits('M2p a2: a load renewal that shortens a loaded protection, by an operator (a load skips the shortening gate)',
+  pg_temp.enr('EL9f', 'd6', 'military_deployment_scra', DATE '2025-01-01', pg_temp.today() + 60, p_tenant => 'a2') || '; '
+  || pg_temp.ev('EL9f-a', 'EL9f', 'active', DATE '2025-01-01', 'loaded', p_load => true, p_tenant => 'a2') || '; '
+  || pg_temp.enr('EL9g', 'd6', 'military_deployment_scra', DATE '2025-06-01', pg_temp.today() + 30, p_sup => 'EL9f', p_tenant => 'a2') || '; '
+  || pg_temp.ev('EL9g-a', 'EL9g', 'active', DATE '2025-06-01', 'loaded', p_load => true, p_tenant => 'a2'));
+SELECT pg_temp.ok('M2q … its predecessor superseded by a load event, dated the renewal''s start',
+  (SELECT is_load AND effective_date = DATE '2025-06-01' FROM public.customer_program_enrollment_events
+    WHERE enrollment_id = pg_temp.id('EL9f') AND to_status = 'superseded'));
+SELECT pg_temp.admits('M2r a2: a loaded plan''s breach for new arrears, no evidence (the old system''s records may have none)',
+  pg_temp.enr('EL9h', 'd6', 'payment_arrangement', DATE '2025-01-01', NULL, p_tenant => 'a2')
+  || format($q$; INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required) VALUES (%L, %L, 10.00, true)$q$, pg_temp.id('EL9h'), pg_temp.u('a2'))
+  || format($q$; INSERT INTO public.payment_plan_installments (tenant_id, enrollment_id, installment_number, due_date, amount) VALUES (%L, %L, 1, DATE '2025-02-01', 10.00)$q$, pg_temp.u('a2'), pg_temp.id('EL9h')) || '; '
+  || pg_temp.ev('EL9h-a', 'EL9h', 'active', DATE '2025-01-01', 'loaded', p_load => true, p_tenant => 'a2') || '; '
+  || pg_temp.ev('EL9h-b', 'EL9h', 'breached', DATE '2025-03-01', 'loaded', p_cause => 'new_arrears', p_load => true, p_tenant => 'a2'));
+SELECT pg_temp.as_user('b1');
+-- r3 item 5 (Fable S2, Opus N1): S6c's customer and utility legs, under replica mode.
+RESET ROLE;
+SELECT pg_temp.refuses_at('S6x under replica mode, a renewal naming another customer''s enrollment',
+  'SET LOCAL session_replication_role = replica; ' || pg_temp.enr('EXC', 'c1', 'elderly_disabled', pg_temp.today(), NULL, p_sup => 'EG2') || '; ' || pg_temp.act('EXC'), '23514', '[S6c]');
+SET session_replication_role = origin;
+SELECT pg_temp.refuses_at('S6y under replica mode, a renewal naming another utility''s enrollment of the same customer',
+  'SET LOCAL session_replication_role = replica; ' || pg_temp.enr('EXT', 'd6', 'elderly_disabled', pg_temp.today(), NULL, p_sup => 'EL9d') || '; ' || pg_temp.act('EXT'), '23514', '[S6c]');
+SET session_replication_role = origin;
+SET ROLE tally_app;
 
 -- ============================================================== C carried rules
 SELECT pg_temp.admits('C1a a medical hold with no certificate, pending', pg_temp.enr('EMX', 'c7', 'medical_certificate', pg_temp.today(), pg_temp.today() + 20));
@@ -689,6 +800,13 @@ SELECT pg_temp.refuses_at('H5h … the expiry-type check dropped',
   $q$ALTER TABLE public.customer_program_enrollments DROP CONSTRAINT customer_program_enrollments_expiry_type_check; SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'constraint');
 SELECT pg_temp.refuses_at('H5i … an update granted on program_types (which every gate reads)',
   $q$GRANT UPDATE ON public.program_types TO tally_app; SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'grants');
+-- r3 item 6 (Opus N2, Fable N2).
+SELECT pg_temp.refuses_at('H5j … NOT NULL dropped from the enrollments'' expiry type',
+  $q$ALTER TABLE public.customer_program_enrollments ALTER COLUMN expiry_type DROP NOT NULL; SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'column');
+SELECT pg_temp.refuses_at('H5k … a unique index added on events (ON CONFLICT could drop an event again)',
+  $q$CREATE UNIQUE INDEX bat33_x ON public.customer_program_enrollment_events (enrollment_id, id); SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'index');
+SELECT pg_temp.refuses_at('H5l … the go-live history recorder switched to ORIGIN only',
+  $q$ALTER TABLE public.tenants ENABLE TRIGGER trg_record_tenant_configuration_change; SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'trigger');
 SELECT pg_temp.admits('H5d the earlier patches'' invariants hold with -33',
   $q$SELECT public.assert_collections_guard_invariants(), public.assert_dispute_guard_invariants(), public.assert_suspense_pledge_guard_invariants(), public.assert_tenant_isolation_invariants(), public.assert_no_hard_delete_invariants()$q$);
 

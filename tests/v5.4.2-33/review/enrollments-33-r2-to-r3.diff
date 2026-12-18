@@ -1,0 +1,70 @@
+--- enrollments-33-frozen-r2.sh	2026-12-17 18:45:40
++++ enrollments-33-frozen-r3.sh	2026-12-17 20:11:33
+@@ -28,6 +28,11 @@
+ #   ER7b r2: A links a hold (QH2) to a pending plan (Q2) and holds; B retypes
+ #        Q2: waits on Q2, then is refused [F2].
+ #   ER8  r2: a pending enrollment retyped under REPEATABLE READ is refused (25000).
++#   ER7c r3 (Opus N3): A retypes a pending plan (Q3) and holds; B adds its
++#        terms: waits on Q3, then is refused [P3d].
++#   ER7d r3: A adds a pending plan's (Q4) terms and holds; B retypes Q4:
++#        waits on Q4, then is refused [F2].
++#   ER8b r3 (Fable S2): a hold linked to a plan under REPEATABLE READ is refused (25000).
+ # r2: the trigger fills an event's id; events are counted by enrollment and move.
+ # Harness (verdict, one, expect, waiting, two, readback, --selftest) carried
+ # from races/collections-26.sh (r5): every leg proves its outcome by a
+@@ -64,6 +69,11 @@
+ N1=00000000-0000-4000-8000-0000000033b5; N2=00000000-0000-4000-8000-0000000033b6
+ Q1=00000000-0000-4000-8000-0000000033b7; QH=00000000-0000-4000-8000-0000000033b8
+ Q2=00000000-0000-4000-8000-0000000033b9; QH2=00000000-0000-4000-8000-0000000033ba
++Q3=00000000-0000-4000-8000-0000000033bb; Q4=00000000-0000-4000-8000-0000000033bc
++Q5=00000000-0000-4000-8000-0000000033bd; QH5=00000000-0000-4000-8000-0000000033be
++CB=00000000-0000-4000-8000-0000000033cb
++CC=00000000-0000-4000-8000-0000000033cc
++CD=00000000-0000-4000-8000-0000000033cd
+ A_OUT=$(mktemp); B_OUT=$(mktemp)
+ trap 'rm -f "$A_OUT" "$B_OUT" "$FAKE_NF"' EXIT
+ fail=0
+@@ -122,7 +132,8 @@
+   ('$C1', '$T', 'R33-C1', 'residential'), ('$C2', '$T', 'R33-C2', 'residential'), ('$C3', '$T', 'R33-C3', 'residential'),
+   ('$C4', '$T', 'R33-C4', 'residential'), ('$C5', '$T', 'R33-C5', 'residential'), ('$C6', '$T', 'R33-C6', 'residential'),
+   ('$C7', '$T', 'R33-C7', 'residential'), ('$C8', '$T', 'R33-C8', 'residential'), ('$C9', '$T', 'R33-C9', 'residential'),
+-  ('$CA', '$T', 'R33-CA', 'residential');
++  ('$CA', '$T', 'R33-CA', 'residential'), ('$CB', '$T', 'R33-CB', 'residential'), ('$CC', '$T', 'R33-CC', 'residential'),
++  ('$CD', '$T', 'R33-CD', 'residential');
+ SET LOCAL app.user_id = '$OP';
+ SET LOCAL ROLE tally_app;
+ $(enr $G1 $C1 elderly_disabled "$TODAY - 100" "$TODAY + 5")
+@@ -154,6 +165,10 @@
+ $(enr $QH $C9 medical_certificate "$TODAY" "$TODAY + 30")
+ $(enr $Q2 $CA payment_arrangement "$TODAY" NULL)
+ $(enr $QH2 $CA medical_certificate "$TODAY" "$TODAY + 30")
++$(enr $Q3 $CB payment_arrangement "$TODAY" NULL)
++$(enr $Q4 $CC payment_arrangement "$TODAY" NULL)
++$(enr $Q5 $CD payment_arrangement "$TODAY" NULL)
++$(enr $QH5 $CD medical_certificate "$TODAY" "$TODAY + 30")
+ COMMIT;
+ SQL
+ 
+@@ -416,6 +431,22 @@
+ verdict "ER7b a plan retyped while a hold is linked to it: waits on it, then is refused" 1 "[F2]" \
+   "SELECT count(*) FROM public.customer_program_enrollments WHERE id = '$Q2' AND program_type = 'budget_billing'"
+ 
++# ER7c (r3, Opus N3)
++two "UPDATE public.customer_program_enrollments SET program_type = 'budget_billing' WHERE id = '$Q3';" "$(terms $Q3 10.00)"
++verdict "ER7c a plan's terms added while it is retyped: waits on the plan, then is refused" 1 "[P3d]" \
++  "SELECT count(*) FROM public.payment_plan_terms WHERE enrollment_id = '$Q3'"
++
++# ER7d (r3)
++two "$(terms $Q4 10.00)" "UPDATE public.customer_program_enrollments SET program_type = 'budget_billing' WHERE id = '$Q4';"
++verdict "ER7d a plan retyped while its terms are added: waits on it, then is refused" 1 "[F2]" \
++  "SELECT count(*) FROM public.customer_program_enrollments WHERE id = '$Q4' AND program_type = 'budget_billing'"
++
++# ER8b (r3, Fable S2)
++one "ER8b a hold linked to a plan under REPEATABLE READ is refused" "BEGIN ISOLATION LEVEL REPEATABLE READ;
++$AS_OP
++UPDATE public.customer_program_enrollments SET installment_agreement_id = '$Q5' WHERE id = '$QH5';
++COMMIT;" "25000" "SELECT count(*) FROM public.customer_program_enrollments WHERE id = '$QH5' AND installment_agreement_id = '$Q5'"
++
+ # ER8 (r2 item 7)
+ one "ER8 a pending enrollment retyped under REPEATABLE READ is refused" "BEGIN ISOLATION LEVEL REPEATABLE READ;
+ $AS_OP
