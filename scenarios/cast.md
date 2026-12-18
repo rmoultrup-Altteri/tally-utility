@@ -86,7 +86,7 @@ An investor-owned gas utility regulated by the Railroad Commission, serving the 
 
 **Late penalty (invented, until the tariff is drafted):** 5% of what is unpaid of a bill after its due date, charged once, the day after (first used in `disputes.md`; also `account-lifecycle.md` SCN-0187). A due date on a weekend does not move (**invented**; the tariff is not drafted).
 
-**A final balance left unpaid (invented, stated before go-live as Ryan ruled 2026-12-17):** sent to collections 60 days after the final bill's due date; and its write-off threshold, for any receivable, is 180 days, counted from the bill's date (as SCN-0052), the core proposing and a supervisor approving (`bills.md` SCN-0198).
+**A final balance left unpaid (invented, stated before go-live as Ryan ruled 2026-12-17):** sent to collections 60 days after the final bill's due date. Gulf Plains' write-off threshold, for any receivable, is 180 days from the receivable's own date (as SCN-0052), the core proposing and a supervisor approving (**invented**; `bills.md` SCN-0198).
 
 ## 4. The State of Fremont — a non-Texas set of law rows
 
@@ -230,9 +230,9 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | GP-22 | Gulf Plains | residential; leaves a house owing, Mar 2027 | — | SCN-0191, `bills.md` SCN-0198 |
 | GP-23 | Gulf Plains | residential, unrelated to GP-22; takes GP-22's house | — | SCN-0191 |
 | BB-39 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th | R-U | `bills.md` SCN-0193, 0197 |
-| BB-40 | Bluebonnet | renter inside the city, west of Main, read on the 15th | R-U | SCN-0194 |
-| BB-41 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; reported a gas smell Mar 10, 2027 | R-U | SCN-0195 |
-| BB-42 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a misread in March 2027 | R-U | SCN-0196 |
+| BB-40 | Bluebonnet | renter inside the city, west of Main, read on the 15th | R-U | `bills.md` SCN-0194 |
+| BB-41 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; reported a gas smell Mar 10, 2027 | R-U | `bills.md` SCN-0195 |
+| BB-42 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a misread in March 2027 | R-U | `bills.md` SCN-0196 |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
 | PL-03 | Prairie Line (Fremont) | homeowner in the City of Lakeview (invented) | — | `tax.md` SCN-0112 |
 | PL-04 | Prairie Line (Fremont) | residential | — | `disputes.md` SCN-0179 |
