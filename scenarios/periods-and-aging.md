@@ -178,6 +178,8 @@ What the platform keeps for the utility's finance side. It is a customer receiva
 - (b) on Apr 8, 2027, a second recovery of +$80.00 is entered;
 - (c) the Mar 3 recovery is found to have been entered in error and is reversed.
 
+*Pointer (2026-12-17):* where the write-off names a bill's charge, the recovering payment is also applied to that bill (`bills.md`, the readings table, settled by rule); the ledger figures here are unchanged.
+
 **Then**
 - (a) accepted. The account's balance is the $50.00 recovery less the $50.00 payment: $0.00. $70.00 remains written off.
 - (b) refused: it would recover $130.00 of a $120.00 write-off.
