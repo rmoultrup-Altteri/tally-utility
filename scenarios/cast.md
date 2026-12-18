@@ -86,7 +86,7 @@ An investor-owned gas utility regulated by the Railroad Commission, serving the 
 
 **Late penalty (invented, until the tariff is drafted):** 5% of what is unpaid of a bill after its due date, charged once, the day after (first used in `disputes.md`; also `account-lifecycle.md` SCN-0187). A due date on a weekend does not move (**invented**; the tariff is not drafted).
 
-**A final balance left unpaid (invented, stated before go-live as Ryan ruled 2026-12-17):** sent to collections 60 days after the final bill's due date; the core proposes a write-off when a receivable is 180 days old, counted from the bill's date (as SCN-0052), and a supervisor approves it (`bills.md` SCN-0198).
+**A final balance left unpaid (invented, stated before go-live as Ryan ruled 2026-12-17):** sent to collections 60 days after the final bill's due date; and its write-off threshold, for any receivable, is 180 days, counted from the bill's date (as SCN-0052), the core proposing and a supervisor approving (`bills.md` SCN-0198).
 
 ## 4. The State of Fremont — a non-Texas set of law rows
 
@@ -147,6 +147,8 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 **Estimates.** Pecan Flat and Bluebonnet: an estimate is the customer's average usage over its last three months billed on actual readings, estimated months skipped (SCN-0159), rounded half-up to the meter's tenth, a cap of 3 estimates in a row (the cap is the platform default; the source tariffs say nothing about estimates). Gulf Plains: the same month last year, read from the readings taken at the address across meters and customers (SCN-0161), the same cap. Under the cap as built, the third estimate in a row raises an exception and is approved only after a supervisor resolves it, by an override or a field order. At Gulf Plains, Texas also requires an actual reading at least every six months (16 TAC §7.45(6)(C)).
 
 **Estimated bills and cut-offs.** Pecan Flat's and Bluebonnet's tariffs say nothing, so each stated its rule before go-live (Ryan 2026-11-25, the go-live rule): an estimated bill may ground a cut-off like any other (**invented**). At Gulf Plains, 16 TAC §7.45(4)(E)(vii) decides.
+
+**High usage (Bluebonnet).** The core raises a delivery-blocking exception on a bill whose read is more than twice the customer's average of its last three months (**invented**: Bluebonnet's setting; `bills.md` SCN-0195, 0196).
 
 **Meters.** Pecan Flat's residential meters normally have a four-dial index in hundreds of cubic feet (Ccf), which rolls over after 9,999; PF-01's reads in Mcf to a tenth. Bluebonnet's and Gulf Plains' residential meters read in Mcf to a tenth. BB-19's and BB-21's meters have an index multiplier of 10 (BB-21's reads to hundredths).
 
@@ -225,7 +227,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | GP-20 | Gulf Plains | GP-19's surviving spouse, in the same house; takes service from Mar 16, 2027 | — | SCN-0187 |
 | GP-21 | Gulf Plains | residential, unincorporated; asks for the gas off for the summer of 2027 | — | $200 cash deposit posted Thu Oct 1, 2026; SCN-0190 |
 | BB-38 | Bluebonnet | homeowner inside the city with a workshop on its own meter outside the city, both read on the 15th | R-U (house), SC-R (workshop) | the house since Sep 15, 2026, deposit $150 posted that day; the workshop from Nov 16, 2026, the deposit topped up by $300 that day; SCN-0192 |
-| GP-22 | Gulf Plains | residential; leaves a house owing, Mar 2027 | — | SCN-0191 |
+| GP-22 | Gulf Plains | residential; leaves a house owing, Mar 2027 | — | SCN-0191, `bills.md` SCN-0198 |
 | GP-23 | Gulf Plains | residential, unrelated to GP-22; takes GP-22's house | — | SCN-0191 |
 | BB-39 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th | R-U | `bills.md` SCN-0193, 0197 |
 | BB-40 | Bluebonnet | renter inside the city, west of Main, read on the 15th | R-U | SCN-0194 |
