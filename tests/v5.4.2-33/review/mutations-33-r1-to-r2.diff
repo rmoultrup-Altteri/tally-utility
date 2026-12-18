@@ -1,0 +1,227 @@
+--- tests/v5.4.2-33/review/mutations-33-frozen-r1.py	2026-12-17 15:43:55
++++ tests/v5.4.2-33/review/mutations-33-frozen-r2.py	2026-12-17 18:45:40
+@@ -6,7 +6,7 @@
+ revoked, and runs the script that owns the named check:
+ 
+   battery check (V S F P M C H)        battery-33.sql
+-  ER1-ER6                              races/enrollments-33.sh
++  ER1-ER8                              races/enrollments-33.sh
+   APPLY:<phrase>                       the patch itself must refuse, with that phrase
+ 
+ CAUGHT only when the FIRST failure printed is the named check's (the -21
+@@ -46,18 +46,47 @@
+ 
+ 
+ 
+-PRED_FIRST_OLD = """        SET CONSTRAINTS public.idx_cpe_one_active_per_type DEFERRED;
++# M31: the predecessor superseded before the successor is activated (the flag flips).
++SUCC_FIRST_OLD = """        UPDATE public.customer_program_enrollments SET status = 'active' WHERE id = v_e.id;
++        IF v_p.status = 'active' THEN
++            INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason, is_load)
++            VALUES (v_e.tenant_id, v_p.id, 'superseded', v_today,
++                    format('superseded by renewal %s (v5.4.2-33)', v_e.id), NEW.is_load);
++        END IF;
++"""
++SUCC_FIRST_NEW = """        IF v_p.status = 'active' THEN
++            INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason, is_load)
++            VALUES (v_e.tenant_id, v_p.id, 'superseded', v_today,
++                    format('superseded by renewal %s (v5.4.2-33)', v_e.id), NEW.is_load);
++        END IF;
+         UPDATE public.customer_program_enrollments SET status = 'active' WHERE id = v_e.id;
+-        IF v_e.supersedes_enrollment_id IS NOT NULL THEN"""
+-PRED_FIRST_NEW = """        SET CONSTRAINTS public.idx_cpe_one_active_per_type DEFERRED;
+-        IF v_e.supersedes_enrollment_id IS NOT NULL THEN"""
+-PRED_FIRST_OLD2 = """        SET CONSTRAINTS public.idx_cpe_one_active_per_type IMMEDIATE;
+-    ELSE"""
+-PRED_FIRST_NEW2 = """        UPDATE public.customer_program_enrollments SET status = 'active' WHERE id = v_e.id;
+-        SET CONSTRAINTS public.idx_cpe_one_active_per_type IMMEDIATE;
+-    ELSE"""
++"""
++# M34b: the r1 lock order: the predecessor locked only after the successor's update took the customer.
++PRED_LATE_OLD1 = "WHERE p.id = v_e.supersedes_enrollment_id FOR UPDATE;"
++PRED_LATE_NEW1 = "WHERE p.id = v_e.supersedes_enrollment_id;"
++PRED_LATE_OLD2 = """        UPDATE public.customer_program_enrollments SET status = 'active' WHERE id = v_e.id;
++        IF v_p.status = 'active' THEN"""
++PRED_LATE_NEW2 = """        UPDATE public.customer_program_enrollments SET status = 'active' WHERE id = v_e.id;
++        PERFORM 1 FROM public.customer_program_enrollments p WHERE p.id = v_p.id FOR UPDATE;
++        IF v_p.status = 'active' THEN"""
+ 
+ 
++# The supervisor and evidence checks appear twice (S4 and S6d/S6e): each
++# mutation anchors on the block with its own message.
++S4A = """            IF NOT (v_u.role = 'tenant_admin' AND v_u.tenant_id = v_e.tenant_id) THEN
++                RAISE EXCEPTION USING
++                    MESSAGE = format('enrollment %s: ending a protection early"""
++S4B = """            IF NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]' THEN
++                RAISE EXCEPTION USING
++                    MESSAGE = format('enrollment %s: ending a protection cites"""
++S6D = """            IF NOT (v_u.role = 'tenant_admin' AND v_u.tenant_id = v_e.tenant_id) THEN
++                RAISE EXCEPTION USING
++                    MESSAGE = format('enrollment %s: this renewal"""
++S6E = """            IF NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]' THEN
++                RAISE EXCEPTION USING
++                    MESSAGE = format('enrollment %s: a renewal that ends"""
++
++
+ def both(*ms):
+     def m(s):
+         for f in ms:
+@@ -77,7 +106,7 @@
+     ("M04", "facts editable once active", "F1a",
+      rep("OR (OLD.status <> 'pending_application'\n               AND (NEW.program_type", "OR (false\n               AND (NEW.program_type")),
+     ("M05", "the tenant editable", "F1g",
+-     rep("IF NEW.tenant_id IS DISTINCT FROM OLD.tenant_id\n           OR (OLD.status", "IF false\n           OR (OLD.status")),
++     rep("IF NEW.tenant_id IS DISTINCT FROM OLD.tenant_id\n           OR NEW.customer_id", "IF false\n           OR NEW.customer_id")),
+     ("M06", "an installment agreement changed after set", "P6g",
+      rep("AND (OLD.installment_agreement_id IS NOT NULL OR OLD.status NOT IN ('pending_application', 'active')) THEN", "AND false THEN")),
+     ("M07", "a plan naming a plan", "P6d",
+@@ -134,21 +163,23 @@
+      rep("(v_e.status = 'pending_application' AND NEW.to_status IN", "(v_e.status IN ('pending_application', 'canceled') AND NEW.to_status IN")),
+     ("M28", "an activation on another day", "S3b",
+      rep("IF NEW.to_status = 'active' AND NEW.effective_date IS DISTINCT FROM v_e.effective_start_date THEN", "IF false THEN")),
+-    ("M29", "a renewal leaves its predecessor active", "S6b",
+-     rep("IF v_pred = 'active' THEN", "IF false THEN")),
+-    ("M30", "the one-active rule not deferred across a renewal", "S6b",
++    ("M29", "a renewal leaves its predecessor active", "S1l",
++     rep("        IF v_p.status = 'active' THEN\n            INSERT", "        IF false THEN\n            INSERT")),
++    ("M30", "the one-active rule not deferred across a renewal", "S1l",
+      rep("        SET CONSTRAINTS public.idx_cpe_one_active_per_type DEFERRED;\n", "")),
+     ("M31", "a renewal supersedes first (the flag flips)", "S6d",
+-     both(rep(PRED_FIRST_OLD, PRED_FIRST_NEW), rep(PRED_FIRST_OLD2, PRED_FIRST_NEW2))),
++     rep(SUCC_FIRST_OLD, SUCC_FIRST_NEW)),
+     ("M32", "two renewals both active", "ER1",
+      rep("program_type WITH =) WHERE (status = 'active')", "program_type WITH =, id WITH =) WHERE (status = 'active')")),
+     ("M33", "an event takes no lock on its enrollment", "ER2",
+      rep("WHERE id = NEW.enrollment_id FOR UPDATE;", "WHERE id = NEW.enrollment_id;")),
+-    # M34 (a renewal reads its predecessor without FOR UPDATE) is not run: the
+-    # successor's activation first updates the customer row (the protection
+-    # flag's recompute), which every act on the predecessor (same customer)
+-    # also locks, so the two serialize there first. Measured 2026-12-17: ER2b
+-    # passes with the lock removed. The lock stays (the lock order's rule).
++    # r2 (Opus S1, Fable S3): M34 is back. The predecessor is now locked
++    # before the successor's update takes the customer, so a writer holding
++    # the predecessor and then ending it deadlocks without that lock (ER2d).
++    ("M34", "a renewal reads its predecessor without FOR UPDATE", "ER2d",
++     rep(PRED_LATE_OLD1, PRED_LATE_NEW1)),
++    ("M34b", "the predecessor locked after the successor's update (r1's order)", "ER2d",
++     both(rep(PRED_LATE_OLD1, PRED_LATE_NEW1), rep(PRED_LATE_OLD2, PRED_LATE_NEW2))),
+     # ---- P4, P5: breach
+     ("M35", "a breach of a program with no terms", "P5a",
+      rep("IF NOT v_type.breach_applies THEN", "IF false THEN")),
+@@ -163,21 +194,23 @@
+     ("M40", "a cause on a completion", "P4a3",
+      rep("ELSIF NEW.breach_cause IS NOT NULL OR NEW.installment_id IS NOT NULL THEN", "ELSIF false THEN")),
+     # ---- M2: loads
+-    ("M41", "a load after go-live", "M2g",
+-     rep("IF v_cutover IS NOT NULL AND NEW.effective_date > v_cutover THEN", "IF false THEN")),
+-    ("M42", "a load on go-live day refused (boundary)", "M2i",
+-     rep("IF v_cutover IS NOT NULL AND NEW.effective_date > v_cutover THEN", "IF v_cutover IS NOT NULL AND NEW.effective_date >= v_cutover THEN")),
++    ("M41", "loads still open after go-live", "M2e",
++     rep("IF v_cutover IS NOT NULL AND v_today > v_cutover THEN", "IF false THEN")),
++    ("M42", "loads closed on go-live day itself (boundary)", "M2i",
++     rep("IF v_cutover IS NOT NULL AND v_today > v_cutover THEN", "IF v_cutover IS NOT NULL AND v_today >= v_cutover THEN")),
++    ("M42b", "a load after live history", "M2j",
++     rep("IF EXISTS (SELECT 1 FROM public.customer_program_enrollment_events x WHERE x.enrollment_id = v_e.id AND NOT x.is_load) THEN", "IF false THEN")),
+     ("M43", "a load meets the supervisor gate", "M2a",
+      rep("IF v_lifting AND NOT NEW.is_load THEN", "IF v_lifting THEN")),
+     # ---- S4, S5: lifting
+     ("M44", "an operator ends a protection", "S4a",
+-     rep("IF NOT (v_u.role = 'tenant_admin' AND v_u.tenant_id = v_e.tenant_id) THEN", "IF false THEN")),
++     rep(S4A, S4A.replace("IF NOT (v_u.role = 'tenant_admin' AND v_u.tenant_id = v_e.tenant_id) THEN", "IF false THEN"))),
+     ("M45", "evidence of spaces", "S4b2",
+-     rep("IF NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]' THEN", "IF NEW.evidence_ref IS NULL THEN")),
++     rep(S4B, S4B.replace("IF NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]' THEN", "IF NEW.evidence_ref IS NULL THEN"))),
+     ("M46", "no evidence", "S4b",
+-     rep("IF NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]' THEN", "IF false THEN")),
++     rep(S4B, S4B.replace("IF NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]' THEN", "IF false THEN"))),
+     ("M47", "an event-terminated protection lapses like a dated one", "S4e",
+-     rep("IF NEW.to_status = 'canceled' OR (NEW.to_status = 'expired' AND v_e.expiry_type = 'event') THEN", "IF NEW.to_status = 'canceled' THEN")),
++     rep("IF NEW.to_status IN ('canceled', 'completed') OR (NEW.to_status = 'expired' AND v_e.expiry_type = 'event') THEN", "IF NEW.to_status IN ('canceled', 'completed') THEN")),
+     ("M48", "a lapse on the end date (boundary)", "S4j",
+      rep("NEW.effective_date <= v_e.effective_end_date THEN", "NEW.effective_date < v_e.effective_end_date THEN")),
+     ("M49", "a lapse before the end date", "S4i",
+@@ -192,13 +225,19 @@
+      rep("OR NEW.notice_sent_on >= NEW.effective_date THEN", "OR NEW.notice_sent_on > NEW.effective_date THEN")),
+     ("M54", "no lapse notice", "S4k",
+      rep("IF NEW.notice_ref IS NULL OR NEW.notice_ref !~ '[[:alnum:]]' OR NEW.notice_sent_on IS NULL\n               OR NEW.notice_sent_on >= NEW.effective_date THEN", "IF false THEN")),
+-    ("M55", "a protection lifted retroactively", "S5a",
+-     rep("IF NEW.effective_date < v_today THEN", "IF false THEN")),
+-    ("M56", "a protection lifted today refused (boundary)", "S4c",
+-     rep("IF NEW.effective_date < v_today THEN", "IF NEW.effective_date <= v_today THEN")),
+-    ("M57", "a completion is not a lift", "S5b",
++    ("M55", "a move out of active backdated", "S5a",
++     rep("(NEW.effective_date < v_today AND NOT NEW.is_load)", "false")),
++    ("M56", "a move out of active today refused (boundary)", "S1k",
++     rep("(NEW.effective_date < v_today AND NOT NEW.is_load)", "(NEW.effective_date <= v_today AND NOT NEW.is_load)")),
++    ("M55b", "a move out of active dated in the future (r2 item 2)", "S5d",
++     rep("(NEW.effective_date > v_today OR ", "(")),
++    ("M55c", "the future bound spares loads", "M2k",
++     rep("(NEW.effective_date > v_today OR ", "((NEW.effective_date > v_today AND NOT NEW.is_load) OR ")),
++    ("M57", "a completion is not a lift", "S4s",
+      rep("AND NEW.to_status IN ('expired', 'breached', 'completed', 'canceled');", "AND NEW.to_status IN ('expired', 'breached', 'canceled');")),
+-    ("M58", "every program gated as protective", "S4u",
++    ("M57b", "a completion lifts with a reason alone (r2 item 3)", "S4s",
++     rep("IF NEW.to_status IN ('canceled', 'completed') OR (NEW.to_status", "IF NEW.to_status IN ('canceled') OR (NEW.to_status")),
++    ("M58", "every program gated as protective", "S1k",
+      rep("v_lifting := v_type.is_disconnect_protective AND v_e.status = 'active'", "v_lifting := v_e.status = 'active'")),
+     # ---- P3: a plan's schedule
+     ("M59", "a plan with no terms", "P3a",
+@@ -218,6 +257,42 @@
+      rep("AND e.effective_end_date < p_on", "AND e.effective_end_date <= p_on")),
+     ("M66", "a lapsed enrollment still listed", "S4p",
+      rep("WHERE e.tenant_id = p_tenant AND e.status = 'active' AND e.expiry_type = 'calendar'", "WHERE e.tenant_id = p_tenant AND e.expiry_type = 'calendar'")),
++    # ---- r2: the event's id (item 1)
++    ("M70", "the caller's event id kept (ON CONFLICT drops the event)", "S1j2",
++     rep("    NEW.id := pg_catalog.gen_random_uuid();\n", "")),
++    # ---- r2: the renewal (items 5, 6, 8)
++    ("M74", "a renewal of another type (replica mode)", "S6r",
++     rep("           OR v_p.program_type IS DISTINCT FROM v_e.program_type THEN", "           THEN")),
++    ("M75", "an enrollment renews itself", "S6q",
++     rep("IF v_p.id IS NOT DISTINCT FROM v_e.id\n           OR", "IF false\n           OR")),
++    ("M76", "the customer movable under replica mode", "F1h",
++     rep("           OR NEW.customer_id IS DISTINCT FROM OLD.customer_id\n", "")),
++    ("M77a", "a shorter renewal by an operator", "S6j",
++     rep(S6D, S6D.replace("IF NOT (v_u.role = 'tenant_admin' AND v_u.tenant_id = v_e.tenant_id) THEN", "IF false THEN"))),
++    ("M77b", "a shorter renewal with no evidence", "S6k",
++     rep(S6E, S6E.replace("IF NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]' THEN", "IF false THEN"))),
++    ("M77c", "an earlier calendar end not seen as shorter", "S6j",
++     rep(" OR v_e.effective_end_date < v_p.effective_end_date)", ")")),
++    ("M77d", "an event-terminated predecessor not seen as longer", "S6n",
++     rep("(v_p.expiry_type = 'event' OR ", "(")),
++    ("M77e", "a predecessor with no end not seen as longer", "S6o",
++     rep(" OR v_p.effective_end_date IS NULL OR ", " OR ")),
++    ("M77f", "the same end seen as shorter (boundary)", "S6p",
++     rep("v_e.effective_end_date < v_p.effective_end_date)", "v_e.effective_end_date <= v_p.effective_end_date)")),
++    # ---- r2: a pending type fixed once something hangs on it (item 7)
++    ("M78a", "a hold retyped with its link", "F2e",
++     rep("AND (OLD.installment_agreement_id IS NOT NULL\n                OR EXISTS", "AND (false\n                OR EXISTS")),
++    ("M78b", "a plan with terms retyped", "F2c",
++     rep("OR EXISTS (SELECT 1 FROM public.payment_plan_terms t WHERE t.enrollment_id = OLD.id)", "OR false")),
++    ("M78c", "a plan with installments retyped", "F2d",
++     rep("OR EXISTS (SELECT 1 FROM public.payment_plan_installments i WHERE i.enrollment_id = OLD.id)", "OR false")),
++    ("M78d", "a plan named by a hold retyped", "F2f",
++     rep("OR EXISTS (SELECT 1 FROM public.customer_program_enrollments h WHERE h.installment_agreement_id = OLD.id)) THEN", "OR false) THEN")),
++    ("M79", "a retype under REPEATABLE READ", "ER8",
++     rep("       AND pg_catalog.current_setting('transaction_isolation') <> 'read committed' THEN\n        RAISE EXCEPTION USING\n            MESSAGE = format('enrollment %s: a type change",
++         "       AND false THEN\n        RAISE EXCEPTION USING\n            MESSAGE = format('enrollment %s: a type change")),
++    ("M80", "a link takes no lock on its plan", "ER7",
++     rep("WHERE id = NEW.installment_agreement_id FOR SHARE;", "WHERE id = NEW.installment_agreement_id;")),
+     # ---- the invariant
+     ("M67", "a guard switched to ORIGIN only", "APPLY:a v5.4.2-33 trigger",
+      tail("ALTER TABLE public.customer_program_enrollment_events ENABLE TRIGGER a_enforce_enrollment_event;")),
+@@ -225,6 +300,15 @@
+      tail("GRANT DELETE ON public.payment_plan_terms TO tally_core;")),
+     ("M69", "a trigger added to the enrollments", "APPLY:a v5.4.2-33 trigger",
+      tail("CREATE TRIGGER zz_extra BEFORE UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION public.update_updated_at();")),
++    # r2 item 10 (Codex S3, Opus S3, Fable S5).
++    ("M81", "a column grant on events", "APPLY:column",
++     tail("GRANT UPDATE (reason) ON public.customer_program_enrollment_events TO tally_core;")),
++    ("M82", "NOT NULL dropped from a plan's current-bills rule", "APPLY:column",
++     tail("ALTER TABLE public.payment_plan_terms ALTER COLUMN current_bills_required DROP NOT NULL;")),
++    ("M83", "an update granted on program_types", "APPLY:grants or row security",
++     tail("GRANT UPDATE ON public.program_types TO tally_app;")),
++    ("M84", "the expiry-type check dropped", "APPLY:a v5.4.2-33 constraint",
++     tail("ALTER TABLE public.customer_program_enrollments DROP CONSTRAINT customer_program_enrollments_expiry_type_check;")),
+ ]
+ 
+ def sh(cmd: list[str], inp: str | None = None) -> subprocess.CompletedProcess:

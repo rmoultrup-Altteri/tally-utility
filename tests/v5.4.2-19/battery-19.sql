@@ -745,9 +745,11 @@ SET ROLE tally_app;
 INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date, status)
 VALUES ('00000000-0000-4000-8000-0000000019b4', '00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019c1', 'medical_certificate', DATE '2026-01-01', 'pending_application');
 DO $$ BEGIN RAISE NOTICE 'PASS E2: an application may wait for its certificate'; END $$;
-SELECT pg_temp.refuses('E1/E3 activated before the certificate arrives',
+-- -33 r2 (Codex S4, Opus N4): matched on the certificate rule's own message,
+-- not on any 23514.
+SELECT pg_temp.refuses_at('E1/E3 activated before the certificate arrives',
   $q$INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason)
-     VALUES ('00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019b4', 'active', DATE '2026-01-01', 'bat19')$q$, '23514');
+     VALUES ('00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019b4', 'active', DATE '2026-01-01', 'bat19')$q$, '23514', 'CI-062');
 SELECT pg_temp.refuses('E3b verified with no verifier',
   $q$UPDATE public.customer_program_enrollments SET attestation_received_at = now(), attestation_verified_at = now() WHERE id = '00000000-0000-4000-8000-0000000019b4'$q$, '23514');
 SELECT pg_temp.refuses('E3c verified before it was received',

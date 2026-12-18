@@ -7,7 +7,13 @@
 #   ER2  A activates a renewal (H2) of H1 and holds; B, a supervisor, ends H1:
 #        waits on H1, then is refused (H1 is superseded, a final status) [S3].
 #   ER2b A, a supervisor, ends J1 and holds; B activates a renewal (J2) of J1:
-#        waits on J1, then is admitted, and J1 stays canceled (S6).
+#        waits on J1 (r2: the predecessor is locked before the successor's
+#        update takes the customer), then is admitted, and J1 stays canceled (S6).
+#   ER2d r2 (Opus S1, Fable S3): A, a supervisor, locks L1 and holds, then
+#        ends it; B activates a renewal (L2) of L1 meanwhile: B waits on L1
+#        holding nothing A needs, so no deadlock; L1 canceled, L2 active.
+#   ER2e r2: A withdraws a pending renewal (N2) and holds; B activates N2:
+#        waits on N2, then is refused (canceled is final) [S3].
 #   ER3  A adds an installment to a pending plan (P1) and holds; B activates
 #        P1: waits on the plan, then is refused (the sum no longer matches) [P3b].
 #   ER3b A activates a plan (P2) and holds; B changes an installment of P2:
@@ -17,6 +23,12 @@
 #   ER5  an event under REPEATABLE READ is refused (25000: a guard that reads
 #        other rows after a lock runs only under READ COMMITTED).
 #   ER6  an installment written under REPEATABLE READ is refused (25000).
+#   ER7  r2 (item 7): A retypes a pending plan (Q1) and holds; B links a hold
+#        (QH) to Q1: waits on Q1 (FOR SHARE), then is refused [P6a].
+#   ER7b r2: A links a hold (QH2) to a pending plan (Q2) and holds; B retypes
+#        Q2: waits on Q2, then is refused [F2].
+#   ER8  r2: a pending enrollment retyped under REPEATABLE READ is refused (25000).
+# r2: the trigger fills an event's id; events are counted by enrollment and move.
 # Harness (verdict, one, expect, waiting, two, readback, --selftest) carried
 # from races/collections-26.sh (r5): every leg proves its outcome by a
 # readback, a lock wait not seen is BROKEN, a FAIL names its damage.
@@ -44,6 +56,14 @@ J1=00000000-0000-4000-8000-0000000033d1; J2=00000000-0000-4000-8000-0000000033d2
 P1=00000000-0000-4000-8000-0000000033e1; P2=00000000-0000-4000-8000-0000000033e2
 P2I1=00000000-0000-4000-8000-0000000033e3
 K1=00000000-0000-4000-8000-0000000033e4
+C7=00000000-0000-4000-8000-0000000033c7
+C8=00000000-0000-4000-8000-0000000033c8
+C9=00000000-0000-4000-8000-0000000033c9
+CA=00000000-0000-4000-8000-0000000033ca
+L1=00000000-0000-4000-8000-0000000033b3; L2=00000000-0000-4000-8000-0000000033b4
+N1=00000000-0000-4000-8000-0000000033b5; N2=00000000-0000-4000-8000-0000000033b6
+Q1=00000000-0000-4000-8000-0000000033b7; QH=00000000-0000-4000-8000-0000000033b8
+Q2=00000000-0000-4000-8000-0000000033b9; QH2=00000000-0000-4000-8000-0000000033ba
 A_OUT=$(mktemp); B_OUT=$(mktemp)
 trap 'rm -f "$A_OUT" "$B_OUT" "$FAKE_NF"' EXIT
 fail=0
@@ -67,8 +87,8 @@ echo "INSERT INTO public.payment_plan_installments (id, tenant_id, enrollment_id
 terms() {  # $1 plan, $2 amount
 echo "INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required) VALUES ('$1', '$T', $2, true);"
 }
-evcount() {  # $1 event id
-echo "SELECT count(*) FROM public.customer_program_enrollment_events WHERE id = '$1'"
+evcount() {  # $1 enrollment, $2 the move (r2: the trigger chooses the event's id)
+echo "SELECT count(*) FROM public.customer_program_enrollment_events WHERE enrollment_id = '$1' AND to_status = '$2'"
 }
 
 
@@ -100,7 +120,9 @@ INSERT INTO public.users (id, tenant_id, display_name, email, role) VALUES
   ('$OP', '$T', 'Op', 'op@race33.test', 'operator'), ('$SUP', '$T', 'Sup', 'sup@race33.test', 'tenant_admin');
 INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES
   ('$C1', '$T', 'R33-C1', 'residential'), ('$C2', '$T', 'R33-C2', 'residential'), ('$C3', '$T', 'R33-C3', 'residential'),
-  ('$C4', '$T', 'R33-C4', 'residential'), ('$C5', '$T', 'R33-C5', 'residential'), ('$C6', '$T', 'R33-C6', 'residential');
+  ('$C4', '$T', 'R33-C4', 'residential'), ('$C5', '$T', 'R33-C5', 'residential'), ('$C6', '$T', 'R33-C6', 'residential'),
+  ('$C7', '$T', 'R33-C7', 'residential'), ('$C8', '$T', 'R33-C8', 'residential'), ('$C9', '$T', 'R33-C9', 'residential'),
+  ('$CA', '$T', 'R33-CA', 'residential');
 SET LOCAL app.user_id = '$OP';
 SET LOCAL ROLE tally_app;
 $(enr $G1 $C1 elderly_disabled "$TODAY - 100" "$TODAY + 5")
@@ -122,6 +144,16 @@ $(terms $P2 100.00)
 $(inst $P2I1 $P2 1 "$TODAY + 30" 100.00)
 $(enr $K1 $C6 elderly_disabled "$TODAY - 10" "$TODAY + 50")
 $(act 00000000-0000-4000-8000-0000000033f8 $K1)
+$(enr $L1 $C7 elderly_disabled "$TODAY - 100" "$TODAY + 5")
+$(act 00000000-0000-4000-8000-0000000033f9 $L1)
+$(enr $L2 $C7 elderly_disabled "$TODAY" "$TODAY + 365" calendar $L1)
+$(enr $N1 $C8 elderly_disabled "$TODAY - 100" "$TODAY + 5")
+$(act 00000000-0000-4000-8000-0000000033fa $N1)
+$(enr $N2 $C8 elderly_disabled "$TODAY" "$TODAY + 365" calendar $N1)
+$(enr $Q1 $C9 payment_arrangement "$TODAY" NULL)
+$(enr $QH $C9 medical_certificate "$TODAY" "$TODAY + 30")
+$(enr $Q2 $CA payment_arrangement "$TODAY" NULL)
+$(enr $QH2 $CA medical_certificate "$TODAY" "$TODAY + 30")
 COMMIT;
 SQL
 
@@ -301,10 +333,25 @@ return $bad
 }
 if [ "$SELFTEST" = 1 ]; then selftest; exit $?; fi
 
+# ER2d (r2, Opus S1, Fable S3), run first: without the lock order ER1 also
+# changes (a different refusal), and its BROKEN would come first. A follows the lock order (the predecessor,
+# then the customer, by its cancel); B's renewal must wait on the predecessor
+# before it takes the customer, or the two deadlock.
+two "$AS_SUP SELECT 1 FROM public.customer_program_enrollments WHERE id = '$L1' FOR UPDATE; SELECT pg_sleep(2); $(ev 00000000-0000-4000-8000-00000000330e $L1 canceled "$TODAY" 'letter 4')" \
+    "$(act 00000000-0000-4000-8000-00000000330f $L2)"
+if grep -q '40P01' "$A_OUT" || echo "$OUT" | grep -q '40P01'; then
+  echo "FAIL ER2d a renewal while its predecessor is held and then ended: damage: deadlock ($(grep -h 'deadlock' "$A_OUT" <(echo "$OUT") | head -1))"; fail=1
+else
+  verdict "ER2d a renewal while its predecessor is held and then ended: waits on it, no deadlock, then is admitted" 0 "" "$(evcount $L2 active)"
+  expect "ER2d2 … L1 canceled, L2 active" \
+    "SELECT string_agg(status, '/' ORDER BY id) FROM public.customer_program_enrollments WHERE id IN ('$L1', '$L2')" \
+    "canceled/active"
+fi
+
 # ER1
 two "$(act 00000000-0000-4000-8000-000000003301 $G2)" "$(act 00000000-0000-4000-8000-000000003302 $G3)"
 verdict "ER1 two renewals of one enrollment: the second waits on it, then is refused (one active per type)" 1 "idx_cpe_one_active_per_type" \
-  "$(evcount 00000000-0000-4000-8000-000000003302)"
+  "$(evcount $G3 active)"
 expect "ER1b … G1 superseded once, G2 active, G3 pending" \
   "SELECT string_agg(status, '/' ORDER BY id) FROM public.customer_program_enrollments WHERE id IN ('$G1', '$G2', '$G3')" \
   "superseded/active/pending_application"
@@ -312,20 +359,28 @@ expect "ER1b … G1 superseded once, G2 active, G3 pending" \
 # ER2
 two "$(act 00000000-0000-4000-8000-000000003303 $H2)" "$AS_SUP $(ev 00000000-0000-4000-8000-000000003304 $H1 canceled "$TODAY" 'letter 1')"
 verdict "ER2 a supervisor ends an enrollment being renewed: waits, then is refused (superseded is final)" 1 "[S3]" \
-  "$(evcount 00000000-0000-4000-8000-000000003304)"
+  "$(evcount $H1 canceled)"
 
 # ER2b
 two "$AS_SUP $(ev 00000000-0000-4000-8000-000000003305 $J1 canceled "$TODAY" 'letter 2')" "$(act 00000000-0000-4000-8000-000000003306 $J2)"
-verdict "ER2b a renewal of an enrollment being ended: waits, then is admitted" 0 "" \
-  "$(evcount 00000000-0000-4000-8000-000000003306)"
+verdict "ER2b a renewal of an enrollment being ended: waits on it, then is admitted" 0 "" \
+  "$(evcount $J2 active)"
 expect "ER2c … J1 stays canceled, J2 active" \
   "SELECT string_agg(status, '/' ORDER BY id) FROM public.customer_program_enrollments WHERE id IN ('$J1', '$J2')" \
   "canceled/active"
 
+# ER2e (r2)
+two "$(ev 00000000-0000-4000-8000-000000003310 $N2 canceled "$TODAY")" "$(act 00000000-0000-4000-8000-000000003311 $N2)"
+verdict "ER2e a renewal activated while it is withdrawn: waits, then is refused (canceled is final)" 1 "[S3]" \
+  "$(evcount $N2 active)"
+expect "ER2e2 … N1 still active, N2 canceled" \
+  "SELECT string_agg(status, '/' ORDER BY id) FROM public.customer_program_enrollments WHERE id IN ('$N1', '$N2')" \
+  "active/canceled"
+
 # ER3
 two "$(inst 00000000-0000-4000-8000-000000003307 $P1 3 "$TODAY + 85" 50.00)" "$(act 00000000-0000-4000-8000-000000003308 $P1)"
 verdict "ER3 a plan activated while an installment is added: waits, then is refused (the sum no longer matches)" 1 "[P3b]" \
-  "$(evcount 00000000-0000-4000-8000-000000003308)"
+  "$(evcount $P1 active)"
 
 # ER3b
 two "$(act 00000000-0000-4000-8000-000000003309 $P2)" "UPDATE public.payment_plan_installments SET amount = 90.00 WHERE id = '$P2I1';"
@@ -335,18 +390,36 @@ verdict "ER3b an installment changed while its plan is activated: waits, then is
 # ER4
 two "$AS_SUP $(ev 00000000-0000-4000-8000-00000000330a $K1 canceled "$TODAY" 'letter 3')" "$(ev 00000000-0000-4000-8000-00000000330b $K1 completed "$TODAY")"
 verdict "ER4 a completion recorded while the enrollment is being ended: waits, then is refused (canceled is final)" 1 "[S3]" \
-  "$(evcount 00000000-0000-4000-8000-00000000330b)"
+  "$(evcount $K1 completed)"
 
 # ER5
 one "ER5 an event under REPEATABLE READ is refused" "BEGIN ISOLATION LEVEL REPEATABLE READ;
 $AS_OP
-$(ev 00000000-0000-4000-8000-00000000330c $G2 completed "$TODAY")
-COMMIT;" "25000" "$(evcount 00000000-0000-4000-8000-00000000330c)"
+$(ev 00000000-0000-4000-8000-00000000330c $G3 canceled "$TODAY")
+COMMIT;" "25000" "$(evcount $G3 canceled)"
 
 # ER6
 one "ER6 an installment written under REPEATABLE READ is refused" "BEGIN ISOLATION LEVEL REPEATABLE READ;
 $AS_OP
 $(inst 00000000-0000-4000-8000-00000000330d $P1 4 "$TODAY + 89" 1.00)
 COMMIT;" "25000" "SELECT count(*) FROM public.payment_plan_installments WHERE id = '00000000-0000-4000-8000-00000000330d'"
+
+# ER7 (r2 item 7)
+two "UPDATE public.customer_program_enrollments SET program_type = 'budget_billing' WHERE id = '$Q1';" \
+    "UPDATE public.customer_program_enrollments SET installment_agreement_id = '$Q1' WHERE id = '$QH';"
+verdict "ER7 a hold linked to a plan being retyped: waits on the plan, then is refused" 1 "[P6a]" \
+  "SELECT count(*) FROM public.customer_program_enrollments WHERE id = '$QH' AND installment_agreement_id = '$Q1'"
+
+# ER7b (r2 item 7)
+two "UPDATE public.customer_program_enrollments SET installment_agreement_id = '$Q2' WHERE id = '$QH2';" \
+    "UPDATE public.customer_program_enrollments SET program_type = 'budget_billing' WHERE id = '$Q2';"
+verdict "ER7b a plan retyped while a hold is linked to it: waits on it, then is refused" 1 "[F2]" \
+  "SELECT count(*) FROM public.customer_program_enrollments WHERE id = '$Q2' AND program_type = 'budget_billing'"
+
+# ER8 (r2 item 7)
+one "ER8 a pending enrollment retyped under REPEATABLE READ is refused" "BEGIN ISOLATION LEVEL REPEATABLE READ;
+$AS_OP
+UPDATE public.customer_program_enrollments SET program_type = 'other' WHERE id = '$QH';
+COMMIT;" "25000" "SELECT count(*) FROM public.customer_program_enrollments WHERE id = '$QH' AND program_type = 'other'"
 
 exit $fail

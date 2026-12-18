@@ -1,0 +1,44 @@
+--- tests/v5.4.2-33/review/fill-manifest-33-frozen-r1.py	2026-12-17 15:43:55
++++ tests/v5.4.2-33/review/fill-manifest-33-frozen-r2.py	2026-12-17 18:45:40
+@@ -22,12 +22,16 @@
+ PATCH = ROOT / "sql/v5.4.2-33-program-enrollments.sql"
+ BASE = sys.argv[1] if len(sys.argv) > 1 else "tally"
+ DB = "fill33"
+-LISTS = ["TRIGGERS", "CONSTRAINTS", "TABLES", "FUNCS", "POLICIES"]
++LISTS = ["TRIGGERS", "CONSTRAINTS", "TABLES", "FUNCS", "POLICIES", "COLUMNS"]
+ 
+ NEW_TABLES = ["customer_program_enrollment_events", "payment_plan_terms", "payment_plan_installments"]
+ PINNED_TABLES = ["customer_program_enrollments"] + NEW_TABLES
+ CONSTRAINTS_ON_OLD = ["customer_program_enrollments_status_check", "idx_cpe_one_active_per_type",
+-                      "customer_program_enrollments_installment_agreement_fkey"]
++                      "customer_program_enrollments_installment_agreement_fkey",
++                      # r2 (Codex S3): the older constraints the gates rely on.
++                      "customer_program_enrollments_expiry_type_check", "customer_program_enrollments_supersedes_enrollment_id_fkey"]
++# r2 (Fable S5): every gate reads program_types; its grants are pinned with the four tables'.
++GRANT_TABLES = PINNED_TABLES + ["program_types"]
+ # The earlier functions the enrollment table's guards run (every trigger function on it).
+ HELPER_FUNCS = ["enforce_enrollment_attestation", "enforce_enrollment_not_pending_dispute", "enforce_enrollment_not_agency_pledge",
+                 "validate_enrollment_supersedes_chain", "enforce_enrollment_customer_immutable", "recompute_do_not_disconnect",
+@@ -80,7 +84,7 @@
+                              AND (c.relname = ANY ({arr(NEW_TABLES)}) OR k.conname = ANY ({arr(CONSTRAINTS_ON_OLD)}))
+                            ORDER BY 1""",
+         "TABLES": f"""SELECT c.relname || ' | ' || coalesce(c.relacl::text, '-') || ' | ' || c.relrowsecurity::text || ' | ' || c.relforcerowsecurity::text
+-                       FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relname = ANY ({arr(PINNED_TABLES)})
++                       FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relname = ANY ({arr(GRANT_TABLES)})
+                       ORDER BY 1""",
+         "FUNCS": f"""SELECT p.oid::regprocedure::text || ' | ' || p.prosecdef::text || ' | ' || p.provolatile::text || ' | ' || p.proisstrict::text
+                             || ' | ' || coalesce(array_to_string(p.proconfig, ';'), '-')
+@@ -90,6 +94,13 @@
+         "POLICIES": f"""SELECT p.tablename || ' | ' || p.policyname || ' | ' || p.cmd || ' | ' || p.permissive || ' | ' || p.roles::text
+                                || ' | ' || coalesce(p.qual, '-') || ' | ' || coalesce(p.with_check, '-')
+                           FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = ANY ({arr(PINNED_TABLES)}) ORDER BY 1""",
++        # r2 (Codex S3): NOT NULL and column grants.
++        "COLUMNS": f"""SELECT c.relname || '.' || a.attname || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-')
++                         FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
++                        WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped
++                          AND (c.relname = ANY ({arr(NEW_TABLES)})
++                               OR (c.relname IN ('customer_program_enrollments', 'program_types') AND a.attacl IS NOT NULL))
++                        ORDER BY 1""",
+     }
+     for name in LISTS:
+         rows = [r for r in psql(DB, q[name]).split("\n") if r]

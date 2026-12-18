@@ -1,5 +1,5 @@
 -- ============================================================================
--- PATCH v5.4.2-33 — program enrollments (2026-12-17)
+-- PATCH v5.4.2-33 — program enrollments (2026-12-17; r2 2026-12-17)
 -- ============================================================================
 -- Authority: Ryan 2026-12-16 ("go with your default, claim -33 and start the
 -- design"; "build the patch", 2026-12-17). DECISION-LOG 2026-12-16: an end
@@ -14,13 +14,17 @@
 -- medical hold names its installment agreement), CI-082 and CI-083 (the
 -- stay's facts are written once); CI-062 and CI-064 carried.
 -- Design: application/enrollments-build-2026-12-16/v5.4.2-33-design.md
+-- r2:      application/enrollments-build-2026-12-16/v5.4.2-33-r2-plan.md (review
+--          round 1: five ways around the gates on lifting a protection)
 -- Tests:   tests/v5.4.2-33/battery-33.sql, races/enrollments-33.sh
 --
 -- What it builds
 --   * customer_program_enrollment_events (add-only): every status move, with
 --     the date it takes effect, a reason, and where a gate needs one an
 --     evidence reference, a notice, a breach cause; the database fills the
---     status moved from, who recorded it (app.user_id) and when [S1].
+--     event's id (r2: so ON CONFLICT can never drop the row whose trigger
+--     already moved the status), the status moved from, who recorded it
+--     (app.user_id) and when [S1].
 --   * customer_program_enrollments.status is moved only by that table's
 --     trigger: a direct write is refused for every role [S2a]; a new
 --     enrollment is inserted pending [S2b]. Allowed moves [S3]:
@@ -28,23 +32,41 @@
 --       active -> expired | breached | completed | canceled | superseded
 --     every other status is final. An activation takes effect on the start
 --     date [S3b]. 'completed' is new.
+--   * Every move out of active takes effect the day it is recorded (UTC):
+--     it applies now, so it is never dated later, and never earlier unless
+--     it is a load (CCK-15: never retroactive) [S5a]. A calendar lapse is
+--     therefore recorded only once today is past the end date, its notice
+--     sent before today, and a missed installment was due on or before
+--     today. An activation is dated its start date, earlier or later: a
+--     protection that begins early fails toward protection [S3b].
 --   * Lifting a protection (a protective type leaving active) [S4]:
---       canceled                  a tenant_admin of the enrollment's own
---                                 utility [S4a] and an evidence reference [S4b];
+--       canceled, completed       a tenant_admin of the enrollment's own
+--                                 utility [S4a] and an evidence reference [S4b]
+--                                 (r2: a completion, a paid-off plan's too, is
+--                                 a lift like a cancel);
 --       expired, event type       the same;
 --       expired, calendar type    after the end date [S4d], with a notice sent
 --                                 before the lapse takes effect [S4e];
---       breached, completed       the reason (and a breach's cause, P4);
---     none takes effect before the day it is recorded [S5a]. Toward
---     protection needs only the reason.
+--       breached                  the reason and the breach's cause, whose
+--                                 evidence is in the data (P4).
+--     Toward protection needs only the reason.
 --   * Renewal is one act: activating an enrollment that names an active
 --     predecessor supersedes it in the same trigger, by a database-written
---     event naming the successor [S6a]; a caller's 'superseded' is refused
---     [S6b]. The one-active-per-type rule becomes a deferrable exclusion
---     constraint (same name), deferred across the swap, so the protection
---     flag is never recomputed false between the two rows.
+--     event naming the successor, dated today [S6a]; a caller's
+--     'superseded' is refused [S6b]. The one-active-per-type rule becomes a
+--     deferrable exclusion constraint (same name), deferred across the swap,
+--     so the protection flag is never recomputed false between the two rows.
+--     The event path checks the renewal's identity itself (same utility,
+--     customer and type; not the enrollment itself), since -19's chain check
+--     runs ORIGIN only [S6c]. A protective renewal whose protection ends
+--     earlier than its active predecessor's (a calendar end before the
+--     predecessor's, or where the predecessor had none or was
+--     event-terminated) is a lift: a supervisor [S6d] and evidence [S6e].
 --   * Facts frozen once an enrollment leaves pending: type, start and end
---     dates, expiry type, renewal link; the tenant always [F1].
+--     dates, expiry type, renewal link; the tenant and the customer always,
+--     also under replica mode [F1]. While pending, the type is fixed once
+--     anything hangs on it: plan rows, an installment agreement it names, a
+--     hold that names it [F2].
 --   * enrollments_past_end(tenant, day): active calendar enrollments past
 --     their end date with no lapse recorded (S7). An end date alone ends
 --     nothing: recompute_do_not_disconnect is unchanged.
@@ -59,9 +81,13 @@
 --   * A medical hold may name its installment agreement
 --     (installment_agreement_id): a payment_arrangement of the same customer
 --     [P6a], set once, never changed or cleared [P6b].
---   * Loads from the old system (is_load): dated on or before the utility's
---     go-live (tenants.cutover_date), or it has none yet [M2]; may backdate a
---     lift and needs no supervisor; still a reason and the allowed moves.
+--   * Loads from the old system (is_load): recorded on or before the
+--     utility's go-live day (tenants.cutover_date), or it has none yet: the
+--     window closes when go-live passes, whatever the load's date [M2]; never
+--     on an enrollment that already has a live (non-load) event [M3]. A load
+--     may backdate a lift and needs no supervisor; still a reason, the
+--     allowed moves, and never dated after today. History found after
+--     go-live is recorded the ordinary way, through its gates.
 --   * assert_enrollment_guard_invariants().
 --
 -- Migration: existing enrollments get one event each (their current status,
@@ -70,9 +96,21 @@
 -- at activation.
 --
 -- Lock order (a rule): an event locks its enrollment (FOR UPDATE), then its
--- predecessor (S6), then the customer (through recompute_do_not_disconnect).
--- A plan row locks its enrollment (FOR SHARE). Events and plan rows run only
--- under READ COMMITTED (25000 otherwise). Every writer retries 40P01, 40001.
+-- predecessor (S6, FOR UPDATE, r2: before the successor's update), then the
+-- customer (through recompute_do_not_disconnect). A plan row locks its
+-- enrollment (FOR SHARE); a hold naming a plan locks the plan (FOR SHARE),
+-- which a retype of the plan's row waits on, and the reverse. Events, plan
+-- rows, a pending retype and a link run only under READ COMMITTED (25000
+-- otherwise). Every writer retries 40P01, 40001: two writers of one pending
+-- plan that each then activate it can deadlock (share then update), and the
+-- retry covers it.
+--
+-- Who writes (r2 notes): the core's lapse run (enrollments_past_end, then
+-- the notice, then the lapse) records through tally_app under a user, like
+-- deposit_events; tally_core reads only. A superuser history load sets
+-- app.user_id like any writer (the recorder is required). A hold may name a
+-- plan in any status; what a breached or ended plan does to its hold is
+-- wave 7's (R5).
 --
 -- Residuals (left on purpose)
 --   R1. Days are UTC dates (as -26 R1): forward-only and a load's go-live
@@ -239,6 +277,16 @@ CREATE OR REPLACE FUNCTION public.enforce_enrollment_lifecycle() RETURNS trigger
 DECLARE
     v_t public.customer_program_enrollments%ROWTYPE;
 BEGIN
+    -- r2: a pending retype and a link read other rows after a lock (lesson
+    -- every-guard-reading-other-rows-pins-isolation).
+    IF ((TG_OP = 'UPDATE' AND NEW.program_type IS DISTINCT FROM OLD.program_type)
+        OR (NEW.installment_agreement_id IS NOT NULL
+            AND (TG_OP = 'INSERT' OR NEW.installment_agreement_id IS DISTINCT FROM OLD.installment_agreement_id)))
+       AND pg_catalog.current_setting('transaction_isolation') <> 'read committed' THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('enrollment %s: a type change or an installment agreement is written only under READ COMMITTED (this transaction is %s): its check reads rows after waiting on their locks (v5.4.2-33)', NEW.id, pg_catalog.current_setting('transaction_isolation')),
+            ERRCODE = 'invalid_transaction_state';
+    END IF;
     IF TG_OP = 'INSERT' THEN
         IF NEW.status IS DISTINCT FROM 'pending_application' THEN
             RAISE EXCEPTION USING
@@ -248,11 +296,23 @@ BEGIN
     ELSE
         -- Facts first, before any branch (lesson early-return-branches-skip-fences).
         IF NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
+           OR NEW.customer_id IS DISTINCT FROM OLD.customer_id
            OR (OLD.status <> 'pending_application'
                AND (NEW.program_type, NEW.effective_start_date, NEW.effective_end_date, NEW.expiry_type, NEW.supersedes_enrollment_id)
                    IS DISTINCT FROM (OLD.program_type, OLD.effective_start_date, OLD.effective_end_date, OLD.expiry_type, OLD.supersedes_enrollment_id)) THEN
             RAISE EXCEPTION USING
-                MESSAGE = format('enrollment %s: once an enrollment has left pending its type, dates, expiry type and renewal link are fixed, and its utility always is; to correct one, end it with a reason and enroll anew [F1] (v5.4.2-33)', OLD.id),
+                MESSAGE = format('enrollment %s: once an enrollment has left pending its type, dates, expiry type and renewal link are fixed, and its utility and customer always are; to correct one, end it with a reason and enroll anew [F1] (v5.4.2-33)', OLD.id),
+                ERRCODE = 'check_violation';
+        END IF;
+        -- F2 (r2): a pending type is fixed once anything hangs on it. The
+        -- retype holds this row, which a plan row and a link lock FOR SHARE.
+        IF NEW.program_type IS DISTINCT FROM OLD.program_type
+           AND (OLD.installment_agreement_id IS NOT NULL
+                OR EXISTS (SELECT 1 FROM public.payment_plan_terms t WHERE t.enrollment_id = OLD.id)
+                OR EXISTS (SELECT 1 FROM public.payment_plan_installments i WHERE i.enrollment_id = OLD.id)
+                OR EXISTS (SELECT 1 FROM public.customer_program_enrollments h WHERE h.installment_agreement_id = OLD.id)) THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('enrollment %s: its type is fixed once a payment plan''s terms or installments, an installment agreement it names, or a hold naming it hang on it; to correct one, cancel it and enroll anew [F2] (v5.4.2-33)', OLD.id),
                 ERRCODE = 'check_violation';
         END IF;
         IF NEW.status IS DISTINCT FROM OLD.status AND pg_catalog.pg_trigger_depth() < 2 THEN
@@ -269,7 +329,8 @@ BEGIN
     END IF;
     IF NEW.installment_agreement_id IS NOT NULL
        AND (TG_OP = 'INSERT' OR NEW.installment_agreement_id IS DISTINCT FROM OLD.installment_agreement_id) THEN
-        SELECT * INTO v_t FROM public.customer_program_enrollments WHERE id = NEW.installment_agreement_id;
+        -- r2: FOR SHARE, so a retype of the plan and this link serialize (F2).
+        SELECT * INTO v_t FROM public.customer_program_enrollments WHERE id = NEW.installment_agreement_id FOR SHARE;
         IF NEW.program_type <> 'medical_certificate' OR NOT FOUND
            OR v_t.tenant_id IS DISTINCT FROM NEW.tenant_id OR v_t.customer_id IS DISTINCT FROM NEW.customer_id
            OR v_t.program_type <> 'payment_arrangement' THEN
@@ -282,7 +343,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_enrollment_lifecycle() IS
-    'v5.4.2-33 (S2, F1, P6). BEFORE INSERT OR UPDATE on customer_program_enrollments: born pending [S2b]; status moved only by the event trigger (depth fence) [S2a]; facts fixed once it leaves pending, the tenant always [F1]; a medical hold''s installment agreement valid [P6a] and set once [P6b].';
+    'v5.4.2-33 (S2, F1, F2, P6). BEFORE INSERT OR UPDATE on customer_program_enrollments: born pending [S2b]; status moved only by the event trigger (depth fence) [S2a]; facts fixed once it leaves pending, the tenant and customer always [F1]; a pending type fixed once something hangs on it [F2]; a medical hold''s installment agreement valid, its plan locked FOR SHARE [P6a], and set once [P6b]; a retype or a link only under READ COMMITTED.';
 CREATE TRIGGER a_enforce_enrollment_lifecycle BEFORE INSERT OR UPDATE ON public.customer_program_enrollments
     FOR EACH ROW EXECUTE FUNCTION public.enforce_enrollment_lifecycle();
 ALTER TABLE public.customer_program_enrollments ENABLE ALWAYS TRIGGER a_enforce_enrollment_lifecycle;
@@ -354,6 +415,7 @@ DECLARE
     v_user       uuid;
     v_u          public.users%ROWTYPE;
     v_e          public.customer_program_enrollments%ROWTYPE;
+    v_p          public.customer_program_enrollments%ROWTYPE;
     v_type       public.program_types%ROWTYPE;
     v_today      date := (pg_catalog.now() AT TIME ZONE 'UTC')::date;
     v_cutover    date;
@@ -363,7 +425,6 @@ DECLARE
     v_max        integer;
     v_sum        numeric;
     v_disorder   boolean;
-    v_pred       text;
 BEGIN
     IF pg_catalog.current_setting('transaction_isolation') <> 'read committed' THEN
         RAISE EXCEPTION USING
@@ -388,6 +449,10 @@ BEGIN
     END IF;
     NEW.recorded_by := v_user;
     NEW.recorded_at := pg_catalog.now();
+    -- r2 (lesson before-trigger-effects-survive-on-conflict): this trigger
+    -- moves the status, so no caller's row may conflict and be dropped after
+    -- it ran. The id is the table's only unique key.
+    NEW.id := pg_catalog.gen_random_uuid();
     IF NEW.reason IS NULL OR NEW.reason !~ '[[:alnum:]]' THEN
         RAISE EXCEPTION USING
             MESSAGE = 'enrollment event: every move states its reason (at least one letter or digit) [S1a] (v5.4.2-33)',
@@ -422,6 +487,15 @@ BEGIN
             MESSAGE = format('enrollment %s: an activation takes effect on the start date, %s [S3b] (v5.4.2-33)', v_e.id, v_e.effective_start_date),
             ERRCODE = 'check_violation';
     END IF;
+    -- S5 (r2; lesson effective-date-of-an-immediate-move): a move out of
+    -- active applies now, so it is dated today: never later, and never
+    -- earlier unless it is a load (CCK-15).
+    IF v_e.status = 'active'
+       AND (NEW.effective_date > v_today OR (NEW.effective_date < v_today AND NOT NEW.is_load)) THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('enrollment %s: a move out of active takes effect the day it is recorded, today (%s): never later (it applies now), never earlier (never retroactive) [S5a] (v5.4.2-33, CCK-15)', v_e.id, v_today),
+            ERRCODE = 'check_violation';
+    END IF;
     SELECT * INTO v_type FROM public.program_types WHERE code = v_e.program_type;
     -- P4, P5: a breach and its cause.
     IF NEW.to_status = 'breached' THEN
@@ -448,12 +522,18 @@ BEGIN
             MESSAGE = format('enrollment %s: only a breach names a cause or an installment [P4a] (v5.4.2-33)', v_e.id),
             ERRCODE = 'check_violation';
     END IF;
-    -- M2: a load is dated on or before go-live.
+    -- M2, M3 (r2): loads are recorded only until go-live day has passed,
+    -- and never on an enrollment with a live event.
     IF NEW.is_load THEN
         SELECT t.cutover_date INTO v_cutover FROM public.tenants t WHERE t.id = v_e.tenant_id;
-        IF v_cutover IS NOT NULL AND NEW.effective_date > v_cutover THEN
+        IF v_cutover IS NOT NULL AND v_today > v_cutover THEN
             RAISE EXCEPTION USING
-                MESSAGE = format('enrollment %s: a load from the old system is dated on or before go-live (%s); after it, record the move as it happens [M2] (v5.4.2-33)', v_e.id, v_cutover),
+                MESSAGE = format('enrollment %s: loads from the old system close when go-live (%s) has passed; record the move the ordinary way, through its gates [M2] (v5.4.2-33)', v_e.id, v_cutover),
+                ERRCODE = 'check_violation';
+        END IF;
+        IF EXISTS (SELECT 1 FROM public.customer_program_enrollment_events x WHERE x.enrollment_id = v_e.id AND NOT x.is_load) THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('enrollment %s: it has live history; a load from the old system never follows a recorded move [M3] (v5.4.2-33)', v_e.id),
                 ERRCODE = 'check_violation';
         END IF;
     END IF;
@@ -461,10 +541,10 @@ BEGIN
     v_lifting := v_type.is_disconnect_protective AND v_e.status = 'active'
                  AND NEW.to_status IN ('expired', 'breached', 'completed', 'canceled');
     IF v_lifting AND NOT NEW.is_load THEN
-        IF NEW.to_status = 'canceled' OR (NEW.to_status = 'expired' AND v_e.expiry_type = 'event') THEN
+        IF NEW.to_status IN ('canceled', 'completed') OR (NEW.to_status = 'expired' AND v_e.expiry_type = 'event') THEN
             IF NOT (v_u.role = 'tenant_admin' AND v_u.tenant_id = v_e.tenant_id) THEN
                 RAISE EXCEPTION USING
-                    MESSAGE = format('enrollment %s: ending a protection early, or on a document, is a supervisor''s act (a tenant_admin of the enrollment''s own utility) [S4a] (v5.4.2-33, R-38 attachment 2)', v_e.id),
+                    MESSAGE = format('enrollment %s: ending a protection early, on a document, or as completed is a supervisor''s act (a tenant_admin of the enrollment''s own utility) [S4a] (v5.4.2-33, R-38 attachment 2)', v_e.id),
                     ERRCODE = 'check_violation';
             END IF;
             IF NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]' THEN
@@ -485,10 +565,33 @@ BEGIN
                     ERRCODE = 'check_violation';
             END IF;
         END IF;
-        IF NEW.effective_date < v_today THEN
+    END IF;
+    -- S6 (r2): the renewal's predecessor, locked before the successor's
+    -- update takes the customer (the lock order); its identity checked here,
+    -- since -19's chain check runs ORIGIN only; a shorter protection is a lift.
+    IF NEW.to_status = 'active' AND v_e.supersedes_enrollment_id IS NOT NULL THEN
+        SELECT * INTO v_p FROM public.customer_program_enrollments p WHERE p.id = v_e.supersedes_enrollment_id FOR UPDATE;
+        IF v_p.id IS NOT DISTINCT FROM v_e.id
+           OR v_p.tenant_id IS DISTINCT FROM v_e.tenant_id
+           OR v_p.customer_id IS DISTINCT FROM v_e.customer_id
+           OR v_p.program_type IS DISTINCT FROM v_e.program_type THEN
             RAISE EXCEPTION USING
-                MESSAGE = format('enrollment %s: a protection is never lifted retroactively — the move takes effect on or after today (%s) [S5a] (v5.4.2-33, CCK-15)', v_e.id, v_today),
+                MESSAGE = format('enrollment %s: a renewal names another enrollment of the same utility, customer and program type, not itself [S6c] (v5.4.2-33)', v_e.id),
                 ERRCODE = 'check_violation';
+        END IF;
+        IF v_p.status = 'active' AND v_type.is_disconnect_protective AND NOT NEW.is_load
+           AND v_e.expiry_type = 'calendar' AND v_e.effective_end_date IS NOT NULL
+           AND (v_p.expiry_type = 'event' OR v_p.effective_end_date IS NULL OR v_e.effective_end_date < v_p.effective_end_date) THEN
+            IF NOT (v_u.role = 'tenant_admin' AND v_u.tenant_id = v_e.tenant_id) THEN
+                RAISE EXCEPTION USING
+                    MESSAGE = format('enrollment %s: this renewal ends the protection earlier than the one it replaces, which is a supervisor''s act (a tenant_admin of the enrollment''s own utility) [S6d] (v5.4.2-33, R-38 attachment 2)', v_e.id),
+                    ERRCODE = 'check_violation';
+            END IF;
+            IF NEW.evidence_ref IS NULL OR NEW.evidence_ref !~ '[[:alnum:]]' THEN
+                RAISE EXCEPTION USING
+                    MESSAGE = format('enrollment %s: a renewal that ends the protection earlier cites its evidence (a reference with at least one letter or digit) [S6e] (v5.4.2-33, R-38 attachment 2)', v_e.id),
+                    ERRCODE = 'check_violation';
+            END IF;
         END IF;
     END IF;
     -- P3: a plan activates only with its whole schedule.
@@ -521,13 +624,10 @@ BEGIN
     IF NEW.to_status = 'active' THEN
         SET CONSTRAINTS public.idx_cpe_one_active_per_type DEFERRED;
         UPDATE public.customer_program_enrollments SET status = 'active' WHERE id = v_e.id;
-        IF v_e.supersedes_enrollment_id IS NOT NULL THEN
-            SELECT p.status INTO v_pred FROM public.customer_program_enrollments p WHERE p.id = v_e.supersedes_enrollment_id FOR UPDATE;
-            IF v_pred = 'active' THEN
-                INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason)
-                VALUES (v_e.tenant_id, v_e.supersedes_enrollment_id, 'superseded', NEW.effective_date,
-                        format('superseded by renewal %s (v5.4.2-33)', v_e.id));
-            END IF;
+        IF v_p.status = 'active' THEN
+            INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason, is_load)
+            VALUES (v_e.tenant_id, v_p.id, 'superseded', v_today,
+                    format('superseded by renewal %s (v5.4.2-33)', v_e.id), NEW.is_load);
         END IF;
         SET CONSTRAINTS public.idx_cpe_one_active_per_type IMMEDIATE;
     ELSE
@@ -537,7 +637,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_enrollment_event() IS
-    'v5.4.2-33 (S1, S3-S6, P3-P5, M2). BEFORE INSERT on customer_program_enrollment_events: fills recorder and from-status [S1b, S1c]; the reason [S1a]; the allowed move [S3]; activation on the start date [S3b]; a breach''s cause [P4, P5]; a load before go-live [M2]; the gates on lifting a protection [S4a-S4e] and forward-only [S5a]; a plan''s whole schedule [P3]; then moves the status, superseding an active predecessor on a renewal [S6]. READ COMMITTED only.';
+    'v5.4.2-33 (S1, S3-S6, P3-P5, M2, M3). BEFORE INSERT on customer_program_enrollment_events: fills the id, recorder and from-status [S1b, S1c]; the reason [S1a]; the allowed move [S3]; activation on the start date [S3b]; a move out of active dated today [S5a]; a breach''s cause [P4, P5]; loads only until go-live, never after live history [M2, M3]; the gates on lifting a protection [S4a-S4e]; a renewal''s identity and a shorter renewal''s gate, the predecessor locked first [S6c-S6e]; a plan''s whole schedule [P3]; then moves the status, superseding an active predecessor on a renewal [S6]. READ COMMITTED only.';
 CREATE TRIGGER a_enforce_enrollment_event BEFORE INSERT ON public.customer_program_enrollment_events
     FOR EACH ROW EXECUTE FUNCTION public.enforce_enrollment_event();
 ALTER TABLE public.customer_program_enrollment_events ENABLE ALWAYS TRIGGER a_enforce_enrollment_event;
@@ -616,8 +716,10 @@ DECLARE
         'customer_program_enrollment_events customer_program_enrollment_events_recorder_check CHECK (((recorded_by IS NOT NULL) OR (from_status IS NULL)))',
         'customer_program_enrollment_events customer_program_enrollment_events_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
         'customer_program_enrollment_events customer_program_enrollment_events_to_status_check CHECK ((to_status = ANY (ARRAY[''pending_application''::text, ''active''::text, ''expired''::text, ''breached''::text, ''completed''::text, ''canceled''::text, ''superseded''::text])))',
+        'customer_program_enrollments customer_program_enrollments_expiry_type_check CHECK ((expiry_type = ANY (ARRAY[''calendar''::text, ''event''::text])))',
         'customer_program_enrollments customer_program_enrollments_installment_agreement_fkey FOREIGN KEY (installment_agreement_id) REFERENCES customer_program_enrollments(id)',
         'customer_program_enrollments customer_program_enrollments_status_check CHECK ((status = ANY (ARRAY[''pending_application''::text, ''active''::text, ''expired''::text, ''breached''::text, ''completed''::text, ''canceled''::text, ''superseded''::text])))',
+        'customer_program_enrollments customer_program_enrollments_supersedes_enrollment_id_fkey FOREIGN KEY (supersedes_enrollment_id) REFERENCES customer_program_enrollments(id)',
         'customer_program_enrollments idx_cpe_one_active_per_type EXCLUDE USING btree (tenant_id WITH =, customer_id WITH =, program_type WITH =) WHERE ((status = ''active''::text)) DEFERRABLE',
         'payment_plan_installments payment_plan_installments_amount_check CHECK (((amount > (0)::numeric) AND (amount <> ''NaN''::numeric)))',
         'payment_plan_installments payment_plan_installments_enrollment_id_fkey FOREIGN KEY (enrollment_id) REFERENCES customer_program_enrollments(id)',
@@ -635,15 +737,16 @@ DECLARE
         'customer_program_enrollment_events | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true',
         'customer_program_enrollments | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true',
         'payment_plan_installments | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true',
-        'payment_plan_terms | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true'
+        'payment_plan_terms | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true',
+        'program_types | {tally=arwdDxt/tally,tally_app=r/tally,tally_core=r/tally} | false | false'
     ]::text[];
     c_funcs CONSTANT text[] := ARRAY[
         -- @@FUNCS@@
         'enforce_enrollment_attestation() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | b24cc97c5b1cda1f0e043fe817a8f0cf',
         'enforce_enrollment_customer_immutable() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | abf7a92651dbc77991084cdeb68c4890',
-        'enforce_enrollment_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 5576946dd2830619343943193b6c7686',
+        'enforce_enrollment_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | c19b1f46791c9780ccf00fc3805a619f',
         'enforce_enrollment_event_append_only() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 5453116c119c1ad8720dce4e039514b0',
-        'enforce_enrollment_lifecycle() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | fc3646d94e445ccd16fb47c4c1b4dd57',
+        'enforce_enrollment_lifecycle() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 1abfe87e3f383ea7f99e6d591c8833a3',
         'enforce_enrollment_not_agency_pledge() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | e67a818838dcf71b63104d9b3fbc3536',
         'enforce_enrollment_not_pending_dispute() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 7fe658b78d6e6c4684198f163f6c1a5a',
         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
@@ -660,7 +763,38 @@ DECLARE
         'payment_plan_installments | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
         'payment_plan_terms | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -'
     ]::text[];
+    c_columns CONSTANT text[] := ARRAY[
+        -- @@COLUMNS@@
+        'customer_program_enrollment_events.breach_cause | false | -',
+        'customer_program_enrollment_events.effective_date | true | -',
+        'customer_program_enrollment_events.enrollment_id | true | -',
+        'customer_program_enrollment_events.evidence_ref | false | -',
+        'customer_program_enrollment_events.from_status | false | -',
+        'customer_program_enrollment_events.id | true | -',
+        'customer_program_enrollment_events.installment_id | false | -',
+        'customer_program_enrollment_events.is_load | true | -',
+        'customer_program_enrollment_events.notice_ref | false | -',
+        'customer_program_enrollment_events.notice_sent_on | false | -',
+        'customer_program_enrollment_events.reason | true | -',
+        'customer_program_enrollment_events.recorded_at | true | -',
+        'customer_program_enrollment_events.recorded_by | false | -',
+        'customer_program_enrollment_events.tenant_id | true | -',
+        'customer_program_enrollment_events.to_status | true | -',
+        'payment_plan_installments.amount | true | -',
+        'payment_plan_installments.created_at | true | -',
+        'payment_plan_installments.due_date | true | -',
+        'payment_plan_installments.enrollment_id | true | -',
+        'payment_plan_installments.id | true | -',
+        'payment_plan_installments.installment_number | true | -',
+        'payment_plan_installments.tenant_id | true | -',
+        'payment_plan_terms.covered_amount | true | -',
+        'payment_plan_terms.created_at | true | -',
+        'payment_plan_terms.current_bills_required | true | -',
+        'payment_plan_terms.enrollment_id | true | -',
+        'payment_plan_terms.tenant_id | true | -'
+    ]::text[];
     c_tabset CONSTANT text[] := ARRAY['customer_program_enrollments', 'customer_program_enrollment_events', 'payment_plan_terms', 'payment_plan_installments'];
+    c_newtabs CONSTANT text[] := ARRAY['customer_program_enrollment_events', 'payment_plan_terms', 'payment_plan_installments'];
 BEGIN
     -- Every trigger on the four tables, exactly, with its enabled mode.
     SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
@@ -688,6 +822,24 @@ BEGIN
     IF v_bad IS NOT NULL THEN
         RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-33 table''s grants or row security have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
     END IF;
+    -- r2 (Codex S3, Opus S3): every column of the three new tables with its
+    -- NOT NULL and column grants; any column grant on the enrollments or
+    -- program_types.
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        (SELECT c.relname || '.' || a.attname || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-') AS x
+           FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+          WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped
+            AND (c.relname = ANY (c_newtabs)
+                 OR (c.relname IN ('customer_program_enrollments', 'program_types') AND a.attacl IS NOT NULL))
+         EXCEPT SELECT unnest(c_columns))
+        UNION ALL
+        (SELECT unnest(c_columns)
+         EXCEPT SELECT c.relname || '.' || a.attname || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-')
+                  FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+                 WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped)) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-33 column''s nullability or column grants have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
     SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_funcs) d
      WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc f
                         WHERE f.oid = pg_catalog.to_regprocedure('public.' || split_part(d, ' | ', 1))
@@ -713,7 +865,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.assert_enrollment_guard_invariants() IS
-    'v5.4.2-33. Raises invalid_grant_operation (0LP01) unless, as built: every trigger on customer_program_enrollments and -33''s three tables (exactly, ENABLE ALWAYS where so built), -33''s constraints, the four tables'' grants and row security, -33''s functions and the enrollment helpers they rest on, and the three tables'' policies.';
+    'v5.4.2-33. Raises invalid_grant_operation (0LP01) unless, as built: every trigger on customer_program_enrollments and -33''s three tables (exactly, ENABLE ALWAYS where so built), -33''s constraints and the two older ones its gates rely on (expiry type, renewal link), the grants and row security of the four tables and program_types, every column of the three new tables with its NOT NULL and column grants and any column grant on the enrollments or program_types, -33''s functions and the enrollment helpers they rest on, and the four tables'' policies.';
 REVOKE ALL ON FUNCTION public.assert_enrollment_guard_invariants() FROM PUBLIC;
 
 DO $$ BEGIN
