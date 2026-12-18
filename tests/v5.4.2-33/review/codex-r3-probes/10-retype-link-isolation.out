@@ -1,0 +1,90 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+SET
+ enr 
+-----
+ 
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ attempt 
+---------
+ 25000
+(1 row)
+
+NOTICE:  00000: retype isolation 25000: SQLSTATE=25000 message=enrollment 4a3254a7-b72d-dd8f-ede3-4f7f19bae482: a type change or an installment agreement is written only under READ COMMITTED (this transaction is repeatable read): its check reads rows after waiting on their locks (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: link isolation 25000: SQLSTATE=25000 message=enrollment afb87064-06c9-fe6f-0d1b-405a92a94f8d: a type change or an installment agreement is written only under READ COMMITTED (this transaction is repeatable read): its check reads rows after waiting on their locks (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 25000
+(1 row)
+
+RESET
+ROLLBACK
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+SET
+ enr 
+-----
+ 
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+NOTICE:  00000: retype isolation 25000: SQLSTATE=25000 message=enrollment 4a3254a7-b72d-dd8f-ede3-4f7f19bae482: a type change or an installment agreement is written only under READ COMMITTED (this transaction is serializable): its check reads rows after waiting on their locks (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 25000
+(1 row)
+
+ attempt 
+---------
+ 25000
+(1 row)
+
+NOTICE:  00000: link isolation 25000: SQLSTATE=25000 message=enrollment afb87064-06c9-fe6f-0d1b-405a92a94f8d: a type change or an installment agreement is written only under READ COMMITTED (this transaction is serializable): its check reads rows after waiting on their locks (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+RESET
+ROLLBACK

@@ -1,0 +1,73 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+SET
+ enr 
+-----
+ 
+(1 row)
+
+UPDATE 1
+ act 
+-----
+ 
+(1 row)
+
+NOTICE:  00000: B2 ordinary operator normal expiry control: SQLSTATE=23514 message=enrollment af8fe058-db8b-74bb-2929-c44a059ac233: ending a protection early, on a document, or as completed is a supervisor's act (a tenant_admin of the enrollment's own utility) [S4a] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+NOTICE:  00000: B2 operator flags live protection as old load: SQLSTATE=23514 message=enrollment af8fe058-db8b-74bb-2929-c44a059ac233: loads from the old system close when go-live (2025-11-13 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+                                                                                                                              show                                                                                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "live", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-11-18"}], "status": "active", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "regulatory_moratorium", "protected_now": true}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ act 
+-----
+ 
+(1 row)
+
+NOTICE:  00000: B2 load skips end date AND notice: SQLSTATE=23514 message=enrollment abaff7dc-b655-e3c1-8f44-eb9da949def7: loads from the old system close when go-live (2025-11-13 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+                                                                                                                            show                                                                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "dated", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2025-08-05"}], "status": "active", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+RESET
+ROLLBACK

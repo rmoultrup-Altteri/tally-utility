@@ -1,0 +1,74 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+SET
+ enr 
+-----
+ 
+(1 row)
+
+ can_insert 
+------------
+ t
+(1 row)
+
+SAVEPOINT
+NOTICE:  00000: manual cutover history by operator: predicted accepted: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+NOTICE:  00000: S1 manual row closes actual open window: predicted M2: SQLSTATE=23514 message=enrollment dcda7c1b-a35c-5804-bf38-f961e75cc440: loads from the old system close when go-live (2026-12-18 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+ROLLBACK
+NOTICE:  00000: manual non-date string: predicted accepted: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+NOTICE:  00000: S1 malformed history breaks load: predicted 22007: SQLSTATE=22007 message=invalid input syntax for type date: "not-a-date"
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 22007
+(1 row)
+
+ROLLBACK
+NOTICE:  00000: control open window without manual poison accepted: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                            show                                                                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "manual", "events": [{"to": "active", "from": "pending_application", "load": true, "effective": "2026-12-18"}], "status": "active", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+RESET
+ROLLBACK

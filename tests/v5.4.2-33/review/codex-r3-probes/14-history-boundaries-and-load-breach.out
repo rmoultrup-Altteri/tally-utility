@@ -1,0 +1,106 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+SAVEPOINT
+UPDATE 1
+ enr 
+-----
+ 
+(1 row)
+
+SET
+NOTICE:  00000: cleared on go-live day: load accepted: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+RESET
+ROLLBACK
+UPDATE 1
+UPDATE 1
+ enr 
+-----
+ 
+(1 row)
+
+SET
+NOTICE:  00000: unpassed go-live moved later: load accepted: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+RESET
+ROLLBACK
+UPDATE 1
+UPDATE 1
+ enr 
+-----
+ 
+(1 row)
+
+SET
+NOTICE:  00000: passed go-live cleared: M2: SQLSTATE=23514 message=enrollment 5eb76723-806e-4045-4c30-494dc77045bb: loads from the old system close when go-live (none now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+RESET
+ROLLBACK
+SET
+ enr 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+SAVEPOINT
+ act 
+-----
+ 
+(1 row)
+
+NOTICE:  00000: evidence-free load breach after live activation: M3: SQLSTATE=23514 message=enrollment 845c648a-eb6b-442e-e813-515c4b7a1e19: it has live history; a load from the old system never follows a recorded move [M3] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+ROLLBACK
+INSERT 0 1
+NOTICE:  00000: evidence-free load breach on loaded plan: accepted: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                         show                                                                                                                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "loaded-plan", "events": [{"to": "active", "from": "pending_application", "load": true, "effective": "2026-11-28"}, {"to": "breached", "from": "active", "load": true, "effective": "2026-12-13"}], "status": "breached", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "payment_arrangement", "protected_now": false}
+(1 row)
+
+RESET
+ROLLBACK

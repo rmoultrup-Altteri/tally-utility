@@ -1,0 +1,215 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+SET
+ enr 
+-----
+ 
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ act 
+-----
+ 
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+NOTICE:  00000: second active in replica: expect S6f: SQLSTATE=23514 message=enrollment fb0fba56-a236-7eb6-a86a-06d5e18aea57: the customer already has an active elderly_disabled enrollment; one active per type, a renewal names the one it replaces [S6f] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+                                                                                                                           show                                                                                                                            |                                                                                      show                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "s6a", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": true} | {"name": "s6b", "events": null, "status": "pending_application", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+NOTICE:  00000: multi-row replica: expect S6f and neither active: SQLSTATE=23514 message=enrollment dfa11127-e8d4-e342-f43d-67f678de7e4c: the customer already has an active elderly_disabled enrollment; one active per type, a renewal names the one it replaces [S6f] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+                                                                                       show                                                                                       |                                                                                       show                                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "s6c", "events": null, "status": "pending_application", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": false} | {"name": "s6d", "events": null, "status": "pending_application", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+NOTICE:  00000: dependent CTE replica: expect S6f and neither active: SQLSTATE=23514 message=enrollment dfa11127-e8d4-e342-f43d-67f678de7e4c: the customer already has an active elderly_disabled enrollment; one active per type, a renewal names the one it replaces [S6f] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+                                                                                       show                                                                                       |                                                                                       show                                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "s6c", "events": null, "status": "pending_application", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": false} | {"name": "s6d", "events": null, "status": "pending_application", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+ act 
+-----
+ 
+(1 row)
+
+NOTICE:  00000: second payment plan in replica: S6f: SQLSTATE=23514 message=enrollment 3a1f6f75-8b55-bc21-4a6e-b14ee8e6615c: the customer already has an active payment_arrangement enrollment; one active per type, a renewal names the one it replaces [S6f] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+                                                                                                                                show                                                                                                                                 |                                                                                           show                                                                                            
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "rep-plan-a", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "158b1a8e-9373-22c4-f71b-eb76ca9f3a44", "program_type": "payment_arrangement", "protected_now": true} | {"name": "rep-plan-b", "events": null, "status": "pending_application", "customer": "158b1a8e-9373-22c4-f71b-eb76ca9f3a44", "program_type": "payment_arrangement", "protected_now": true}
+(1 row)
+
+SET
+SET
+ enr 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+ attempt 
+---------
+ 23514
+(1 row)
+
+NOTICE:  00000: P3f before start refused: SQLSTATE=23514 message=enrollment 4a3254a7-b72d-dd8f-ede3-4f7f19bae482: the first installment is due on or after the plan's start (2026-12-18): a plan is never born overdue [P3f] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+UPDATE 1
+ act 
+-----
+ 
+(1 row)
+
+NOTICE:  00000: P4c null evidence refused: SQLSTATE=23514 message=enrollment 4a3254a7-b72d-dd8f-ede3-4f7f19bae482: a breach for new arrears or late payments cites its evidence (the unpaid bill, the late payments: a reference with at least one letter or digit) [P4c] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+NOTICE:  00000: P4c blank evidence refused: SQLSTATE=23514 message=enrollment 4a3254a7-b72d-dd8f-ede3-4f7f19bae482: a breach for new arrears or late payments cites its evidence (the unpaid bill, the late payments: a reference with at least one letter or digit) [P4c] (v5.4.2-33, R-38 attachment 2)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+NOTICE:  00000: P4c operator cited evidence accepted: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                       show                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "plan", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}, {"to": "breached", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "breached", "customer": "3f4c1d1b-8dbf-bd2c-67e2-b570ac1e5482", "program_type": "payment_arrangement", "protected_now": false}
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+ act 
+-----
+ 
+(1 row)
+
+NOTICE:  00000: historic live plan immediately breached: admitted by literal P3f: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                         show                                                                                                                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "historic", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-16"}, {"to": "breached", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "breached", "customer": "30dd4cd4-dabc-5c24-9365-1c06f08e2f26", "program_type": "payment_arrangement", "protected_now": false}
+(1 row)
+
+RESET
+SAVEPOINT
+ALTER TABLE
+NOTICE:  00000: new nullability pin 0LP01: SQLSTATE=0LP01 message=a v5.4.2-33 column's nullability or column grants have changed:
+  customer_program_enrollments.expiry_type | false | -
+  customer_program_enrollments.expiry_type | true | -
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 0LP01
+(1 row)
+
+ROLLBACK
+CREATE INDEX
+NOTICE:  00000: new index pin 0LP01: SQLSTATE=0LP01 message=a v5.4.2-33 index on customer_program_enrollment_events is missing, changed or added:
+  CREATE UNIQUE INDEX codex_r3_extra ON public.customer_program_enrollment_events USING btree (enrollment_id, id)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 0LP01
+(1 row)
+
+ROLLBACK
+ALTER TABLE
+ attempt 
+---------
+ 0LP01
+(1 row)
+
+NOTICE:  00000: new recorder pin 0LP01: SQLSTATE=0LP01 message=a v5.4.2-33 trigger is missing, changed, added or not ENABLE ALWAYS:
+  CREATE TRIGGER trg_record_tenant_configuration_change AFTER INSERT OR UPDATE ON public.tenants FOR EACH ROW EXECUTE FUNCTION record_tenant_configuration_change() | A
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ROLLBACK
+ROLLBACK

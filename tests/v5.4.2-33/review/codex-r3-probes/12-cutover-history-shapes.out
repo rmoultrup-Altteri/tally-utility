@@ -1,0 +1,86 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+UPDATE 1
+SAVEPOINT
+UPDATE 1
+SET
+NOTICE:  00000: separate statements: expect M2: SQLSTATE=23514 message=enrollment f087bfd3-bf1c-cb32-3504-2311832d4eba: loads from the old system close when go-live (2027-01-17 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+RESET
+ROLLBACK
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 6fb0bf06-9e51-abf5-5d9b-567713ae7b20
+(1 row)
+
+SET
+NOTICE:  00000: B1 dependent CTE: predicted admitted before AFTER history recorder: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                    show                                                                                                                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "loaded", "events": [{"to": "active", "from": "pending_application", "load": true, "effective": "2025-11-13"}, {"to": "expired", "from": "active", "load": true, "effective": "2026-06-01"}], "status": "expired", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+ cutover_date 
+--------------
+ 2027-01-17
+(1 row)
+
+  old_value   |  new_value   |        effective_from         | change_source 
+--------------+--------------+-------------------------------+---------------
+              | "2026-12-18" | 2026-12-18 02:18:26.866876+00 | onboarding
+ "2026-12-18" | "2026-02-21" | 2026-12-18 02:18:26.866876+00 | trigger
+ "2026-02-21" | "2027-01-17" | 2026-12-18 02:18:26.866876+00 | trigger
+(3 rows)
+
+RESET
+ROLLBACK
+SET
+NOTICE:  00000: B1 owner replica CTE: predicted admitted: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                    show                                                                                                                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "loaded", "events": [{"to": "active", "from": "pending_application", "load": true, "effective": "2025-11-13"}, {"to": "expired", "from": "active", "load": true, "effective": "2026-06-01"}], "status": "expired", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+SET
+ROLLBACK
+ROLLBACK

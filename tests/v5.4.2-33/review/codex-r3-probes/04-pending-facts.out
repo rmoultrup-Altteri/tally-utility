@@ -1,0 +1,100 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+SET
+ enr 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+ enr 
+-----
+ 
+(1 row)
+
+UPDATE 1
+ act 
+-----
+ 
+(1 row)
+
+ attempt 
+---------
+ 23514
+(1 row)
+
+NOTICE:  00000: B4 retype pending target of active medical hold: SQLSTATE=23514 message=enrollment 4a3254a7-b72d-dd8f-ede3-4f7f19bae482: its type is fixed once a payment plan's terms or installments, an installment agreement it names, or a hold naming it hang on it; to correct one, cancel it and enroll anew [F2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: B4 activate retyped target with plan rows: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+ hold_status |   agreement_type    | has_terms 
+-------------+---------------------+-----------
+ active      | payment_arrangement | t
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+UPDATE 1
+ attempt 
+---------
+ 23514
+(1 row)
+
+NOTICE:  00000: B4 retype pending source without changing link: SQLSTATE=23514 message=enrollment 1a0e8c5f-291f-c998-89b5-054ce6282616: its type is fixed once a payment plan's terms or installments, an installment agreement it names, or a hold naming it hang on it; to correct one, cancel it and enroll anew [F2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+    program_type     |       installment_agreement_id       
+---------------------+--------------------------------------
+ medical_certificate | d9469e0f-1803-1e15-f95e-bef2b9950d49
+(1 row)
+
+NOTICE:  00000: self renewal insert: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+NOTICE:  00000: self renewal activation: SQLSTATE=23514 message=enrollment aa0d55af-b367-659d-572b-f8b5aca69902: a renewal names another enrollment of the same utility, customer and program type, not itself [S6c] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 23514
+(1 row)
+
+                                                                                       show                                                                                        
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "self", "events": null, "status": "pending_application", "customer": "3f4c1d1b-8dbf-bd2c-67e2-b570ac1e5482", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+RESET
+ROLLBACK

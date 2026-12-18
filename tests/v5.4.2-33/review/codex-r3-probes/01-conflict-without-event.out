@@ -1,0 +1,109 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 2
+INSERT 0 20
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+SET
+ enr 
+-----
+ 
+(1 row)
+
+ act 
+-----
+ 
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+NOTICE:  00000: B1 conflicting activation: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                             show                                                                                                                             
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "victim", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+              set_config              
+--------------------------------------
+ e72ce2b1-2a69-238f-26d2-231a80b85ce3
+(1 row)
+
+NOTICE:  00000: B1 conflicting completion: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                       show                                                                                                                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "victim", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}, {"to": "completed", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "completed", "customer": "3dd89584-c7df-a790-29ba-eea84f49a2ca", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+NOTICE:  00000: B1 end with own activation id: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                       show                                                                                                                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "anchor", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}, {"to": "completed", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "completed", "customer": "70dd12e2-6d48-3858-1a51-08736f0fcdef", "program_type": "elderly_disabled", "protected_now": false}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 01164a87-1640-32c4-ad67-ab3f3b57ecb2
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+ act 
+-----
+ 
+(1 row)
+
+ enr 
+-----
+ 
+(1 row)
+
+NOTICE:  00000: conflict renewal retains outer and nested events: SQLSTATE=00000 message=accepted row_count=1
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ attempt 
+---------
+ 00000
+(1 row)
+
+                                                                                                                                                                          show                                                                                                                                                                          |                                                                                                                               show                                                                                                                               
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"name": "renew-pred", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}, {"to": "superseded", "from": "active", "load": false, "effective": "2026-12-18"}], "status": "superseded", "customer": "3f4c1d1b-8dbf-bd2c-67e2-b570ac1e5482", "program_type": "elderly_disabled", "protected_now": true} | {"name": "renew-succ", "events": [{"to": "active", "from": "pending_application", "load": false, "effective": "2026-12-18"}], "status": "active", "customer": "3f4c1d1b-8dbf-bd2c-67e2-b570ac1e5482", "program_type": "elderly_disabled", "protected_now": true}
+(1 row)
+
+RESET
+ROLLBACK
