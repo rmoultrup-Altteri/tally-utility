@@ -1,7 +1,7 @@
 ---
 title: Scenario batch 10 (the account's life): questions for Kyle
 type: brief
-status: DRAFT 2026-12-01, not sent (Ryan sends; K-24)
+status: SENT 2026-12-17 (Ryan, by Slack, with the request to push the batches 3-8 decisions file), awaiting answers (K-24)
 created: 2026-12-01
 blocks: SCN-0181 – 0192 being marked checked
 ---
