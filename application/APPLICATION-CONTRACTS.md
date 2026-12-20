@@ -493,7 +493,9 @@ Each order the other way can deadlock; the retry of the whole transaction gives 
 
 The schema counts days in UTC (R1): an installment counts as missed from the UTC day after its due date [P4b], and the UTC day turns at 6 pm Central (7 pm in summer). The database therefore admits a breach for an installment due December 20 from 6 pm Central on December 20, while the customer can still pay that day.
 
-**Do:** the core's breach run, and any app screen that records a breach for a missed installment, records it only once the installment's due date has ended in the utility's own time zone (in Texas, from midnight Central at the start of December 21). The same holds for anything else the core decides from "missed by today". The database does not enforce this; it refuses only a breach earlier than the next UTC day.
+**Do:** the core's breach run, and any app screen that records a breach for a missed installment, records it only once the installment's due date has ended in the local time of the customer's premise. The zone comes from the schema's place facts (v5.4.2-16): `premise_time_zone_as_of(service_location, due date)` for each of the customer's service locations; utilities have no time zone of their own. Where the customer has several premises, wait for the latest of their midnights; where a zone is unknown (the lookup refuses rather than assumes), do not breach until the due date has ended in every US time zone. Each fails toward protection. In most of Texas that is midnight Central at the start of December 21; in El Paso and Hudspeth counties (Mountain time) an hour later. The same holds for anything else the core decides from "missed by today". The database does not enforce this; it refuses only a breach earlier than the next UTC day.
+
+*Wording corrected 2026-12-19 (review round 6, Fable S1): the first text said "the utility's own time zone", which the schema does not hold, and its Texas example was wrong for the two counties on Mountain time.*
 
 ## Disputes (v5.4.2-25)
 
