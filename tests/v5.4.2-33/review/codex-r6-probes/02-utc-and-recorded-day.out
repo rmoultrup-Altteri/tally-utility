@@ -1,0 +1,149 @@
+BEGIN
+SET
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 1
+INSERT 0 2
+INSERT 0 8
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+              set_config              
+--------------------------------------
+ 1c31af88-528e-949f-5a11-a1cd7b5abc47
+(1 row)
+
+SET
+ plan 
+------
+ 
+(1 row)
+
+ plan 
+------
+ 
+(1 row)
+
+ plan 
+------
+ 
+(1 row)
+
+RESET
+SELECT 3
+ALTER TABLE
+UPDATE 3
+ALTER TABLE
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS aging changes only recorded_at on three stamped activations
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: invariant after active-event aging: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: activation append-only restored: SQLSTATE=23514 message=customer_program_enrollment_events is add-only: an event is never changed [S1d] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+SET
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: one day before recorded day is refused: SQLSTATE=23514 message=enrollment 8de39567-b469-6c72-adfb-5701620b9e99: a missed installment names one of this plan's installments that fell due on or after the day the plan was recorded active (2026-12-15) and before the breach; no other cause names one [P4b] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: due on recorded day and before breach is admitted: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: due today remains refused: SQLSTATE=23514 message=enrollment 0c88a57c-0502-e1b2-f150-12d679d512bf: a missed installment names one of this plan's installments that fell due on or after the day the plan was recorded active (2026-12-15) and before the breach; no other cause names one [P4b] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+ plan 
+------
+ 
+(1 row)
+
+NOTICE:  00000: historical load retains due-on-breach equality: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS refused lower edge retains protection and has no breach
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+RESET
+                  id                  |  status  |  due_date  |          recorded_at          | recorded_day 
+--------------------------------------+----------+------------+-------------------------------+--------------
+ 0c88a57c-0502-e1b2-f150-12d679d512bf | active   | 2026-12-20 | 2026-12-15 05:19:27.281372+00 | 2026-12-15
+ 71818b7f-191d-4d67-204c-ee66266113fa | breached | 2026-12-10 | 2026-12-20 05:19:27.281372+00 | 2026-12-20
+ 8de39567-b469-6c72-adfb-5701620b9e99 | active   | 2026-12-14 | 2026-12-15 05:19:27.281372+00 | 2026-12-15
+ a3104226-762b-3d2d-ecf3-c67fe935a64c | breached | 2026-12-15 | 2026-12-15 05:19:27.281372+00 | 2026-12-15
+(4 rows)
+
+NOTICE:  00000: PASS winter before turn
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS winter UTC turn
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS winter local midnight
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS summer before turn
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS summer UTC turn
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS summer local midnight
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+ 
+ 
+ 
+ 
+ 
+(6 rows)
+
+NOTICE:  00000: PASS evening activation excludes that local due date
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS correction across winter UTC turn is on a later UTC day
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+ROLLBACK

@@ -1,0 +1,124 @@
+BEGIN
+SET
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 3
+SELECT 3
+ALTER TABLE
+UPDATE 2
+ALTER TABLE
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS three real recorder rows, only timestamps aged
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS exact yesterday versus today predicate and M86k distinction
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS no fixture starts with closure
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+INSERT 0 3
+INSERT 0 3
+UPDATE 3
+NOTICE:  00000: PASS yesterday and older close with the original passed date
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS same-day control stays open
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: guards restored after fixture aging: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: history remains append-only: SQLSTATE=P0001 message=tenant_configuration_history rows are append-only (CI-004/CI-093): a policy change is recorded by a new row, never by editing or deleting an old one.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+DO
+SET
+NOTICE:  00000: load yesterday: SQLSTATE=23514 message=enrollment a5abae9f-d961-a98d-53e6-e30020d0aaf5: loads from the old system close when go-live (2026-12-30 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS load readback yesterday
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load today: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS load readback today
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load older: SQLSTATE=23514 message=enrollment 5aa3b538-c7ab-9dd7-3845-c8096022fbcc: loads from the old system close when go-live (2026-12-30 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: PASS load readback older
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+RESET
+ attidentity | seqincrement | seqcache | seqcycle 
+-------------+--------------+----------+----------
+ a           |            1 |        1 | f
+(1 row)
+
+                               pg_get_functiondef                               
+--------------------------------------------------------------------------------
+ CREATE OR REPLACE FUNCTION public.close_tenant_load_window()                  +
+  RETURNS trigger                                                              +
+  LANGUAGE plpgsql                                                             +
+  SET search_path TO 'public', 'pg_temp'                                       +
+ AS $function$                                                                 +
+ DECLARE                                                                       +
+     v_today     date := (pg_catalog.now() AT TIME ZONE 'UTC')::date;          +
+     v_set_today boolean;                                                      +
+ BEGIN                                                                         +
+     -- A passed go-live, in force before today, moved or cleared. r5 (Opus    +
+     -- S1): set today only if the latest recorder row (by seq) set this very  +
+     -- date today; no recorder row (older than the recorder), or a latest row +
+     -- naming another value (changed while the recorder was off), counts as in+
+     -- force before today: closing fails toward protection.                   +
+     SELECT (h.effective_from AT TIME ZONE 'UTC')::date >= v_today             +
+            AND h.new_value = pg_catalog.to_jsonb(OLD.cutover_date)            +
+       INTO v_set_today                                                        +
+       FROM public.tenant_configuration_history h                              +
+      WHERE h.tenant_id = OLD.id AND h.config_key = 'cutover_date'             +
+        AND h.change_source IN ('onboarding', 'trigger')                       +
+      ORDER BY h.seq DESC                                                      +
+      LIMIT 1;                                                                 +
+     IF OLD.cutover_date IS NOT NULL AND OLD.cutover_date < v_today            +
+        AND NEW.cutover_date IS DISTINCT FROM OLD.cutover_date                 +
+        AND NOT coalesce(v_set_today, false) THEN                              +
+         INSERT INTO public.tenant_load_window_closures (tenant_id, go_live)   +
+         VALUES (OLD.id, OLD.cutover_date) ON CONFLICT (tenant_id) DO NOTHING; +
+     END IF;                                                                   +
+     RETURN NEW;                                                               +
+ END;                                                                          +
+ $function$                                                                    +
+ 
+(1 row)
+
+ROLLBACK
