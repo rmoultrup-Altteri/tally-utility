@@ -218,6 +218,8 @@ END $$;
 --   today (M2y); ac's go-live changed today while the recorder was off, its
 --   latest row naming another date: closes (M2z). P4k: an
 --   installment due one day before the recorded day.
+-- r6 (review round 5): M2x1, a go-live recorded yesterday, passed, moved
+--   today (Opus S1: the "set today" edge one day out).
 -- ============================================================== fixtures (owner)
 -- a1 went live 400 days ago; a2 has not gone live; a3 goes live today.
 INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
@@ -230,10 +232,12 @@ INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
 INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
   (pg_temp.u('aa'), 'TA Gas 33', 'bat33-ta', pg_temp.today() - 50),
   (pg_temp.u('ab'), 'TB Gas 33', 'bat33-tb', pg_temp.today() - 5),
-  (pg_temp.u('ac'), 'TC Gas 33', 'bat33-tc', pg_temp.today() + 30);
+  (pg_temp.u('ac'), 'TC Gas 33', 'bat33-tc', pg_temp.today() + 30),
+  (pg_temp.u('ad'), 'TD Gas 33', 'bat33-td', pg_temp.today() - 5);
 -- ab: go-live moved later (no closure: set today), then both rows aged.
 UPDATE public.tenants SET cutover_date = pg_temp.today() + 30 WHERE id = pg_temp.u('ab');
 SELECT pg_temp.age_history('aa', 60);
+SELECT pg_temp.age_history('ad', 1);
 SELECT pg_temp.age_history('ab', 150);
 -- ac: recorded today+30 today, then changed to today-5 with the recorder off
 -- (when that date was set is unknown: the latest row names another).
@@ -260,7 +264,8 @@ INSERT INTO public.users (id, tenant_id, display_name, email, role, is_active) V
   (pg_temp.u('bd'), pg_temp.u('a9'), 'OpD', 'opd@bat33.test', 'operator', true),
   (pg_temp.u('be'), pg_temp.u('aa'), 'OpE', 'ope@bat33.test', 'operator', true),
   (pg_temp.u('bf'), pg_temp.u('ab'), 'OpF', 'opf@bat33.test', 'operator', true),
-  (pg_temp.u('b0'), pg_temp.u('ac'), 'Op0', 'op0@bat33.test', 'operator', true);
+  (pg_temp.u('b0'), pg_temp.u('ac'), 'Op0', 'op0@bat33.test', 'operator', true),
+  (pg_temp.u('c0'), pg_temp.u('ad'), 'Op4', 'op4@bat33.test', 'operator', true);
 INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES
   (pg_temp.u('c1'), pg_temp.u('a1'), 'B33-C1', 'residential'),
   (pg_temp.u('c2'), pg_temp.u('a1'), 'B33-C2', 'residential'),
@@ -295,7 +300,8 @@ INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VAL
   (pg_temp.u('e1'), pg_temp.u('aa'), 'B33-E1', 'residential'),
   (pg_temp.u('e2'), pg_temp.u('ab'), 'B33-E2', 'residential'),
   (pg_temp.u('e3'), pg_temp.u('ac'), 'B33-E3', 'residential'),
-  (pg_temp.u('e4'), pg_temp.u('a1'), 'B33-E4', 'residential');
+  (pg_temp.u('e4'), pg_temp.u('a1'), 'B33-E4', 'residential'),
+  (pg_temp.u('e5'), pg_temp.u('ad'), 'B33-E5', 'residential');
 
 -- ============================================================== V objects, grants
 SELECT pg_temp.ok('V1 the status list adds completed (S3)',
@@ -820,6 +826,7 @@ SELECT pg_temp.admits('M2o a6: go-live moved later on go-live day itself (not ye
 -- r5 (Codex S1, Fable S1, Opus S1, Opus N1): the closing trigger's branches.
 RESET ROLE;
 UPDATE public.tenants SET cutover_date = pg_temp.today() + 10 WHERE id = pg_temp.u('aa');
+UPDATE public.tenants SET cutover_date = pg_temp.today() + 10 WHERE id = pg_temp.u('ad');
 UPDATE public.tenants SET cutover_date = pg_temp.today() - 5 WHERE id = pg_temp.u('ab');
 UPDATE public.tenants SET cutover_date = pg_temp.today() + 30 WHERE id = pg_temp.u('ab');
 UPDATE public.tenants SET cutover_date = pg_temp.today() + 20 WHERE id = pg_temp.u('ac');
@@ -828,6 +835,10 @@ SELECT pg_temp.as_user('be');
 SELECT pg_temp.refuses_at('M2x aa: go-live recorded 60 days ago, passed, moved later; a load (the main branch)',
   pg_temp.enr('ELx', 'e1', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'aa') || '; '
   || pg_temp.ev('ELx-a', 'ELx', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'aa'), '23514', '[M2]');
+SELECT pg_temp.as_user('c0');
+SELECT pg_temp.refuses_at('M2x1 ad: go-live recorded yesterday, passed, moved later today; a load (the edge one day out)',
+  pg_temp.enr('ELw', 'e5', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'ad') || '; '
+  || pg_temp.ev('ELw-a', 'ELw', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'ad'), '23514', '[M2]');
 SELECT pg_temp.as_user('bf');
 SELECT pg_temp.admits('M2y ab: an earlier go-live date retyped today and corrected the same day; a load',
   pg_temp.enr('ELy', 'e2', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'ab') || '; '

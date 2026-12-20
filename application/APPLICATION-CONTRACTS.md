@@ -486,6 +486,15 @@ Each order the other way can deadlock; the retry of the whole transaction gives 
 ### AC-68 — Load collections history in order — REJECTS
 *DEPLOY-VERIFICATION -26.* Program types, then customers with `do_not_disconnect` false, then enrollments (the trigger sets the flag). An approval loads only under an active `tenant_admin` of its utility. A loaded `late_fee` ledger row or restoration needs its gated, standing charge at the same amount, loaded first. Ledger history loads oldest first (AC-64).
 
+## Program enrollments (v5.4.2-33)
+
+### AC-69 — Breach a plan for a missed installment only after the utility's own local due day has ended — TRUSTED
+*Decided 2026-12-19 (Ryan: "go with the core rule"), -33 r6. DECISION-LOG 2026-12-19 (money, -33 r6).*
+
+The schema counts days in UTC (R1): an installment counts as missed from the UTC day after its due date [P4b], and the UTC day turns at 6 pm Central (7 pm in summer). The database therefore admits a breach for an installment due December 20 from 6 pm Central on December 20, while the customer can still pay that day.
+
+**Do:** the core's breach run, and any app screen that records a breach for a missed installment, records it only once the installment's due date has ended in the utility's own time zone (in Texas, from midnight Central at the start of December 21). The same holds for anything else the core decides from "missed by today". The database does not enforce this; it refuses only a breach earlier than the next UTC day.
+
 ## Disputes (v5.4.2-25)
 
 ### AC-46 — Assess no late penalty on an amount a dispute protects — TRUSTED

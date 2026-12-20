@@ -1,0 +1,11 @@
+--- mutations-33-frozen-r5.py	2026-12-19 22:17:14
++++ mutations-33-frozen-r6.py	2026-12-19 23:14:18
+@@ -311,6 +311,8 @@
+     # r5: the latest recorder row decides "set today".
+     ("M86b", "every latest recorder row counts as set today (the main branch)", "M2x",
+      rep("    SELECT (h.effective_from AT TIME ZONE 'UTC')::date >= v_today\n", "    SELECT true\n")),
++    ("M86k", "a go-live recorded yesterday counts as set today (edge one day out)", "M2x1",
++     rep("    SELECT (h.effective_from AT TIME ZONE 'UTC')::date >= v_today\n", "    SELECT (h.effective_from AT TIME ZONE 'UTC')::date >= v_today - 1\n")),
+     ("M86i", "the oldest recorder row read, not the latest (an earlier date retyped)", "M2y",
+      rep("     ORDER BY h.seq DESC\n", "     ORDER BY h.seq ASC\n")),
+     ("M86j", "the latest row's value not compared (changed while the recorder was off)", "M2z",
