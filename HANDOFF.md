@@ -42,7 +42,7 @@ Claim the next free number here, commit and push, before creating the file. Numb
 
 ## Mirror queue
 
-1. -33 (money, program enrollments): round 5 built and frozen 2026-12-19 (a short round, Ryan's choice: the closing trigger reads the latest recorder row; tests for its branches; -12's go-live trigger pinned; UTC days stated); in review (Opus, Fable, Codex). Not approved.
+1. -33 (money, program enrollments): review round 5 done 2026-12-19: Opus, Fable and Codex all ready, nothing blocking. Left: the UTC note wrongly says every evening effect fails toward protection (an installment can be breached from 6 pm Central on its due day: a question for Ryan); one test (a go-live recorded yesterday). Not approved.
 
 -26 (money) was mirrored on 2026-12-16 (Ryan's approval); `ci.sh --build` passes on the build (see DEPLOY-VERIFICATION -26). **For rates and scenarios:** `tally` now carries -26, so re-run your batteries on it before your next mirror. The container was replaced, so any scratch database in it is gone. What changes for you:
 - every notice, late fee, disconnect order and execution and collections referral cites an eligible, live `collections_decisions` row (`dunning_events`, `adhoc_charges` and `service_orders` gain `collections_decision_id`); a disconnect order is completed only by an executed `service_order_field_visits` row;
