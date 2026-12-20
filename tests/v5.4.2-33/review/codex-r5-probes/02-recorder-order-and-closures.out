@@ -1,0 +1,126 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 8
+UPDATE 1
+SELECT 3
+ALTER TABLE
+UPDATE 3
+ALTER TABLE
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS aging preserves all non-time fields
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ALTER TABLE
+UPDATE 1
+INSERT 0 1
+ALTER TABLE
+INSERT 0 1
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 5f1b28e4-70ea-9195-f793-02a6fa8359ca
+(1 row)
+
+DO
+SET
+UPDATE 1
+NOTICE:  00000: PASS latest recorder names retyped past date today
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 7
+UPDATE 1
+UPDATE 1
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS older real, mismatching, and absent recorder histories close
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS normal same-day/retyped/today/future/NULL/manual-history controls stay open
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+UPDATE 1
+ check_result 
+--------------
+ 
+(1 row)
+
+RESET
+NOTICE:  00000: PASS closure retained unchanged
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: invariant after fixture aging: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: history append-only restored: SQLSTATE=P0001 message=tenant_configuration_history rows are append-only (CI-004/CI-093): a policy change is recorded by a new row, never by editing or deleting an old one.
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+ seq |  old_value   |  new_value   |        effective_from         | change_source 
+-----+--------------+--------------+-------------------------------+---------------
+  30 |              | "2026-12-15" | 2026-07-23 04:23:46.101259+00 | onboarding
+ 137 | "2026-12-15" | "2027-01-19" | 2026-07-23 04:23:46.101259+00 | trigger
+ 139 | "2027-01-19" | "2026-12-15" | 2026-12-20 04:23:46.101259+00 | trigger
+ 140 | "2026-12-15" | "2027-01-19" | 2026-12-20 04:23:46.101259+00 | trigger
+ 141 | "2027-01-19" | "2026-12-15" | 2026-12-20 04:23:46.101259+00 | trigger
+ 142 | "2026-12-15" | "2027-01-19" | 2026-12-20 04:23:46.101259+00 | trigger
+(6 rows)
+
+NOTICE:  00000: PASS repeated changes form recorder chain in seq order
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+INSERT 0 9
+SET
+INSERT 0 9
+NOTICE:  00000: load old: SQLSTATE=23514 message=enrollment cb9e30ca-c5f9-df63-3145-b77dc00ea79f: loads from the old system close when go-live (2027-01-29 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load mismatch: SQLSTATE=23514 message=enrollment 4783f9fc-792b-e423-c603-8ad57f46e391: loads from the old system close when go-live (2027-01-09 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load absent: SQLSTATE=23514 message=enrollment 5bba95e6-dcaa-46b7-08a1-ae5b0829c762: loads from the old system close when go-live (2027-01-09 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load retyped: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load same: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load today: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load future: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load none: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load manual: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+RESET
+ROLLBACK

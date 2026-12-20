@@ -1,0 +1,112 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 1
+INSERT 0 2
+INSERT 0 8
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+              set_config              
+--------------------------------------
+ 28f4ab7d-fbc6-a696-22c6-d5e6487a7940
+(1 row)
+
+SET
+ plan 
+------
+ 
+(1 row)
+
+ plan 
+------
+ 
+(1 row)
+
+ plan 
+------
+ 
+(1 row)
+
+RESET
+SELECT 3
+ALTER TABLE
+UPDATE 3
+ALTER TABLE
+NOTICE:  00000: PASS aging changes only recorded_at on three stamped activations
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: invariant after active-event aging: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: activation append-only restored: SQLSTATE=23514 message=customer_program_enrollment_events is add-only: an event is never changed [S1d] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+SET
+NOTICE:  00000: one day before recorded day is refused: SQLSTATE=23514 message=enrollment 85bca880-cf8a-08be-58f5-2571da38272e: a missed installment names one of this plan's installments that fell due on or after the day the plan was recorded active (2026-12-15) and before the breach; no other cause names one [P4b] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: due on recorded day and before breach is admitted: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: due today remains refused: SQLSTATE=23514 message=enrollment 5d2b33bd-4804-189f-e06a-f436dad4b5c0: a missed installment names one of this plan's installments that fell due on or after the day the plan was recorded active (2026-12-15) and before the breach; no other cause names one [P4b] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ plan 
+------
+ 
+(1 row)
+
+NOTICE:  00000: historical load retains due-on-breach equality: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: PASS refused lower edge retains protection and has no breach
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+RESET
+                  id                  |  status  |  due_date  |          recorded_at          | recorded_day 
+--------------------------------------+----------+------------+-------------------------------+--------------
+ 5d2b33bd-4804-189f-e06a-f436dad4b5c0 | active   | 2026-12-20 | 2026-12-15 04:23:47.753029+00 | 2026-12-15
+ 7c1ad898-828b-6d7e-224a-2df50c974575 | breached | 2026-12-10 | 2026-12-20 04:23:47.753029+00 | 2026-12-20
+ 85bca880-cf8a-08be-58f5-2571da38272e | active   | 2026-12-14 | 2026-12-15 04:23:47.753029+00 | 2026-12-15
+ ee7c6c5b-9cc4-e028-6623-cd2610b5c0ca | breached | 2026-12-15 | 2026-12-15 04:23:47.753029+00 | 2026-12-15
+(4 rows)
+
+ROLLBACK
