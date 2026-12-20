@@ -1,0 +1,113 @@
+--- patch-33-frozen-r4.sql	2026-12-19 19:42:37
++++ patch-33-frozen-r5.sql	2026-12-19 22:17:14
+@@ -1,5 +1,5 @@
+ -- ============================================================================
+--- PATCH v5.4.2-33 — program enrollments (2026-12-17; r2, r3 2026-12-17; r4 2026-12-19)
++-- PATCH v5.4.2-33 — program enrollments (2026-12-17; r2, r3 2026-12-17; r4, r5 2026-12-19)
+ -- ============================================================================
+ -- Authority: Ryan 2026-12-16 ("go with your default, claim -33 and start the
+ -- design"; "build the patch", 2026-12-17). DECISION-LOG 2026-12-16: an end
+@@ -25,6 +25,9 @@
+ --          replaced by one already failed). Ryan 2026-12-19 (DECISION-LOG): an
+ --          installment counts as missed only if it fell due on or after the
+ --          day its plan was recorded active.
++-- r5:      .../v5.4.2-33-r5-plan.md (review round 4, all ready: a go-live
++--          retyped as an earlier one and corrected the same day; tests; pins;
++--          the UTC day stated).
+ -- Tests:   tests/v5.4.2-33/battery-33.sql, races/enrollments-33.sh
+ --
+ -- What it builds
+@@ -154,6 +157,13 @@
+ --       platform data in program_types (unchanged in kind).
+ --   R8. A breach's evidence (new arrears, late payments) is a reference the
+ --       recorder gives, as a notice is (R3), until those records can be cited.
++--   Notes (r5): every day here is the UTC day (R1), which turns at 6 pm
++--   Central (7 pm in summer). An installment due today is missed from the
++--   next UTC day, which may be this evening in Texas; a plan recorded active
++--   after 6 pm Central is recorded on the next UTC day, so an installment
++--   due that local day is never counted. A go-live typed wrong and corrected
++--   after 6 pm Central is corrected on a later UTC day, and closes loading.
++--   Each fails toward protection.
+ --   Notes (r4): a transaction open across midnight UTC sees the day it
+ --   began (R1). The go-live history's source guard runs ORIGIN only: the
+ --   owner under replica mode may write recorder rows (the owner is trusted).
+@@ -771,20 +781,25 @@
+     SET search_path TO 'public', 'pg_temp'
+     AS $fn$
+ DECLARE
+-    v_today date := (pg_catalog.now() AT TIME ZONE 'UTC')::date;
++    v_today     date := (pg_catalog.now() AT TIME ZONE 'UTC')::date;
++    v_set_today boolean;
+ BEGIN
+-    -- A passed go-live, in force before today (a recorder row set it on an
+-    -- earlier day, or none exists: older than the recorder), moved or cleared.
++    -- A passed go-live, in force before today, moved or cleared. r5 (Opus
++    -- S1): set today only if the latest recorder row (by seq) set this very
++    -- date today; no recorder row (older than the recorder), or a latest row
++    -- naming another value (changed while the recorder was off), counts as in
++    -- force before today: closing fails toward protection.
++    SELECT (h.effective_from AT TIME ZONE 'UTC')::date >= v_today
++           AND h.new_value = pg_catalog.to_jsonb(OLD.cutover_date)
++      INTO v_set_today
++      FROM public.tenant_configuration_history h
++     WHERE h.tenant_id = OLD.id AND h.config_key = 'cutover_date'
++       AND h.change_source IN ('onboarding', 'trigger')
++     ORDER BY h.seq DESC
++     LIMIT 1;
+     IF OLD.cutover_date IS NOT NULL AND OLD.cutover_date < v_today
+        AND NEW.cutover_date IS DISTINCT FROM OLD.cutover_date
+-       AND (EXISTS (SELECT 1 FROM public.tenant_configuration_history h
+-                     WHERE h.tenant_id = OLD.id AND h.config_key = 'cutover_date'
+-                       AND h.change_source IN ('onboarding', 'trigger')
+-                       AND h.new_value = pg_catalog.to_jsonb(OLD.cutover_date)
+-                       AND (h.effective_from AT TIME ZONE 'UTC')::date < v_today)
+-            OR NOT EXISTS (SELECT 1 FROM public.tenant_configuration_history h
+-                            WHERE h.tenant_id = OLD.id AND h.config_key = 'cutover_date'
+-                              AND h.change_source IN ('onboarding', 'trigger'))) THEN
++       AND NOT coalesce(v_set_today, false) THEN
+         INSERT INTO public.tenant_load_window_closures (tenant_id, go_live)
+         VALUES (OLD.id, OLD.cutover_date) ON CONFLICT (tenant_id) DO NOTHING;
+     END IF;
+@@ -792,7 +807,7 @@
+ END;
+ $fn$;
+ COMMENT ON FUNCTION public.close_tenant_load_window() IS
+-    'v5.4.2-33 r4 (M2). BEFORE UPDATE OF cutover_date on tenants, ENABLE ALWAYS: moving or clearing a go-live that has passed, and was in force before today, records tenant_load_window_closures at once, so a load in the same statement (a writable CTE) sees it. Reads only recorder rows of tenant_configuration_history.';
++    'v5.4.2-33 r4 (M2). BEFORE UPDATE OF cutover_date on tenants, ENABLE ALWAYS: moving or clearing a go-live that has passed, and was in force before today (not set today by the latest recorder row), records tenant_load_window_closures at once, so a load in the same statement (a writable CTE) sees it. Reads only recorder rows of tenant_configuration_history.';
+ CREATE TRIGGER b_close_tenant_load_window BEFORE UPDATE OF cutover_date ON public.tenants
+     FOR EACH ROW EXECUTE FUNCTION public.close_tenant_load_window();
+ ALTER TABLE public.tenants ENABLE ALWAYS TRIGGER b_close_tenant_load_window;
+@@ -834,6 +849,7 @@
+         'CREATE TRIGGER a_enforce_load_window_closure_written_once BEFORE INSERT OR DELETE OR UPDATE ON public.tenant_load_window_closures FOR EACH ROW EXECUTE FUNCTION enforce_load_window_closure_written_once() | A',
+         'CREATE TRIGGER a_enforce_payment_plan_row BEFORE INSERT OR DELETE OR UPDATE ON public.payment_plan_installments FOR EACH ROW EXECUTE FUNCTION enforce_payment_plan_row() | A',
+         'CREATE TRIGGER a_enforce_payment_plan_row BEFORE INSERT OR DELETE OR UPDATE ON public.payment_plan_terms FOR EACH ROW EXECUTE FUNCTION enforce_payment_plan_row() | A',
++        'CREATE TRIGGER a_enforce_tenant_cutover_date BEFORE INSERT OR UPDATE OF cutover_date ON public.tenants FOR EACH ROW EXECUTE FUNCTION enforce_tenant_cutover_date() | A',
+         'CREATE TRIGGER b_close_tenant_load_window BEFORE UPDATE OF cutover_date ON public.tenants FOR EACH ROW EXECUTE FUNCTION close_tenant_load_window() | A',
+         'CREATE TRIGGER b_enforce_enrollment_event_append_only BEFORE DELETE OR UPDATE ON public.customer_program_enrollment_events FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_event_append_only() | A',
+         'CREATE TRIGGER enforce_enrollment_not_agency_pledge BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_not_agency_pledge() | A',
+@@ -891,7 +907,7 @@
+     ]::text[];
+     c_funcs CONSTANT text[] := ARRAY[
+         -- @@FUNCS@@
+-        'close_tenant_load_window() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 765bebbef3954389bade4f98f49d1c3c',
++        'close_tenant_load_window() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 1fe992786321ce3b9541c7ddd2dad56b',
+         'enforce_enrollment_attestation() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | b24cc97c5b1cda1f0e043fe817a8f0cf',
+         'enforce_enrollment_customer_immutable() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | abf7a92651dbc77991084cdeb68c4890',
+         'enforce_enrollment_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | bbbb09a36efd6b0b294819a1bf2f8fee',
+@@ -903,6 +919,7 @@
+         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
+         'enforce_payment_plan_row() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 94f57db4dc0452146fdbe8e41e1816b7',
+         'enforce_tenant_configuration_history_immutable() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | d34ab1fdb3ad108bd5bc970299aaa524',
++        'enforce_tenant_cutover_date() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 21353602aaffe3806affd4c7303b6560',
+         'enrollments_past_end(uuid,date) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 0f33ddcd1af044a5ddfca04803cecebe',
+         'guard_tenant_configuration_history_source() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 443bbc86163c3e8d09b8e709c059fa35',
+         'recompute_do_not_disconnect() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | ca1d56c5057c24aca744cb8229d03777',
+@@ -1048,7 +1065,7 @@
+ END;
+ $fn$;
+ COMMENT ON FUNCTION public.assert_enrollment_guard_invariants() IS
+-    'v5.4.2-33. Raises invalid_grant_operation (0LP01) unless, as built: every trigger on customer_program_enrollments and -33''s three tables (exactly, ENABLE ALWAYS where so built), -33''s constraints and the two older ones its gates rely on (expiry type, renewal link), the grants and row security of the four tables and program_types, every column of the three new tables with its NOT NULL and column grants, the NOT NULL of the enrollment columns the gates read, and any column grant on the enrollments or program_types, the events'' indexes exactly, -33''s functions and the enrollment helpers they rest on, the go-live closures table, its closing trigger on tenants, the go-live history recorder and the history table''s triggers (r4: M2), and the four tables'' policies.';
++    'v5.4.2-33. Raises invalid_grant_operation (0LP01) unless, as built: every trigger on customer_program_enrollments and -33''s three tables (exactly, ENABLE ALWAYS where so built), -33''s constraints and the two older ones its gates rely on (expiry type, renewal link), the grants and row security of the four tables and program_types, every column of the three new tables with its NOT NULL and column grants, the NOT NULL of the enrollment columns the gates read, and any column grant on the enrollments or program_types, the events'' indexes exactly, -33''s functions and the enrollment helpers they rest on, the go-live closures table, its closing trigger on tenants, the go-live history recorder and the history table''s triggers (r4: M2), and -12''s go-live rule on tenants (r5), and the four tables'' policies.';
+ REVOKE ALL ON FUNCTION public.assert_enrollment_guard_invariants() FROM PUBLIC;
+ 
+ DO $$ BEGIN

@@ -1,0 +1,22 @@
+--- fill-manifest-33-frozen-r4.py	2026-12-19 19:42:37
++++ fill-manifest-33-frozen-r5.py	2026-12-19 22:17:14
+@@ -41,7 +41,9 @@
+                 # r3: M2 reads the go-live history this function records.
+                 "record_tenant_configuration_change",
+                 # r4 (Fable N2): the closing trigger reads only recorder rows; the history's guards.
+-                "enforce_tenant_configuration_history_immutable", "guard_tenant_configuration_history_source"]
++                "enforce_tenant_configuration_history_immutable", "guard_tenant_configuration_history_source",
++                # r5 (Fable N4): -12's go-live rule on tenants, which the closing trigger follows.
++                "enforce_tenant_cutover_date"]
+ GATE_COLS = ["tenant_id", "customer_id", "program_type", "status", "effective_start_date", "expiry_type"]
+ SELF = "assert_enrollment_guard_invariants"
+ 
+@@ -85,7 +87,7 @@
+         "TRIGGERS": f"""SELECT pg_get_triggerdef(t.oid) || ' | ' || t.tgenabled::text FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+                          WHERE NOT t.tgisinternal AND c.relnamespace = 'public'::regnamespace
+                            AND (c.relname = ANY ({arr(PINNED_TABLES)})
+-                                OR (c.relname = 'tenants' AND t.tgname IN ('trg_record_tenant_configuration_change', 'b_close_tenant_load_window'))
++                                OR (c.relname = 'tenants' AND t.tgname IN ('trg_record_tenant_configuration_change', 'b_close_tenant_load_window', 'a_enforce_tenant_cutover_date'))
+                                 OR c.relname = 'tenant_configuration_history')
+                          ORDER BY 1""",
+         "CONSTRAINTS": f"""SELECT k.conrelid::regclass::text || ' ' || k.conname || ' ' || pg_get_constraintdef(k.oid)

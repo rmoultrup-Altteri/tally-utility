@@ -156,6 +156,14 @@ BEGIN
    WHERE enrollment_id = pg_temp.id(p_enr) AND to_status = 'active';
   ALTER TABLE public.customer_program_enrollment_events ENABLE ALWAYS TRIGGER b_enforce_enrollment_event_append_only;
 END $$;
+-- age_history(): r5, as owner: a tenant's go-live recorder rows dated p_days earlier.
+CREATE FUNCTION pg_temp.age_history(p_tenant text, p_days int) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  ALTER TABLE public.tenant_configuration_history DISABLE TRIGGER enforce_tenant_configuration_history_immutable;
+  UPDATE public.tenant_configuration_history SET effective_from = effective_from - make_interval(days => p_days)
+   WHERE tenant_id = pg_temp.u(p_tenant) AND config_key = 'cutover_date';
+  ALTER TABLE public.tenant_configuration_history ENABLE ALWAYS TRIGGER enforce_tenant_configuration_history_immutable;
+END $$;
 -- terms(), inst(): a payment plan's terms and an installment, as SQL.
 CREATE FUNCTION pg_temp.terms(p_enr text, p_amount numeric, p_current boolean) RETURNS text LANGUAGE sql STABLE AS $$
   SELECT format($q$INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required) VALUES (%L, %L, %L, %L)$q$,
@@ -203,6 +211,13 @@ END $$;
 --     go-live and loading; typed history read by nothing; a go-live typed in
 --     the past and corrected the same day. Tenants a4, a6, a9 are made with
 --     the go-live recorder off, standing for go-lives set before today.
+-- r5 (review round 4; .../v5.4.2-33-r5-plan.md): the closing trigger reads
+--   the latest recorder row; tenants aa, ab, ac have recorder rows aged to
+--   earlier days as owner (pg_temp.age_history): aa's go-live set 60 days
+--   ago (the main branch, M2x); ab's earlier go-live retyped and corrected
+--   today (M2y); ac's go-live changed today while the recorder was off, its
+--   latest row naming another date: closes (M2z). P4k: an
+--   installment due one day before the recorded day.
 -- ============================================================== fixtures (owner)
 -- a1 went live 400 days ago; a2 has not gone live; a3 goes live today.
 INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
@@ -212,7 +227,18 @@ INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
   (pg_temp.u('a5'), 'T5 Gas 33', 'bat33-t5', pg_temp.today() + 30),
   (pg_temp.u('a7'), 'T7 Gas 33', 'bat33-t7', pg_temp.today() - 5),
   (pg_temp.u('a8'), 'T8 Gas 33', 'bat33-t8', pg_temp.today() - 1);
+INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
+  (pg_temp.u('aa'), 'TA Gas 33', 'bat33-ta', pg_temp.today() - 50),
+  (pg_temp.u('ab'), 'TB Gas 33', 'bat33-tb', pg_temp.today() - 5),
+  (pg_temp.u('ac'), 'TC Gas 33', 'bat33-tc', pg_temp.today() + 30);
+-- ab: go-live moved later (no closure: set today), then both rows aged.
+UPDATE public.tenants SET cutover_date = pg_temp.today() + 30 WHERE id = pg_temp.u('ab');
+SELECT pg_temp.age_history('aa', 60);
+SELECT pg_temp.age_history('ab', 150);
+-- ac: recorded today+30 today, then changed to today-5 with the recorder off
+-- (when that date was set is unknown: the latest row names another).
 ALTER TABLE public.tenants DISABLE TRIGGER trg_record_tenant_configuration_change;
+UPDATE public.tenants SET cutover_date = pg_temp.today() - 5 WHERE id = pg_temp.u('ac');
 INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
   (pg_temp.u('a4'), 'T4 Gas 33', 'bat33-t4', pg_temp.today() - 300),
   (pg_temp.u('a6'), 'T6 Gas 33', 'bat33-t6', pg_temp.today()),
@@ -231,7 +257,10 @@ INSERT INTO public.users (id, tenant_id, display_name, email, role, is_active) V
   (pg_temp.u('ba'), pg_temp.u('a6'), 'OpA', 'opa@bat33.test', 'operator', true),
   (pg_temp.u('bb'), pg_temp.u('a7'), 'OpB', 'opb@bat33.test', 'operator', true),
   (pg_temp.u('bc'), pg_temp.u('a8'), 'OpC', 'opc@bat33.test', 'operator', true),
-  (pg_temp.u('bd'), pg_temp.u('a9'), 'OpD', 'opd@bat33.test', 'operator', true);
+  (pg_temp.u('bd'), pg_temp.u('a9'), 'OpD', 'opd@bat33.test', 'operator', true),
+  (pg_temp.u('be'), pg_temp.u('aa'), 'OpE', 'ope@bat33.test', 'operator', true),
+  (pg_temp.u('bf'), pg_temp.u('ab'), 'OpF', 'opf@bat33.test', 'operator', true),
+  (pg_temp.u('b0'), pg_temp.u('ac'), 'Op0', 'op0@bat33.test', 'operator', true);
 INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES
   (pg_temp.u('c1'), pg_temp.u('a1'), 'B33-C1', 'residential'),
   (pg_temp.u('c2'), pg_temp.u('a1'), 'B33-C2', 'residential'),
@@ -262,7 +291,11 @@ INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VAL
   (pg_temp.u('dd'), pg_temp.u('a1'), 'B33-DD', 'residential'),
   (pg_temp.u('de'), pg_temp.u('a7'), 'B33-DE', 'residential'),
   (pg_temp.u('df'), pg_temp.u('a8'), 'B33-DF', 'residential'),
-  (pg_temp.u('d0'), pg_temp.u('a9'), 'B33-D0', 'residential');
+  (pg_temp.u('d0'), pg_temp.u('a9'), 'B33-D0', 'residential'),
+  (pg_temp.u('e1'), pg_temp.u('aa'), 'B33-E1', 'residential'),
+  (pg_temp.u('e2'), pg_temp.u('ab'), 'B33-E2', 'residential'),
+  (pg_temp.u('e3'), pg_temp.u('ac'), 'B33-E3', 'residential'),
+  (pg_temp.u('e4'), pg_temp.u('a1'), 'B33-E4', 'residential');
 
 -- ============================================================== V objects, grants
 SELECT pg_temp.ok('V1 the status list adds completed (S3)',
@@ -707,6 +740,15 @@ SELECT pg_temp.age_active('EPD', 5);
 SET ROLE tally_app;
 SELECT pg_temp.admits('P4j … breached for it today (due on the day recorded: counted; boundary)',
   pg_temp.ev('EPD-b', 'EPD', 'breached', pg_temp.today(), 'installment 1 unpaid', p_cause => 'missed_installment', p_inst => 'EPD-i1'));
+-- r5 (Fable N9): the lower edge one day out.
+SELECT pg_temp.admits('P4k0 a plan whose installment fell due six days ago, recorded active five days ago',
+  pg_temp.enr('EPE', 'e4', 'payment_arrangement', pg_temp.today() - 6, NULL) || '; ' || pg_temp.terms('EPE', 30.00, true) || '; '
+  || pg_temp.inst('EPE-i1', 'EPE', 1, pg_temp.today() - 6, 30.00) || '; ' || pg_temp.act('EPE'));
+RESET ROLE;
+SELECT pg_temp.age_active('EPE', 5);
+SET ROLE tally_app;
+SELECT pg_temp.refuses_at('P4k … breached for it (due the day before it was recorded)',
+  pg_temp.ev('x52', 'EPE', 'breached', pg_temp.today(), 'installment 1 unpaid', p_cause => 'missed_installment', p_inst => 'EPE-i1'), '23514', '[P4b]');
 SELECT pg_temp.admits('P4g a breach for new arrears citing the unpaid bill, by an operator',
   pg_temp.ev('EP5-b', 'EP5', 'breached', pg_temp.today(), 'bill unpaid', p_cause => 'new_arrears', p_evidence => 'bill 2026-11 unpaid'));
 
@@ -775,6 +817,25 @@ SELECT pg_temp.as_user('ba');
 SELECT pg_temp.admits('M2o a6: go-live moved later on go-live day itself (not yet passed); a load (boundary)',
   pg_temp.enr('EL6', 'da', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'a6') || '; '
   || pg_temp.ev('EL6-a', 'EL6', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'a6'));
+-- r5 (Codex S1, Fable S1, Opus S1, Opus N1): the closing trigger's branches.
+RESET ROLE;
+UPDATE public.tenants SET cutover_date = pg_temp.today() + 10 WHERE id = pg_temp.u('aa');
+UPDATE public.tenants SET cutover_date = pg_temp.today() - 5 WHERE id = pg_temp.u('ab');
+UPDATE public.tenants SET cutover_date = pg_temp.today() + 30 WHERE id = pg_temp.u('ab');
+UPDATE public.tenants SET cutover_date = pg_temp.today() + 20 WHERE id = pg_temp.u('ac');
+SET ROLE tally_app;
+SELECT pg_temp.as_user('be');
+SELECT pg_temp.refuses_at('M2x aa: go-live recorded 60 days ago, passed, moved later; a load (the main branch)',
+  pg_temp.enr('ELx', 'e1', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'aa') || '; '
+  || pg_temp.ev('ELx-a', 'ELx', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'aa'), '23514', '[M2]');
+SELECT pg_temp.as_user('bf');
+SELECT pg_temp.admits('M2y ab: an earlier go-live date retyped today and corrected the same day; a load',
+  pg_temp.enr('ELy', 'e2', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'ab') || '; '
+  || pg_temp.ev('ELy-a', 'ELy', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'ab'));
+SELECT pg_temp.as_user('b0');
+SELECT pg_temp.refuses_at('M2z ac: a passed go-live set while the recorder was off (latest row names another date), moved later; a load',
+  pg_temp.enr('ELz', 'e3', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'ac') || '; '
+  || pg_temp.ev('ELz-a', 'ELz', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'ac'), '23514', '[M2]');
 -- r4 items 2-4, 7.
 SELECT pg_temp.as_user('bc');
 SELECT pg_temp.refuses_at('M2v a8: go-live was yesterday; a load (the closing edge)',
@@ -920,6 +981,8 @@ SELECT pg_temp.refuses_at('H5o … the load window''s closing trigger switched t
   $q$ALTER TABLE public.tenants ENABLE TRIGGER b_close_tenant_load_window; SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'trigger');
 SELECT pg_temp.refuses_at('H5p … the go-live history''s add-only trigger dropped',
   $q$DROP TRIGGER enforce_tenant_configuration_history_immutable ON public.tenant_configuration_history; SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'trigger');
+SELECT pg_temp.refuses_at('H5q … -12''s go-live rule on tenants switched to ORIGIN only',
+  $q$ALTER TABLE public.tenants ENABLE TRIGGER a_enforce_tenant_cutover_date; SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'trigger');
 SELECT pg_temp.admits('H5d the earlier patches'' invariants hold with -33',
   $q$SELECT public.assert_collections_guard_invariants(), public.assert_dispute_guard_invariants(), public.assert_suspense_pledge_guard_invariants(), public.assert_tenant_isolation_invariants(), public.assert_no_hard_delete_invariants()$q$);
 
