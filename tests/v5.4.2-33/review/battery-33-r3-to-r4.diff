@@ -1,0 +1,205 @@
+--- battery-33-frozen-r3.sql	2026-12-17 20:11:55
++++ battery-33-frozen-r4.sql	2026-12-19 19:42:37
+@@ -147,6 +147,15 @@
+                      FROM public.customer_program_enrollments e WHERE e.id = %L$q$,
+                 pg_temp.id('act/' || p_enr), pg_temp.id(p_enr))
+ $$;
++-- age_active(): r4, as owner: the enrollment's activation recorded p_days ago
++-- (the battery runs in one transaction, so every event is recorded today).
++CREATE FUNCTION pg_temp.age_active(p_enr text, p_days int) RETURNS void LANGUAGE plpgsql AS $$
++BEGIN
++  ALTER TABLE public.customer_program_enrollment_events DISABLE TRIGGER b_enforce_enrollment_event_append_only;
++  UPDATE public.customer_program_enrollment_events SET recorded_at = recorded_at - make_interval(days => p_days)
++   WHERE enrollment_id = pg_temp.id(p_enr) AND to_status = 'active';
++  ALTER TABLE public.customer_program_enrollment_events ENABLE ALWAYS TRIGGER b_enforce_enrollment_event_append_only;
++END $$;
+ -- terms(), inst(): a payment plan's terms and an installment, as SQL.
+ CREATE FUNCTION pg_temp.terms(p_enr text, p_amount numeric, p_current boolean) RETURNS text LANGUAGE sql STABLE AS $$
+   SELECT format($q$INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required) VALUES (%L, %L, %L, %L)$q$,
+@@ -184,15 +193,31 @@
+   END LOOP;
+ END $$;
+ 
++-- r4 (review round 3; .../v5.4.2-33-r4-plan.md):
++--   * a missed installment fell due on or after the day the plan was
++--     recorded active, and before the breach [P4b] (item 1, Ryan 2026-12-19);
++--     P3f withdrawn. Plans recorded "days ago" are made so by aging their
++--     activation event's recorded_at as owner (pg_temp.age_active);
++--   * the load window's closure is a stored fact written at once by a
++--     trigger on tenants [M2] (items 2-4): one statement moving a passed
++--     go-live and loading; typed history read by nothing; a go-live typed in
++--     the past and corrected the same day. Tenants a4, a6, a9 are made with
++--     the go-live recorder off, standing for go-lives set before today.
+ -- ============================================================== fixtures (owner)
+ -- a1 went live 400 days ago; a2 has not gone live; a3 goes live today.
+ INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
+   (pg_temp.u('a1'), 'T1 City Gas 33', 'bat33-t1', pg_temp.today() - 400),
+   (pg_temp.u('a2'), 'T2 Gas 33', 'bat33-t2', NULL),
+   (pg_temp.u('a3'), 'T3 Gas 33', 'bat33-t3', pg_temp.today()),
+-  (pg_temp.u('a4'), 'T4 Gas 33', 'bat33-t4', pg_temp.today() - 300),
+   (pg_temp.u('a5'), 'T5 Gas 33', 'bat33-t5', pg_temp.today() + 30),
+-  (pg_temp.u('a6'), 'T6 Gas 33', 'bat33-t6', pg_temp.today());
++  (pg_temp.u('a7'), 'T7 Gas 33', 'bat33-t7', pg_temp.today() - 5),
++  (pg_temp.u('a8'), 'T8 Gas 33', 'bat33-t8', pg_temp.today() - 1);
++ALTER TABLE public.tenants DISABLE TRIGGER trg_record_tenant_configuration_change;
++INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
++  (pg_temp.u('a4'), 'T4 Gas 33', 'bat33-t4', pg_temp.today() - 300),
++  (pg_temp.u('a6'), 'T6 Gas 33', 'bat33-t6', pg_temp.today()),
++  (pg_temp.u('a9'), 'T9 Gas 33', 'bat33-t9', pg_temp.today() - 300);
++ALTER TABLE public.tenants ENABLE ALWAYS TRIGGER trg_record_tenant_configuration_change;
+ INSERT INTO public.users (id, tenant_id, display_name, email, role, is_active) VALUES
+   (pg_temp.u('b1'), pg_temp.u('a1'), 'Op1', 'op1@bat33.test', 'operator', true),
+   (pg_temp.u('b2'), pg_temp.u('a1'), 'Sup1', 'sup1@bat33.test', 'tenant_admin', true),
+@@ -203,7 +228,10 @@
+   (pg_temp.u('b7'), pg_temp.u('a3'), 'Op7', 'op7@bat33.test', 'operator', true),
+   (pg_temp.u('b8'), pg_temp.u('a4'), 'Op8', 'op8@bat33.test', 'operator', true),
+   (pg_temp.u('b9'), pg_temp.u('a5'), 'Op9', 'op9@bat33.test', 'operator', true),
+-  (pg_temp.u('ba'), pg_temp.u('a6'), 'OpA', 'opa@bat33.test', 'operator', true);
++  (pg_temp.u('ba'), pg_temp.u('a6'), 'OpA', 'opa@bat33.test', 'operator', true),
++  (pg_temp.u('bb'), pg_temp.u('a7'), 'OpB', 'opb@bat33.test', 'operator', true),
++  (pg_temp.u('bc'), pg_temp.u('a8'), 'OpC', 'opc@bat33.test', 'operator', true),
++  (pg_temp.u('bd'), pg_temp.u('a9'), 'OpD', 'opd@bat33.test', 'operator', true);
+ INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES
+   (pg_temp.u('c1'), pg_temp.u('a1'), 'B33-C1', 'residential'),
+   (pg_temp.u('c2'), pg_temp.u('a1'), 'B33-C2', 'residential'),
+@@ -228,7 +256,13 @@
+   (pg_temp.u('d7'), pg_temp.u('a3'), 'B33-D7', 'residential'),
+   (pg_temp.u('d8'), pg_temp.u('a4'), 'B33-D8', 'residential'),
+   (pg_temp.u('d9'), pg_temp.u('a5'), 'B33-D9', 'residential'),
+-  (pg_temp.u('da'), pg_temp.u('a6'), 'B33-DA', 'residential');
++  (pg_temp.u('da'), pg_temp.u('a6'), 'B33-DA', 'residential'),
++  (pg_temp.u('db'), pg_temp.u('a1'), 'B33-DB', 'residential'),
++  (pg_temp.u('dc'), pg_temp.u('a1'), 'B33-DC', 'residential'),
++  (pg_temp.u('dd'), pg_temp.u('a1'), 'B33-DD', 'residential'),
++  (pg_temp.u('de'), pg_temp.u('a7'), 'B33-DE', 'residential'),
++  (pg_temp.u('df'), pg_temp.u('a8'), 'B33-DF', 'residential'),
++  (pg_temp.u('d0'), pg_temp.u('a9'), 'B33-D0', 'residential');
+ 
+ -- ============================================================== V objects, grants
+ SELECT pg_temp.ok('V1 the status list adds completed (S3)',
+@@ -614,6 +648,12 @@
+ SELECT pg_temp.refuses_at('F2f … the plan it names retyped',
+   format($q$UPDATE public.customer_program_enrollments SET program_type = 'budget_billing' WHERE id = %L$q$, pg_temp.id('EP2')), '23514', '[F2]');
+ 
++-- r4: EP was activated (recorded) today; its first installment fell due ten
++-- days ago. EP stands for a plan recorded forty days ago, on its start (so
++-- P4b3's other plan's installment, due 30 days ago, fails only by its plan).
++RESET ROLE;
++SELECT pg_temp.age_active('EP', 40);
++SET ROLE tally_app;
+ -- P4 a breach names its cause.
+ SELECT pg_temp.refuses_at('P4a a breach with no cause', pg_temp.ev('x30', 'EP', 'breached', pg_temp.today()), '23514', '[P4a]');
+ SELECT pg_temp.refuses_at('P4a2 a cause not on the list',
+@@ -641,13 +681,32 @@
+   pg_temp.ev('EP-breach', 'EP', 'breached', pg_temp.today(), 'installment 1 unpaid', p_cause => 'missed_installment', p_inst => 'EP-i1'));
+ SELECT pg_temp.ok('P4d … breached; the medical hold still protects (composition)',
+   pg_temp.st('EP') = 'breached' AND pg_temp.st('EM') = 'active' AND pg_temp.flag('c6'));
+--- r3 item 4 (Fable S1): a plan is never born overdue.
+-SELECT pg_temp.refuses_at('P3f a plan whose first installment was due before its start',
+-  pg_temp.enr('EP6', 'd5', 'payment_arrangement', pg_temp.today(), NULL) || '; ' || pg_temp.terms('EP6', 40.00, true) || '; '
+-  || pg_temp.inst('EP6-i1', 'EP6', 1, pg_temp.today() - 1, 40.00) || '; ' || pg_temp.act('EP6'), '23514', '[P3f]');
+-SELECT pg_temp.admits('P3f2 … its first installment due on its start date (boundary)',
++-- r4 (P3f withdrawn, Fable N4): a down payment before the start is admitted.
++SELECT pg_temp.admits('P3g a plan whose first installment (a down payment) fell due before its start',
++  pg_temp.enr('EP6', 'db', 'payment_arrangement', pg_temp.today(), NULL) || '; ' || pg_temp.terms('EP6', 40.00, true) || '; '
++  || pg_temp.inst('EP6-i1', 'EP6', 1, pg_temp.today() - 1, 40.00) || '; ' || pg_temp.act('EP6'));
++SELECT pg_temp.admits('P3f2 a plan whose first installment is due today, activated today',
+   pg_temp.enr('EP5', 'd1', 'payment_arrangement', pg_temp.today(), NULL) || '; ' || pg_temp.terms('EP5', 50.00, true) || '; '
+   || pg_temp.inst('EP5-i1', 'EP5', 1, pg_temp.today(), 50.00) || '; ' || pg_temp.act('EP5'));
++-- r4 item 1 (Ryan 2026-12-19): missed only if due on or after the day the
++-- plan was recorded active, and before the breach.
++SELECT pg_temp.refuses_at('P4i an installment due today, breached today (not missed until tomorrow)',
++  pg_temp.ev('x50', 'EP5', 'breached', pg_temp.today(), p_cause => 'missed_installment', p_inst => 'EP5-i1'), '23514', '[P4b]');
++SELECT pg_temp.refuses_at('P4h a real plan replaced by a backdated renewal whose installment fell due before it was recorded, then breached',
++  pg_temp.enr('ER1p', 'dc', 'payment_arrangement', pg_temp.today(), NULL) || '; ' || pg_temp.terms('ER1p', 200.00, true) || '; '
++  || pg_temp.inst('ER1p-i1', 'ER1p', 1, pg_temp.today() + 30, 100.00) || '; ' || pg_temp.inst('ER1p-i2', 'ER1p', 2, pg_temp.today() + 60, 100.00) || '; '
++  || pg_temp.act('ER1p') || '; '
++  || pg_temp.enr('ER2p', 'dc', 'payment_arrangement', pg_temp.today() - 30, NULL, p_sup => 'ER1p') || '; ' || pg_temp.terms('ER2p', 1.00, true) || '; '
++  || pg_temp.inst('ER2p-i1', 'ER2p', 1, pg_temp.today() - 29, 1.00) || '; ' || pg_temp.act('ER2p') || '; '
++  || pg_temp.ev('x51', 'ER2p', 'breached', pg_temp.today(), 'one dollar unpaid', p_cause => 'missed_installment', p_inst => 'ER2p-i1'), '23514', '[P4b]');
++SELECT pg_temp.admits('P4j0 a plan whose installment fell due five days ago, recorded active five days ago',
++  pg_temp.enr('EPD', 'dd', 'payment_arrangement', pg_temp.today() - 5, NULL) || '; ' || pg_temp.terms('EPD', 30.00, true) || '; '
++  || pg_temp.inst('EPD-i1', 'EPD', 1, pg_temp.today() - 5, 30.00) || '; ' || pg_temp.act('EPD'));
++RESET ROLE;
++SELECT pg_temp.age_active('EPD', 5);
++SET ROLE tally_app;
++SELECT pg_temp.admits('P4j … breached for it today (due on the day recorded: counted; boundary)',
++  pg_temp.ev('EPD-b', 'EPD', 'breached', pg_temp.today(), 'installment 1 unpaid', p_cause => 'missed_installment', p_inst => 'EPD-i1'));
+ SELECT pg_temp.admits('P4g a breach for new arrears citing the unpaid bill, by an operator',
+   pg_temp.ev('EP5-b', 'EP5', 'breached', pg_temp.today(), 'bill unpaid', p_cause => 'new_arrears', p_evidence => 'bill 2026-11 unpaid'));
+ 
+@@ -716,6 +775,50 @@
+ SELECT pg_temp.admits('M2o a6: go-live moved later on go-live day itself (not yet passed); a load (boundary)',
+   pg_temp.enr('EL6', 'da', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'a6') || '; '
+   || pg_temp.ev('EL6-a', 'EL6', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'a6'));
++-- r4 items 2-4, 7.
++SELECT pg_temp.as_user('bc');
++SELECT pg_temp.refuses_at('M2v a8: go-live was yesterday; a load (the closing edge)',
++  pg_temp.enr('ELc', 'df', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'a8') || '; '
++  || pg_temp.ev('ELc-a', 'ELc', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'a8'), '23514', '[M2]');
++SELECT pg_temp.as_user('bb');
++SELECT pg_temp.admits('M2s0 a7: go-live typed five days in the past today; an operator''s typed history row claims it was set a month ago',
++  format($q$INSERT INTO public.tenant_configuration_history (tenant_id, config_key, old_value, new_value, change_source, effective_from)
++            VALUES (%L, 'cutover_date', 'null'::jsonb, to_jsonb(%L::date), 'manual', now() - interval '30 days')$q$, pg_temp.u('a7'), pg_temp.today() - 5));
++RESET ROLE;
++UPDATE public.tenants SET cutover_date = pg_temp.today() + 20 WHERE id = pg_temp.u('a7');
++SET ROLE tally_app;
++SELECT pg_temp.admits('M2s … corrected the same day: loading stays open (typed history is read by nothing)',
++  pg_temp.enr('ELb', 'de', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'a7') || '; '
++  || pg_temp.ev('ELb-a', 'ELb', 'active', pg_temp.today() - 400, 'loaded', p_load => true, p_tenant => 'a7'));
++SELECT pg_temp.ok('M2s2 … no closure recorded for a7',
++  NOT EXISTS (SELECT 1 FROM public.tenant_load_window_closures WHERE tenant_id = pg_temp.u('a7')));
++SELECT pg_temp.as_user('b9');
++SELECT pg_temp.admits('M2u0 a5 (open): an operator types a history row saying a go-live passed long ago, and one that is not a date',
++  format($q$INSERT INTO public.tenant_configuration_history (tenant_id, config_key, old_value, new_value, change_source)
++            VALUES (%L, 'cutover_date', to_jsonb('2020-01-01'::text), 'null'::jsonb, 'manual'), (%L, 'cutover_date', '"not-a-date"'::jsonb, 'null'::jsonb, 'manual')$q$, pg_temp.u('a5'), pg_temp.u('a5')));
++SELECT pg_temp.admits('M2u … a load on a5 still admitted',
++  pg_temp.enr('EL5b', 'd9', 'other', pg_temp.today() - 30, pg_temp.today() + 30, p_tenant => 'a5') || '; '
++  || pg_temp.ev('EL5b-a', 'EL5b', 'active', pg_temp.today() - 30, 'loaded', p_load => true, p_tenant => 'a5'));
++SELECT pg_temp.refuses_at('H5m an operator writes a closure row itself',
++  format($q$INSERT INTO public.tenant_load_window_closures (tenant_id, go_live) VALUES (%L, %L)$q$, pg_temp.u('a5'), pg_temp.today() - 1), '23514', '[M2]');
++-- Codex r3 B1: one statement moves a9's passed go-live (set before today)
++-- later and loads; the owner under replica mode.
++SELECT pg_temp.as_user('bd');
++SELECT pg_temp.admits('M2t0 a9: a pending enrollment',
++  pg_temp.enr('ELd', 'd0', 'elderly_disabled', pg_temp.today() - 400, NULL, p_tenant => 'a9'));
++RESET ROLE;
++SELECT pg_temp.refuses_at('M2t a9: in one statement, its passed go-live moved later and a load recorded',
++  format($q$SET LOCAL session_replication_role = replica;
++            WITH moved AS (UPDATE public.tenants SET cutover_date = %L WHERE id = %L RETURNING id)
++            INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason, is_load)
++            SELECT moved.id, %L, 'active', %L, 'loaded', true FROM moved$q$,
++         pg_temp.today() + 10, pg_temp.u('a9'), pg_temp.id('ELd'), pg_temp.today() - 400), '23514', '[M2]');
++SET session_replication_role = origin;
++SELECT pg_temp.refuses_at('H5n the owner removes a4''s closure',
++  format($q$DELETE FROM public.tenant_load_window_closures WHERE tenant_id = %L$q$, pg_temp.u('a4')), '23514', '[M2]');
++SELECT pg_temp.refuses_at('H5n2 … or changes it',
++  format($q$UPDATE public.tenant_load_window_closures SET go_live = go_live + 1000 WHERE tenant_id = %L$q$, pg_temp.u('a4')), '23514', '[M2]');
++SET ROLE tally_app;
+ -- r3 item 5 (Fable S2), item 8 (Opus N5): a load renewal before go-live.
+ SELECT pg_temp.as_user('b3');
+ SELECT pg_temp.admits('M2p a2: a load renewal that shortens a loaded protection, by an operator (a load skips the shortening gate)',
+@@ -732,6 +835,12 @@
+   || format($q$; INSERT INTO public.payment_plan_installments (tenant_id, enrollment_id, installment_number, due_date, amount) VALUES (%L, %L, 1, DATE '2025-02-01', 10.00)$q$, pg_temp.u('a2'), pg_temp.id('EL9h')) || '; '
+   || pg_temp.ev('EL9h-a', 'EL9h', 'active', DATE '2025-01-01', 'loaded', p_load => true, p_tenant => 'a2') || '; '
+   || pg_temp.ev('EL9h-b', 'EL9h', 'breached', DATE '2025-03-01', 'loaded', p_cause => 'new_arrears', p_load => true, p_tenant => 'a2'));
++SELECT pg_temp.admits('M2w a2: a loaded plan''s breach for the installment due that day (a load keeps due on or before)',
++  pg_temp.enr('EL9i', 'd6', 'payment_arrangement', DATE '2025-01-01', NULL, p_tenant => 'a2')
++  || format($q$; INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required) VALUES (%L, %L, 10.00, true)$q$, pg_temp.id('EL9i'), pg_temp.u('a2'))
++  || format($q$; INSERT INTO public.payment_plan_installments (id, tenant_id, enrollment_id, installment_number, due_date, amount) VALUES (%L, %L, %L, 1, DATE '2025-02-01', 10.00)$q$, pg_temp.id('EL9i-i1'), pg_temp.u('a2'), pg_temp.id('EL9i')) || '; '
++  || pg_temp.ev('EL9i-a', 'EL9i', 'active', DATE '2025-01-01', 'loaded', p_load => true, p_tenant => 'a2') || '; '
++  || pg_temp.ev('EL9i-b', 'EL9i', 'breached', DATE '2025-02-01', 'loaded', p_cause => 'missed_installment', p_inst => 'EL9i-i1', p_load => true, p_tenant => 'a2'));
+ SELECT pg_temp.as_user('b1');
+ -- r3 item 5 (Fable S2, Opus N1): S6c's customer and utility legs, under replica mode.
+ RESET ROLE;
+@@ -807,6 +916,10 @@
+   $q$CREATE UNIQUE INDEX bat33_x ON public.customer_program_enrollment_events (enrollment_id, id); SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'index');
+ SELECT pg_temp.refuses_at('H5l … the go-live history recorder switched to ORIGIN only',
+   $q$ALTER TABLE public.tenants ENABLE TRIGGER trg_record_tenant_configuration_change; SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'trigger');
++SELECT pg_temp.refuses_at('H5o … the load window''s closing trigger switched to ORIGIN only',
++  $q$ALTER TABLE public.tenants ENABLE TRIGGER b_close_tenant_load_window; SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'trigger');
++SELECT pg_temp.refuses_at('H5p … the go-live history''s add-only trigger dropped',
++  $q$DROP TRIGGER enforce_tenant_configuration_history_immutable ON public.tenant_configuration_history; SELECT public.assert_enrollment_guard_invariants()$q$, '0LP01', 'trigger');
+ SELECT pg_temp.admits('H5d the earlier patches'' invariants hold with -33',
+   $q$SELECT public.assert_collections_guard_invariants(), public.assert_dispute_guard_invariants(), public.assert_suspense_pledge_guard_invariants(), public.assert_tenant_isolation_invariants(), public.assert_no_hard_delete_invariants()$q$);
+ 

@@ -1,5 +1,5 @@
 -- ============================================================================
--- PATCH v5.4.2-33 — program enrollments (2026-12-17; r2, r3 2026-12-17)
+-- PATCH v5.4.2-33 — program enrollments (2026-12-17; r2, r3 2026-12-17; r4 2026-12-19)
 -- ============================================================================
 -- Authority: Ryan 2026-12-16 ("go with your default, claim -33 and start the
 -- design"; "build the patch", 2026-12-17). DECISION-LOG 2026-12-16: an end
@@ -20,6 +20,11 @@
 --          replica mode; a go-live moved later; a breach that cites nothing).
 --          Ryan 2026-12-17 (DECISION-LOG): a breach for new arrears or late
 --          payments cites its evidence; any user of the utility may record it.
+-- r4:      .../v5.4.2-33-r4-plan.md (review round 3: one statement moving a
+--          passed go-live and loading; typed history closing loads; a plan
+--          replaced by one already failed). Ryan 2026-12-19 (DECISION-LOG): an
+--          installment counts as missed only if it fell due on or after the
+--          day its plan was recorded active.
 -- Tests:   tests/v5.4.2-33/battery-33.sql, races/enrollments-33.sh
 --
 -- What it builds
@@ -83,11 +88,12 @@
 --   * Payment plans: payment_plan_terms (covered amount; whether current
 --     bills must be paid too, no default) and payment_plan_installments
 --     (numbered, dated, positive); a plan activates only with terms and
---     installments numbered 1..n, dated in order, the first on or after the
---     plan's start (r3: never born overdue), summing to the covered amount
---     [P3a, P3b, P3e, P3f]; written only while pending [P3c]; only for a
+--     installments numbered 1..n, dated in order, summing to the covered
+--     amount [P3a, P3b, P3e]; written only while pending [P3c]; only for a
 --     payment_arrangement of the same utility [P3d]. A breach names its cause
---     [P4a]; a missed installment names one of the plan's, already due [P4b];
+--     [P4a]; a missed installment names one of the plan's that fell due on or
+--     after the day the plan was recorded active and before the breach (r4,
+--     Ryan 2026-12-19; a load: due on or before the breach) [P4b];
 --     a breach only where program_types.breach_applies [P5].
 --   * A medical hold may name its installment agreement
 --     (installment_agreement_id): a payment_arrangement of the same customer
@@ -95,9 +101,12 @@
 --   * Loads from the old system (is_load): recorded on or before the
 --     utility's go-live day (tenants.cutover_date), or it has none yet: the
 --     window closes when go-live passes, whatever the load's date, and stays
---     closed (r3) though the date is later moved or cleared: a change in
---     tenant_configuration_history made after the old date had passed closes
---     it [M2]; never on an enrollment that already has a live (non-load)
+--     closed though the date is later moved or cleared (r3, r4): moving or
+--     clearing a go-live that has passed, and was in force before that day,
+--     records tenant_load_window_closures at once, from a BEFORE trigger on
+--     tenants, so a load later in the same statement sees it; a date typed in
+--     the past and corrected the same day closes nothing. The closures table
+--     is written only by that trigger, never changed or removed [M2]; never on an enrollment that already has a live (non-load)
 --     event [M3]. A load may backdate a lift and needs no supervisor or
 --     evidence; still a reason and the allowed moves; a load out of active is
 --     never dated after today. A load renewal's superseded event is a load,
@@ -145,6 +154,10 @@
 --       platform data in program_types (unchanged in kind).
 --   R8. A breach's evidence (new arrears, late payments) is a reference the
 --       recorder gives, as a notice is (R3), until those records can be cited.
+--   Notes (r4): a transaction open across midnight UTC sees the day it
+--   began (R1). The go-live history's source guard runs ORIGIN only: the
+--   owner under replica mode may write recorder rows (the owner is trusted).
+--   A plan may be activated today with a later start date.
 --   Notes (r3): a plan entered with no end date and renewed with one counts
 --   as shorter and needs a supervisor (fails toward protection: enter plans
 --   with their end date). Two pending enrollments naming each other never
@@ -446,7 +459,7 @@ DECLARE
     v_max        integer;
     v_sum        numeric;
     v_disorder   boolean;
-    v_first_due  date;
+    v_recorded   date;
 BEGIN
     IF pg_catalog.current_setting('transaction_isolation') <> 'read committed' THEN
         RAISE EXCEPTION USING
@@ -531,12 +544,20 @@ BEGIN
                 MESSAGE = format('enrollment %s: a breach names its cause (missed_installment, new_arrears, late_payments) [P4a] (v5.4.2-33, CI-060)', v_e.id),
                 ERRCODE = 'check_violation';
         END IF;
+        -- r4 (Ryan 2026-12-19): missed only if it fell due on or after the
+        -- day the plan was recorded active, and before the breach; a load
+        -- keeps due on or before the breach.
+        SELECT (x.recorded_at AT TIME ZONE 'UTC')::date INTO v_recorded
+          FROM public.customer_program_enrollment_events x
+         WHERE x.enrollment_id = v_e.id AND x.to_status = 'active';
         IF (NEW.breach_cause = 'missed_installment') <> (NEW.installment_id IS NOT NULL)
            OR (NEW.installment_id IS NOT NULL AND NOT EXISTS (
                    SELECT 1 FROM public.payment_plan_installments i
-                    WHERE i.id = NEW.installment_id AND i.enrollment_id = v_e.id AND i.due_date <= NEW.effective_date)) THEN
+                    WHERE i.id = NEW.installment_id AND i.enrollment_id = v_e.id
+                      AND CASE WHEN NEW.is_load THEN i.due_date <= NEW.effective_date
+                               ELSE i.due_date < NEW.effective_date AND i.due_date >= v_recorded END)) THEN
             RAISE EXCEPTION USING
-                MESSAGE = format('enrollment %s: a missed installment names one of this plan''s installments, due on or before the breach; no other cause names one [P4b] (v5.4.2-33)', v_e.id),
+                MESSAGE = format('enrollment %s: a missed installment names one of this plan''s installments that fell due on or after the day the plan was recorded active (%s) and before the breach; no other cause names one [P4b] (v5.4.2-33)', v_e.id, v_recorded),
                 ERRCODE = 'check_violation';
         END IF;
         -- P4c (r3, Ryan 2026-12-17): the other causes cite their evidence.
@@ -556,10 +577,7 @@ BEGIN
     IF NEW.is_load THEN
         SELECT t.cutover_date INTO v_cutover FROM public.tenants t WHERE t.id = v_e.tenant_id;
         IF (v_cutover IS NOT NULL AND v_today > v_cutover)
-           OR EXISTS (SELECT 1 FROM public.tenant_configuration_history h
-                       WHERE h.tenant_id = v_e.tenant_id AND h.config_key = 'cutover_date'
-                         AND jsonb_typeof(h.old_value) = 'string'
-                         AND (h.effective_from AT TIME ZONE 'UTC')::date > (h.old_value #>> '{}')::date) THEN
+           OR EXISTS (SELECT 1 FROM public.tenant_load_window_closures w WHERE w.tenant_id = v_e.tenant_id) THEN
             RAISE EXCEPTION USING
                 MESSAGE = format('enrollment %s: loads from the old system close when go-live (%s now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)', v_e.id, coalesce(v_cutover::text, 'none')),
                 ERRCODE = 'check_violation';
@@ -631,8 +649,8 @@ BEGIN
     IF NEW.to_status = 'active' AND v_e.program_type = 'payment_arrangement' THEN
         SELECT t.covered_amount INTO v_covered FROM public.payment_plan_terms t WHERE t.enrollment_id = v_e.id;
         SELECT count(*), max(i.installment_number), sum(i.amount),
-               bool_or(i.due_date <= coalesce(lag_due, i.due_date - 1)), min(i.due_date)
-          INTO v_n, v_max, v_sum, v_disorder, v_first_due
+               bool_or(i.due_date <= coalesce(lag_due, i.due_date - 1))
+          INTO v_n, v_max, v_sum, v_disorder
           FROM (SELECT i2.*, lag(i2.due_date) OVER (ORDER BY i2.installment_number) AS lag_due
                   FROM public.payment_plan_installments i2 WHERE i2.enrollment_id = v_e.id) i;
         IF v_covered IS NULL OR v_n = 0 THEN
@@ -643,11 +661,6 @@ BEGIN
         IF v_max <> v_n OR v_disorder THEN
             RAISE EXCEPTION USING
                 MESSAGE = format('enrollment %s: installments are numbered 1 to %s with no gap, each due after the one before [P3e] (v5.4.2-33)', v_e.id, v_n),
-                ERRCODE = 'check_violation';
-        END IF;
-        IF v_first_due < v_e.effective_start_date THEN
-            RAISE EXCEPTION USING
-                MESSAGE = format('enrollment %s: the first installment is due on or after the plan''s start (%s): a plan is never born overdue [P3f] (v5.4.2-33)', v_e.id, v_e.effective_start_date),
                 ERRCODE = 'check_violation';
         END IF;
         IF v_sum <> v_covered THEN
@@ -707,6 +720,84 @@ CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.customer_program_enrollment
 ALTER TABLE public.customer_program_enrollment_events ENABLE ALWAYS TRIGGER no_truncate;
 
 -- ----------------------------------------------------------------------------
+-- 7b. The load window's closure (r4: M2)
+-- ----------------------------------------------------------------------------
+CREATE TABLE public.tenant_load_window_closures (
+    tenant_id uuid PRIMARY KEY REFERENCES public.tenants(id),
+    go_live   date NOT NULL,
+    closed_at timestamptz NOT NULL DEFAULT pg_catalog.now()
+);
+COMMENT ON TABLE public.tenant_load_window_closures IS
+    'v5.4.2-33 r4 (M2). One row per utility whose passed go-live was moved or cleared: loads from the old system stay closed. Written only by close_tenant_load_window() (nested), never changed, removed or truncated.';
+-- Backfill (an approximation: the same-day correction rule is not applied):
+-- recorder rows whose change came after the old date had passed.
+INSERT INTO public.tenant_load_window_closures (tenant_id, go_live, closed_at)
+SELECT DISTINCT ON (h.tenant_id) h.tenant_id, (h.old_value #>> '{}')::date, h.effective_from
+  FROM (SELECT * FROM public.tenant_configuration_history
+         WHERE config_key = 'cutover_date' AND change_source = 'trigger'
+           AND jsonb_typeof(old_value) = 'string' AND (old_value #>> '{}') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        OFFSET 0) h
+ WHERE (h.effective_from AT TIME ZONE 'UTC')::date > (h.old_value #>> '{}')::date
+ ORDER BY h.tenant_id, h.effective_from;
+
+CREATE OR REPLACE FUNCTION public.enforce_load_window_closure_written_once() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $fn$
+BEGIN
+    IF TG_OP <> 'INSERT' OR pg_catalog.pg_trigger_depth() < 2 THEN
+        RAISE EXCEPTION USING
+            MESSAGE = 'tenant_load_window_closures is written only when a passed go-live is moved or cleared, and never changed or removed [M2] (v5.4.2-33)',
+            ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$fn$;
+CREATE TRIGGER a_enforce_load_window_closure_written_once BEFORE INSERT OR UPDATE OR DELETE ON public.tenant_load_window_closures
+    FOR EACH ROW EXECUTE FUNCTION public.enforce_load_window_closure_written_once();
+ALTER TABLE public.tenant_load_window_closures ENABLE ALWAYS TRIGGER a_enforce_load_window_closure_written_once;
+CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.tenant_load_window_closures FOR EACH STATEMENT EXECUTE FUNCTION public.enforce_no_hard_delete();
+ALTER TABLE public.tenant_load_window_closures ENABLE ALWAYS TRIGGER no_truncate;
+ALTER TABLE public.tenant_load_window_closures ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tenant_load_window_closures FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON public.tenant_load_window_closures
+    USING ((public.is_platform_admin() OR (tenant_id = public.get_user_tenant_id())));
+REVOKE ALL ON public.tenant_load_window_closures FROM PUBLIC, tally_app, tally_core;
+GRANT SELECT, INSERT ON public.tenant_load_window_closures TO tally_app;
+GRANT SELECT ON public.tenant_load_window_closures TO tally_core;
+
+CREATE OR REPLACE FUNCTION public.close_tenant_load_window() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $fn$
+DECLARE
+    v_today date := (pg_catalog.now() AT TIME ZONE 'UTC')::date;
+BEGIN
+    -- A passed go-live, in force before today (a recorder row set it on an
+    -- earlier day, or none exists: older than the recorder), moved or cleared.
+    IF OLD.cutover_date IS NOT NULL AND OLD.cutover_date < v_today
+       AND NEW.cutover_date IS DISTINCT FROM OLD.cutover_date
+       AND (EXISTS (SELECT 1 FROM public.tenant_configuration_history h
+                     WHERE h.tenant_id = OLD.id AND h.config_key = 'cutover_date'
+                       AND h.change_source IN ('onboarding', 'trigger')
+                       AND h.new_value = pg_catalog.to_jsonb(OLD.cutover_date)
+                       AND (h.effective_from AT TIME ZONE 'UTC')::date < v_today)
+            OR NOT EXISTS (SELECT 1 FROM public.tenant_configuration_history h
+                            WHERE h.tenant_id = OLD.id AND h.config_key = 'cutover_date'
+                              AND h.change_source IN ('onboarding', 'trigger'))) THEN
+        INSERT INTO public.tenant_load_window_closures (tenant_id, go_live)
+        VALUES (OLD.id, OLD.cutover_date) ON CONFLICT (tenant_id) DO NOTHING;
+    END IF;
+    RETURN NEW;
+END;
+$fn$;
+COMMENT ON FUNCTION public.close_tenant_load_window() IS
+    'v5.4.2-33 r4 (M2). BEFORE UPDATE OF cutover_date on tenants, ENABLE ALWAYS: moving or clearing a go-live that has passed, and was in force before today, records tenant_load_window_closures at once, so a load in the same statement (a writable CTE) sees it. Reads only recorder rows of tenant_configuration_history.';
+CREATE TRIGGER b_close_tenant_load_window BEFORE UPDATE OF cutover_date ON public.tenants
+    FOR EACH ROW EXECUTE FUNCTION public.close_tenant_load_window();
+ALTER TABLE public.tenants ENABLE ALWAYS TRIGGER b_close_tenant_load_window;
+
+-- ----------------------------------------------------------------------------
 -- 8. The reader (S7)
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.enrollments_past_end(p_tenant uuid, p_on date)
@@ -740,18 +831,24 @@ DECLARE
         'CREATE TRIGGER a_enforce_enrollment_event BEFORE INSERT ON public.customer_program_enrollment_events FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_event() | A',
         'CREATE TRIGGER a_enforce_enrollment_lifecycle BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_lifecycle() | A',
         'CREATE TRIGGER a_enforce_enrollment_not_pending_dispute BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_not_pending_dispute() | A',
+        'CREATE TRIGGER a_enforce_load_window_closure_written_once BEFORE INSERT OR DELETE OR UPDATE ON public.tenant_load_window_closures FOR EACH ROW EXECUTE FUNCTION enforce_load_window_closure_written_once() | A',
         'CREATE TRIGGER a_enforce_payment_plan_row BEFORE INSERT OR DELETE OR UPDATE ON public.payment_plan_installments FOR EACH ROW EXECUTE FUNCTION enforce_payment_plan_row() | A',
         'CREATE TRIGGER a_enforce_payment_plan_row BEFORE INSERT OR DELETE OR UPDATE ON public.payment_plan_terms FOR EACH ROW EXECUTE FUNCTION enforce_payment_plan_row() | A',
+        'CREATE TRIGGER b_close_tenant_load_window BEFORE UPDATE OF cutover_date ON public.tenants FOR EACH ROW EXECUTE FUNCTION close_tenant_load_window() | A',
         'CREATE TRIGGER b_enforce_enrollment_event_append_only BEFORE DELETE OR UPDATE ON public.customer_program_enrollment_events FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_event_append_only() | A',
         'CREATE TRIGGER enforce_enrollment_not_agency_pledge BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_not_agency_pledge() | A',
+        'CREATE TRIGGER enforce_tenant_configuration_history_immutable BEFORE DELETE OR UPDATE ON public.tenant_configuration_history FOR EACH ROW EXECUTE FUNCTION enforce_tenant_configuration_history_immutable() | A',
+        'CREATE TRIGGER enforce_tenant_configuration_history_no_truncate BEFORE TRUNCATE ON public.tenant_configuration_history FOR EACH STATEMENT EXECUTE FUNCTION enforce_tenant_configuration_history_immutable() | A',
         'CREATE TRIGGER enrollment_customer_immutable BEFORE UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_customer_immutable() | O',
         'CREATE TRIGGER enrollment_recompute_dnd AFTER INSERT OR DELETE OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION recompute_do_not_disconnect() | A',
         'CREATE TRIGGER enrollment_supersedes_chain BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION validate_enrollment_supersedes_chain() | O',
+        'CREATE TRIGGER guard_tenant_configuration_history_source BEFORE INSERT ON public.tenant_configuration_history FOR EACH ROW EXECUTE FUNCTION guard_tenant_configuration_history_source() | O',
         'CREATE TRIGGER no_hard_delete BEFORE DELETE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_no_hard_delete() | A',
         'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.customer_program_enrollment_events FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
         'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.customer_program_enrollments FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
         'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.payment_plan_installments FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
         'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.payment_plan_terms FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.tenant_load_window_closures FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
         'CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION update_updated_at() | O',
         'CREATE TRIGGER trg_record_tenant_configuration_change AFTER INSERT OR UPDATE ON public.tenants FOR EACH ROW EXECUTE FUNCTION record_tenant_configuration_change() | A'
     ]::text[];
@@ -779,7 +876,9 @@ DECLARE
         'payment_plan_terms payment_plan_terms_covered_amount_check CHECK (((covered_amount > (0)::numeric) AND (covered_amount <> ''NaN''::numeric)))',
         'payment_plan_terms payment_plan_terms_enrollment_id_fkey FOREIGN KEY (enrollment_id) REFERENCES customer_program_enrollments(id)',
         'payment_plan_terms payment_plan_terms_pkey PRIMARY KEY (enrollment_id)',
-        'payment_plan_terms payment_plan_terms_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)'
+        'payment_plan_terms payment_plan_terms_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
+        'tenant_load_window_closures tenant_load_window_closures_pkey PRIMARY KEY (tenant_id)',
+        'tenant_load_window_closures tenant_load_window_closures_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)'
     ]::text[];
     c_tables CONSTANT text[] := ARRAY[
         -- @@TABLES@@
@@ -787,20 +886,25 @@ DECLARE
         'customer_program_enrollments | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true',
         'payment_plan_installments | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true',
         'payment_plan_terms | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true',
-        'program_types | {tally=arwdDxt/tally,tally_app=r/tally,tally_core=r/tally} | false | false'
+        'program_types | {tally=arwdDxt/tally,tally_app=r/tally,tally_core=r/tally} | false | false',
+        'tenant_load_window_closures | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true'
     ]::text[];
     c_funcs CONSTANT text[] := ARRAY[
         -- @@FUNCS@@
+        'close_tenant_load_window() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 765bebbef3954389bade4f98f49d1c3c',
         'enforce_enrollment_attestation() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | b24cc97c5b1cda1f0e043fe817a8f0cf',
         'enforce_enrollment_customer_immutable() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | abf7a92651dbc77991084cdeb68c4890',
-        'enforce_enrollment_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 0268a1fcca68cb176a98faa71a2825a9',
+        'enforce_enrollment_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | bbbb09a36efd6b0b294819a1bf2f8fee',
         'enforce_enrollment_event_append_only() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 5453116c119c1ad8720dce4e039514b0',
         'enforce_enrollment_lifecycle() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 1abfe87e3f383ea7f99e6d591c8833a3',
         'enforce_enrollment_not_agency_pledge() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | e67a818838dcf71b63104d9b3fbc3536',
         'enforce_enrollment_not_pending_dispute() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 7fe658b78d6e6c4684198f163f6c1a5a',
+        'enforce_load_window_closure_written_once() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | c106533797a92cdc0574f015bba4248c',
         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
         'enforce_payment_plan_row() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 94f57db4dc0452146fdbe8e41e1816b7',
+        'enforce_tenant_configuration_history_immutable() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | d34ab1fdb3ad108bd5bc970299aaa524',
         'enrollments_past_end(uuid,date) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 0f33ddcd1af044a5ddfca04803cecebe',
+        'guard_tenant_configuration_history_source() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 443bbc86163c3e8d09b8e709c059fa35',
         'recompute_do_not_disconnect() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | ca1d56c5057c24aca744cb8229d03777',
         'record_tenant_configuration_change() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | f0b833c5be9a5e73c4717bd8d766b937',
         'update_updated_at() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 5b733ab523bad442e4b10f836de9e4ba',
@@ -811,7 +915,8 @@ DECLARE
         'customer_program_enrollment_events | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
         'customer_program_enrollments | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
         'payment_plan_installments | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
-        'payment_plan_terms | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -'
+        'payment_plan_terms | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'tenant_load_window_closures | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -'
     ]::text[];
     c_columns CONSTANT text[] := ARRAY[
         -- @@COLUMNS@@
@@ -847,10 +952,13 @@ DECLARE
         'payment_plan_terms.created_at | true | -',
         'payment_plan_terms.current_bills_required | true | -',
         'payment_plan_terms.enrollment_id | true | -',
-        'payment_plan_terms.tenant_id | true | -'
+        'payment_plan_terms.tenant_id | true | -',
+        'tenant_load_window_closures.closed_at | true | -',
+        'tenant_load_window_closures.go_live | true | -',
+        'tenant_load_window_closures.tenant_id | true | -'
     ]::text[];
-    c_tabset CONSTANT text[] := ARRAY['customer_program_enrollments', 'customer_program_enrollment_events', 'payment_plan_terms', 'payment_plan_installments'];
-    c_newtabs CONSTANT text[] := ARRAY['customer_program_enrollment_events', 'payment_plan_terms', 'payment_plan_installments'];
+    c_tabset CONSTANT text[] := ARRAY['customer_program_enrollments', 'customer_program_enrollment_events', 'payment_plan_terms', 'payment_plan_installments', 'tenant_load_window_closures'];
+    c_newtabs CONSTANT text[] := ARRAY['customer_program_enrollment_events', 'payment_plan_terms', 'payment_plan_installments', 'tenant_load_window_closures'];
     c_gatecols CONSTANT text[] := ARRAY['tenant_id', 'customer_id', 'program_type', 'status', 'effective_start_date', 'expiry_type'];
     c_indexes CONSTANT text[] := ARRAY[
         -- @@INDEXES@@
@@ -940,7 +1048,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.assert_enrollment_guard_invariants() IS
-    'v5.4.2-33. Raises invalid_grant_operation (0LP01) unless, as built: every trigger on customer_program_enrollments and -33''s three tables (exactly, ENABLE ALWAYS where so built), -33''s constraints and the two older ones its gates rely on (expiry type, renewal link), the grants and row security of the four tables and program_types, every column of the three new tables with its NOT NULL and column grants, the NOT NULL of the enrollment columns the gates read, and any column grant on the enrollments or program_types, the events'' indexes exactly, -33''s functions and the enrollment helpers they rest on, the go-live history recorder on tenants (M2 reads its rows), and the four tables'' policies.';
+    'v5.4.2-33. Raises invalid_grant_operation (0LP01) unless, as built: every trigger on customer_program_enrollments and -33''s three tables (exactly, ENABLE ALWAYS where so built), -33''s constraints and the two older ones its gates rely on (expiry type, renewal link), the grants and row security of the four tables and program_types, every column of the three new tables with its NOT NULL and column grants, the NOT NULL of the enrollment columns the gates read, and any column grant on the enrollments or program_types, the events'' indexes exactly, -33''s functions and the enrollment helpers they rest on, the go-live closures table, its closing trigger on tenants, the go-live history recorder and the history table''s triggers (r4: M2), and the four tables'' policies.';
 REVOKE ALL ON FUNCTION public.assert_enrollment_guard_invariants() FROM PUBLIC;
 
 DO $$ BEGIN

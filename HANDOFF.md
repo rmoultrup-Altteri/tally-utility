@@ -6,7 +6,7 @@
 
 | Folder | Stream | Handoff file | Owns |
 |---|---|---|---|
-| `~/code/tally-utility` | schema: money and collections | `handoffs/schema-money.md` | payments, credits, the ledger, invoices and their applications, deposits, disputes, collections and dunning, `service_orders`, program enrollments, notices and the communication log |
+| `~/code/tally-utility` | schema: money and collections | `handoffs/schema-money.md` | payments, credits, the ledger, invoices and their applications, deposits, disputes, collections and dunning, `service_orders`, program enrollments, notices and the communication log; for -33 r4: `tenant_load_window_closures` (new) and one trigger on `tenants` (`b_close_tenant_load_window`) |
 | `~/code/tally-utility-rates` | schema: rates, meters, places | `handoffs/schema-rates.md` | rate schedules, items and versions, riders, tax and franchise rules, gas cost and PGA, places and jurisdictions, zones and factor tables, meters, `meter_readings`, `meter_deployments`, `service_locations`, backbilling rules; for -30: `tax_levies` (new), `customer_tax_exemptions`, the tax-exempt columns of `customers`, the `is_state_agency` attribute's basis, `service_location_state_history` (new, -30 r2) |
 | `~/code/tally-utility-scenarios` | scenarios and test strategy (P2), beside the schema (gate relaxed 2026-10-29) | `handoffs/scenarios.md` | no schema files; `scenarios/` (Ryan, 2026-11-02) and `application/scenarios-source-inventory-2026-11-02/` |
 
@@ -42,7 +42,7 @@ Claim the next free number here, commit and push, before creating the file. Numb
 
 ## Mirror queue
 
-1. -33 (money, program enrollments): review round 3 done 2026-12-17: Opus and Fable ready, Codex not yet (confirmed: one statement can move a passed go-live and load before the history row exists; an operator's typed history row closes or breaks loading); round 4 to plan. Not approved.
+1. -33 (money, program enrollments): round 4 built and frozen 2026-12-19 (a missed installment counts only from the day its plan was recorded active, Ryan's call; the closed load window is a stored mark written at once by a trigger on tenants); in review (Opus, Fable, Codex). Not approved.
 
 -26 (money) was mirrored on 2026-12-16 (Ryan's approval); `ci.sh --build` passes on the build (see DEPLOY-VERIFICATION -26). **For rates and scenarios:** `tally` now carries -26, so re-run your batteries on it before your next mirror. The container was replaced, so any scratch database in it is gone. What changes for you:
 - every notice, late fee, disconnect order and execution and collections referral cites an eligible, live `collections_decisions` row (`dunning_events`, `adhoc_charges` and `service_orders` gain `collections_decision_id`); a disconnect order is completed only by an executed `service_order_field_visits` row;
