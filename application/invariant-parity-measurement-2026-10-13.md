@@ -8,6 +8,30 @@
 
 **This document is the live parity record** (Ryan, 2026-10-15). The grades in `gas-billing-memory/application/canonical-invariants.md` are frozen as of v5.4.2-12 (2026-09-23); GBM's ingestion manifest points here. Re-grade here, in a dated update section, after each mirrored patch.
 
+## Update — 2026-12-20 (after v5.4.2-33)
+
+**How this was graded.** Read against -33's header (the lock order, residuals R1–R8, notes), its design and source inventory (`application/enrollments-build-2026-12-16/`), six review rounds (Opus, Fable and Codex ready on r6), its battery (245 checks), races (20), mutations (129), AC-69, and each invariant's statement in GBM. The inventory maps six CIs to -33: CI-065, CI-082, CI-083, CI-060 and CI-081 to build, CI-059 to no schema.
+
+| Class | After -26 | Now | Change |
+|---|---|---|---|
+| REP+PROT | 64 | **67** | +3 |
+| REP | 26 | **26** | 0 |
+| PARTIAL | 36 | **33** | −3 |
+| GAP | 8 | **8** | 0 |
+| BLOCKED | 0 | **0** | 0 |
+| N/A | 1 | **1** | 0 |
+| **Total** | 135 | 135 | |
+
+**Done for step 1** (REP+PROT + REP): **93 of 135**, plus CI-036 ruled out of platform scope. **Open: 41** (33 PARTIAL, 8 GAP).
+
+| CI | Was | Now | Conf | By | What closed it | What is left |
+|---|---|---|---|---|---|---|
+| CI-065 | PARTIAL | REP+PROT | high | -33 (S, Kyle R-07) | Each of the four gaps: every status move is an add-only event the database fills (who, when, from), with its reason and evidence; only the allowed moves; `completed`; an end date alone ends nothing (Ryan 2026-12-16), the reader `enrollments_past_end` lists them for the core, and a lapse is an event. Lifting a protection needs a supervisor and evidence; a renewal supersedes in the same act. | Recertification cadence per program is core work over the reader. |
+| CI-082 | PARTIAL | REP+PROT | med | -33 (F, S) | The stay's enrollment is no longer freely editable: customer always, dates once active, status only by events stamped with recorder and time; ending an event-terminated stay needs a supervisor and evidence. | Gating dunning and disconnection on the stay is the decision record's (-26). |
+| CI-083 | PARTIAL | REP+PROT | med | -33 (F) | The petition date (the stay's start date) is write-once once active, with its activation event recorded. | The split itself is derived by the core. |
+| CI-060 | PARTIAL | PARTIAL | med | -33 (P) | A typed schedule (terms, numbered dated installments summing to the covered amount, fixed once active); the breach is an event with its cause: a missed installment due after the plan was recorded and before the breach, or new arrears or late payments citing evidence (Ryan 2026-12-17, 2026-12-19). | The breach-trigger and grace values as tariff rows (wave 7, R-11); the core waits for the local due day (AC-69). |
+| CI-081 | PARTIAL | PARTIAL | med | -33 (P6) | A medical hold may name its installment agreement, a payment plan of the same customer, set once; the plan's breach is visible from the hold. | The 20-day / 5-working-day law row, keyed by owner type (wave 7); whether a hold must have one. |
+
 ## Update — 2026-12-16 (after v5.4.2-26)
 
 **How this was graded.** Read against -26's header (the lock order, residuals R1–R10), its design (`application/wave3-build-2026-10-18/v5.4.2-26-design.md`), nine review rounds (Opus, Fable and Codex ready on r8; r9 words only, Opus and Codex confirmed), its battery (424 checks), races (35), mutations (222) and AC-61 to AC-68, and each invariant's statement in GBM. -26's design maps five CIs to it: CI-067, CI-069, CI-071, CI-075, and CI-070's link to the decision. Two change class. The other three gain what -26 built but keep a named missing piece: the per-jurisdiction rule data is wave 7's (A-14), and the execution evidence lacks its final read and notice-left record.

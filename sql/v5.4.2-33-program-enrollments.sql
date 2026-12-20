@@ -170,8 +170,13 @@
 --       2026-12-19);
 --     * toward protection: a plan recorded active after 6 pm Central is
 --       recorded on the next UTC day, so an installment due that local day is
---       never counted; a go-live typed wrong and corrected across 6 pm Central
---       is corrected on a later UTC day, and closes loading.
+--       never counted;
+--     * either way, for a go-live typed wrong and corrected (r7 wording,
+--       review round 6, Opus S1): typed before 6 pm Central and corrected
+--       after it falls on two UTC days and closes loading, though both were
+--       one local day; typed after 6 pm and corrected the next morning before
+--       6 pm falls on one UTC day and leaves loading open, though they were
+--       two local days.
 --   "Latest" recorder row means highest seq (an identity, uncached, in write
 --   order; writers on one utility wait on its row). A restore or failover
 --   that reorders the sequence could make a latest row name another date,
