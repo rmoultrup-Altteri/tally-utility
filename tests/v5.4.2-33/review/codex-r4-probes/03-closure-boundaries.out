@@ -1,0 +1,86 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 5
+ALTER TABLE
+UPDATE 1
+ALTER TABLE
+ALTER TABLE
+INSERT 0 1
+ALTER TABLE
+INSERT 0 1
+DO
+              set_config              
+--------------------------------------
+ 3781abcc-eeb9-c998-80a6-0bc50a980eba
+(1 row)
+
+SET
+UPDATE 5
+NOTICE:  00000: PASS real older recorder closes the window
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS pre-recorder date closes the window
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS same-day correction, future move, today and NULL remain open
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+UPDATE 1
+NOTICE:  00000: PASS one unchanged closure
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+RESET
+INSERT 0 6
+SET
+INSERT 0 6
+NOTICE:  00000: load boundary old: SQLSTATE=23514 message=enrollment 1df4dc39-98cf-ca78-bb54-e407458a26d6: loads from the old system close when go-live (2027-01-09 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load boundary same: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load boundary future: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load boundary today: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load boundary none: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+NOTICE:  00000: load boundary pre-recorder: SQLSTATE=23514 message=enrollment 739cd61d-d454-0970-6ae4-83f4b81d5eec: loads from the old system close when go-live (2026-12-30 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+RESET
+              tenant_id               |  go_live   |           closed_at           
+--------------------------------------+------------+-------------------------------
+ 2a8c2c08-e414-82ac-0fe3-3a87bede7bec | 2026-12-18 | 2026-12-20 01:50:25.713737+00
+ 496d65c7-cb81-6779-ff9c-c10b8cccf9b1 | 2026-12-18 | 2026-12-20 01:50:25.713737+00
+(2 rows)
+
+              tenant_id               |  new_value   |        effective_from         | change_source 
+--------------------------------------+--------------+-------------------------------+---------------
+ 09de1ba5-4d64-5abf-48fd-d949fc51f1e7 | "2026-12-18" | 2026-12-20 01:50:25.713737+00 | onboarding
+ 09de1ba5-4d64-5abf-48fd-d949fc51f1e7 | "2026-12-30" | 2026-12-20 01:50:25.713737+00 | trigger
+ 496d65c7-cb81-6779-ff9c-c10b8cccf9b1 | "2026-12-18" | 2026-12-17 01:50:25.713737+00 | onboarding
+ 496d65c7-cb81-6779-ff9c-c10b8cccf9b1 | "2026-12-30" | 2026-12-20 01:50:25.713737+00 | trigger
+ 496d65c7-cb81-6779-ff9c-c10b8cccf9b1 | "2027-01-09" | 2026-12-20 01:50:25.713737+00 | trigger
+(5 rows)
+
+ROLLBACK

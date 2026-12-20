@@ -1,0 +1,23 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+INSERT 0 5
+SELECT 1
+            label            
+-----------------------------
+ passed date corrected today
+(1 row)
+
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS backfill approximation selects only past-date trigger correction
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ROLLBACK

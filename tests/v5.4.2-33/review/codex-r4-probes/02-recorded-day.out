@@ -1,0 +1,134 @@
+BEGIN
+SET
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 1
+INSERT 0 2
+INSERT 0 8
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+              set_config              
+--------------------------------------
+ 899dd4f7-87bf-a2f0-225a-021617173405
+(1 row)
+
+SET
+ plan 
+------
+ 
+(1 row)
+
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: earlier down payment is not a live missed installment: SQLSTATE=23514 message=enrollment ea5e8969-2cb6-891c-9c8e-734b11622e42: a missed installment names one of this plan's installments that fell due on or after the day the plan was recorded active (2026-12-20) and before the breach; no other cause names one [P4b] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ plan 
+------
+ 
+(1 row)
+
+NOTICE:  00000: due today is not missed today: SQLSTATE=23514 message=enrollment f6ad9022-b5c4-9953-0336-8a613f3501dd: a missed installment names one of this plan's installments that fell due on or after the day the plan was recorded active (2026-12-20) and before the breach; no other cause names one [P4b] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+ plan 
+------
+ 
+(1 row)
+
+RESET
+ALTER TABLE
+UPDATE 1
+ALTER TABLE
+SET
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: due on recorded day, before breach: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ plan 
+------
+ 
+(1 row)
+
+NOTICE:  00000: historical load permits due-on-breach equality: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ expect 
+--------
+ 
+(1 row)
+
+ plan 
+------
+ 
+(1 row)
+
+ plan 
+------
+ 
+(1 row)
+
+RESET
+SET
+ plan 
+------
+ 
+(1 row)
+
+SET
+NOTICE:  00000: PASS one database-stamped activation for every new plan
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+NOTICE:  00000: PASS normal renewal retained both moves
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ check_result 
+--------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 75bf5d06-f162-34fb-c09f-f252bde3a0f1
+(1 row)
+
+SET
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  00000: protective completion with supervisor and evidence: SQLSTATE=00000 message=accepted
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+RESET
+                  id                  |   status   | to_status  | effective_date |          recorded_at          | do_not_disconnect 
+--------------------------------------+------------+------------+----------------+-------------------------------+-------------------
+ 45a6ddc7-d35b-c05c-908b-0d785aa18265 | breached   | active     | 2026-11-30     | 2026-12-20 01:50:25.039807+00 | f
+ 45a6ddc7-d35b-c05c-908b-0d785aa18265 | breached   | breached   | 2026-12-10     | 2026-12-20 01:50:25.039807+00 | f
+ 52d76156-3a09-ee11-2745-f2c472b1ac1c | active     | active     | 2026-12-20     | 2026-12-20 01:50:25.039807+00 | t
+ b62635a0-5fdb-7fc4-19e0-fd6cf1d0e089 | superseded | active     | 2026-12-20     | 2026-12-20 01:50:25.039807+00 | t
+ b62635a0-5fdb-7fc4-19e0-fd6cf1d0e089 | superseded | superseded | 2026-12-20     | 2026-12-20 01:50:25.039807+00 | t
+ e0d662b6-dd46-e46d-5a78-b8824dd5abd1 | active     | active     | 2026-12-20     | 2026-12-20 01:50:25.039807+00 | t
+ ea5e8969-2cb6-891c-9c8e-734b11622e42 | active     | active     | 2026-12-20     | 2026-12-20 01:50:25.039807+00 | t
+ f6ad9022-b5c4-9953-0336-8a613f3501dd | completed  | active     | 2026-12-20     | 2026-12-20 01:50:25.039807+00 | f
+ f6ad9022-b5c4-9953-0336-8a613f3501dd | completed  | completed  | 2026-12-20     | 2026-12-20 01:50:25.039807+00 | f
+ f76a2444-b013-0735-8c70-9187ea89e5cc | breached   | active     | 2026-12-15     | 2026-12-15 01:50:25.039807+00 | f
+ f76a2444-b013-0735-8c70-9187ea89e5cc | breached   | breached   | 2026-12-20     | 2026-12-20 01:50:25.039807+00 | f
+(11 rows)
+
+ROLLBACK
