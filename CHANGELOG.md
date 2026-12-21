@@ -6,6 +6,23 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-17 to 12-20 (money) — v5.4.2-33 (program enrollments) rounds 2 to 6 built and reviewed; three of Ryan's rules; -33 mirrored
+
+**What was done:**
+- Built, froze and reviewed rounds 2 to 6 of -33 (plans `application/enrollments-build-2026-12-16/v5.4.2-33-r2-plan.md` to `-r6-plan.md`). Round 3: Opus and Fable ready, Codex not yet (a writable CTE could move a passed go-live and still load; a typed history row could close or break loading; both confirmed by its probes). Round 4 added `tenant_load_window_closures` and a trigger on `tenants` that closes loading once a passed go-live is moved or cleared; rounds 4, 5 and 6: all three ready.
+- **Ryan's rules:** a breach for new arrears or late payments cites evidence, and any user may record one (2026-12-17); a missed installment counts only if it fell due on or after the day the plan was recorded active (2026-12-19); the core and the app wait for the customer's local due day to end before breaching, while the schema stays on UTC days (2026-12-19, AC-69, corrected after Fable r6 to use the premise's time zone).
+- **Mirrored 2026-12-20** (Ryan: "approve the mirror"), with one header comment corrected after the verdicts (proven comment-only by diff; DECISION-LOG). tu.sql 58,223 → 59,137 lines; `ci.sh --build` 56/56; schema dumps and catalog identity equal the pre-mirror clone; TEMP off for every app role; PENDING empty. DEPLOY-VERIFICATION section; parity: CI-065, CI-082, CI-083 PARTIAL → REP+PROT, CI-060 and CI-081 stay PARTIAL (**93 of 135**). GBM Section CE. Board: queue empty, notes updated.
+- Final tests: battery 245, races 20, mutations 129/129; ported batteries -19 (172), -25 (351), -26 (424).
+- Roadmap: wave 4 done; datasets `phases` v27, `parts` v11, `parity` v7.
+
+**Decisions:** Ryan's three rules and the mirror approval (DECISION-LOG 2026-12-17, 12-19, 12-20). Settled by rule: every other review finding (plans r2–r6).
+
+**Failed approaches:** fixture ids must be hex; a sed rename hit the original fixtures (rename by line range); a fixture user collided with the platform admin; aged history let a mutation slip through (that tenant is no longer aged); race ER1 and mutation M14 failed once on timing and passed rerun alone; a background `ci.sh` redirect failed once with "no such file" and worked on retry.
+
+**Next:** notices (wave 5) for the money stream; inventory sources first.
+
+---
+
 ## 2026-12-16 to 12-17 (money) — program enrollments: inventory, design, tests, v5.4.2-33 built and reviewed round 1 (all three not yet)
 
 **What was done:**
@@ -139,47 +156,3 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 **Next:** -26 (collections decisions), first review; at its mirror, update AC-10. The container was replaced, so -25's mutation base and other scratch databases are gone.
 
 ---
-
-## 2026-11-26 (scenarios, later) — round 9's six gas gaps (SCN-0163 – 0168), reviewed in round 10; two of Ryan's rulings
-
-**What was done:**
-- **Six gas cases** (`scenarios/gas-cost-zones-and-reads.md`): a café under Pecan Flat's $20 minimum, with tax; a ten-day final bill against the minimum, shared by days (Pecan Flat's own setting); a Gulf Plains self-read card that fails the checks; a late same-day actual showing an over-estimate; an estimated final reading with no one following; a Gulf Plains estimated final bill, the deposit and interest refunded at once (16 TAC §7.45(5)(F)(i), (5)(C)(iv)(II), read on Cornell LII). Cast PF-09, PF-10, BB-27, BB-28, GP-12, GP-13.
-- **Review round 10** (`scenarios/review/2026-11-26-gas-4/`, Opus, Fable, Codex): figures, dates and law quotes held; claims fixed (the minimum comparison is not built, SCN-0135 too; the over-estimate proven only by a same-day reading; the empty-house payer provisional, for Kyle; a failed card rejected, never overridden, since an override ends the run of estimates; Gulf Plains' July bills after the observed holiday; corrected final bills stay marked "Estimated", SCN-0155 too).
-- **Ryan's rulings** (DECISION-LOG; roadmap R-29, R-30, dataset `decisions` v28): a late actual showing an over-estimate is the operator's choice, default a rebill while unpaid and catch-up once paid (SCN-0166, variant (c) added); a minimum bill floors the charges before tax, no setting for now (SCN-0163; the board note to rates says CI-103's wording is to correct).
-
-**Tried and dropped:** inferring an overbill from a reading two days before the estimate (the house could have used gas in between).
-
-**Next:** two Kyle questions held for a batch 9 (SCN-0165, SCN-0167; Ryan: "hold them"); then weather normalization and state machines, or the tax items.
-
----
-
-## 2026-11-26 (scenarios) — batches 3 – 7 sent; the remaining gas read cases (SCN-0155 – 0162); Kyle batch 8
-
-**What was done:**
-- Ryan sent Kyle batches 3 to 7 (Slack, two messages); the five briefs and the roadmap marked sent.
-- **Eight gas read cases**, round 8's gaps: an estimated final reading, shared by days at the next actual and the final bill corrected (both directions); a missed month at Bluebonnet still billing its customer charge (CI-102); a rebill keeping a carried-forward figure; the self-read card in time and after the bill; estimated months not feeding the three-month average; an actual dated before a billed estimate; a new Gulf Plains customer estimated from the address's history; a final bill corrected after the deposit was applied, both ways.
-- **Review round 9** (`scenarios/review/2026-11-26-gas-3/`, Opus, Fable, Codex): all figures and weekdays recomputed clean; claims fixed (CI-122; built vs the core's; deposit entries never reopened, SCN-0029; estimate defaults as utility settings, not rulings; SCN-0162's due date by SCN-0033's settled rule, whose wording now covers a fixed due day; SCN-0142's Open narrowed; SCN-0146's boundary reading is built). Cast: BB-22 – 26, GP-10, GP-11, PF-08; estimate wording; Gulf Plains' part-month default.
-- Batch 8 drafted (1 question and a figures check); roadmap K-21, dataset `decisions` v26.
-
-**Next:** batch 8 was sent by Ryan the same day (all six batches now with Kyle); fold in Kyle's answers when they come; round 9's small gaps are optional; then weather normalization and state machines, or the tax items.
-
----
-
-## 2026-11-25 (scenarios, later) — gas cost, zones and reads (SCN-0130 – 0145), ahead of their patches; reviewed; Kyle batch 7
-
-**What was done:**
-- **`scenarios/gas-cost-zones-and-reads.md`, 16 scenarios**, written ahead of the rates stream's patches on Ryan's go-ahead (DECISION-LOG, departing from the 10-29 ordering): the gas cost figure picked by billing month (the issue month), none locked, keyed wrong and corrected, a later rebill at the original figure, the billing-side record for the utility's reconciliation, Pecan Flat's minimum bill; pressure zones confirmed before activation, a factor change mid-period, a wrong multiplier backbilled; a high read re-read, re-read fees, an estimate and its catch-up, Gulf Plains' estimates under 16 TAC §7.45 (card, cap, cut-off), rollover, a meter change, a meter moved. Cast §6 and customers BB-17, BB-18, BB-19, GP-08.
-- **Review round 7** (Opus, Fable, Codex; `scenarios/review/2026-11-25-gas/`) applied.
-- Board note to rates (seven points); Kyle batch 7 (`application/kyle-brief-2026-11-25-scenario-batch-7.md`, K-20, 17 questions); roadmap K-20 uploaded (dataset `decisions` v22).
-
-**Decisions:** Ryan: write the family now, ahead of its patches. This stream's readings, Open with Kyle: billing month = issue month; a factor change states its method; a locked figure is corrected by a supervisor's record.
-
-**Failed approaches / corrections:** reviewers caught the March pipeline safety fee left off, "by cycle" used with the old factor (SCN-0001 means the new), a re-read request dated before its read, the built estimate cap firing a step earlier than written, an estimate's base month before Gulf Plains' go-live, built confirmation records called "not built", and R-30's skip-reason buckets cited as Kyle's ruling (they are a proposal). The source inventory's §7.5519 summary (from GBM's knowledge page) was wrong: the rule sets no effective date.
-
-- **Nine more cases (SCN-0146 – 0154)**, the reviewers' gaps, and **review round 8** (`scenarios/review/2026-11-25-gas-2/`) applied: the move-out bill follows the built part-month default (a share by days); Gulf Plains' six-month breach is surfaced and the bill still goes out (R-21; bills monthly); a stopped meter's unbilled month is an estimated bill, not a backbill, and Texas's three-month rule doesn't reach a city; the empty taxed rental replaced by a residential customer; due dates (Feb 1, not the Jan 16 issue day); BB-02 and PF-03 reuse conflicts removed. Batch 7 is 25 questions. Board note to rates (six more points).
-
-- **Ryan: netting a credit against a bounce is a utility setting, default at the bounce** (DECISION-LOG); SCN-0087 and SCN-0103 reworked with both settings; board note to money.
-- **Kyle's questions triaged** (Ryan): 83 to 28 and five figure checks; 43 points settled by standing rules and recorded in the scenarios as "Settled by rule"; two to Ryan (netting against a bounce), one to counsel (unclaimed-money dating). DECISION-LOG.
-
-**Next:** Ryan sends batches 3 – 7; round 8's small remaining gaps (handoff item 1) or another family, Ryan's choice.
-
