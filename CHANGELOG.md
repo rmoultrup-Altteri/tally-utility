@@ -6,6 +6,23 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-22 (money) — v5.4.2-34 round 1 reviewed; round 2 built and tested; two calls settled
+
+**What was done:**
+- Froze -34 r1 (`tests/v5.4.2-34/review/*-frozen-r1.*`, brief, port diffs) and ran Opus, Fable and Codex: all three not yet. Ran Codex's probes on a scratch clone; every prediction held.
+- Merged the findings into `application/notices-build-2026-12-21/v5.4.2-34-r2-plan.md`: 6 blocking (consent read as of the transaction's start; an outcome on a void bill; an end date under REPEATABLE READ; the notice-left setting backdatable; a late notice log refused once its decision was superseded; a copy's outcomes on the bill), 8 should fix, tests.
+- Two calls: Ryan (keep a customer on email while a bills consent remains; refuse a duplicate live consent); Kyle's coda ruling R-3/R-6 already answered the paperless-customer question (grandfathered in the load window, never given a grant, a reader lists them). Both in DECISION-LOG 2026-12-22.
+- Built r2 in the patch: consent read live (`customer_consent_live_now`), election pinned to READ COMMITTED; the projection locks the bill first, leaves a void bill alone, ignores copies, never goes backwards; outcomes ordered by when they happened; retirement closes the version's dates, a retired version still answers for its days and still blocks an overlap; no sending before its wording's approval or its bill's issue; bill messages approved only by the session's supervisor; a disconnection notice share-locks its bill and is refused on a void bill; one communication per step, visit and lapse; the step is dated the communication's day; the final read is a final or turn-off read of the visit's day; -26's `enforce_dunning_event` carried with the late-log as-of time; the notice-left setting not backdated after go-live (a trigger on `tenant_configuration_history`).
+- Tests: battery-34 209; races CM10-CM16 added (29 checks; CM10-CM15 each fail against r1); `tests/v5.4.2-34/mutations-34.py` (65 mutations; every one caught at its named check). Ports updated: battery-26 (turn-off reads on the visit's day), race -26, battery-33 (the wording's approval backdated). `ci.sh` all pass (60 steps).
+
+**Decisions:** Ryan 2026-12-22 (consent, above); Kyle's coda R-3/R-6 applied by rule. Built differently from the plan: no changed_by rule on the setting's rows (they are written by the tenants trigger, no session user); grandfathered elections need no session user (the load window marks a load).
+
+**Failed approaches:** the battery's invariant check ran early and masked 47 mutations (moved last); a late-log check inside one transaction cannot see a superseding decision as later (made a sequential race); in zsh an unquoted `$ids` is one word.
+
+**Next:** one clean full mutation run, then freeze r2 and run round 2 with all three reviewers.
+
+---
+
 ## 2026-12-21 (money) — notices started: inventory, two of Ryan's calls, design, v5.4.2-34 drafted and tested
 
 **What was done:**

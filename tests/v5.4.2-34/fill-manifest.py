@@ -39,7 +39,7 @@ NEW_TABLES = ["notice_templates", "notice_template_versions", "notice_template_v
 # -34's triggers on older tables (pinned by name; those tables' other triggers are other patches').
 OLD_TRIGGERS = ["a_enforce_invoice_sending_record", "b_enforce_dunning_communication", "b_enforce_visit_notice_and_read",
                 "a0_fill_enrollment_event_notice", "c_require_enrollment_lapse_notice", "a_enforce_delivery_election", "a_enforce_bill_message_frozen",
-                "z_log_customer_attribute_changes"]
+                "z_log_customer_attribute_changes", "a_enforce_notice_left_setting_forward"]
 OLD_CONSTRAINTS = ["tenants_disconnect_notice_left_check", "tenant_configuration_history_disconnect_notice_left_check",
                    "customer_attribute_history_attribute_check", "dunning_events_communication_fkey",
                    "service_order_field_visits_notice_left_fkey", "service_order_field_visits_final_reading_fkey",
@@ -139,7 +139,11 @@ def main() -> None:
                         WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped
                           AND (c.relname = ANY ({arr(NEW_TABLES)}) OR c.relname || '.' || a.attname = ANY ({arr(OLD_COLS)}))
                         ORDER BY 1""",
-        "INDEXES": """SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'communications' ORDER BY 1""",
+        "INDEXES": """SELECT indexdef FROM pg_indexes WHERE schemaname = 'public'
+                       AND (tablename IN ('communications', 'customer_delivery_consents')
+                            OR indexname IN ('dunning_events_one_per_communication', 'service_order_field_visits_one_per_notice_left',
+                                             'customer_program_enrollment_events_one_per_notice'))
+                     ORDER BY 1""",
     }
     i, j = own_function_span(text)
     body = text[i:j]

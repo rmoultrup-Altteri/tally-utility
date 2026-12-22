@@ -2,15 +2,15 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 # Handoff: schema stream "money": cash, disputes, collections, enrollments, notices
 
-**Generated**: 2026-12-21 (notices started)
+**Generated**: 2026-12-22 (-34 round 2 built)
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-34 (notices: one record of everything sent) is drafted and tested, not frozen, and in `ci.sh` PENDING; `ci.sh` all pass (59 steps).** Battery-26, race -26 and battery-33 ported (2026-12-21). Battery-34 158 checks; races `tests/v5.4.2-34/races/communications-34.sh` (18 checks, in ci.sh); an end date before a sending that used the wording is now refused (T2e). Nothing is in review; the mirror queue is empty.
+**Status**: **-34 (notices) round 1 reviewed by all three (not yet); round 2 built and tested, not frozen.** `ci.sh` all pass (60 steps, -34 in PENDING). Battery-34 209 checks; races 29 (CM1-CM16; CM10-CM15 each fail against r1; CM16 added for the projection's lock); mutations `tests/v5.4.2-34/mutations-34.py` 65, every one caught at its named check (in runs made while fixing; do one clean full run at freeze). Ported batteries: -13 94, -26 428, -33 249; race -26 35. Plan: `application/notices-build-2026-12-21/v5.4.2-34-r2-plan.md` (Q1 Ryan, Q2 Kyle's coda ruling; both in DECISION-LOG 2026-12-22).
 
 ## Goal
 
 Close this stream's half of the open invariants, in order (Ryan, 2026-11-02):
 1. -23, -27, -24, -25, -26, -33: done (mirrored).
-2. **Notices (wave 5): -34 in progress.**
+2. **Notices (wave 5): -34 round 2 built, to freeze.**
 3. New rule types (wave 7): per-jurisdiction collections rule data (CI-067, CI-069); the late fee's grace, rate, cap and exempt programs (CI-054); breach-trigger and grace values for payment plans (CI-060); §7.45's medical-hold law row (CI-081, -33 R5); now also -34's R3 (notice sequences, minimum days, §7.45's mail-or-hand rule, the Spanish duty).
 
 ## Waiting on others
@@ -22,17 +22,18 @@ Close this stream's half of the open invariants, in order (Ryan, 2026-11-02):
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM; read the board.
-2. Done 2026-12-21: battery-26, race -26 and battery-33 ported; -34 in `ci.sh` PENDING and the battery loop; N3 split so -33's refusals come first (design, settled list).
-3. Done 2026-12-21: races (CM1-CM9). Optional: mutations, as earlier patches had.
-4. Freeze -34 (hash), launch the three reviewers (memory: all three before mirror), merge findings into an r2 plan.
+2. One clean full mutation run: `python3 tests/v5.4.2-34/mutations-34.py` (about 70 min; expect 65/65). The shell is zsh: pass ids as separate words (`xargs`), not one `$ids`.
+3. Freeze r2: copies `tests/v5.4.2-34/review/*-frozen-r2.*` (patch, battery-34, race, fill script, mutations, the four ported files), r1→r2 diffs, a brief r2 (what each r1 finding became; the two plan items built differently: item 4 has no changed_by rule, Q2's elections need no session user), Codex prompt r2; hash; strict apply twice on a fresh clone.
+4. Launch Opus, Fable, Codex (memory: reports to files; Codex in the background with `< /dev/null`), run Codex's probes, merge.
 
 ## In flight at wrap-up (check first)
 
-Nothing running. Scratch databases m34, fill34 dropped. The container's `tally` is unchanged (through -33).
+Nothing running. Scratch database m34 (patched clone) may remain; drop it. The container's `tally` is unchanged (through -33).
 
 ## Not Yet Done
 
-- [ ] -34: mutations (optional), review rounds, mirror; then the parity re-grade (CI-094 GAP, CI-095, CI-097, CI-068, CI-070, CI-088, CI-093 candidates), AC entries (the record, B2's "sent only by the record", N1-N3, P3), DEPLOY-VERIFICATION, GBM section.
+- [ ] -34: r2 freeze and review, mirror; then the parity re-grade (CI-094 GAP, CI-095, CI-097, CI-068, CI-070, CI-088, CI-093 candidates), AC entries (the record, B2's "sent only by the record", N1-N3, P3), DEPLOY-VERIFICATION, GBM section.
+- [x] Board note for rates and scenarios updated with r2 (setting trigger on `tenant_configuration_history`, -26's `enforce_dunning_event` redefined).
 - [ ] Board: `customers` gains -34's trigger (`a_enforce_delivery_election`) and its default changes to `mail`; `bill_messages` gains a freeze trigger; tell rates and scenarios at freeze (a note is on the board).
 - [ ] For later money patches (unchanged): a bill's credit line (K-17); one charge part due later; a split check (SCN-0091 c); a pledge's received day; a penalty with no bill line (SCN-0092); SCN-0088 c; SCN-0101 b; a posting undone while pending; NaN and unpinned helpers in -23; the two -23 escheat gaps; `dunning_events`' plan events citing an enrollment event (-33 R4).
 - [ ] The late fee's grace, rate, cap and exempt programs still have no data home (CI-054).
@@ -46,9 +47,15 @@ Nothing running. Scratch databases m34, fill34 dropped. The container's `tally` 
 | `billing_delivery_method` default becomes `mail`; electronic election needs a live grant (Kyle R-3/R-6; settled by rule) | design P3 |
 | A notice's communication is the act checked against its decision; the dunning step logs it (-26's "the act's own record is the act") | design N1 |
 | Approval stamps the session's user (-26's approval pattern) | design, settled list |
+| Ryan 2026-12-22: a withdrawal leaves email while a bills consent remains; a duplicate live consent is refused | DECISION-LOG 2026-12-22 |
+| Kyle's coda R-3/R-6: paperless customers loaded are grandfathered in the load window, never given a grant; a reader lists them | DECISION-LOG 2026-12-22 |
 | -26's and -33's invariants carried forward, lists only (fill script checks it) | `tests/v5.4.2-34/fill-manifest.py` |
 
 ## Failed Approaches (Don't Repeat These)
+
+- A mutation runner whose battery runs the "invariant holds as built" check early catches every body change there first: run that check last (battery-34 V5 now sits beside H4, H5).
+- Consent's `recorded_at` is the clock: a read as of `now()` misses a grant made later in the same transaction (tests use `clock_timestamp()`; race fixtures elect in a separate transaction).
+- A superseding decision made in the same transaction as the late log has the same `now()`: the late-log case is a sequential race (CM10), not a battery check.
 
 - Fixture ids must be hex: `k1`, `r1` fail (again); use `f1`, `71`.
 - A helper created after `SET LOCAL ROLE tally_app` fails (TEMP revoked): create pg_temp functions as owner.

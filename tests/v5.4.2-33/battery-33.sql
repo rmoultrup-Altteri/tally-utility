@@ -469,6 +469,14 @@ SELECT pg_temp.admits('S4o0 the utility''s lapse-notice wording, approved', form
   VALUES (%4$L, %2$L, %3$L, 'en', 'standard', 's3://bat33/lapse-v1-en', md5('v1') || md5('xv1'));
   UPDATE public.notice_template_versions SET status = 'approved' WHERE id = %3$L$q$,
   pg_temp.id('TL'), pg_temp.u('a1'), pg_temp.id('VL1'), pg_temp.id('VL1en')));
+-- v5.4.2-34 r2 (L2d): nothing goes out in wording before its approval; the
+-- fixture dates the approval a year back (the owner sets the guard aside for
+-- that statement only).
+RESET ROLE;
+ALTER TABLE public.notice_template_versions DISABLE TRIGGER a_enforce_notice_template_version;
+UPDATE public.notice_template_versions SET approved_at = approved_at - interval '365 days' WHERE id = pg_temp.id('VL1');
+ALTER TABLE public.notice_template_versions ENABLE ALWAYS TRIGGER a_enforce_notice_template_version;
+SET ROLE tally_app;
 SELECT pg_temp.as_user('b1');
 SELECT pg_temp.admits('S4o1 … the lapse notice sent to C3 five days ago', format($q$
   INSERT INTO public.communications (id, tenant_id, customer_id, kind, channel, template_variant_id, language, format, address_used,

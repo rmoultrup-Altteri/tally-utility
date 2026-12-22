@@ -302,10 +302,12 @@ INSERT INTO public.meters (tenant_id, meter_number, serial_number, location_id, 
   ('$T', 'R26-MC', 'SN-C', '$LOCC', 'gas', DATE '2020-01-01'), ('$T', 'R26-MD', 'SN-D', '$LOCD', 'gas', DATE '2020-01-01');
 INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_id, service_type, start_date) VALUES
   ('$MTR6', '$T', 'R26-M6', 'SN-6', '$LOC6', 'gas', DATE '2020-01-01');
--- v5.4.2-34 (N2): a final read on every meter, for an execution to cite; the
--- utility does not require a notice left at a disconnect (from 2020).
-INSERT INTO public.meter_readings (tenant_id, meter_id, reading_date, reading_value)
-SELECT m.tenant_id, m.id, DATE '2026-03-01', 26 FROM public.meters m WHERE m.tenant_id = '$T';
+-- v5.4.2-34 (N2): a final read on every meter, for an execution to cite (r2:
+-- a turn-off read on the day, as every execution here arrives now); the
+-- utility does not require a notice left at a disconnect (from 2020, loaded
+-- before its go-live: it has none).
+INSERT INTO public.meter_readings (tenant_id, meter_id, reading_date, reading_value, reading_purpose)
+SELECT m.tenant_id, m.id, (now() AT TIME ZONE 'UTC')::date, 26, 'turn_off' FROM public.meters m WHERE m.tenant_id = '$T';
 UPDATE public.tenants SET settings = settings || '{"disconnect_notice_left_required": false}'::jsonb WHERE id = '$T';
 INSERT INTO public.tenant_configuration_history (tenant_id, config_key, old_value, new_value, effective_from, change_source, change_reason)
 VALUES ('$T', 'settings.disconnect_notice_left_required', NULL, 'false', TIMESTAMPTZ '2020-01-01 00:00Z', 'backfill', 'race26: setting as of onboarding');
