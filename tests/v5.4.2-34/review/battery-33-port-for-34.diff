@@ -1,0 +1,57 @@
+diff --git a/tests/v5.4.2-33/battery-33.sql b/tests/v5.4.2-33/battery-33.sql
+index fc1968c..3802e2a 100644
+--- a/tests/v5.4.2-33/battery-33.sql
++++ b/tests/v5.4.2-33/battery-33.sql
+@@ -132,12 +132,13 @@ CREATE FUNCTION pg_temp.ev(p_name text, p_enr text, p_to text, p_eff date,
+                            p_reason text DEFAULT 'bat33 reason', p_evidence text DEFAULT NULL,
+                            p_notice text DEFAULT NULL, p_notice_on date DEFAULT NULL,
+                            p_cause text DEFAULT NULL, p_inst text DEFAULT NULL,
+-                           p_load boolean DEFAULT false, p_tenant text DEFAULT 'a1') RETURNS text LANGUAGE sql STABLE AS $$
++                           p_load boolean DEFAULT false, p_tenant text DEFAULT 'a1',
++                           p_comm text DEFAULT NULL) RETURNS text LANGUAGE sql STABLE AS $$
+   SELECT format($q$INSERT INTO public.customer_program_enrollment_events (id, tenant_id, enrollment_id, to_status, effective_date, reason,
+-                     evidence_ref, notice_ref, notice_sent_on, breach_cause, installment_id, is_load)
+-                   VALUES (%L, %L, %L, %L, %L, %L, %L, %L, %L, %L, %L, %L)$q$,
++                     evidence_ref, notice_ref, notice_sent_on, breach_cause, installment_id, is_load, notice_communication_id)
++                   VALUES (%L, %L, %L, %L, %L, %L, %L, %L, %L, %L, %L, %L, %L)$q$,
+                 pg_temp.id(p_name), pg_temp.u(p_tenant), pg_temp.id(p_enr), p_to, p_eff, p_reason,
+-                p_evidence, p_notice, p_notice_on, p_cause, pg_temp.id(p_inst), p_load)
++                p_evidence, p_notice, p_notice_on, p_cause, pg_temp.id(p_inst), p_load, pg_temp.id(p_comm))
+ $$;
+ -- act(): activate an enrollment on its start date (read when the statement
+ -- runs, so an enrollment created earlier in the same string is seen).
+@@ -454,8 +455,33 @@ SELECT pg_temp.refuses_at('S4m … a notice sent the day the lapse takes effect'
+   pg_temp.ev('x24', 'EC', 'expired', pg_temp.today(), p_notice => 'N-3', p_notice_on => pg_temp.today()), '23514', '[S4e]');
+ SELECT pg_temp.refuses_at('S4n … a notice with no date',
+   pg_temp.ev('x25', 'EC', 'expired', pg_temp.today(), p_notice => 'N-3'), '23514', '[S4e]');
++-- v5.4.2-34 (N3, -33 R3): after go-live a protective calendar lapse cites the
++-- lapse notice that was sent, as a communication; the database fills its
++-- reference and day from it. The utility's lapse wording, approved by its
++-- supervisor, and the notice sent to C3 five days ago:
++SELECT pg_temp.as_user('b2');
++SELECT pg_temp.admits('S4o0 the utility''s lapse-notice wording, approved', format($q$
++  INSERT INTO public.notice_templates (id, tenant_id, template_key, kind, title, answers_rule_ref)
++  VALUES (%1$L, %2$L, 'lapse_notice', 'lapse_notice', 'bat33 lapse notice', 'Tariff §9');
++  INSERT INTO public.notice_template_versions (id, tenant_id, template_id, version_number, effective_start)
++  VALUES (%3$L, %2$L, %1$L, 1, DATE '2020-01-01');
++  INSERT INTO public.notice_template_variants (id, tenant_id, version_id, language, format, content_ref, content_sha256)
++  VALUES (%4$L, %2$L, %3$L, 'en', 'standard', 's3://bat33/lapse-v1-en', md5('v1') || md5('xv1'));
++  UPDATE public.notice_template_versions SET status = 'approved' WHERE id = %3$L$q$,
++  pg_temp.id('TL'), pg_temp.u('a1'), pg_temp.id('VL1'), pg_temp.id('VL1en')));
++SELECT pg_temp.as_user('b1');
++SELECT pg_temp.admits('S4o1 … the lapse notice sent to C3 five days ago', format($q$
++  INSERT INTO public.communications (id, tenant_id, customer_id, kind, channel, template_variant_id, language, format, address_used,
++                                     content_ref, content_sha256, sent_at)
++  VALUES (%L, %L, %L, 'lapse_notice', 'mail', %L, 'en', 'standard', '3 Main, Brenham TX 77833', 's3://bat33/c/LN3', md5('LN3') || md5('xLN3'), now() - interval '5 days')$q$,
++  pg_temp.id('LN3'), pg_temp.u('a1'), pg_temp.u('c3'), pg_temp.id('VL1en')));
++SELECT pg_temp.refuses_at('S4o2 … the lapse with a reference and a day but not the communication',
++  pg_temp.ev('x25b', 'EC', 'expired', pg_temp.today(), p_notice => 'N-3', p_notice_on => pg_temp.today() - 5), '23514', '[N3]');
+ SELECT pg_temp.admits('S4o … an operator records the lapse, the notice sent before',
+-  pg_temp.ev('EC-end', 'EC', 'expired', pg_temp.today(), p_notice => 'N-3', p_notice_on => pg_temp.today() - 5));
++  pg_temp.ev('EC-end', 'EC', 'expired', pg_temp.today(), p_notice => 'N-3', p_comm => 'LN3'));
++SELECT pg_temp.ok('S4o3 … its notice day is the communication''s',
++  (SELECT notice_sent_on = ((now() - interval '5 days') AT TIME ZONE 'UTC')::date AND notice_ref = 'N-3' AND notice_communication_id = pg_temp.id('LN3')
++     FROM public.customer_program_enrollment_events WHERE enrollment_id = pg_temp.id('EC') AND to_status = 'expired'));
+ SELECT pg_temp.ok('S4p … lapsed, unprotected, no longer listed',
+   pg_temp.st('EC') = 'expired' AND NOT pg_temp.flag('c3')
+   AND NOT EXISTS (SELECT 1 FROM public.enrollments_past_end(pg_temp.u('a1'), pg_temp.today()) p WHERE p.enrollment_id = pg_temp.id('EC')));
