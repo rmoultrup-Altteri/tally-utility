@@ -77,7 +77,9 @@ Rules used: schema represents, core evaluates; design permanent, record on chang
 
 ## 5. The scope question for Ryan
 
-Bills are a communication (CI-095 lists them first), and the scenarios stream's bills note asks for the first sending to be write-once and for sending, hold and release to be in the bill's history. Either the log covers bills too, or this patch covers notices only and bills keep their own columns. Asked 2026-12-21.
+Bills are a communication (CI-095 lists them first), and the scenarios stream's bills note asks for the first sending to be write-once and for sending, hold and release to be in the bill's history. Either the log covers bills too, or this patch covers notices only and bills keep their own columns.
+
+**Settled 2026-12-21 (Ryan, option 2 of 3): one record of everything sent, bills included** (DECISION-LOG 2026-12-21). A bill's first sending is fixed once from its first row; resends and outcomes are rows and events. The bill-status clean-up (paid, part paid, past due, written off read, not stored) stays its own patch. CI-096 (the bill image) and CI-135 (the print vendor's match record) are weighed in design as part of the bill's sending.
 
 ## 6. Pinned helpers and other streams
 
