@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 **Generated**: 2026-12-22 (-34 round 2 built)
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-34 (notices) round 1 reviewed by all three (not yet); round 2 built and tested, not frozen.** `ci.sh` all pass (60 steps, -34 in PENDING). Battery-34 209 checks; races 29 (CM1-CM16; CM10-CM15 each fail against r1; CM16 added for the projection's lock); mutations `tests/v5.4.2-34/mutations-34.py` 65, every one caught at its named check (in runs made while fixing; do one clean full run at freeze). Ported batteries: -13 94, -26 428, -33 249; race -26 35. Plan: `application/notices-build-2026-12-21/v5.4.2-34-r2-plan.md` (Q1 Ryan, Q2 Kyle's coda ruling; both in DECISION-LOG 2026-12-22).
+**Status**: **-34 round 2 reviewed by all three (not yet); r3 plan written** (`application/notices-build-2026-12-21/v5.4.2-34-r3-plan.md`: the late notice log and the notice's own decision, the setting's timing and writer, the meterless final read, the retirement dead end, pre-34 delivery values refused; tests and mutations). Every item settled by rule; nothing waits on Ryan but the go-ahead to build r3. r2 frozen copies and reports in `tests/v5.4.2-34/review/` (Codex's probes run: B1, B2, N2 held).
 
 ## Goal
 
