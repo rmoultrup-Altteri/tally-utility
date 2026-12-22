@@ -1,0 +1,142 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 3
+INSERT 0 6
+INSERT 0 4
+INSERT 0 2
+INSERT 0 4
+INSERT 0 3
+INSERT 0 6
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+UPDATE 8
+UPDATE 1
+UPDATE 1
+INSERT 0 2
+INSERT 0 1
+UPDATE 1
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/02-late-notice-log.sql:324: NOTICE:  PASS B2 template
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/02-late-notice-log.sql:325: NOTICE:  PASS B2 version
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/02-late-notice-log.sql:326: NOTICE:  PASS B2 variant
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/02-late-notice-log.sql:327: NOTICE:  PASS B2 approval
+ admits 
+--------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/02-late-notice-log.sql:328: NOTICE:  PASS B2 decision
+psql:/tmp/02-late-notice-log.sql:330: NOTICE:  PASS B2 notice
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/02-late-notice-log.sql:331: NOTICE:  PASS B2 successor
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/02-late-notice-log.sql:344: NOTICE:  B2 faithful log SQLSTATE=23514 message=dunning event shutoff_notice_sent: decision 86f1ac81-32ff-b2c3-cf55-43452948a89e is superseded by one recorded by 2026-12-22 17:26:00.966629+00 — the act cites the live decision for its subject [A4] (v5.4.2-26)
+psql:/tmp/02-late-notice-log.sql:344: NOTICE:  B2 notice recorded=2026-12-22 17:26:00.966629+00, successor created=2026-12-22 17:26:00.966629+00, log rows=0
+DO
+ROLLBACK

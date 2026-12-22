@@ -1,0 +1,7 @@
+BEGIN
+INSERT 0 1
+psql:/tmp/01-setting-time.sql:29: NOTICE:  B1 setting UPDATE admitted SQLSTATE=00000
+psql:/tmp/01-setting-time.sql:29: NOTICE:  B1 transaction=2026-12-22 17:26:00.335975+00, arrival=2026-12-22 17:26:00.340135+00, setting effective=2026-12-22 17:26:00.335975+00, observed before=t, after=f
+psql:/tmp/01-setting-time.sql:29: NOTICE:  B1 predicted true -> false for the SAME past arrival; desired true -> true
+DO
+ROLLBACK
