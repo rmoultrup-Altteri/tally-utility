@@ -66,8 +66,8 @@
 --   M Loads (is_load) are recorded only while the utility's load window is
 --     open (-33's rule) [M]; a load needs no wording or decision.
 --
--- Lock order: a communication locks its bill (FOR NO KEY UPDATE) and then
--- -26's decision locks; an outcome, a format need and a consent lock the
+-- Lock order: a communication share-locks its wording's version, then locks
+-- its bill (FOR NO KEY UPDATE), then -26's decision locks; an outcome, a format need and a consent lock the
 -- customer row, then the bill. Every writer retries 40P01.
 --
 -- Residuals (left on purpose)
@@ -285,6 +285,15 @@ BEGIN
         END IF;
         RETURN NEW;
     END IF;
+    -- T2e an end date never falls before the day of a sending that cites the
+    -- version (sendings hold a share lock on it until they commit).
+    IF NEW.effective_end IS DISTINCT FROM OLD.effective_end AND NEW.effective_end IS NOT NULL
+       AND EXISTS (SELECT 1 FROM public.communications c JOIN public.notice_template_variants x ON x.id = c.template_variant_id
+                    WHERE x.version_id = OLD.id AND (c.sent_at AT TIME ZONE 'UTC')::date > NEW.effective_end) THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('notice template version %s: its end date (%s) falls before the day of a sending that used it [T2e] (v5.4.2-34, CI-094)', OLD.id, NEW.effective_end),
+            ERRCODE = 'check_violation';
+    END IF;
     -- Approved or retired: frozen but for one end date and retirement.
     IF NEW.effective_start IS DISTINCT FROM OLD.effective_start
        OR NEW.approved_by IS DISTINCT FROM OLD.approved_by OR NEW.approved_at IS DISTINCT FROM OLD.approved_at
@@ -298,7 +307,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_notice_template_version() IS
-    'v5.4.2-34 (T2). BEFORE INSERT OR UPDATE on notice_template_versions: a version starts as a draft; approval by the session''s active tenant_admin of the utility, stamped, with at least one variant; approved or retired, frozen but for one end date and retirement.';
+    'v5.4.2-34 (T2). BEFORE INSERT OR UPDATE on notice_template_versions: a version starts as a draft; approval by the session''s active tenant_admin of the utility, stamped, with at least one variant; approved or retired, frozen but for one end date and retirement; an end date never before the day of a sending that cites the version (T2e; sendings share-lock the version).';
 CREATE TRIGGER a_enforce_notice_template_version BEFORE INSERT OR UPDATE ON public.notice_template_versions
     FOR EACH ROW EXECUTE FUNCTION public.enforce_notice_template_version();
 ALTER TABLE public.notice_template_versions ENABLE ALWAYS TRIGGER a_enforce_notice_template_version;
@@ -487,7 +496,10 @@ BEGIN
     -- L2a, L2b, L3 the wording.
     IF NEW.template_variant_id IS NOT NULL THEN
         SELECT * INTO v_var FROM public.notice_template_variants x WHERE x.id = NEW.template_variant_id;
-        SELECT * INTO v_ver FROM public.notice_template_versions x WHERE x.id = v_var.version_id;
+        -- A share lock on the version: an end date set at the same time waits
+        -- for this sending and then sees it (T2e); this sending waits for an
+        -- end date being set and then reads it.
+        SELECT * INTO v_ver FROM public.notice_template_versions x WHERE x.id = v_var.version_id FOR SHARE;
         SELECT * INTO v_tpl FROM public.notice_templates x WHERE x.id = v_ver.template_id;
         IF v_var.tenant_id IS DISTINCT FROM NEW.tenant_id OR v_tpl.kind IS DISTINCT FROM NEW.kind OR v_ver.status IS DISTINCT FROM 'approved'
            OR v_day < v_ver.effective_start OR (v_ver.effective_end IS NOT NULL AND v_day > v_ver.effective_end) THEN
@@ -1429,7 +1441,7 @@ DECLARE
         'disconnect_notice_left_required_as_of(uuid,timestamp with time zone) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | f13cc5e074b59ee2ca75e7783a26fdd7',
         'enforce_append_only() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 70eaae82893a6a4a07b3801d57467534',
         'enforce_bill_message_frozen() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 10c2ee67315564b8fb33909837766e3c',
-        'enforce_communication() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 4de01a791865c1b5554725f48eb155ed',
+        'enforce_communication() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | c1b63b48106ce6e95141c03f3d3e22cf',
         'enforce_communication_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | eaee38d1c7dfb4eced514ee623ee400d',
         'enforce_customer_format_need() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | f9aead9906c514b730b8adc479d72ff6',
         'enforce_delivery_consent() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 557886377e19778118ed972d88e13c2c',
@@ -1440,7 +1452,7 @@ DECLARE
         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
         'enforce_notice_template() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | ff36b043f0b4be9dd96e50480da6743f',
         'enforce_notice_template_variant() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 7a1cc4843918711f0b8e742af6e60a5a',
-        'enforce_notice_template_version() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 69cfbdf77c95076bd9f4681f100de122',
+        'enforce_notice_template_version() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | aaf21a9068a25165b950906f2078c838',
         'enforce_visit_notice_and_read() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | bed3638fe3b216b866c70fe36c0ae317',
         'fill_enrollment_event_notice() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | e35c5e70eebf04605146bf3c1f382b87',
         'log_customer_attribute_changes() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 233120056ca80b2effb06254fc25c936',

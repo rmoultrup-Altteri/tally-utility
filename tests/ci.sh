@@ -180,6 +180,7 @@ cstep ci_r26 "races v5.4.2-26" bash tests/v5.4.2-26/races/collections-26.sh ci_r
 cstep ci_r27 "races v5.4.2-27" tests/v5.4.2-27/races/shortfall-27.sh ci_r27
 cstep ci_r24 "races v5.4.2-24" tests/v5.4.2-24/races/suspense-24.sh ci_r24
 cstep ci_r33 "races v5.4.2-33" bash tests/v5.4.2-33/races/enrollments-33.sh ci_r33
+cstep ci_r34 "races v5.4.2-34" bash tests/v5.4.2-34/races/communications-34.sh ci_r34
 step "law format v5.4.2-25" env LAWC_DB="$BASE" "$LAWC_PYTHON" tests/v5.4.2-25/terms-25.py
 # The migration runs on the base as it stood before -25 (PRE25, cloned in the pending loop); once -25 is
 # mirrored the clone is never made and this is skipped.

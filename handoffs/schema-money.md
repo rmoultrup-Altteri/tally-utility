@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 **Generated**: 2026-12-21 (notices started)
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-34 (notices: one record of everything sent) is drafted and tested, not frozen, and in `ci.sh` PENDING; `ci.sh` all pass (59 steps).** Battery-26, race -26 and battery-33 ported (2026-12-21). Battery-34 156 checks. Nothing is in review; the mirror queue is empty.
+**Status**: **-34 (notices: one record of everything sent) is drafted and tested, not frozen, and in `ci.sh` PENDING; `ci.sh` all pass (59 steps).** Battery-26, race -26 and battery-33 ported (2026-12-21). Battery-34 158 checks; races `tests/v5.4.2-34/races/communications-34.sh` (18 checks, in ci.sh); an end date before a sending that used the wording is now refused (T2e). Nothing is in review; the mirror queue is empty.
 
 ## Goal
 
@@ -23,7 +23,7 @@ Close this stream's half of the open invariants, in order (Ryan, 2026-11-02):
 
 1. `git pull --ff-only`; fetch GBM; read the board.
 2. Done 2026-12-21: battery-26, race -26 and battery-33 ported; -34 in `ci.sh` PENDING and the battery loop; N3 split so -33's refusals come first (design, settled list).
-3. Write `tests/v5.4.2-34/races/communications-34.sh` (harness from `races/enrollments-33.sh`): two first sendings of one bill at once (one `sent_at`); a notice recorded while its decision is superseded; an outcome vs a resend; a consent withdrawn while email is elected; REPEATABLE READ refused. Then mutations if time.
+3. Done 2026-12-21: races (CM1-CM9). Optional: mutations, as earlier patches had.
 4. Freeze -34 (hash), launch the three reviewers (memory: all three before mirror), merge findings into an r2 plan.
 
 ## In flight at wrap-up (check first)
@@ -32,7 +32,7 @@ Nothing running. Scratch databases m34, fill34 dropped. The container's `tally` 
 
 ## Not Yet Done
 
-- [ ] -34: races, mutations, review rounds, mirror; then the parity re-grade (CI-094 GAP, CI-095, CI-097, CI-068, CI-070, CI-088, CI-093 candidates), AC entries (the record, B2's "sent only by the record", N1-N3, P3), DEPLOY-VERIFICATION, GBM section.
+- [ ] -34: mutations (optional), review rounds, mirror; then the parity re-grade (CI-094 GAP, CI-095, CI-097, CI-068, CI-070, CI-088, CI-093 candidates), AC entries (the record, B2's "sent only by the record", N1-N3, P3), DEPLOY-VERIFICATION, GBM section.
 - [ ] Board: `customers` gains -34's trigger (`a_enforce_delivery_election`) and its default changes to `mail`; `bill_messages` gains a freeze trigger; tell rates and scenarios at freeze (a note is on the board).
 - [ ] For later money patches (unchanged): a bill's credit line (K-17); one charge part due later; a split check (SCN-0091 c); a pledge's received day; a penalty with no bill line (SCN-0092); SCN-0088 c; SCN-0101 b; a posting undone while pending; NaN and unpinned helpers in -23; the two -23 escheat gaps; `dunning_events`' plan events citing an enrollment event (-33 R4).
 - [ ] The late fee's grace, rate, cap and exempt programs still have no data home (CI-054).
@@ -66,6 +66,8 @@ Nothing running. Scratch databases m34, fill34 dropped. The container's `tally` 
 - Roadmap: wave 5 in progress; datasets `phases` v28, `parts` v12.
 
 ## Warnings
+
+- The -16 race R17 (`utility_service_profiles`, not this stream's) missed its lock wait once in ci.sh on 2026-12-21 and passed on re-runs: a timing flake; re-run before treating it as real.
 
 - Before a mirror or `ci.sh --build`, check that no other stream is mid-run (`pg_stat_activity`, the ci lock).
 - Revoke TEMP after every TEMPLATE clone. Never edit frozen review copies or bodies mirrored into `tu.sql`.

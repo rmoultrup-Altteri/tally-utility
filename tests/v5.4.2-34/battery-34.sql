@@ -542,6 +542,10 @@ SELECT pg_temp.refuses_at('N3e2 with no session user, the lapse citing its notic
   'SELECT set_config(''app.user_id'', '''', true); ' || pg_temp.lapse('LN1'), '23514', '[S1c]');
 SELECT pg_temp.as_user('b1');
 SELECT pg_temp.admits('N3f the lapse cites its notice', pg_temp.lapse('LN1'));
+SELECT pg_temp.refuses_at('T2e an end date before the day of a sending that used the wording (LN1, five days ago) is refused',
+  format('UPDATE public.notice_template_versions SET effective_end = %L WHERE id = %L', pg_temp.today() - 10, pg_temp.id('VL1')), '23514', '[T2e]');
+SELECT pg_temp.admits('T2f … an end date on or after that day is admitted',
+  format('UPDATE public.notice_template_versions SET effective_end = %L WHERE id = %L', pg_temp.today() - 5, pg_temp.id('VL1')));
 SELECT pg_temp.ok('N3g the database fills the notice''s date and reference',
   (SELECT notice_sent_on = (now() - interval '5 days')::date AND notice_ref IS NOT NULL
      FROM public.customer_program_enrollment_events WHERE enrollment_id = pg_temp.id('EN1') AND to_status = 'expired'));
