@@ -118,8 +118,8 @@ CREATE FUNCTION pg_temp.var(p_name text, p_ver text, p_lang text, p_format text 
                 pg_temp.id(p_name), pg_temp.u(p_tenant), pg_temp.id(p_ver), p_lang, p_format, 's3://bat34/' || p_name, pg_temp.h(p_name))
 $$;
 CREATE FUNCTION pg_temp.approve(p_ver text, p_by text DEFAULT 'b2') RETURNS text LANGUAGE sql STABLE AS $$
-  SELECT format($q$UPDATE public.notice_template_versions SET status = 'approved', approved_by = %L WHERE id = %L$q$,
-                pg_temp.u(p_by), pg_temp.id(p_ver))
+  SELECT format($q$SELECT set_config('app.user_id', %L, true); UPDATE public.notice_template_versions SET status = 'approved' WHERE id = %L; SELECT set_config('app.user_id', %L, true)$q$,
+                pg_temp.u(p_by), pg_temp.id(p_ver), pg_temp.u('b1'))
 $$;
 -- com(): a communication, as SQL (every column named; NULL where not given).
 CREATE FUNCTION pg_temp.com(p_name text, p_customer text, p_kind text, p_channel text,
@@ -150,12 +150,12 @@ CREATE FUNCTION pg_temp.dec(p_name text, p_act text, p_customer text, p_invoice 
   SELECT format($q$INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, location_id, meter_id,
                      evaluation_date, outcome, active_conditions, unevaluable_conditions, governing_condition, valid_until,
                      supersedes_id, inputs, inputs_fingerprint, calculated_by)
-                   VALUES (%L, %L, %L, %L, %L, %L, %L, %L, 'eligible', '{}'::text[], '{}'::text[], NULL, NULL, %L, '{"bat34": true}', %L, 'core bat34')$q$,
+                   VALUES (%L, %L, %L, %L, %L, %L, %L, %L, 'eligible', '{}'::text[], '{}'::text[], NULL, %L, %L, '{"bat34": true}', %L, 'core bat34')$q$,
                 pg_temp.id(p_name), pg_temp.u('a1'), pg_temp.u(p_customer), p_act,
                 CASE WHEN p_invoice IS NULL THEN NULL ELSE pg_temp.u(p_invoice) END,
                 CASE WHEN p_loc IS NULL THEN NULL ELSE pg_temp.u(p_loc) END,
                 CASE WHEN p_meter IS NULL THEN NULL ELSE pg_temp.u(p_meter) END,
-                p_eval, pg_temp.id(p_sup), coalesce(p_fp, 'fp-' || p_name))
+                p_eval, CASE WHEN p_act = 'disconnect_execute' THEN p_eval ELSE p_eval + 30 END, pg_temp.id(p_sup), coalesce(p_fp, 'fp-' || p_name))
 $$;
 CREATE FUNCTION pg_temp.dun(p_name text, p_invoice text, p_customer text, p_type text, p_dec text, p_com text) RETURNS text LANGUAGE sql STABLE AS $$
   SELECT format($q$INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date, collections_decision_id, communication_id)
@@ -286,6 +286,9 @@ SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('08'), 'B34-I8', pg_temp.u('c1'),
 SELECT pg_temp.bill(pg_temp.u('a3'), pg_temp.u('09'), 'B34-I9', pg_temp.u('c7'), pg_temp.u('d7'), true);
 UPDATE public.invoices SET status = 'held', held_at = now(), held_by = pg_temp.u('b2'), hold_reason = 'bat34 hold' WHERE id = pg_temp.u('06');
 UPDATE public.invoices SET status = 'paid' WHERE id = pg_temp.u('07');
+-- Bill 08's charge on the ledger, so it can be voided (B1f).
+INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
+VALUES (pg_temp.u('a1'), pg_temp.u('c1'), DATE '2026-03-01', 'charge', 'B34-I8', 60.00, 'invoice', pg_temp.u('08'));
 INSERT INTO public.invoice_exceptions (tenant_id, invoice_id, criterion, queue, blocks_delivery, routing_reason)
 VALUES (pg_temp.u('a1'), pg_temp.u('04'), 'high_bill', 'billing_analyst', true, 'bat34 high bill');
 UPDATE public.tenants SET settings = settings || '{"disconnect_notice_left_required": false}'::jsonb WHERE id = pg_temp.u('a3');
@@ -330,10 +333,12 @@ SELECT pg_temp.refuses_at('T3c a variant''s fingerprint is 64 hex',
   format($q$INSERT INTO public.notice_template_variants (tenant_id, version_id, language, format, content_ref, content_sha256) VALUES (%L, %L, 'vi', 'standard', 's3://x', 'abc')$q$,
          pg_temp.u('a1'), pg_temp.id('VD1')), '23514', 'notice_template_variants_content_check');
 SELECT pg_temp.refuses_at('T2b an operator does not approve', pg_temp.approve('VD1', 'b1'), '23514', '[T2a]');
-SELECT pg_temp.refuses_at('T2c an inactive supervisor does not approve', pg_temp.approve('VD1', 'b5'), '23514', '[T2a]');
-SELECT pg_temp.refuses_at('T2d another utility''s supervisor does not approve', pg_temp.approve('VD1', 'b6'), '23514', '[T2a]');
+SELECT pg_temp.admits('T2c an inactive supervisor sees nothing to approve (row security)', pg_temp.approve('VD1', 'b5'));
+SELECT pg_temp.ok('T2c2 and the version stays a draft', (SELECT status = 'draft' FROM public.notice_template_versions WHERE id = pg_temp.id('VD1')));
+SELECT pg_temp.admits('T2d another utility''s supervisor sees nothing to approve', pg_temp.approve('VD1', 'b6'));
+SELECT pg_temp.ok('T2d2 and the version stays a draft', (SELECT status = 'draft' FROM public.notice_template_versions WHERE id = pg_temp.id('VD1')));
 SELECT pg_temp.admits('T2e a supervisor approves', pg_temp.approve('VD1'));
-SELECT pg_temp.ok('T2f the database stamps the approval', (SELECT approved_at IS NOT NULL AND status = 'approved' FROM public.notice_template_versions WHERE id = pg_temp.id('VD1')));
+SELECT pg_temp.ok('T2f the database stamps the approval and its supervisor', (SELECT approved_at IS NOT NULL AND approved_by = pg_temp.u('b2') AND status = 'approved' FROM public.notice_template_versions WHERE id = pg_temp.id('VD1')));
 SELECT pg_temp.refuses_at('T2g an approved version''s start is frozen',
   format('UPDATE public.notice_template_versions SET effective_start = DATE ''2026-02-01'' WHERE id = %L', pg_temp.id('VD1')), '23514', '[T2b]');
 SELECT pg_temp.refuses_at('T2h an approved version''s variant is frozen',
@@ -357,10 +362,11 @@ SELECT pg_temp.admits('T2q a draft variant may still change before approval',
 SELECT pg_temp.refuses_at('T2r a version with no variant is not approved',
   pg_temp.ver('VH0', 'TH', 1, DATE '2026-01-01') || ';' || pg_temp.approve('VH0'), '23514', '[T2c]');
 SELECT pg_temp.admits('T2s the door hanger, lapse and reminder wording approved',
-  pg_temp.var('VH0en', 'VH0', 'en') || ';' || pg_temp.approve('VH0')
+  pg_temp.ver('VH0', 'TH', 1, DATE '2026-01-01') || ';' || pg_temp.var('VH0en', 'VH0', 'en') || ';' || pg_temp.approve('VH0')
   || ';' || pg_temp.ver('VL1', 'TL', 1, DATE '2026-01-01') || ';' || pg_temp.var('VL1en', 'VL1', 'en') || ';' || pg_temp.approve('VL1')
   || ';' || pg_temp.approve('VR1'));
 SELECT pg_temp.admits('T2t an approved version may be retired',
+  format('UPDATE public.notice_template_versions SET effective_end = DATE ''2026-12-31'' WHERE id = %L', pg_temp.id('VR1')) || ';' ||
   pg_temp.ver('VR2', 'TR', 2, DATE '2027-01-01') || ';' || pg_temp.var('VR2en', 'VR2', 'en') || ';' || pg_temp.approve('VR2')
   || format(';UPDATE public.notice_template_versions SET status = ''retired'' WHERE id = %L', pg_temp.id('VR2')));
 
@@ -476,7 +482,7 @@ SELECT pg_temp.admits('N1a a notice decision for bill 03 at d2', pg_temp.dec('DN
 SELECT pg_temp.refuses_at('N1b a disconnection notice names its decision',
   pg_temp.com('N0', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_var => 'VD2en'), '23514', '[N1a]');
 SELECT pg_temp.refuses_at('N1c the decision is for its bill',
-  pg_temp.com('N2', 'c1', 'disconnection_notice', 'mail', p_invoice => '01', p_loc => 'd1', p_dec => 'DN', p_var => 'VD2en'), '23514', '');
+  pg_temp.com('N2', 'c1', 'disconnection_notice', 'mail', p_invoice => '01', p_loc => 'd1', p_dec => 'DN', p_var => 'VD2en'), '23514', 'is about bill');
 SELECT pg_temp.admits('N1d the notice, under its live decision',
   pg_temp.com('N1', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN', p_var => 'VD2en'));
 SELECT pg_temp.refuses_at('N1e a shutoff notice step cites its communication', pg_temp.dun('DE0', '03', 'c2', 'shutoff_notice_sent', 'DN', NULL), '23514', '[N1b]');
@@ -488,7 +494,7 @@ SELECT pg_temp.refuses_at('N1j a step that sends nothing cites nothing',
   pg_temp.dun('DE5', '01', 'c1', 'resolved', NULL, 'R8'), '23514', '[N1b]');
 SELECT pg_temp.admits('N1k a superseding decision', pg_temp.dec('DN2', 'notice', 'c2', '03', 'd2', NULL, pg_temp.today(), 'DN', 'fp-DN2'));
 SELECT pg_temp.refuses_at('N1l a notice under a superseded decision is refused',
-  pg_temp.com('N3', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN', p_var => 'VD2en'), '23514', '');
+  pg_temp.com('N3', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN', p_var => 'VD2en'), '23514', 'is superseded');
 
 -- N2 the executed disconnect
 SELECT pg_temp.admits('N2a an execute decision and its order at d1',
