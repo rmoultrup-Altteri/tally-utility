@@ -127,10 +127,18 @@ $$;
 CREATE FUNCTION pg_temp.visit(p_name text, p_order text, p_at timestamptz, p_serial text, p_locnum text, p_outcome text,
                               p_reason text, p_dec text, p_mm text, p_ne text, p_evidence text[], p_tenant text DEFAULT 'a1') RETURNS text LANGUAGE sql STABLE AS $$
   SELECT format($q$INSERT INTO public.service_order_field_visits (id, tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number,
-                     outcome, abort_reason, collections_decision_id, mismatch_approval_id, no_evidence_approval_id, evidence_refs)
-                   VALUES (%L, %L, %L, %L, %L, %L, %L, %L, %L, %L, %L, %L::text[])$q$,
+                     outcome, abort_reason, collections_decision_id, mismatch_approval_id, no_evidence_approval_id, evidence_refs, final_reading_id)
+                   VALUES (%L, %L, %L, %L, %L, %L, %L, %L, %L, %L, %L, %L::text[], %s)$q$,
                 pg_temp.id(p_name), pg_temp.u(p_tenant), pg_temp.id(p_order), p_at, p_serial, p_locnum, p_outcome, p_reason,
-                pg_temp.id(p_dec), pg_temp.id(p_mm), pg_temp.id(p_ne), coalesce(p_evidence, '{}'))
+                pg_temp.id(p_dec), pg_temp.id(p_mm), pg_temp.id(p_ne), coalesce(p_evidence, '{}'),
+                -- v5.4.2-34 (N2b): an executed disconnect with no no-evidence approval cites its final read of the order's
+                -- meter (the fixtures' reading of it); any other visit cites none.
+                CASE WHEN p_outcome = 'executed' AND p_reason IS NULL AND p_ne IS NULL THEN
+                  format($r$(SELECT r.id FROM public.meter_readings r JOIN public.service_orders o ON o.id = %L
+                              WHERE o.order_type = 'disconnect' AND r.reading_value = 26
+                                AND (r.meter_id = o.meter_id OR (o.meter_id IS NULL AND r.meter_id IN (SELECT m.id FROM public.meters m WHERE m.location_id = o.location_id)))
+                              ORDER BY r.meter_id LIMIT 1)$r$, pg_temp.id(p_order))
+                ELSE 'NULL' END)
 $$;
 -- appr(): a supervisor's approval, as SQL.
 CREATE FUNCTION pg_temp.appr(p_name text, p_order text, p_kind text, p_visit text, p_reason text, p_evidence text,
@@ -214,6 +222,15 @@ INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_
 UPDATE public.meter_deployments SET removal_date = DATE '2026-04-01', removal_reason = 'upgrade_size' WHERE meter_id = pg_temp.u('e5');
 INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_id, service_type, start_date) VALUES
   (pg_temp.u('e7'), pg_temp.u('a1'), 'B26-M7', 'SN-E7', pg_temp.u('d5'), 'gas', DATE '2026-04-01');
+-- v5.4.2-34 (N2): a final read on every T1 meter, for an executed disconnect
+-- to cite; and T1 does not require a notice left at a disconnect (its setting,
+-- recorded from 2020 so it holds at every arrival here; N2x below turns it on).
+INSERT INTO public.meter_readings (tenant_id, meter_id, reading_date, reading_value)
+SELECT m.tenant_id, m.id, DATE '2026-03-01', 26 FROM public.meters m WHERE m.tenant_id = pg_temp.u('a1') AND m.id <> pg_temp.u('e7');
+INSERT INTO public.meter_readings (tenant_id, meter_id, reading_date, reading_value) VALUES (pg_temp.u('a1'), pg_temp.u('e7'), DATE '2026-04-02', 26);
+UPDATE public.tenants SET settings = settings || '{"disconnect_notice_left_required": false}'::jsonb WHERE id = pg_temp.u('a1');
+INSERT INTO public.tenant_configuration_history (tenant_id, config_key, old_value, new_value, effective_from, change_source, change_reason)
+VALUES (pg_temp.u('a1'), 'settings.disconnect_notice_left_required', NULL, 'false', TIMESTAMPTZ '2020-01-01 00:00Z', 'backfill', 'bat26: setting as of onboarding');
 SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('01'), 'B26-I1', pg_temp.u('c1'), pg_temp.u('d1'), true);
 SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('02'), 'B26-I2', pg_temp.u('c1'), NULL, true);
 SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('03'), 'B26-I3', pg_temp.u('c2'), pg_temp.u('d2'), true);
@@ -1041,6 +1058,7 @@ INSERT INTO public.service_locations (id, tenant_id, customer_id, location_numbe
   (pg_temp.u('dc'), pg_temp.u('a1'), pg_temp.u('c1'), 'LC', '12 Main', 'Brenham', 'TX', '77833');
 INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_id, service_type, start_date) VALUES
   (pg_temp.u('fc'), pg_temp.u('a1'), 'B26-MFC', 'SN-FC', pg_temp.u('dc'), 'gas', DATE '2020-01-01');
+INSERT INTO public.meter_readings (tenant_id, meter_id, reading_date, reading_value) VALUES (pg_temp.u('a1'), pg_temp.u('fc'), DATE '2026-03-01', 26);  -- v5.4.2-34 (N2b)
 SET ROLE tally_app;
 SELECT pg_temp.as_user('b1');
 SELECT pg_temp.admits('T0 four late fees, each on its own bill: decisions LC2..LC5 and their $5 charges CC2..CC5', concat_ws('; ',
@@ -1141,6 +1159,34 @@ SELECT pg_temp.as_user('b1');
 SELECT pg_temp.admits('T8b the crew executed SOC; its order decision was blocked a second later; the late sync is recorded',
   pg_temp.visit('VSC', 'SOC', now(), 'SN-FC', 'LC', 'executed', NULL, 'XDC', NULL, NULL, '{photo-t8}'));
 SELECT pg_temp.ok('T8c … and records the order''s block', (SELECT later_blocks FROM public.service_order_field_visits WHERE id = pg_temp.id('VSC')) LIKE '%' || pg_temp.id('ODCb') || '%');
+-- v5.4.2-34 (N2a; Ryan 2026-12-21): once T1 requires the notice left (its
+-- setting turned on), an execution that cites none is refused; the order and
+-- its decisions are at a fresh premises (LD) so nothing else stands in the way.
+RESET ROLE;
+INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip) VALUES
+  (pg_temp.u('dd'), pg_temp.u('a1'), pg_temp.u('c1'), 'LD', '13 Main', 'Brenham', 'TX', '77833');
+INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_id, service_type, start_date) VALUES
+  (pg_temp.u('fd'), pg_temp.u('a1'), 'B26-MFD', 'SN-FD', pg_temp.u('dd'), 'gas', DATE '2020-01-01');
+INSERT INTO public.meter_readings (tenant_id, meter_id, reading_date, reading_value) VALUES (pg_temp.u('a1'), pg_temp.u('fd'), DATE '2026-03-01', 26);
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('N2w C1''s order, order decision and execute decision at LD', concat_ws('; ',
+  pg_temp.dec('ODD', 'disconnect_order', 'c1', NULL, 'dd', NULL, pg_temp.today(), 'eligible', NULL, NULL, NULL, pg_temp.today() + 7, NULL, 'odd'),
+  pg_temp.so('SOD', 'c1', 'dd', 'fd', 'ODD'),
+  pg_temp.dec('XDD', 'disconnect_execute', 'c1', NULL, 'dd', NULL, pg_temp.today(), 'eligible', NULL, NULL, NULL, pg_temp.today(), NULL, 'xdd')));
+SELECT pg_temp.ok('N2v … T1 does not require the notice left today', NOT public.disconnect_notice_left_required_as_of(pg_temp.u('a1'), now()));
+RESET ROLE;
+UPDATE public.tenants SET settings = settings || '{"disconnect_notice_left_required": true}'::jsonb WHERE id = pg_temp.u('a1');
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.refuses_at('N2x T1 turns the requirement on: SOD executed with its final read but no notice left is refused',
+  pg_temp.visit('x', 'SOD', now(), 'SN-FD', 'LD', 'executed', NULL, 'XDD', NULL, NULL, '{photo-n2x}'), '23514', '[N2a]');
+RESET ROLE;
+UPDATE public.tenants SET settings = settings || '{"disconnect_notice_left_required": false}'::jsonb WHERE id = pg_temp.u('a1');
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('N2y … and off again, the same execution is recorded',
+  pg_temp.visit('VSD', 'SOD', now(), 'SN-FD', 'LD', 'executed', NULL, 'XDD', NULL, NULL, '{photo-n2y}'));
 
 -- ============================================================== U round 4's findings (r5)
 -- Each check names the r5 plan's item (v5.4.2-26-r5-plan.md). Fixtures:

@@ -899,19 +899,18 @@ CREATE OR REPLACE FUNCTION public.fill_enrollment_event_notice() RETURNS trigger
     SET search_path TO 'public', 'pg_temp'
     AS $fn$
 DECLARE
-    v_e    public.customer_program_enrollments%ROWTYPE;
-    v_prot boolean;
-    v_c    public.communications%ROWTYPE;
+    v_c public.communications%ROWTYPE;
 BEGIN
-    SELECT * INTO v_e FROM public.customer_program_enrollments e WHERE e.id = NEW.enrollment_id;
-    IF NEW.notice_communication_id IS NOT NULL THEN
-        SELECT * INTO v_c FROM public.communications c WHERE c.id = NEW.notice_communication_id;
-        IF NEW.to_status IS DISTINCT FROM 'expired' OR v_c.tenant_id IS DISTINCT FROM v_e.tenant_id OR v_c.customer_id IS DISTINCT FROM v_e.customer_id
-           OR v_c.kind IS DISTINCT FROM 'lapse_notice' OR v_c.copies_communication_id IS NOT NULL THEN
-            RAISE EXCEPTION USING
-                MESSAGE = format('enrollment %s: a lapse cites a lapse notice sent to the enrollment''s customer (not a copy); no other move cites one [N3] (v5.4.2-34, Kyle R-07)', v_e.id),
-                ERRCODE = 'check_violation';
-        END IF;
+    -- Fills only; it refuses nothing, so -33's guard (next by name) refuses
+    -- first: an event with no session user reads nothing here (the row
+    -- security functions need one) and -33 refuses it [S1c]. The cited
+    -- communication is checked against the enrollment after -33's guard
+    -- (require_enrollment_lapse_notice).
+    IF NEW.notice_communication_id IS NULL OR NULLIF(pg_catalog.current_setting('app.user_id', true), '') IS NULL THEN
+        RETURN NEW;
+    END IF;
+    SELECT * INTO v_c FROM public.communications c WHERE c.id = NEW.notice_communication_id;
+    IF FOUND THEN
         NEW.notice_sent_on := (v_c.sent_at AT TIME ZONE 'UTC')::date;
         NEW.notice_ref := coalesce(NEW.notice_ref, 'communication ' || v_c.id::text);
     END IF;
@@ -919,7 +918,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.fill_enrollment_event_notice() IS
-    'v5.4.2-34 (N3). BEFORE INSERT on customer_program_enrollment_events, before -33''s guard (name order): a lapse''s lapse_notice communication (to the enrollment''s customer, not a copy; only a lapse cites one) fills notice_sent_on and notice_ref, which -33''s guard then checks.';
+    'v5.4.2-34 (N3). BEFORE INSERT on customer_program_enrollment_events, before -33''s guard (name order): the cited communication''s UTC day fills notice_sent_on and its id notice_ref (when none is given), which -33''s guard then checks. Refuses nothing: the communication is checked after -33''s guard (require_enrollment_lapse_notice).';
 CREATE TRIGGER a0_fill_enrollment_event_notice BEFORE INSERT ON public.customer_program_enrollment_events
     FOR EACH ROW EXECUTE FUNCTION public.fill_enrollment_event_notice();
 ALTER TABLE public.customer_program_enrollment_events ENABLE ALWAYS TRIGGER a0_fill_enrollment_event_notice;
@@ -931,11 +930,23 @@ CREATE OR REPLACE FUNCTION public.require_enrollment_lapse_notice() RETURNS trig
 DECLARE
     v_e    public.customer_program_enrollments%ROWTYPE;
     v_prot boolean;
+    v_c    public.communications%ROWTYPE;
 BEGIN
-    IF NEW.notice_communication_id IS NOT NULL OR NEW.to_status IS DISTINCT FROM 'expired' OR NEW.is_load THEN
+    SELECT * INTO v_e FROM public.customer_program_enrollments e WHERE e.id = NEW.enrollment_id;
+    IF NEW.notice_communication_id IS NOT NULL THEN
+        SELECT * INTO v_c FROM public.communications c WHERE c.id = NEW.notice_communication_id;
+        IF NEW.to_status IS DISTINCT FROM 'expired' OR v_c.tenant_id IS DISTINCT FROM v_e.tenant_id OR v_c.customer_id IS DISTINCT FROM v_e.customer_id
+           OR v_c.kind IS DISTINCT FROM 'lapse_notice' OR v_c.copies_communication_id IS NOT NULL
+           OR NEW.notice_sent_on IS DISTINCT FROM (v_c.sent_at AT TIME ZONE 'UTC')::date THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('enrollment %s: a lapse cites a lapse notice sent to the enrollment''s customer (not a copy), and its notice day is that notice''s; no other move cites one [N3] (v5.4.2-34, Kyle R-07)', v_e.id),
+                ERRCODE = 'check_violation';
+        END IF;
         RETURN NEW;
     END IF;
-    SELECT * INTO v_e FROM public.customer_program_enrollments e WHERE e.id = NEW.enrollment_id;
+    IF NEW.to_status IS DISTINCT FROM 'expired' OR NEW.is_load THEN
+        RETURN NEW;
+    END IF;
     SELECT t.is_disconnect_protective INTO v_prot FROM public.program_types t WHERE t.code = v_e.program_type;
     IF v_e.expiry_type = 'calendar' AND coalesce(v_prot, true) AND NOT public.tenant_load_window_open(v_e.tenant_id) THEN
         RAISE EXCEPTION USING
@@ -946,7 +957,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.require_enrollment_lapse_notice() IS
-    'v5.4.2-34 (N3, -33 R3). BEFORE INSERT on customer_program_enrollment_events, after -33''s guard (name order, so -33''s own refusals come first): once loads have closed, a protective calendar lapse that is not a load cites its lapse notice.';
+    'v5.4.2-34 (N3, -33 R3). BEFORE INSERT on customer_program_enrollment_events, after -33''s guard (name order, so -33''s own refusals come first): a cited communication is a lapse notice to the enrollment''s customer, not a copy, cited by a lapse whose notice day is its UTC day; once loads have closed, a protective calendar lapse that is not a load cites one.';
 CREATE TRIGGER c_require_enrollment_lapse_notice BEFORE INSERT ON public.customer_program_enrollment_events
     FOR EACH ROW EXECUTE FUNCTION public.require_enrollment_lapse_notice();
 ALTER TABLE public.customer_program_enrollment_events ENABLE ALWAYS TRIGGER c_require_enrollment_lapse_notice;
@@ -1431,11 +1442,11 @@ DECLARE
         'enforce_notice_template_variant() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 7a1cc4843918711f0b8e742af6e60a5a',
         'enforce_notice_template_version() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 69cfbdf77c95076bd9f4681f100de122',
         'enforce_visit_notice_and_read() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | bed3638fe3b216b866c70fe36c0ae317',
-        'fill_enrollment_event_notice() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 6a2581c18133e792f3f6210c5b85a9e7',
+        'fill_enrollment_event_notice() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | e35c5e70eebf04605146bf3c1f382b87',
         'log_customer_attribute_changes() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 233120056ca80b2effb06254fc25c936',
         'project_bill_sending(uuid) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 40fe0a000ab6097a8978edcb20786648',
         'record_tenant_configuration_change() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | f0b833c5be9a5e73c4717bd8d766b937',
-        'require_enrollment_lapse_notice() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 58dae82ce2579ff66269e11a58329d76',
+        'require_enrollment_lapse_notice() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | b626bb5a10e114d91df37882cf0d7a0d',
         'tenant_load_window_open(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 28e38bf6fa829bdabe26d1d1ffdb6ada'
     ]::text[];
     c_policies CONSTANT text[] := ARRAY[

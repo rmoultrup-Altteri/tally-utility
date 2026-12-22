@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 **Generated**: 2026-12-21 (notices started)
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-34 (notices: one record of everything sent) is drafted and tested, not frozen.** Inventory, design, two of Ryan's calls, battery (155 checks, all pass on a clone), patch, invariants filled. **Not yet in `ci.sh` PENDING**: three earlier test files must be ported first (below). Nothing is in review; the mirror queue is empty.
+**Status**: **-34 (notices: one record of everything sent) is drafted and tested, not frozen, and in `ci.sh` PENDING; `ci.sh` all pass (59 steps).** Battery-26, race -26 and battery-33 ported (2026-12-21). Battery-34 156 checks. Nothing is in review; the mirror queue is empty.
 
 ## Goal
 
@@ -22,11 +22,7 @@ Close this stream's half of the open invariants, in order (Ryan, 2026-11-02):
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM; read the board.
-2. **Port the three earlier tests -34 breaks**, then put -34 in `ci.sh` PENDING (`sql/v5.4.2-34-communications.sql:communications`) and add `34` to the battery loop (both reverted at wrap-up so other streams' CI stays green):
-   - `tests/v5.4.2-26/battery-26.sql` (~40 executed visits; first failure F2 VX): an executed disconnect now cites its final read (N2b) and, unless the utility's setting is off, a door-hanger communication (N2a). Suggested port: set `settings.disconnect_notice_left_required = false` for its tenant in the fixtures (exercises Ryan's setting) and have `pg_temp.visit()` pass a `final_reading_id` of the order's meter for executed visits (add a reading per meter); keep one check that the requirement bites when the setting is on.
-   - `tests/v5.4.2-26/races/collections-26.sh` (CR11, CR15, CR15b-d): the same for its executions.
-   - `tests/v5.4.2-33/battery-33.sql` (first failure S4o): a protective calendar lapse after go-live now cites a `lapse_notice` communication (N3). Suggested port: fixtures add an approved lapse template variant per tenant used; `pg_temp.ev()` with a notice builds the communication in a CTE and passes `notice_communication_id`.
-   Run `ci.sh` (check the lock and `pg_stat_activity` first).
+2. Done 2026-12-21: battery-26, race -26 and battery-33 ported; -34 in `ci.sh` PENDING and the battery loop; N3 split so -33's refusals come first (design, settled list).
 3. Write `tests/v5.4.2-34/races/communications-34.sh` (harness from `races/enrollments-33.sh`): two first sendings of one bill at once (one `sent_at`); a notice recorded while its decision is superseded; an outcome vs a resend; a consent withdrawn while email is elected; REPEATABLE READ refused. Then mutations if time.
 4. Freeze -34 (hash), launch the three reviewers (memory: all three before mirror), merge findings into an r2 plan.
 
@@ -36,7 +32,7 @@ Nothing running. Scratch databases m34, fill34 dropped. The container's `tally` 
 
 ## Not Yet Done
 
-- [ ] -34: ports above, races, mutations, review rounds, mirror; then the parity re-grade (CI-094 GAP, CI-095, CI-097, CI-068, CI-070, CI-088, CI-093 candidates), AC entries (the record, B2's "sent only by the record", N1-N3, P3), DEPLOY-VERIFICATION, GBM section.
+- [ ] -34: races, mutations, review rounds, mirror; then the parity re-grade (CI-094 GAP, CI-095, CI-097, CI-068, CI-070, CI-088, CI-093 candidates), AC entries (the record, B2's "sent only by the record", N1-N3, P3), DEPLOY-VERIFICATION, GBM section.
 - [ ] Board: `customers` gains -34's trigger (`a_enforce_delivery_election`) and its default changes to `mail`; `bill_messages` gains a freeze trigger; tell rates and scenarios at freeze (a note is on the board).
 - [ ] For later money patches (unchanged): a bill's credit line (K-17); one charge part due later; a split check (SCN-0091 c); a pledge's received day; a penalty with no bill line (SCN-0092); SCN-0088 c; SCN-0101 b; a posting undone while pending; NaN and unpinned helpers in -23; the two -23 escheat gaps; `dunning_events`' plan events citing an enrollment event (-33 R4).
 - [ ] The late fee's grace, rate, cap and exempt programs still have no data home (CI-054).
@@ -61,6 +57,7 @@ Nothing running. Scratch databases m34, fill34 dropped. The container's `tally` 
 - Another utility's or an inactive user sees no rows (RLS): an UPDATE "accepts" with 0 rows; assert the row is unchanged instead of a refusal.
 - A trigger requiring a fact runs before -33's guard by name order and preempts its refusals: run requirements after (`c_` prefix), fills before (`a0_`).
 - Don't leave a patch in `ci.sh` PENDING while it breaks other patches' batteries (other streams run ci.sh).
+- A BEFORE trigger that runs ahead of another patch's guard must refuse nothing and read nothing without a session user: row security's `get_user_tenant_id()` casts an empty `app.user_id` and raises 22P02 ahead of the guard's own refusal.
 
 ## Current State
 

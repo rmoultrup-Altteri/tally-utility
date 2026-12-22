@@ -213,7 +213,7 @@ feeundo() {  # $1 id, $2 the entry it reverses, $3 amount (negative takes back, 
 echo "INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reverses_ledger_entry_id, reversal_reason) VALUES ('$1', '$T', '$C', DATE '2026-06-05', 'adjustment', 'correction', $3, '$2', 'correction');"
 }
 execute() {  # $1 order, $2 decision (default DX), $3 serial, $4 location number
-echo "INSERT INTO public.service_order_field_visits (tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number, outcome, collections_decision_id, evidence_refs) VALUES ('$T', '$1', now(), '${3:-SN-R}', '${4:-L}', 'executed', '${2:-$DX}', '{photo-1}');"
+echo "INSERT INTO public.service_order_field_visits (tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number, outcome, collections_decision_id, evidence_refs, final_reading_id) VALUES ('$T', '$1', now(), '${3:-SN-R}', '${4:-L}', 'executed', '${2:-$DX}', '{photo-1}', (SELECT r.id FROM public.meter_readings r JOIN public.service_orders o ON o.id = '$1' WHERE r.reading_value = 26 AND (r.meter_id = o.meter_id OR (o.meter_id IS NULL AND r.meter_id IN (SELECT m.id FROM public.meters m WHERE m.location_id = o.location_id))) ORDER BY r.meter_id LIMIT 1));"
 }
 
 # psqlq: every producer's database call; --selftest answers from a script of
@@ -302,6 +302,13 @@ INSERT INTO public.meters (tenant_id, meter_number, serial_number, location_id, 
   ('$T', 'R26-MC', 'SN-C', '$LOCC', 'gas', DATE '2020-01-01'), ('$T', 'R26-MD', 'SN-D', '$LOCD', 'gas', DATE '2020-01-01');
 INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_id, service_type, start_date) VALUES
   ('$MTR6', '$T', 'R26-M6', 'SN-6', '$LOC6', 'gas', DATE '2020-01-01');
+-- v5.4.2-34 (N2): a final read on every meter, for an execution to cite; the
+-- utility does not require a notice left at a disconnect (from 2020).
+INSERT INTO public.meter_readings (tenant_id, meter_id, reading_date, reading_value)
+SELECT m.tenant_id, m.id, DATE '2026-03-01', 26 FROM public.meters m WHERE m.tenant_id = '$T';
+UPDATE public.tenants SET settings = settings || '{"disconnect_notice_left_required": false}'::jsonb WHERE id = '$T';
+INSERT INTO public.tenant_configuration_history (tenant_id, config_key, old_value, new_value, effective_from, change_source, change_reason)
+VALUES ('$T', 'settings.disconnect_notice_left_required', NULL, 'false', TIMESTAMPTZ '2020-01-01 00:00Z', 'backfill', 'race26: setting as of onboarding');
 SET LOCAL ROLE tally_app;
 $(dec $DO3 disconnect_order NULL "$LOC3" "$TODAY" "$TODAY + 7" NULL o3)
 $(dec $DO4 disconnect_order NULL "$LOC4" "$TODAY" "$TODAY + 7" NULL o4)
@@ -615,7 +622,7 @@ if [ "$st" -ne 0 ]; then echo "BROKEN $1: setup (the successor): $OUT"; fail=1; 
 OUT=$("${PSQL[@]}" 2>&1 <<SQL
 BEGIN;
 $AS_OP
-INSERT INTO public.service_order_field_visits (tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number, outcome, collections_decision_id, evidence_refs) VALUES ('$T', '$3', TIMESTAMPTZ '$at', '$5', '$6', 'executed', '$4', '{photo-1}');
+INSERT INTO public.service_order_field_visits (tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number, outcome, collections_decision_id, evidence_refs, final_reading_id) VALUES ('$T', '$3', TIMESTAMPTZ '$at', '$5', '$6', 'executed', '$4', '{photo-1}', (SELECT r.id FROM public.meter_readings r JOIN public.service_orders o ON o.id = '$3' WHERE r.reading_value = 26 AND (r.meter_id = o.meter_id OR (o.meter_id IS NULL AND r.meter_id IN (SELECT m.id FROM public.meters m WHERE m.location_id = o.location_id))) ORDER BY r.meter_id LIMIT 1));
 COMMIT;
 SQL
 ); st=$?
@@ -740,7 +747,7 @@ else
   OUT=$("${PSQL[@]}" 2>&1 <<SQL
 BEGIN;
 $AS_OP
-INSERT INTO public.service_order_field_visits (tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number, outcome, collections_decision_id, evidence_refs) VALUES ('$T', '$SOD', TIMESTAMPTZ '$at', 'SN-D', 'LD', 'executed', '$DXD', '{photo-1}');
+INSERT INTO public.service_order_field_visits (tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number, outcome, collections_decision_id, evidence_refs, final_reading_id) VALUES ('$T', '$SOD', TIMESTAMPTZ '$at', 'SN-D', 'LD', 'executed', '$DXD', '{photo-1}', (SELECT r.id FROM public.meter_readings r JOIN public.service_orders o ON o.id = '$SOD' WHERE r.reading_value = 26 AND (r.meter_id = o.meter_id OR (o.meter_id IS NULL AND r.meter_id IN (SELECT m.id FROM public.meters m WHERE m.location_id = o.location_id))) ORDER BY r.meter_id LIMIT 1));
 COMMIT;
 SQL
 ); BST=$?

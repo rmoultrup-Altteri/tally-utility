@@ -532,11 +532,15 @@ SELECT pg_temp.admits('N3a the enrollment is active',
   format($q$INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason)
             VALUES (%L, %L, 'active', DATE '2026-01-01', 'bat34 enrolled')$q$, pg_temp.u('a1'), pg_temp.id('EN1')));
 SELECT pg_temp.refuses_at('N3b after go-live a lapse cites its communication, not only a reference', pg_temp.lapse(NULL, 'letter 12', pg_temp.today() - 5), '23514', '[N3]');
-SELECT pg_temp.refuses_at('N3c the communication is a lapse notice', pg_temp.lapse('G1'), '23514', '[N3]');
+SELECT pg_temp.refuses_at('N3c the communication is a lapse notice (a reminder sent five days ago is not)',
+  pg_temp.com('G9', 'c2', 'reminder', 'mail', p_var => 'VR1en', p_sent => now() - interval '5 days') || ';' || pg_temp.lapse('G9'), '23514', '[N3]');
 SELECT pg_temp.admits('N3d the lapse notice, sent five days ago',
   pg_temp.com('LN1', 'c2', 'lapse_notice', 'mail', p_var => 'VL1en', p_sent => now() - interval '5 days'));
 SELECT pg_temp.refuses_at('N3e the notice is of the enrollment''s customer',
   pg_temp.com('LN2', 'c1', 'lapse_notice', 'mail', p_var => 'VL1en', p_sent => now() - interval '5 days') || ';' || pg_temp.lapse('LN2'), '23514', '[N3]');
+SELECT pg_temp.refuses_at('N3e2 with no session user, the lapse citing its notice meets -33''s refusal first (the fill refuses nothing)',
+  'SELECT set_config(''app.user_id'', '''', true); ' || pg_temp.lapse('LN1'), '23514', '[S1c]');
+SELECT pg_temp.as_user('b1');
 SELECT pg_temp.admits('N3f the lapse cites its notice', pg_temp.lapse('LN1'));
 SELECT pg_temp.ok('N3g the database fills the notice''s date and reference',
   (SELECT notice_sent_on = (now() - interval '5 days')::date AND notice_ref IS NOT NULL
