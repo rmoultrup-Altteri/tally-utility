@@ -1,0 +1,239 @@
+--- patch-34-frozen-r3.sql	2026-12-22 13:20:40
++++ patch-34-frozen-r4.sql	2026-12-22 16:35:54
+@@ -2,7 +2,8 @@
+ -- PATCH v5.4.2-34 — one record of everything sent (notices, wave 5)
+ -- Draft r1, 2026-12-21; r2, 2026-12-22 (round 1's findings,
+ -- application/notices-build-2026-12-21/v5.4.2-34-r2-plan.md); r3, 2026-12-22
+--- (round 2's, v5.4.2-34-r3-plan.md). Money stream.
++-- (round 2's, v5.4.2-34-r3-plan.md); r4, 2026-12-22 (round 3's,
++-- v5.4.2-34-r4-plan.md). Money stream.
+ --
+ -- Authority: Ryan 2026-12-21 ("go ahead with notices, claim -34"; "one record
+ -- for everything sent, bills included"; the notice left at a disconnection is
+@@ -96,6 +97,16 @@
+ --   retires with an empty bracket [T2f]. The delivery columns are the
+ --   record's exactly; the backfill refuses delivery history it cannot
+ --   represent (backfill_bill_sendings).
++-- r4 (round 3): retirement never moves an end date later, and a version in
++--   effect keeps its start day [T2f]. The retry covers every decision that
++--   can change a notice's A10 answer (the same act, customer, bill and
++--   location; the whole location or the notice's meter), not only its
++--   decision's successor. A notice-left setting row loaded before go-live
++--   records the past [N2c]. A step citing a loaded notice is checked live.
++--   The backfill records only bills with no sending on record (a second call
++--   records nothing) and projects the one sending onto the bill. A notice's
++--   sent_at is an instant compared with its decision's stamp: the
++--   application stores the true instant, not a mail date at midnight.
+ --
+ -- Lock order (rows actually taken):
+ --   a communication: its wording's version FOR SHARE; a bill's sending, the
+@@ -107,7 +118,8 @@
+ --   a version update: the version row (sendings hold FOR SHARE on it).
+ --   a disconnect visit (r3): after -26's locks, its utility's tenants row FOR
+ --     SHARE (a setting change updates that row and takes nothing after it).
+---   a successor decision (r3): -26's subject lock, then reads the notices.
++--   a decision (r3, r4): -26's subject lock, then reads the notices under the
++--     decisions it supersedes or covers at that location.
+ -- Within one statement nothing takes the bill then the customer, or the bill
+ -- then a subject lock; a transaction composing several writers may deadlock
+ -- (r3, Fable): every writer retries 40P01, and a decision 40001.
+@@ -139,7 +151,20 @@
+ --       election needs none: the open load window alone admits it.
+ --   R15. Loads skip the not-before-issue check, as they skip wording and
+ --       decision (r3, Opus). A utility with no go-live date keeps its load
+---       window open: -33's rule (r3, Opus).
++--       window open: -33's rule (r3, Opus); hand-written notice-left
++--       setting rows stay possible there until it has one (r4, Fable N9).
++--   R16. (r4, Opus S2, Fable S1; settled by AC-66) A notice mailed while a
++--       decision that supersedes or covers its decision is in an open
++--       transaction, and recorded after that transaction commits, is placed
++--       after it by the stamps (a decision is stamped at its transaction's
++--       start; -26 R8) and refused under both decisions. No stamp fixes it:
++--       the core writes decisions in short transactions, one subject at a
++--       time (AC-66), so the window is one subject's write. Such a mailing is
++--       the decision run's operator's to resolve; a clerk never restates its
++--       instant. A notice "now" and a decision covering it in one transaction
++--       are always retried: the core does not compose them.
++--   R17. (r4, Fable N4) Two changes of the notice-left setting in one
++--       transaction leave their interval in the history (both named).
+ -- ============================================================================
+ 
+ SELECT to_regclass('public.communications') IS NOT NULL AS already \gset
+@@ -367,19 +392,23 @@
+     -- earlier (the one move an end date makes once set); a version retired
+     -- before its start claims no day: its end is the day before its start
+     -- (an empty bracket, left out of the no-overlap rule).
++    -- r4 (Opus B1, Fable B1, Codex B1): never later than an end already set
++    -- (it is not implied: an end in the past is below today), and a version
++    -- already in effect keeps its start day (only one not yet in effect takes
++    -- the empty bracket): retirement never rewrites which wording answered
++    -- for a past day.
+     IF OLD.status = 'approved' AND NEW.status = 'retired'
+        AND (NEW.effective_end IS NULL
+-            OR (OLD.effective_start <= (pg_catalog.now() AT TIME ZONE 'UTC')::date AND NEW.effective_end > (pg_catalog.now() AT TIME ZONE 'UTC')::date)
+-            OR (OLD.effective_start > (pg_catalog.now() AT TIME ZONE 'UTC')::date AND NEW.effective_end <> OLD.effective_start - 1)) THEN
+-        -- (Never later than an end already set follows: an end is at least
+-        -- its start, so a version in effect has today at most, and one not
+-        -- yet in effect the day before its start.)
++            OR NEW.effective_end > OLD.effective_end
++            OR (OLD.effective_start <= (pg_catalog.now() AT TIME ZONE 'UTC')::date
++                AND (NEW.effective_end > (pg_catalog.now() AT TIME ZONE 'UTC')::date OR NEW.effective_end < OLD.effective_start))
++            OR (OLD.effective_start > (pg_catalog.now() AT TIME ZONE 'UTC')::date AND NEW.effective_end <> OLD.effective_start - 1)) THEN
+         RAISE EXCEPTION USING
+-            MESSAGE = format('notice template version %s: retirement closes its bracket: an end date no later than today; a version not yet in effect retires the day before its start, claiming no day [T2f] (v5.4.2-34, CI-094)', OLD.id),
++            MESSAGE = format('notice template version %s: retirement closes its bracket: an end date no later than today, nor than an end already set, and for a version in effect not before its start; a version not yet in effect retires the day before its start, claiming no day [T2f] (v5.4.2-34, CI-094)', OLD.id),
+             ERRCODE = 'check_violation';
+     END IF;
+     -- Approved or retired: frozen but for one end date and retirement (r3:
+-    -- which may bring the end date earlier, by the rule above).
++    -- which may bring the end date earlier, never later, by the rule above).
+     IF NEW.effective_start IS DISTINCT FROM OLD.effective_start
+        OR NEW.approved_by IS DISTINCT FROM OLD.approved_by OR NEW.approved_at IS DISTINCT FROM OLD.approved_at
+        OR (OLD.effective_end IS NOT NULL AND NEW.effective_end IS DISTINCT FROM OLD.effective_end
+@@ -1006,12 +1035,20 @@
+ BEGIN
+     -- -26's guard (b_enforce_collections_decision, before this by name) holds
+     -- the subject's lock and pins READ COMMITTED.
+-    IF NEW.supersedes_id IS NOT NULL AND EXISTS (
+-           SELECT 1 FROM public.communications c
+-            WHERE c.collections_decision_id = NEW.supersedes_id AND c.kind = 'disconnection_notice'
+-              AND c.sent_at >= pg_catalog.now()) THEN
++    -- r4 (Codex B2, Fable N5): not only a successor of the notice's decision
++    -- but any decision that can change the notice's A10 answer: the same act,
++    -- customer, bill and location, the whole location or the notice's meter
++    -- (A10's coverage, without its deployment test: a wider retry costs only
++    -- a retry).
++    IF EXISTS (
++           SELECT 1 FROM public.communications c JOIN public.collections_decisions x ON x.id = c.collections_decision_id
++            WHERE c.kind = 'disconnection_notice' AND c.sent_at >= pg_catalog.now()
++              AND (x.id = NEW.supersedes_id
++                   OR (x.tenant_id = NEW.tenant_id AND x.act = NEW.act AND x.customer_id = NEW.customer_id
++                       AND x.invoice_id IS NOT DISTINCT FROM NEW.invoice_id AND x.location_id = NEW.location_id
++                       AND (x.meter_id IS NULL OR NEW.meter_id IS NULL OR x.meter_id = NEW.meter_id)))) THEN
+         RAISE EXCEPTION USING
+-            MESSAGE = format('collections decision: a disconnection notice under decision %s was mailed after this transaction began (%s), and this decision would be stamped before it: retry [N1a] (v5.4.2-34)', NEW.supersedes_id, pg_catalog.now()),
++            MESSAGE = format('collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this transaction began (%s), and this decision would be stamped before it: retry; a notice and a decision covering it are not written in one transaction [N1a] (v5.4.2-34)', pg_catalog.now()),
+             ERRCODE = 'serialization_failure';
+     END IF;
+     RETURN NEW;
+@@ -1052,10 +1089,12 @@
+         -- -26's other log lines, it is not checked live (a decision superseded
+         -- since does not refuse a faithful late log). The notice's own guard
+         -- binds the step to that communication, decision, bill, customer and
+-        -- day (enforce_dunning_communication, which runs first).
++        -- day (enforce_dunning_communication, which runs first). r4 (Fable
++        -- S3): a loaded notice was never checked, so its step is, live.
+         d := public.collections_act_check(NEW.collections_decision_id, v_act, NEW.invoice_id, NULL, NULL,
+                                           (NEW.event_date AT TIME ZONE 'UTC')::date,
+-                                          NOT (v_log OR (NEW.event_type = 'shutoff_notice_sent' AND NEW.communication_id IS NOT NULL)),
++                                          NOT (v_log OR (NEW.event_type = 'shutoff_notice_sent' AND NEW.communication_id IS NOT NULL
++                                                         AND EXISTS (SELECT 1 FROM public.communications c WHERE c.id = NEW.communication_id AND NOT c.is_load))),
+                                           'dunning event ' || NEW.event_type, NULL);
+         -- A8 a log line needs the act's own record.
+         IF (NEW.event_type = 'late_fee_applied'
+@@ -1188,6 +1227,12 @@
+                 ERRCODE = 'check_violation';
+         END IF;
+         NEW.effective_from := pg_catalog.clock_timestamp();
++    ELSIF NEW.config_key = 'settings.disconnect_notice_left_required' AND NEW.effective_from > pg_catalog.clock_timestamp() THEN
++        -- r4 (Opus S1, Fable S2): a load records the past; a change to come
++        -- is made after go-live, through tenants.settings.
++        RAISE EXCEPTION USING
++            MESSAGE = format('tenant configuration: disconnect_notice_left_required''s history loaded before go-live records the past; effective %s is later than now [N2c] (v5.4.2-34)', NEW.effective_from),
++            ERRCODE = 'check_violation';
+     END IF;
+     RETURN NEW;
+ END;
+@@ -1745,7 +1790,8 @@
+ BEGIN
+     SELECT string_agg(i.invoice_number, ', ' ORDER BY i.invoice_number) INTO v_list
+       FROM public.invoices i
+-     WHERE (i.sent_at IS NOT NULL AND (i.pdf_url IS NULL) <> (i.pdf_sha256 IS NULL)) OR (i.status = 'sent' AND i.sent_at IS NULL);
++     WHERE ((i.sent_at IS NOT NULL AND (i.pdf_url IS NULL) <> (i.pdf_sha256 IS NULL)) OR (i.status = 'sent' AND i.sent_at IS NULL))
++       AND NOT EXISTS (SELECT 1 FROM public.communications c WHERE c.invoice_id = i.id AND c.kind = 'bill');
+     IF v_list IS NOT NULL THEN
+         RAISE EXCEPTION USING
+             MESSAGE = format('v5.4.2-34: sent bill(s) with an image reference but no hash, or a hash but no reference, cannot be backfilled as sent (or are sent with no sent_at): %s', v_list),
+@@ -1756,15 +1802,19 @@
+     -- confirmation) is refused by name, not approximated.
+     SELECT string_agg(i.invoice_number, ', ' ORDER BY i.invoice_number) INTO v_list
+       FROM public.invoices i
+-     WHERE coalesce(i.delivery_attempts, 0) > (i.sent_at IS NOT NULL)::int
+-        OR i.delivery_failed_reason IS NOT NULL OR i.delivery_confirmed_at IS NOT NULL;
++     WHERE (coalesce(i.delivery_attempts, 0) > (i.sent_at IS NOT NULL)::int
++            OR i.delivery_failed_reason IS NOT NULL OR i.delivery_confirmed_at IS NOT NULL)
++       AND NOT EXISTS (SELECT 1 FROM public.communications c WHERE c.invoice_id = i.id AND c.kind = 'bill');
+     IF v_list IS NOT NULL THEN
+         RAISE EXCEPTION USING
+             MESSAGE = format('v5.4.2-34: bill(s) whose delivery history one loaded sending cannot represent (attempts beyond one, a failure or a confirmation): %s; a data migration records their history', v_list),
+             ERRCODE = 'check_violation';
+     END IF;
++    -- r4 (Codex S1, Fable S4): only bills with no bill sending on record, so
++    -- a second call records nothing; the projection runs, so a sent bill's
++    -- attempts become its one sending (0 before -34, the column's default,
++    -- or 1).
+     ALTER TABLE public.communications DISABLE TRIGGER a_enforce_communication;
+-    ALTER TABLE public.communications DISABLE TRIGGER z_project_bill_sending;
+     INSERT INTO public.communications (tenant_id, customer_id, kind, channel, invoice_id, language, format, address_used,
+                                        content_ref, content_sha256, sent_at, is_load, recorded_by)
+     SELECT i.tenant_id, i.customer_id, 'bill',
+@@ -1772,15 +1822,15 @@
+            i.id, coalesce(k.preferred_language, 'en'), 'standard', 'loaded at v5.4.2-34: address not recorded',
+            i.pdf_url, i.pdf_sha256, i.sent_at, true, NULL
+       FROM public.invoices i JOIN public.customers k ON k.id = i.customer_id
+-     WHERE i.sent_at IS NOT NULL;
++     WHERE i.sent_at IS NOT NULL
++       AND NOT EXISTS (SELECT 1 FROM public.communications c WHERE c.invoice_id = i.id AND c.kind = 'bill');
+     GET DIAGNOSTICS v_n = ROW_COUNT;
+     ALTER TABLE public.communications ENABLE ALWAYS TRIGGER a_enforce_communication;
+-    ALTER TABLE public.communications ENABLE ALWAYS TRIGGER z_project_bill_sending;
+     RETURN v_n;
+ END;
+ $fn$;
+ COMMENT ON FUNCTION public.backfill_bill_sendings() IS
+-    'v5.4.2-34 (M, r3). Run once by the patch, as the owner: refuses by name a sent bill with half an image pair, a bill marked sent with no sent_at, and a bill whose delivery history one loaded sending cannot represent; then records one stated-approximate loaded sending per sent bill. Returns the count. Owner only.';
++    'v5.4.2-34 (M, r3). Run once by the patch, as the owner: refuses by name a sent bill with half an image pair, a bill marked sent with no sent_at, and a bill whose delivery history one loaded sending cannot represent; then records one stated-approximate loaded sending per sent bill with none on record (r4: a second call records nothing), projected onto the bill (its attempts become 1). Returns the count. Owner only.';
+ REVOKE ALL ON FUNCTION public.backfill_bill_sendings() FROM PUBLIC, tally_app, tally_core;
+ DO $$ BEGIN PERFORM public.backfill_bill_sendings(); END $$;
+ 
+@@ -1923,7 +1973,7 @@
+     ]::text[];
+     c_funcs CONSTANT text[] := ARRAY[
+         -- @@FUNCS@@
+-        'backfill_bill_sendings() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | d6b577230ae6ede59e000b57c7fea7cb',
++        'backfill_bill_sendings() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 47abf07f6690f60a24be599c05b0eae1',
+         'collections_act_check(uuid,text,uuid,uuid,uuid,date,boolean,text,timestamp with time zone) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | d5419967809482361f181503a96af31b',
+         'communication_project_bill() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | d0982d8bc7d0a3cef5018c1ae5003296',
+         'communication_recorder(uuid,text) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 07654e9900a3061e666485543a5451e7',
+@@ -1939,18 +1989,18 @@
+         'enforce_communication() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 3736f2909db2cbea4e95be49cb569b5a',
+         'enforce_communication_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 08857616914d91086aa3d364bf842c4d',
+         'enforce_customer_format_need() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | f9aead9906c514b730b8adc479d72ff6',
+-        'enforce_decision_after_notices() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 2581b24150266876de35fba7845f9d90',
++        'enforce_decision_after_notices() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 000a5a9dcdeabce4b1c50a5e8acf0963',
+         'enforce_delivery_consent() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 93a3a727632e2945665ac6210d63901b',
+         'enforce_delivery_election() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 4338f1acd49ada42f09c8cadc7f0deac',
+         'enforce_dunning_communication() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 9a5495eb52d034ca87f9e251ed1d093b',
+-        'enforce_dunning_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | e98736d6789de7336caaa3d5fb53bb83',
++        'enforce_dunning_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 599f71ad2eb0f3dc1a2b957cb309e752',
+         'enforce_event_written_by_db() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 1d2baccfe45ae3c6addde8336c0c6802',
+         'enforce_invoice_sending_record() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 431e8ded79b044118629818bc51ed914',
+         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
+-        'enforce_notice_left_setting_forward() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | cc1e2e7952b1e5caca7745efdb088077',
++        'enforce_notice_left_setting_forward() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 673f860fbe306a37cf1f7e183aec4f24',
+         'enforce_notice_template() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | ff36b043f0b4be9dd96e50480da6743f',
+         'enforce_notice_template_variant() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 7a1cc4843918711f0b8e742af6e60a5a',
+-        'enforce_notice_template_version() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 625946d3776772694687e55ddba5ff0a',
++        'enforce_notice_template_version() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 6feb90114bcba96a2a10dfe826de32e1',
+         'enforce_visit_notice_and_read() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 5a60e0cb1f4256aafbe35d9e72498d52',
+         'fill_enrollment_event_notice() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 3351d694e6ef857784422464d7298335',
+         'log_customer_attribute_changes() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 233120056ca80b2effb06254fc25c936',
+@@ -2282,7 +2332,7 @@
+         'enforce_collections_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | efbcf1af725d232c5880344d5e529360',
+         'enforce_disconnect_order() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 989a3f28e2be4d6b1faec6fa1751f60f',
+         'enforce_do_not_disconnect_projection() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | a24841f9cbd29ed54831ad5d322a73b8',
+-        'enforce_dunning_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | e98736d6789de7336caaa3d5fb53bb83',
++        'enforce_dunning_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 599f71ad2eb0f3dc1a2b957cb309e752',
+         'enforce_dunning_stage_projection() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | aa535ee6ca418d9d92d23e83ea207a13',
+         'enforce_field_approval() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 84da1f4fb9c30a4c995bd941b7641d58',
+         'enforce_field_visit() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 03006f8bda3335ed3d492ef9839195c7',

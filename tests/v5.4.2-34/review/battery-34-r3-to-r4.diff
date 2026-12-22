@@ -1,0 +1,114 @@
+--- battery-34-frozen-r3.sql	2026-12-22 13:20:40
++++ battery-34-frozen-r4.sql	2026-12-22 16:35:54
+@@ -500,18 +500,22 @@
+ SELECT pg_temp.refuses_at('B2b sent_at is not written directly', format('UPDATE public.invoices SET sent_at = now() WHERE id = %L', pg_temp.u('01')), '23514', '[B2]');
+ SELECT pg_temp.refuses_at('B3a the delivery columns are not written directly',
+   format('UPDATE public.invoices SET delivery_attempts = 3 WHERE id = %L', pg_temp.u('01')), '23514', '[B3]');
+-SELECT pg_temp.refuses_at('B3b the failure reason is not written directly',
++SELECT pg_temp.refuses_at('B3w the failure reason is not written directly',
+   format('UPDATE public.invoices SET delivery_failed_reason = ''bounced'' WHERE id = %L', pg_temp.u('01')), '23514', '[B3]');
+-SELECT pg_temp.refuses_at('B3c the confirmation is not written directly',
++SELECT pg_temp.refuses_at('B3x the confirmation is not written directly',
+   format('UPDATE public.invoices SET delivery_confirmed_at = now() WHERE id = %L', pg_temp.u('01')), '23514', '[B3]');
+-SELECT pg_temp.refuses_at('B3d a bill is not inserted with attempts',
++SELECT pg_temp.refuses_at('B3y a bill is not inserted with attempts',
+   format($q$INSERT INTO public.invoices (tenant_id, invoice_number, customer_id, location_id, is_consolidated, invoice_date, billing_period, period_start, period_end, due_date, amount_due, delivery_attempts)
+             VALUES (%L, 'B34-IY', %L, %L, false, DATE '2026-03-01', '2026-02', DATE '2026-02-01', DATE '2026-02-28', DATE '2026-03-20', 60.00, 1)$q$,
+          pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.u('d1')), '23514', '[B3]');
+-SELECT pg_temp.refuses_at('B3e … nor with a confirmation',
++SELECT pg_temp.refuses_at('B3z … nor with a confirmation',
+   format($q$INSERT INTO public.invoices (tenant_id, invoice_number, customer_id, location_id, is_consolidated, invoice_date, billing_period, period_start, period_end, due_date, amount_due, delivery_confirmed_at)
+             VALUES (%L, 'B34-IZ', %L, %L, false, DATE '2026-03-01', '2026-02', DATE '2026-02-01', DATE '2026-02-28', DATE '2026-03-20', 60.00, now())$q$,
+          pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.u('d1')), '23514', '[B3]');
++SELECT pg_temp.refuses_at('B3v … nor with a failure reason',
++  format($q$INSERT INTO public.invoices (tenant_id, invoice_number, customer_id, location_id, is_consolidated, invoice_date, billing_period, period_start, period_end, due_date, amount_due, delivery_failed_reason)
++            VALUES (%L, 'B34-IW', %L, %L, false, DATE '2026-03-01', '2026-02', DATE '2026-02-01', DATE '2026-02-28', DATE '2026-03-20', 60.00, 'bounced')$q$,
++         pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.u('d1')), '23514', '[B3]');
+ SELECT pg_temp.refuses_at('B2g a bill is not inserted already sent',
+   format($q$INSERT INTO public.invoices (tenant_id, invoice_number, customer_id, location_id, is_consolidated, invoice_date, billing_period, period_start, period_end, due_date, amount_due, status, sent_at)
+             VALUES (%L, 'B34-IX', %L, %L, false, DATE '2026-03-01', '2026-02', DATE '2026-02-01', DATE '2026-02-28', DATE '2026-03-20', 60.00, 'sent', now())$q$,
+@@ -798,6 +802,13 @@
+ SELECT pg_temp.refuses_at('R3-2d a successor stamped at the instant of a notice under its predecessor is retried',
+   pg_temp.com('N7', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN3', p_var => 'VD2en')
+   || ';' || pg_temp.dec('DN4', 'notice', 'c2', '03', 'd2', NULL, pg_temp.today(), 'DN3', 'fp-DN4'), '40001', 'retry');
++-- r4 item 2: not only a successor; any decision covering the notice's subject
++SELECT pg_temp.refuses_at('R4-2a a location-wide decision stamped at the instant of a notice under a meter''s decision there is retried',
++  pg_temp.dec('DM', 'notice', 'c2', '03', 'd2', 'e2', pg_temp.today())
++  || ';' || pg_temp.com('N9', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DM', p_var => 'VD2en')
++  || ';' || pg_temp.dec('DN5', 'notice', 'c2', '03', 'd2', NULL, pg_temp.today(), 'DN3', 'fp-DN5'), '40001', 'retry');
++SELECT pg_temp.refuses_at('R4-7a a reminder step does not cite a disconnection notice',
++  pg_temp.dun('DE13', '03', 'c2', 'reminder_sent', NULL, 'N6'), '23514', '[N1b]');
+ -- item 2: an outcome for a bill voided after it was sent
+ SELECT pg_temp.admits('R2-2a bill 03 mailed, then voided',
+   pg_temp.com('S3', 'c2', 'bill', 'mail', p_invoice => '03', p_sha => pg_temp.h('bill/B34-I3'), p_sent => now() - interval '1 day')
+@@ -834,6 +845,16 @@
+ SELECT pg_temp.admits('R2-16h before go-live a loaded reminder step needs no communication',
+   format($q$INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date)
+             VALUES (%L, %L, %L, %L, 'reminder_sent', TIMESTAMPTZ '2025-06-01 12:00Z')$q$, pg_temp.id('DZ1'), pg_temp.u('a2'), pg_temp.u('05'), pg_temp.u('c3')));
++-- r4 item 4: a step citing a loaded notice is checked live (the notice never was)
++SELECT pg_temp.refuses_at('R4-4a a step citing a loaded notice is refused under a decision superseded since',
++  replace(pg_temp.dec('PB1', 'notice', 'c3', '05', 'd3', NULL, DATE '2025-05-20')
++          || ';' || pg_temp.com('NL1', 'c3', 'disconnection_notice', 'mail', p_invoice => '05', p_loc => 'd3', p_dec => 'PB1', p_sent => TIMESTAMPTZ '2025-06-01 12:00Z', p_load => true, p_tenant => 'a2')
++          || ';' || pg_temp.dec('PB2', 'notice', 'c3', '05', 'd3', NULL, DATE '2025-05-25', 'PB1', 'fp-PB2')
++          || ';' || format($q$INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date, collections_decision_id, communication_id)
++                              VALUES (%L, %L, %L, %L, 'shutoff_notice_sent', TIMESTAMPTZ '2025-06-01 12:00Z', %L, %L)$q$,
++                           pg_temp.id('DZ3'), pg_temp.u('a2'), pg_temp.u('05'), pg_temp.u('c3'), pg_temp.id('PB1'), pg_temp.id('NL1')),
++          pg_temp.u('a1')::text, pg_temp.u('a2')::text),
++  '23514', 'is superseded');
+ SELECT pg_temp.as_user('b1');
+ SELECT pg_temp.refuses_at('R2-16i after go-live the same step is refused',
+   format($q$INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date)
+@@ -885,6 +906,19 @@
+ SELECT pg_temp.refuses_at('R3-5g a version not yet in effect does not retire claiming its start day',
+   format('UPDATE public.notice_template_versions SET status = ''retired'', effective_end = effective_start WHERE id = %L', pg_temp.id('VR3')), '23514', '[T2f]');
+ SELECT pg_temp.ok('R3-5f VR2''s bracket is empty', (SELECT status = 'retired' AND effective_end = effective_start - 1 FROM public.notice_template_versions WHERE id = pg_temp.id('VR2')));
++-- r4 item 1: never later than an end already set; a version in effect keeps its start day
++SELECT pg_temp.admits('R4-1a a wording that was in effect from 60 to 30 days ago',
++  pg_temp.tpl('TG', 'reminder_g', 'reminder') || ';' || pg_temp.ver('VG1', 'TG', 1, pg_temp.today() - 60, pg_temp.today() - 30)
++  || ';' || pg_temp.var('VG1en', 'VG1', 'en') || ';' || pg_temp.approve('VG1')
++  || ';' || pg_temp.ver('VG2', 'TG', 2, pg_temp.today() - 10) || ';' || pg_temp.var('VG2en', 'VG2', 'en') || ';' || pg_temp.approve('VG2'));
++SELECT pg_temp.refuses_at('R4-1b retiring an ended wording does not move its end to today',
++  format('UPDATE public.notice_template_versions SET status = ''retired'', effective_end = %L WHERE id = %L', pg_temp.today(), pg_temp.id('VG1')), '23514', '[T2f]');
++SELECT pg_temp.refuses_at('R4-1c … nor to a later past day',
++  format('UPDATE public.notice_template_versions SET status = ''retired'', effective_end = %L WHERE id = %L', pg_temp.today() - 20, pg_temp.id('VG1')), '23514', '[T2f]');
++SELECT pg_temp.refuses_at('R4-1d a wording in effect does not retire giving up its start day',
++  format('UPDATE public.notice_template_versions SET status = ''retired'', effective_end = effective_start - 1 WHERE id = %L', pg_temp.id('VG2')), '23514', '[T2f]');
++SELECT pg_temp.admits('R4-1e retiring an ended wording keeps its end',
++  format('UPDATE public.notice_template_versions SET status = ''retired'', effective_end = %L WHERE id = %L', pg_temp.today() - 30, pg_temp.id('VG1')));
+ -- item 3: after go-live the setting's history follows tenants.settings, stamped at the clock
+ RESET ROLE;
+ SELECT pg_temp.refuses_at('R3-3a after go-live a hand-written setting row is refused, even dated now',
+@@ -906,6 +940,33 @@
+   || 'ALTER TABLE public.invoices ENABLE ALWAYS TRIGGER a_enforce_invoice_sending_record; SELECT public.backfill_bill_sendings()',
+   '23514', 'B34-IB');
+ SELECT pg_temp.refuses_at('R3-6b the backfill is the owner''s alone', 'SET LOCAL ROLE tally_app; SELECT public.backfill_bill_sendings()', '42501', 'permission denied for function backfill_bill_sendings');
++-- r4 item 3: a notice-left setting row loaded before go-live records the past (a2 is not yet live)
++SELECT pg_temp.refuses_at('R4-3a before go-live a setting row dated later than now is refused',
++  format($q$INSERT INTO public.tenant_configuration_history (tenant_id, config_key, old_value, new_value, effective_from, change_source, change_reason)
++            VALUES (%L, 'settings.disconnect_notice_left_required', NULL, 'false', clock_timestamp() + interval '30 days', 'manual', 'bat34')$q$, pg_temp.u('a2')), '23514', 'records the past');
++SELECT pg_temp.admits('R4-3b … one dated in the past loads',
++  format($q$INSERT INTO public.tenant_configuration_history (tenant_id, config_key, old_value, new_value, effective_from, change_source, change_reason)
++            VALUES (%L, 'settings.disconnect_notice_left_required', 'false', 'true', TIMESTAMPTZ '2021-01-01 00:00Z', 'manual', 'bat34')$q$, pg_temp.u('a2')));
++-- r4 item 5: the backfill's other refusals, a zero-attempt bill, a second call (bill 0b)
++SELECT pg_temp.refuses_at('R4-5a the backfill refuses a bill with a failure before -34',
++  'SET CONSTRAINTS ALL IMMEDIATE; ALTER TABLE public.invoices DISABLE TRIGGER a_enforce_invoice_sending_record; '
++  || format('UPDATE public.invoices SET sent_at = now() - interval ''40 days'', delivery_attempts = 1, delivery_failed_reason = ''returned'' WHERE id = %L; ', pg_temp.u('0b'))
++  || 'ALTER TABLE public.invoices ENABLE ALWAYS TRIGGER a_enforce_invoice_sending_record; SELECT public.backfill_bill_sendings()',
++  '23514', 'B34-IB');
++SELECT pg_temp.refuses_at('R4-5b … or a confirmation',
++  'SET CONSTRAINTS ALL IMMEDIATE; ALTER TABLE public.invoices DISABLE TRIGGER a_enforce_invoice_sending_record; '
++  || format('UPDATE public.invoices SET sent_at = now() - interval ''40 days'', delivery_attempts = 1, delivery_confirmed_at = now() - interval ''39 days'' WHERE id = %L; ', pg_temp.u('0b'))
++  || 'ALTER TABLE public.invoices ENABLE ALWAYS TRIGGER a_enforce_invoice_sending_record; SELECT public.backfill_bill_sendings()',
++  '23514', 'B34-IB');
++SET CONSTRAINTS ALL IMMEDIATE;
++ALTER TABLE public.invoices DISABLE TRIGGER a_enforce_invoice_sending_record;
++UPDATE public.invoices SET status = 'sent', sent_at = now() - interval '40 days', delivery_attempts = 0 WHERE id = pg_temp.u('0b');
++ALTER TABLE public.invoices ENABLE ALWAYS TRIGGER a_enforce_invoice_sending_record;
++SELECT pg_temp.ok('R4-5c the backfill records one sending, for the one sent bill with none on record', public.backfill_bill_sendings() = 1);
++SELECT pg_temp.ok('R4-5d the bill sent before -34 with zero attempts now has one, as its record',
++  (SELECT delivery_attempts = 1 AND sent_at = now() - interval '40 days' FROM pg_temp.inv('0b'))
++  AND (SELECT count(*) = 1 FROM public.communications WHERE invoice_id = pg_temp.u('0b') AND kind = 'bill' AND is_load));
++SELECT pg_temp.ok('R4-5e a second call records nothing', public.backfill_bill_sendings() = 0);
+ -- the one-visit and active-read rules (r2, untested until r3)
+ RESET ROLE;
+ INSERT INTO public.meter_readings (id, tenant_id, meter_id, reading_date, reading_value, reading_purpose, status)

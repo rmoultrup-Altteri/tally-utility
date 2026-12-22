@@ -1,0 +1,30 @@
+--- communications-34-frozen-r3.sh	2026-12-22 13:20:40
++++ communications-34-frozen-r4.sh	2026-12-22 16:35:54
+@@ -62,6 +62,8 @@
+ # r3 legs
+ M17=${P}61; R17=${P}62; DO17=${P}63; DO17B=${P}64; SO17=${P}65; SO17B=${P}66; DX17=${P}67; DX17B=${P}68; V17=${P}69; V17B=${P}6a
+ D4=${P}da; X11=${P}1d; DE2=${P}52; N2=${P}44; N3=${P}45
++# r4 legs
++DM20=${P}6b; D20=${P}6c; X20=${P}1e
+ A_OUT=$(mktemp); B_OUT=$(mktemp)
+ trap 'rm -f "$A_OUT" "$B_OUT" "$FAKE_NF"' EXIT
+ fail=0
+@@ -612,6 +614,18 @@
+   "BEGIN; $AS_OP $(dec $D4 $D3) COMMIT;
+ BEGIN; $AS_OP INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date, collections_decision_id, communication_id) VALUES ('$DE2', '$T', '$I5', '$C1', 'shutoff_notice_sent', now(), '$D3', '$X11'); COMMIT;" \
+   "is superseded" "$(cnt dunning_events $DE2)" "1"
++
++# CM20 a location-wide decision begun before a notice under a meter's decision there (Codex r3 B2)
++"${PSQL[@]}" >/dev/null <<SQL || { echo "BROKEN CM20: setup"; fail=1; }
++BEGIN; $AS_OP $(dec $DM20 NULL | sed "s/'$L', NULL,/'$L', '$M17',/") COMMIT;
++SQL
++staggered "$(dec $D20 $D4)" "$(notice $X20 disconnection_notice $VD1EN "now()" "'$I5'" "'$L'" "'$DM20'")" \
++  "EXISTS (SELECT 1 FROM public.communications WHERE id = '$X20')"
++if echo "$A_TXT" | grep -qF "race34 barrier"; then echo "BROKEN CM20: B had not committed when A ran"; fail=1
++elif [ "$BST" -ne 0 ]; then echo "BROKEN CM20: the notice failed: $B_TXT"; fail=1
++elif [ "$AST" -ne 0 ] && echo "$A_TXT" | grep -q "40001\|retry"; then echo "PASS CM20 a location-wide decision begun before a notice under a meter's decision there is retried (40001)"
++elif [ "$AST" -eq 0 ]; then echo "FAIL CM20: damage: the covering decision was stamped before the notice it did not see"; fail=1
++else echo "BROKEN CM20: the decision failed for another reason: $A_TXT"; fail=1; fi
+ 
+ # CM19 one format need started twice at once (the customer lock orders them)
+ two "INSERT INTO public.customer_format_needs (id, tenant_id, customer_id, need, action, effective_date, reason) VALUES ('$N2', '$T', '$C8', 'large_print', 'start', $TODAY, 'race34 asked by phone');" \
