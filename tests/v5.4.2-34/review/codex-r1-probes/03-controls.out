@@ -1,0 +1,39 @@
+
+
+
+
+
+
+
+
+
+
+NOTICE:  C1 app direct status sent: SQLSTATE=23514 message=invoice B34-I1: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34)
+f
+NOTICE:  C2 app direct sent_at: SQLSTATE=23514 message=invoice B34-I1: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34)
+f
+NOTICE:  C3 app direct delivery columns: SQLSTATE=23514 message=invoice B34-I1: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5.4.2-34)
+f
+NOTICE:  C4 held bill send: SQLSTATE=23514 message=communication: bill B34-I6 is held; only an issued bill is sent (a held bill is released first) [B1] (v5.4.2-34)
+f
+NOTICE:  C5 pre-delivery exception: SQLSTATE=23514 message=communication: bill B34-I4 has open delivery-blocking exception(s) high_bill (billing_analyst) (CI-115 pre-delivery control gate) [B1] (v5.4.2-34)
+f
+NOTICE:  C6 ordinary send: SQLSTATE=00000 message=accepted
+t
+NOTICE:  C7 direct update after send: SQLSTATE=42501 message=permission denied for table communications
+f
+NOTICE:  C8 ordinary void path under sealed role: SQLSTATE=00000 message=accepted
+t
+NOTICE:  C9 void bill send: SQLSTATE=23514 message=communication: bill B34-I8 is void; only an issued bill is sent (a held bill is released first) [B1] (v5.4.2-34)
+f
+NOTICE:  C10 multi-row bill send: SQLSTATE=00000 message=accepted
+t
+3|3
+NOTICE:  C11 CTE send plus vendor acceptance: SQLSTATE=00000 message=accepted
+t
+4|4
+NOTICE:  C12 owner replica direct sent: SQLSTATE=23514 message=invoice B34-I3: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34)
+f
+f
+NOTICE:  C13 owner replica append-only: SQLSTATE=23001 message=communications is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record a correcting event
+ERROR:  permission denied for function observe

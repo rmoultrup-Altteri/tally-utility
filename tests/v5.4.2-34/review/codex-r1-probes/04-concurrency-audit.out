@@ -1,0 +1,142 @@
+enforce_notice_template_version|v|
+DECLARE
+    v_user uuid;
+    v_u    public.users%ROWTYPE;
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        PERFORM public.communication_recorder(NEW.tenant_id, 'notice template version');
+        IF NEW.status <> 'draft' OR NEW.approved_by IS NOT NULL OR NEW.approved_at IS NOT NULL THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('notice template version %s: a version starts as a draft and is approved by an update [T2a] (v5.4.2-34)', NEW.id),
+                ERRCODE = 'check_violation';
+        END IF;
+        NEW.created_at := pg_catalog.now();
+        RETURN NEW;
+    END IF;
+    IF NEW.id IS DISTINCT FROM OLD.id OR NEW.tenant_id IS DISTINCT FROM OLD.tenant_id OR NEW.template_id IS DISTINCT FROM OLD.template_id
+       OR NEW.version_number IS DISTINCT FROM OLD.version_number OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('notice template version %s: its identity is fixed [T2b] (v5.4.2-34)', OLD.id),
+            ERRCODE = 'check_violation';
+    END IF;
+    IF OLD.status = 'draft' THEN
+        IF NEW.status = 'retired' THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('notice template version %s: a draft is approved before it is retired [T2b] (v5.4.2-34)', OLD.id),
+                ERRCODE = 'check_violation';
+        END IF;
+        IF NEW.status = 'approved' THEN
+            BEGIN
+                v_user := NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid;
+            EXCEPTION WHEN OTHERS THEN
+                v_user := NULL;
+            END;
+            SELECT * INTO v_u FROM public.users u WHERE u.id = v_user;
+            IF NOT (v_u.id IS NOT NULL AND v_u.is_active AND v_u.role = 'tenant_admin' AND v_u.tenant_id = OLD.tenant_id) THEN
+                RAISE EXCEPTION USING
+                    MESSAGE = format('notice template version %s: approval is a supervisor''s act (the session''s active tenant_admin of the utility) [T2a] (v5.4.2-34)', OLD.id),
+                    ERRCODE = 'check_violation';
+            END IF;
+            IF NOT EXISTS (SELECT 1 FROM public.notice_template_variants v WHERE v.version_id = OLD.id) THEN
+                RAISE EXCEPTION USING
+                    MESSAGE = format('notice template version %s: a version is approved with at least one variant [T2c] (v5.4.2-34)', OLD.id),
+                    ERRCODE = 'check_violation';
+            END IF;
+            NEW.approved_by := v_u.id;
+            NEW.approved_at := pg_catalog.now();
+        ELSIF NEW.approved_by IS NOT NULL OR NEW.approved_at IS NOT NULL THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('notice template version %s: the approval is stamped by the database at approval [T2a] (v5.4.2-34)', OLD.id),
+                ERRCODE = 'check_violation';
+        END IF;
+        RETURN NEW;
+    END IF;
+    -- T2e an end date never falls before the day of a sending that cites the
+    -- version (sendings hold a share lock on it until they commit).
+    IF NEW.effective_end IS DISTINCT FROM OLD.effective_end AND NEW.effective_end IS NOT NULL
+       AND EXISTS (SELECT 1 FROM public.communications c JOIN public.notice_template_variants x ON x.id = c.template_variant_id
+                    WHERE x.version_id = OLD.id AND (c.sent_at AT TIME ZONE 'UTC')::date > NEW.effective_end) THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('notice template version %s: its end date (%s) falls before the day of a sending that used it [T2e] (v5.4.2-34, CI-094)', OLD.id, NEW.effective_end),
+            ERRCODE = 'check_violation';
+    END IF;
+    -- Approved or retired: frozen but for one end date and retirement.
+    IF NEW.effective_start IS DISTINCT FROM OLD.effective_start
+       OR NEW.approved_by IS DISTINCT FROM OLD.approved_by OR NEW.approved_at IS DISTINCT FROM OLD.approved_at
+       OR (OLD.effective_end IS NOT NULL AND NEW.effective_end IS DISTINCT FROM OLD.effective_end)
+       OR NOT (NEW.status = OLD.status OR (OLD.status = 'approved' AND NEW.status = 'retired')) THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('notice template version %s is %s: its wording and start are frozen; it may be given an end date once, or retired; a change of wording is a new version [T2b] (v5.4.2-34, CI-094)', OLD.id, OLD.status),
+            ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+
+enforce_communication_event|v|
+DECLARE
+    v_c public.communications%ROWTYPE;
+BEGIN
+    IF pg_catalog.current_setting('transaction_isolation') <> 'read committed' THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('communication event: recorded only under READ COMMITTED (this transaction is %s) (v5.4.2-34)', pg_catalog.current_setting('transaction_isolation')),
+            ERRCODE = 'invalid_transaction_state';
+    END IF;
+    NEW.recorded_by := public.communication_recorder(NEW.tenant_id, 'communication event');
+    NEW.recorded_at := pg_catalog.now();
+    SELECT * INTO v_c FROM public.communications c WHERE c.id = NEW.communication_id;
+    -- The customer's row is the lock outcomes of its communications take.
+    PERFORM 1 FROM public.customers k WHERE k.id = v_c.customer_id FOR NO KEY UPDATE;
+    IF NEW.occurred_at IS NULL OR NOT pg_catalog.isfinite(NEW.occurred_at) OR NEW.occurred_at < v_c.sent_at OR NEW.occurred_at > NEW.recorded_at THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('communication event: it happened between the sending (%s) and now (%s) [L6] (v5.4.2-34)', v_c.sent_at, NEW.recorded_at),
+            ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.outcome = 'delivered' AND EXISTS (SELECT 1 FROM public.communication_events e WHERE e.communication_id = NEW.communication_id AND e.outcome IN ('bounced', 'returned')) THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('communication event: %s bounced or was returned; it is not then delivered (send it again) [L6] (v5.4.2-34)', NEW.communication_id),
+            ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+
+project_bill_sending|v|
+DECLARE
+    v_first   timestamptz;
+    v_count   integer;
+    v_fail    text;
+    v_confirm timestamptz;
+BEGIN
+    SELECT min(c.sent_at) FILTER (WHERE true), count(*) INTO v_first, v_count
+      FROM public.communications c WHERE c.invoice_id = p_invoice AND c.kind = 'bill' AND c.copies_communication_id IS NULL;
+    SELECT e.outcome || CASE WHEN e.reason IS NULL THEN '' ELSE ': ' || e.reason END INTO v_fail
+      FROM public.communication_events e JOIN public.communications c ON c.id = e.communication_id
+     WHERE c.invoice_id = p_invoice AND c.kind = 'bill' AND e.outcome IN ('bounced', 'returned')
+     ORDER BY e.occurred_at DESC, e.recorded_at DESC LIMIT 1;
+    SELECT min(e.occurred_at) INTO v_confirm
+      FROM public.communication_events e JOIN public.communications c ON c.id = e.communication_id
+     WHERE c.invoice_id = p_invoice AND c.kind = 'bill' AND e.outcome = 'delivered';
+    UPDATE public.invoices i
+       SET sent_at = coalesce(i.sent_at, v_first),
+           status = CASE WHEN i.status = 'pending' THEN 'sent' ELSE i.status END,
+           delivery_attempts = v_count,
+           delivery_failed_reason = v_fail,
+           delivery_confirmed_at = v_confirm
+     WHERE i.id = p_invoice;
+END;
+
+enforce_delivery_election|v|
+DECLARE
+    v_channel text := public.delivery_method_channel(NEW.billing_delivery_method);
+BEGIN
+    IF v_channel IS NULL OR (TG_OP = 'UPDATE' AND NEW.billing_delivery_method IS NOT DISTINCT FROM OLD.billing_delivery_method) THEN
+        RETURN NEW;
+    END IF;
+    IF TG_OP = 'INSERT' OR NOT public.customer_consent_live(NEW.id, v_channel, 'bills', pg_catalog.now()) THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('customer %s: electronic bill delivery (%s) is elected only with a live %s grant for bills; record the grant first [P3] (v5.4.2-34, Kyle R-6)',
+                             NEW.id, NEW.billing_delivery_method, v_channel),
+            ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+

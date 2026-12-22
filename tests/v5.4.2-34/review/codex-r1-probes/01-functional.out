@@ -1,0 +1,87 @@
+
+
+
+
+
+
+
+
+
+
+t
+NOTICE:  B1 setup decisions and order: SQLSTATE=00000 message=accepted
+f
+NOTICE:  B1 control: no notice while unset: SQLSTATE=23514 message=field visit: an executed disconnect cites the notice left at the premises (the utility requires it: disconnect_notice_left_required) [N2a] (v5.4.2-34, CI-070; Ryan 2026-12-21)
+NOTICE:  B1 manual policy correction: SQLSTATE=00000 message=accepted
+t
+NOTICE:  B1 same execution after backdated setting: SQLSTATE=00000 message=accepted
+t
+ab3e1bd0-fb76-5295-6a1d-9956a76d7f0d||2026-12-22 15:33:37.092232+00|f
+NOTICE:  B1 later manual correction back to required: SQLSTATE=00000 message=accepted
+t
+ab3e1bd0-fb76-5295-6a1d-9956a76d7f0d||t
+NOTICE:  B2 wording: SQLSTATE=00000 message=accepted
+t
+NOTICE:  B2 initial decision: SQLSTATE=00000 message=accepted
+t
+NOTICE:  B2 notice actually recorded: SQLSTATE=00000 message=accepted
+t
+NOTICE:  B2 superseding decision: SQLSTATE=00000 message=accepted
+t
+f
+NOTICE:  B2 log already recorded notice: SQLSTATE=23514 message=dunning event shutoff_notice_sent: decision 7a28fc91-ce9f-d20f-82b8-a0f6fbcd4073 is superseded — the act cites the live decision for its subject [A4] (v5.4.2-26)
+79564262-3e5d-24b3-7c3d-40f824dfec87|7a28fc91-ce9f-d20f-82b8-a0f6fbcd4073
+NOTICE:  B3 primary bill send: SQLSTATE=00000 message=accepted
+t
+NOTICE:  B3 copy to contact: SQLSTATE=00000 message=accepted
+t
+NOTICE:  B3 only copy delivered: SQLSTATE=00000 message=accepted
+t
+1|
+NOTICE:  B3 unrelated primary vendor-accepted event refreshes projection: SQLSTATE=00000 message=accepted
+t
+1|2026-12-21 15:33:37.092232+00|f
+NOTICE:  S1 old sending: SQLSTATE=00000 message=accepted
+t
+NOTICE:  S1 delivery report arrives first: SQLSTATE=00000 message=accepted
+t
+NOTICE:  S1 earlier bounce report arrives second: SQLSTATE=00000 message=accepted
+t
+bounced|2026-12-20 15:33:37.092232+00
+delivered|2026-12-21 15:33:37.092232+00
+NOTICE:  S2 two email grants: SQLSTATE=00000 message=accepted
+t
+NOTICE:  S2 elect email: SQLSTATE=00000 message=accepted
+t
+NOTICE:  S2 withdraw one grant: SQLSTATE=00000 message=accepted
+t
+email
+NOTICE:  N2 retire old approved version: SQLSTATE=00000 message=accepted
+t
+NOTICE:  N2 approve overlapping replacement: SQLSTATE=00000 message=accepted
+t
+1|retired|2020-01-01|
+2|approved|2020-01-01|
+
+NOTICE:  N3 owner history load without recorder: SQLSTATE=23514 message=communication: recorded by the session's active user (app.user_id) [L1b] (v5.4.2-34)
+f
+
+NOTICE:  N3 owner history load with recorder: SQLSTATE=00000 message=accepted
+t
+
+NOTICE:  N3 owner load after go-live: SQLSTATE=23514 message=communication: loads from the old system close when go-live has passed, and stay closed [M] (v5.4.2-34, -33 M2)
+f
+NOTICE:  N4 assert_communication_guard_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_collections_guard_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_enrollment_guard_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_dispute_guard_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_shortfall_guard_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_suspense_pledge_guard_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_cash_guard_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_periods_guard_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_seal_role_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_core_role_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_tenant_isolation_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_rule_table_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_no_hard_delete_invariants: SQLSTATE=00000 message=accepted
+NOTICE:  N4 assert_wave1_guard_invariants: SQLSTATE=00000 message=accepted
