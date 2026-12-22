@@ -1,0 +1,216 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 3
+INSERT 0 6
+INSERT 0 4
+INSERT 0 2
+INSERT 0 4
+INSERT 0 3
+INSERT 0 6
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+UPDATE 8
+UPDATE 1
+UPDATE 1
+INSERT 0 2
+INSERT 0 1
+UPDATE 1
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/01-decision-and-load-boundaries.sql:335: NOTICE:  PASS C0 notice wording
+ admits 
+--------
+ 
+(1 row)
+
+ backdate 
+----------
+ 
+(1 row)
+
+SET
+SAVEPOINT
+psql:/tmp/01-decision-and-load-boundaries.sql:343: NOTICE:  PASS C1 decision first and its notice in the same transaction
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/01-decision-and-load-boundaries.sql:345: NOTICE:  caught SQLSTATE=40001 message=collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this transaction began (2026-12-22 22:45:20.288393+00), and this decision would be stamped before it: retry; a notice and a decision covering it are not written in one transaction [N1a] (v5.4.2-34)
+psql:/tmp/01-decision-and-load-boundaries.sql:345: NOTICE:  PASS C2 notice first then same-meter successor retries: refused by [N1a] (collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this tr)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/01-decision-and-load-boundaries.sql:347: NOTICE:  caught SQLSTATE=40001 message=collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this transaction began (2026-12-22 22:45:20.288393+00), and this decision would be stamped before it: retry; a notice and a decision covering it are not written in one transaction [N1a] (v5.4.2-34)
+psql:/tmp/01-decision-and-load-boundaries.sql:347: NOTICE:  PASS C3 notice first then first broad decision retries: refused by [N1a] (collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this tr)
+ROLLBACK
+SAVEPOINT
+psql:/tmp/01-decision-and-load-boundaries.sql:352: NOTICE:  PASS C4 location-wide decision then its notice
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/01-decision-and-load-boundaries.sql:354: NOTICE:  caught SQLSTATE=40001 message=collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this transaction began (2026-12-22 22:45:20.288393+00), and this decision would be stamped before it: retry; a notice and a decision covering it are not written in one transaction [N1a] (v5.4.2-34)
+psql:/tmp/01-decision-and-load-boundaries.sql:354: NOTICE:  PASS C5 broad notice then first meter decision retries: refused by [N1a] (collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this tr)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ROLLBACK
+RESET
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/01-decision-and-load-boundaries.sql:363: NOTICE:  PASS C6 eligible predecessor and eligible successor fixture
+ backdate_dec 
+--------------
+ 
+(1 row)
+
+ backdate_dec 
+--------------
+ 
+(1 row)
+
+SET
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/01-decision-and-load-boundaries.sql:369: NOTICE:  caught SQLSTATE=23514 message=communication disconnection_notice: decision 7a8079b8-9b07-4a98-26f5-6c31fab78885 is superseded by one recorded by 2026-12-22 22:44:50.288393+00 — the act cites the live decision for its subject [A4] (v5.4.2-26)
+psql:/tmp/01-decision-and-load-boundaries.sql:369: NOTICE:  PASS C7 original decision refused for mailing after successor stamp: refused by [A4] (communication disconnection_notice: decision 7a8079b8-9b07-4a98-26f5-6c31fab78885 is superseded by one recorded by 2026-)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/01-decision-and-load-boundaries.sql:371: NOTICE:  PASS C8 eligible successor accepts same mailing instant (R16 qualification)
+psql:/tmp/01-decision-and-load-boundaries.sql:373: NOTICE:  PASS C9 a genuinely earlier mailing and later successor can coexist in one transaction
+ admits 
+--------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/01-decision-and-load-boundaries.sql:380: NOTICE:  PASS C10 historical decision and loaded notice
+ admits 
+--------
+ 
+(1 row)
+
+SAVEPOINT
+psql:/tmp/01-decision-and-load-boundaries.sql:385: NOTICE:  PASS C11 loaded notice step succeeds before successor is loaded
+ admits 
+--------
+ 
+(1 row)
+
+ROLLBACK
+psql:/tmp/01-decision-and-load-boundaries.sql:388: NOTICE:  PASS C12 historical notice does not prevent loading the successor
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/01-decision-and-load-boundaries.sql:393: NOTICE:  caught SQLSTATE=23514 message=dunning event shutoff_notice_sent: decision ca25c9f0-c8db-f51e-e38e-8f3aa4b52820 is superseded — the act cites the live decision for its subject [A4] (v5.4.2-26)
+psql:/tmp/01-decision-and-load-boundaries.sql:393: NOTICE:  PASS C13 same loaded step after successor requires live decision: refused by [A4] (dunning event shutoff_notice_sent: decision ca25c9f0-c8db-f51e-e38e-8f3aa4b52820 is superseded — the act cites the live )
+ROLLBACK

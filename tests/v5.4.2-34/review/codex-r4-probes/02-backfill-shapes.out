@@ -1,0 +1,180 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 3
+INSERT 0 6
+INSERT 0 4
+INSERT 0 2
+INSERT 0 4
+INSERT 0 3
+INSERT 0 6
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+UPDATE 8
+UPDATE 1
+UPDATE 1
+INSERT 0 2
+INSERT 0 1
+UPDATE 1
+SET CONSTRAINTS
+ALTER TABLE
+UPDATE 1
+UPDATE 1
+UPDATE 1
+ALTER TABLE
+ as_user 
+---------
+ 
+(1 row)
+
+                                                                                                                                                                                                                               void_invoice                                                                                                                                                                                                                               
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"invoice_id": "00000000-0000-4000-8000-000000003408", "had_payment": false, "credit_balance": 0.00, "invoice_number": "B34-I8", "reads_released": 0, "ledger_entry_id": "3498e286-c7d2-4a9c-b08e-1f71fadfceb4", "rebill_expected": true, "reversal_amount": -60.00, "void_reason_code": "wrong_rate", "charges_auto_reverted": 0, "charges_pending_review": 0, "reverses_ledger_entry_id": "db1f9a2d-d37d-473f-8020-cb6604d534c3", "duplicate_no_match_warning": false}
+(1 row)
+
+ set_config 
+------------
+ 
+(1 row)
+
+psql:/tmp/02-backfill-shapes.sql:343: NOTICE:  PASS B01 legacy backfill inserts three originals
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/02-backfill-shapes.sql:345: NOTICE:  PASS B02 pending with sent_at becomes sent and one attempt
+psql:/tmp/02-backfill-shapes.sql:347: NOTICE:  PASS B03 one-attempt sent bill remains one attempt
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/02-backfill-shapes.sql:350: NOTICE:  PASS B04 void bill is unchanged even with a backfilled communication
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/02-backfill-shapes.sql:351: NOTICE:  PASS B05 second call is empty
+ as_user 
+---------
+ 
+(1 row)
+
+SET
+psql:/tmp/02-backfill-shapes.sql:356: NOTICE:  PASS B06 original delivery outcome can follow backfill
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+ set_config 
+------------
+ 
+(1 row)
+
+psql:/tmp/02-backfill-shapes.sql:359: NOTICE:  PASS B07 second call skips represented bills even with outcomes
+ ok 
+----
+ 
+(1 row)
+
+ invoice_number | status |            sent_at            | delivery_attempts |     delivery_confirmed_at     | originals 
+----------------+--------+-------------------------------+-------------------+-------------------------------+-----------
+ B34-I1         | sent   | 2026-12-21 22:45:21.508474+00 |                 1 | 2026-12-22 22:45:21.508474+00 |         1
+ B34-I3         | sent   | 2026-12-21 22:45:21.508474+00 |                 1 |                               |         1
+ B34-I8         | void   | 2026-12-21 22:45:21.508474+00 |                 0 |                               |         1
+(3 rows)
+
+ assert_communication_guard_invariants 
+---------------------------------------
+ 
+(1 row)
+
+ROLLBACK
