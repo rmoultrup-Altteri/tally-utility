@@ -839,6 +839,11 @@ BEGIN
         END IF;
         RETURN NEW;
     END IF;
+    -- A row the table's own CHECK refuses (an execution naming an abort
+    -- reason) meets that CHECK, not these rules.
+    IF NEW.outcome = 'executed' AND NEW.abort_reason IS NOT NULL THEN
+        RETURN NEW;
+    END IF;
     SELECT * INTO v_o FROM public.service_orders o WHERE o.id = NEW.service_order_id;
     IF NEW.outcome <> 'executed' OR v_o.order_type IS DISTINCT FROM 'disconnect' THEN
         IF NEW.notice_left_communication_id IS NOT NULL OR NEW.final_reading_id IS NOT NULL THEN
@@ -909,11 +914,30 @@ BEGIN
         END IF;
         NEW.notice_sent_on := (v_c.sent_at AT TIME ZONE 'UTC')::date;
         NEW.notice_ref := coalesce(NEW.notice_ref, 'communication ' || v_c.id::text);
+    END IF;
+    RETURN NEW;
+END;
+$fn$;
+COMMENT ON FUNCTION public.fill_enrollment_event_notice() IS
+    'v5.4.2-34 (N3). BEFORE INSERT on customer_program_enrollment_events, before -33''s guard (name order): a lapse''s lapse_notice communication (to the enrollment''s customer, not a copy; only a lapse cites one) fills notice_sent_on and notice_ref, which -33''s guard then checks.';
+CREATE TRIGGER a0_fill_enrollment_event_notice BEFORE INSERT ON public.customer_program_enrollment_events
+    FOR EACH ROW EXECUTE FUNCTION public.fill_enrollment_event_notice();
+ALTER TABLE public.customer_program_enrollment_events ENABLE ALWAYS TRIGGER a0_fill_enrollment_event_notice;
+
+CREATE OR REPLACE FUNCTION public.require_enrollment_lapse_notice() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $fn$
+DECLARE
+    v_e    public.customer_program_enrollments%ROWTYPE;
+    v_prot boolean;
+BEGIN
+    IF NEW.notice_communication_id IS NOT NULL OR NEW.to_status IS DISTINCT FROM 'expired' OR NEW.is_load THEN
         RETURN NEW;
     END IF;
+    SELECT * INTO v_e FROM public.customer_program_enrollments e WHERE e.id = NEW.enrollment_id;
     SELECT t.is_disconnect_protective INTO v_prot FROM public.program_types t WHERE t.code = v_e.program_type;
-    IF NEW.to_status = 'expired' AND v_e.expiry_type = 'calendar' AND coalesce(v_prot, true) AND NOT NEW.is_load
-       AND NOT public.tenant_load_window_open(v_e.tenant_id) THEN
+    IF v_e.expiry_type = 'calendar' AND coalesce(v_prot, true) AND NOT public.tenant_load_window_open(v_e.tenant_id) THEN
         RAISE EXCEPTION USING
             MESSAGE = format('enrollment %s: a lapse cites its lapse notice (notice_communication_id); a reference and a date alone are for history loaded before go-live [N3] (v5.4.2-34, -33 R3)', v_e.id),
             ERRCODE = 'check_violation';
@@ -921,11 +945,11 @@ BEGIN
     RETURN NEW;
 END;
 $fn$;
-COMMENT ON FUNCTION public.fill_enrollment_event_notice() IS
-    'v5.4.2-34 (N3). BEFORE INSERT on customer_program_enrollment_events, before -33''s guard (name order): a lapse''s lapse_notice communication fills notice_sent_on and notice_ref; once loads have closed, a protective calendar lapse cites one.';
-CREATE TRIGGER a0_fill_enrollment_event_notice BEFORE INSERT ON public.customer_program_enrollment_events
-    FOR EACH ROW EXECUTE FUNCTION public.fill_enrollment_event_notice();
-ALTER TABLE public.customer_program_enrollment_events ENABLE ALWAYS TRIGGER a0_fill_enrollment_event_notice;
+COMMENT ON FUNCTION public.require_enrollment_lapse_notice() IS
+    'v5.4.2-34 (N3, -33 R3). BEFORE INSERT on customer_program_enrollment_events, after -33''s guard (name order, so -33''s own refusals come first): once loads have closed, a protective calendar lapse that is not a load cites its lapse notice.';
+CREATE TRIGGER c_require_enrollment_lapse_notice BEFORE INSERT ON public.customer_program_enrollment_events
+    FOR EACH ROW EXECUTE FUNCTION public.require_enrollment_lapse_notice();
+ALTER TABLE public.customer_program_enrollment_events ENABLE ALWAYS TRIGGER c_require_enrollment_lapse_notice;
 
 -- ----------------------------------------------------------------------------
 -- 5. Format needs and consent (P1-P4)
@@ -1253,7 +1277,897 @@ SELECT i.tenant_id, i.customer_id, 'bill',
 ALTER TABLE public.communications ENABLE ALWAYS TRIGGER a_enforce_communication;
 ALTER TABLE public.communications ENABLE ALWAYS TRIGGER z_project_bill_sending;
 
--- @@INVARIANTS@@
+-- ----------------------------------------------------------------------------
+-- 8. Invariants: -34's own; -26's and -33's carried forward with their lists
+--    refilled (-34 adds triggers and columns on tables they pin). Filled by
+--    tests/v5.4.2-34/fill-manifest.py; only the lists differ from tu.sql.
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.assert_communication_guard_invariants() RETURNS void
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $fn$
+DECLARE
+    v_bad text;
+    c_triggers CONSTANT text[] := ARRAY[
+        -- @@TRIGGERS@@
+        'CREATE TRIGGER a0_fill_enrollment_event_notice BEFORE INSERT ON public.customer_program_enrollment_events FOR EACH ROW EXECUTE FUNCTION fill_enrollment_event_notice() | A',
+        'CREATE TRIGGER a_enforce_bill_message_frozen BEFORE UPDATE ON public.bill_messages FOR EACH ROW EXECUTE FUNCTION enforce_bill_message_frozen() | A',
+        'CREATE TRIGGER a_enforce_communication BEFORE INSERT ON public.communications FOR EACH ROW EXECUTE FUNCTION enforce_communication() | A',
+        'CREATE TRIGGER a_enforce_communication_event BEFORE INSERT ON public.communication_events FOR EACH ROW EXECUTE FUNCTION enforce_communication_event() | A',
+        'CREATE TRIGGER a_enforce_customer_format_need BEFORE INSERT ON public.customer_format_needs FOR EACH ROW EXECUTE FUNCTION enforce_customer_format_need() | A',
+        'CREATE TRIGGER a_enforce_delivery_consent BEFORE INSERT ON public.customer_delivery_consents FOR EACH ROW EXECUTE FUNCTION enforce_delivery_consent() | A',
+        'CREATE TRIGGER a_enforce_delivery_election BEFORE INSERT OR UPDATE OF billing_delivery_method ON public.customers FOR EACH ROW EXECUTE FUNCTION enforce_delivery_election() | A',
+        'CREATE TRIGGER a_enforce_invoice_sending_record BEFORE INSERT OR UPDATE ON public.invoices FOR EACH ROW EXECUTE FUNCTION enforce_invoice_sending_record() | A',
+        'CREATE TRIGGER a_enforce_notice_template BEFORE INSERT OR UPDATE ON public.notice_templates FOR EACH ROW EXECUTE FUNCTION enforce_notice_template() | A',
+        'CREATE TRIGGER a_enforce_notice_template_variant BEFORE INSERT OR UPDATE ON public.notice_template_variants FOR EACH ROW EXECUTE FUNCTION enforce_notice_template_variant() | A',
+        'CREATE TRIGGER a_enforce_notice_template_version BEFORE INSERT OR UPDATE ON public.notice_template_versions FOR EACH ROW EXECUTE FUNCTION enforce_notice_template_version() | A',
+        'CREATE TRIGGER append_only BEFORE DELETE OR UPDATE ON public.communication_events FOR EACH ROW EXECUTE FUNCTION enforce_append_only() | A',
+        'CREATE TRIGGER append_only BEFORE DELETE OR UPDATE ON public.communications FOR EACH ROW EXECUTE FUNCTION enforce_append_only() | A',
+        'CREATE TRIGGER append_only BEFORE DELETE OR UPDATE ON public.customer_delivery_consents FOR EACH ROW EXECUTE FUNCTION enforce_append_only() | A',
+        'CREATE TRIGGER append_only BEFORE DELETE OR UPDATE ON public.customer_format_needs FOR EACH ROW EXECUTE FUNCTION enforce_append_only() | A',
+        'CREATE TRIGGER b_enforce_dunning_communication BEFORE INSERT ON public.dunning_events FOR EACH ROW EXECUTE FUNCTION enforce_dunning_communication() | A',
+        'CREATE TRIGGER b_enforce_visit_notice_and_read BEFORE INSERT OR UPDATE ON public.service_order_field_visits FOR EACH ROW EXECUTE FUNCTION enforce_visit_notice_and_read() | A',
+        'CREATE TRIGGER c_require_enrollment_lapse_notice BEFORE INSERT ON public.customer_program_enrollment_events FOR EACH ROW EXECUTE FUNCTION require_enrollment_lapse_notice() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.communication_events FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.communications FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.customer_delivery_consents FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.customer_format_needs FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER z_consent_withdrawal_forces_mail AFTER INSERT ON public.customer_delivery_consents FOR EACH ROW EXECUTE FUNCTION consent_withdrawal_forces_mail() | A',
+        'CREATE TRIGGER z_log_customer_attribute_changes AFTER INSERT OR UPDATE ON public.customers FOR EACH ROW EXECUTE FUNCTION log_customer_attribute_changes() | A',
+        'CREATE TRIGGER z_project_bill_sending AFTER INSERT ON public.communication_events FOR EACH ROW EXECUTE FUNCTION communication_project_bill() | A',
+        'CREATE TRIGGER z_project_bill_sending AFTER INSERT ON public.communications FOR EACH ROW EXECUTE FUNCTION communication_project_bill() | A'
+    ]::text[];
+    c_constraints CONSTANT text[] := ARRAY[
+        -- @@CONSTRAINTS@@
+        'communication_events communication_events_communication_fkey FOREIGN KEY (communication_id, tenant_id) REFERENCES communications(id, tenant_id)',
+        'communication_events communication_events_outcome_check CHECK ((outcome = ANY (ARRAY[''vendor_accepted''::text, ''delivered''::text, ''bounced''::text, ''returned''::text])))',
+        'communication_events communication_events_pkey PRIMARY KEY (id)',
+        'communication_events communication_events_reason_check CHECK ((((outcome <> ''returned''::text) OR ((reason IS NOT NULL) AND (reason = ANY (ARRAY[''undeliverable''::text, ''refused''::text, ''deceased''::text, ''moved''::text, ''other''::text])))) AND ((reason IS NULL) OR (reason ~ ''[[:alnum:]]''::text))))',
+        'communication_events communication_events_recorded_by_fkey FOREIGN KEY (recorded_by) REFERENCES users(id)',
+        'communication_events communication_events_source_check CHECK (((source IS NOT NULL) AND (source ~ ''[[:alnum:]]''::text)))',
+        'communication_events communication_events_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
+        'communications communications_address_check CHECK (((address_used IS NOT NULL) AND (address_used ~ ''[[:alnum:]]''::text)))',
+        'communications communications_channel_check CHECK ((channel = ANY (ARRAY[''mail''::text, ''certified_mail''::text, ''hand_delivery''::text, ''door_hanger''::text, ''email''::text, ''text_message''::text, ''portal''::text])))',
+        'communications communications_content_check CHECK ((((content_ref IS NOT NULL) AND (content_ref ~ ''[[:alnum:]]''::text) AND (content_sha256 IS NOT NULL) AND (content_sha256 ~ ''^[0-9a-f]{64}$''::text)) OR (is_load AND (content_ref IS NULL) AND (content_sha256 IS NULL))))',
+        'communications communications_copies_communication_id_fkey FOREIGN KEY (copies_communication_id) REFERENCES communications(id)',
+        'communications communications_copy_check CHECK (((copies_communication_id IS NULL) OR (recipient_contact_id IS NOT NULL)))',
+        'communications communications_customer_fkey FOREIGN KEY (customer_id, tenant_id) REFERENCES customers(id, tenant_id)',
+        'communications communications_decision_fkey FOREIGN KEY (collections_decision_id, tenant_id, customer_id) REFERENCES collections_decisions(id, tenant_id, customer_id)',
+        'communications communications_dispute_id_fkey FOREIGN KEY (dispute_id) REFERENCES disputes(id)',
+        'communications communications_format_check CHECK ((format = ANY (ARRAY[''standard''::text, ''large_print''::text, ''braille''::text, ''screen_reader''::text])))',
+        'communications communications_id_tenant_key UNIQUE (id, tenant_id)',
+        'communications communications_invoice_fkey FOREIGN KEY (invoice_id, tenant_id, customer_id) REFERENCES invoices(id, tenant_id, customer_id)',
+        'communications communications_kind_check CHECK ((kind = ANY (ARRAY[''bill''::text, ''reminder''::text, ''disconnection_notice''::text, ''door_hanger''::text, ''lapse_notice''::text, ''plan_breach_notice''::text, ''dispute_result''::text, ''deposit_notice''::text, ''escheat_notice''::text, ''exemption_renewal_notice''::text, ''rate_change_notice''::text, ''annual_notice''::text, ''general''::text])))',
+        'communications communications_language_check CHECK ((language = ANY (ARRAY[''en''::text, ''es''::text, ''vi''::text, ''zh''::text, ''ko''::text, ''other''::text])))',
+        'communications communications_location_id_fkey FOREIGN KEY (location_id) REFERENCES service_locations(id)',
+        'communications communications_pkey PRIMARY KEY (id)',
+        'communications communications_recipient_contact_id_fkey FOREIGN KEY (recipient_contact_id) REFERENCES customer_contacts(id)',
+        'communications communications_recorded_by_fkey FOREIGN KEY (recorded_by) REFERENCES users(id)',
+        'communications communications_recorder_check CHECK (((recorded_by IS NOT NULL) OR is_load))',
+        'communications communications_template_variant_id_fkey FOREIGN KEY (template_variant_id) REFERENCES notice_template_variants(id)',
+        'communications communications_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
+        'customer_attribute_history customer_attribute_history_attribute_check CHECK ((attribute = ANY (ARRAY[''billing_delivery_method''::text, ''billing_hold''::text, ''consolidate_invoices''::text, ''do_not_disconnect''::text, ''landlord_responsible''::text, ''customer_type''::text, ''autopay_enabled''::text, ''deposit_status''::text, ''is_state_agency''::text, ''state_agency_basis''::text, ''preferred_language''::text])))',
+        'customer_delivery_consents customer_delivery_consents_action_check CHECK ((action = ANY (ARRAY[''grant''::text, ''withdraw''::text])))',
+        'customer_delivery_consents customer_delivery_consents_channel_check CHECK ((channel = ANY (ARRAY[''email''::text, ''text_message''::text, ''portal''::text])))',
+        'customer_delivery_consents customer_delivery_consents_customer_fkey FOREIGN KEY (customer_id, tenant_id) REFERENCES customers(id, tenant_id)',
+        'customer_delivery_consents customer_delivery_consents_pkey PRIMARY KEY (id)',
+        'customer_delivery_consents customer_delivery_consents_recorded_by_fkey FOREIGN KEY (recorded_by) REFERENCES users(id)',
+        'customer_delivery_consents customer_delivery_consents_scope_check CHECK ((scope = ANY (ARRAY[''bills''::text, ''notices''::text, ''all''::text])))',
+        'customer_delivery_consents customer_delivery_consents_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
+        'customer_delivery_consents customer_delivery_consents_via_check CHECK ((((action = ''grant''::text) AND (granted_via IS NOT NULL) AND (granted_via = ANY (ARRAY[''portal''::text, ''email_confirmed''::text])) AND (withdraws_id IS NULL)) OR ((action = ''withdraw''::text) AND (granted_via IS NULL) AND (withdraws_id IS NOT NULL))))',
+        'customer_delivery_consents customer_delivery_consents_withdraws_id_fkey FOREIGN KEY (withdraws_id) REFERENCES customer_delivery_consents(id)',
+        'customer_format_needs customer_format_needs_action_check CHECK ((action = ANY (ARRAY[''start''::text, ''end''::text])))',
+        'customer_format_needs customer_format_needs_customer_fkey FOREIGN KEY (customer_id, tenant_id) REFERENCES customers(id, tenant_id)',
+        'customer_format_needs customer_format_needs_need_check CHECK ((need = ANY (ARRAY[''large_print''::text, ''braille''::text, ''screen_reader''::text, ''paper_required''::text])))',
+        'customer_format_needs customer_format_needs_pkey PRIMARY KEY (id)',
+        'customer_format_needs customer_format_needs_reason_check CHECK (((reason IS NOT NULL) AND (reason ~ ''[[:alnum:]]''::text)))',
+        'customer_format_needs customer_format_needs_recorded_by_fkey FOREIGN KEY (recorded_by) REFERENCES users(id)',
+        'customer_format_needs customer_format_needs_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
+        'customer_program_enrollment_events customer_program_enrollment_events_notice_communication_fkey FOREIGN KEY (notice_communication_id) REFERENCES communications(id)',
+        'dunning_events dunning_events_communication_fkey FOREIGN KEY (communication_id) REFERENCES communications(id)',
+        'notice_template_variants notice_template_variants_content_check CHECK ((((content_ref IS NOT NULL) AND (content_ref ~ ''[[:alnum:]]''::text) AND (content_sha256 IS NOT NULL) AND (content_sha256 ~ ''^[0-9a-f]{64}$''::text)) OR ((content_ref IS NULL) AND (content_sha256 IS NULL) AND (body_text IS NOT NULL) AND (body_text ~ ''[[:alnum:]]''::text))))',
+        'notice_template_variants notice_template_variants_format_check CHECK ((format = ANY (ARRAY[''standard''::text, ''large_print''::text, ''braille''::text, ''screen_reader''::text])))',
+        'notice_template_variants notice_template_variants_language_check CHECK ((language = ANY (ARRAY[''en''::text, ''es''::text, ''vi''::text, ''zh''::text, ''ko''::text, ''other''::text])))',
+        'notice_template_variants notice_template_variants_pkey PRIMARY KEY (id)',
+        'notice_template_variants notice_template_variants_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
+        'notice_template_variants notice_template_variants_version_fkey FOREIGN KEY (version_id, tenant_id) REFERENCES notice_template_versions(id, tenant_id)',
+        'notice_template_variants notice_template_variants_version_language_format_key UNIQUE (version_id, language, format)',
+        'notice_template_versions notice_template_versions_approval_check CHECK (((status = ''draft''::text) = ((approved_by IS NULL) AND (approved_at IS NULL))))',
+        'notice_template_versions notice_template_versions_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES users(id)',
+        'notice_template_versions notice_template_versions_bracket_check CHECK (((effective_end IS NULL) OR (effective_end >= effective_start)))',
+        'notice_template_versions notice_template_versions_id_tenant_key UNIQUE (id, tenant_id)',
+        'notice_template_versions notice_template_versions_no_overlap EXCLUDE USING gist (template_id WITH =, daterange(effective_start, effective_end, ''[]''::text) WITH &&) WHERE ((status = ''approved''::text))',
+        'notice_template_versions notice_template_versions_number_check CHECK ((version_number >= 1))',
+        'notice_template_versions notice_template_versions_pkey PRIMARY KEY (id)',
+        'notice_template_versions notice_template_versions_status_check CHECK ((status = ANY (ARRAY[''draft''::text, ''approved''::text, ''retired''::text])))',
+        'notice_template_versions notice_template_versions_template_fkey FOREIGN KEY (template_id, tenant_id) REFERENCES notice_templates(id, tenant_id)',
+        'notice_template_versions notice_template_versions_template_number_key UNIQUE (template_id, version_number)',
+        'notice_template_versions notice_template_versions_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
+        'notice_templates notice_templates_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)',
+        'notice_templates notice_templates_id_tenant_key UNIQUE (id, tenant_id)',
+        'notice_templates notice_templates_key_check CHECK (((template_key IS NOT NULL) AND (template_key ~ ''[[:alnum:]]''::text)))',
+        'notice_templates notice_templates_kind_check CHECK ((kind = ANY (ARRAY[''reminder''::text, ''disconnection_notice''::text, ''door_hanger''::text, ''lapse_notice''::text, ''plan_breach_notice''::text, ''dispute_result''::text, ''deposit_notice''::text, ''escheat_notice''::text, ''exemption_renewal_notice''::text, ''rate_change_notice''::text, ''annual_notice''::text, ''general''::text])))',
+        'notice_templates notice_templates_pkey PRIMARY KEY (id)',
+        'notice_templates notice_templates_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
+        'notice_templates notice_templates_tenant_id_template_key_key UNIQUE (tenant_id, template_key)',
+        'notice_templates notice_templates_title_check CHECK (((title IS NOT NULL) AND (title ~ ''[[:alnum:]]''::text)))',
+        'service_order_field_visits service_order_field_visits_final_reading_fkey FOREIGN KEY (final_reading_id) REFERENCES meter_readings(id)',
+        'service_order_field_visits service_order_field_visits_notice_left_fkey FOREIGN KEY (notice_left_communication_id) REFERENCES communications(id)',
+        'tenant_configuration_history tenant_configuration_history_disconnect_notice_left_check CHECK (((config_key <> ''settings.disconnect_notice_left_required''::text) OR (new_value IS NULL) OR (jsonb_typeof(new_value) = ANY (ARRAY[''boolean''::text, ''null''::text]))))',
+        'tenants tenants_disconnect_notice_left_check CHECK (((NOT (settings ? ''disconnect_notice_left_required''::text)) OR (jsonb_typeof((settings -> ''disconnect_notice_left_required''::text)) = ''boolean''::text)))'
+    ]::text[];
+    c_tables CONSTANT text[] := ARRAY[
+        -- @@TABLES@@
+        'communication_events | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true',
+        'communications | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true',
+        'customer_delivery_consents | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true',
+        'customer_format_needs | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true',
+        'notice_template_variants | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true',
+        'notice_template_versions | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true',
+        'notice_templates | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true'
+    ]::text[];
+    c_funcs CONSTANT text[] := ARRAY[
+        -- @@FUNCS@@
+        'collections_act_check(uuid,text,uuid,uuid,uuid,date,boolean,text,timestamp with time zone) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | d5419967809482361f181503a96af31b',
+        'communication_project_bill() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | d0982d8bc7d0a3cef5018c1ae5003296',
+        'communication_recorder(uuid,text) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 07654e9900a3061e666485543a5451e7',
+        'consent_withdrawal_forces_mail() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 0566830817a8e3c64970af0cf5b22b23',
+        'customer_consent_live(uuid,text,text,timestamp with time zone) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fde1247108303219a7d4652c7cce760b',
+        'customer_format_needs_on(uuid,date) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 038342b303977b6958fc9ba9e4ac9239',
+        'delivery_method_channel(text) | false | i | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | ecc4b29b3de3d0fef12da8e4a384351b',
+        'disconnect_notice_left_required_as_of(uuid,timestamp with time zone) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | f13cc5e074b59ee2ca75e7783a26fdd7',
+        'enforce_append_only() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 70eaae82893a6a4a07b3801d57467534',
+        'enforce_bill_message_frozen() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 10c2ee67315564b8fb33909837766e3c',
+        'enforce_communication() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 4de01a791865c1b5554725f48eb155ed',
+        'enforce_communication_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | eaee38d1c7dfb4eced514ee623ee400d',
+        'enforce_customer_format_need() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | f9aead9906c514b730b8adc479d72ff6',
+        'enforce_delivery_consent() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 557886377e19778118ed972d88e13c2c',
+        'enforce_delivery_election() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 7aabde5e5c1fb6093ae0725c00e1f79a',
+        'enforce_dunning_communication() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | ab46fb3c1d51dd2dab091fcd092736be',
+        'enforce_event_written_by_db() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 1d2baccfe45ae3c6addde8336c0c6802',
+        'enforce_invoice_sending_record() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 431e8ded79b044118629818bc51ed914',
+        'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
+        'enforce_notice_template() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | ff36b043f0b4be9dd96e50480da6743f',
+        'enforce_notice_template_variant() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 7a1cc4843918711f0b8e742af6e60a5a',
+        'enforce_notice_template_version() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 69cfbdf77c95076bd9f4681f100de122',
+        'enforce_visit_notice_and_read() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | bed3638fe3b216b866c70fe36c0ae317',
+        'fill_enrollment_event_notice() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 6a2581c18133e792f3f6210c5b85a9e7',
+        'log_customer_attribute_changes() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 233120056ca80b2effb06254fc25c936',
+        'project_bill_sending(uuid) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 40fe0a000ab6097a8978edcb20786648',
+        'record_tenant_configuration_change() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | f0b833c5be9a5e73c4717bd8d766b937',
+        'require_enrollment_lapse_notice() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 58dae82ce2579ff66269e11a58329d76',
+        'tenant_load_window_open(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 28e38bf6fa829bdabe26d1d1ffdb6ada'
+    ]::text[];
+    c_policies CONSTANT text[] := ARRAY[
+        -- @@POLICIES@@
+        'communication_events | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'communications | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'customer_delivery_consents | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'customer_format_needs | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'notice_template_variants | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'notice_template_versions | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'notice_templates | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -'
+    ]::text[];
+    c_columns CONSTANT text[] := ARRAY[
+        -- @@COLUMNS@@
+        'communication_events.communication_id | true | -',
+        'communication_events.id | true | -',
+        'communication_events.occurred_at | true | -',
+        'communication_events.outcome | true | -',
+        'communication_events.reason | false | -',
+        'communication_events.recorded_at | true | -',
+        'communication_events.recorded_by | true | -',
+        'communication_events.source | true | -',
+        'communication_events.tenant_id | true | -',
+        'communications.address_used | false | -',
+        'communications.campaign_id | false | -',
+        'communications.channel | true | -',
+        'communications.collections_decision_id | false | -',
+        'communications.content_ref | false | -',
+        'communications.content_sha256 | false | -',
+        'communications.copies_communication_id | false | -',
+        'communications.customer_id | true | -',
+        'communications.dispute_id | false | -',
+        'communications.format | true | -',
+        'communications.id | true | -',
+        'communications.invoice_id | false | -',
+        'communications.is_load | true | -',
+        'communications.kind | true | -',
+        'communications.language | true | -',
+        'communications.location_id | false | -',
+        'communications.recipient_contact_id | false | -',
+        'communications.recorded_at | true | -',
+        'communications.recorded_by | false | -',
+        'communications.sent_at | true | -',
+        'communications.template_variant_id | false | -',
+        'communications.tenant_id | true | -',
+        'customer_delivery_consents.action | true | -',
+        'customer_delivery_consents.channel | true | -',
+        'customer_delivery_consents.customer_id | true | -',
+        'customer_delivery_consents.granted_via | false | -',
+        'customer_delivery_consents.id | true | -',
+        'customer_delivery_consents.recorded_at | true | -',
+        'customer_delivery_consents.recorded_by | true | -',
+        'customer_delivery_consents.scope | true | -',
+        'customer_delivery_consents.tenant_id | true | -',
+        'customer_delivery_consents.withdraws_id | false | -',
+        'customer_format_needs.action | true | -',
+        'customer_format_needs.customer_id | true | -',
+        'customer_format_needs.effective_date | true | -',
+        'customer_format_needs.id | true | -',
+        'customer_format_needs.need | true | -',
+        'customer_format_needs.reason | true | -',
+        'customer_format_needs.recorded_at | true | -',
+        'customer_format_needs.recorded_by | true | -',
+        'customer_format_needs.tenant_id | true | -',
+        'customer_program_enrollment_events.notice_communication_id | false | -',
+        'customers.billing_delivery_method | true | -',
+        'customers.preferred_language | false | -',
+        'dunning_events.communication_id | false | -',
+        'notice_template_variants.body_text | false | -',
+        'notice_template_variants.content_ref | false | -',
+        'notice_template_variants.content_sha256 | false | -',
+        'notice_template_variants.created_at | true | -',
+        'notice_template_variants.format | true | -',
+        'notice_template_variants.id | true | -',
+        'notice_template_variants.language | true | -',
+        'notice_template_variants.tenant_id | true | -',
+        'notice_template_variants.version_id | true | -',
+        'notice_template_versions.approved_at | false | -',
+        'notice_template_versions.approved_by | false | -',
+        'notice_template_versions.created_at | true | -',
+        'notice_template_versions.effective_end | false | -',
+        'notice_template_versions.effective_start | true | -',
+        'notice_template_versions.id | true | -',
+        'notice_template_versions.status | true | -',
+        'notice_template_versions.template_id | true | -',
+        'notice_template_versions.tenant_id | true | -',
+        'notice_template_versions.version_number | true | -',
+        'notice_templates.answers_rule_ref | false | -',
+        'notice_templates.created_at | true | -',
+        'notice_templates.created_by | false | -',
+        'notice_templates.id | true | -',
+        'notice_templates.kind | true | -',
+        'notice_templates.template_key | true | -',
+        'notice_templates.tenant_id | true | -',
+        'notice_templates.title | true | -',
+        'service_order_field_visits.final_reading_id | false | -',
+        'service_order_field_visits.notice_left_communication_id | false | -'
+    ]::text[];
+    c_tabset CONSTANT text[] := ARRAY['notice_templates', 'notice_template_versions', 'notice_template_variants', 'communications', 'communication_events', 'customer_format_needs', 'customer_delivery_consents'];
+    c_newtabs CONSTANT text[] := c_tabset;
+    c_oldcols CONSTANT text[] := ARRAY['dunning_events.communication_id', 'service_order_field_visits.notice_left_communication_id', 'service_order_field_visits.final_reading_id', 'customer_program_enrollment_events.notice_communication_id', 'customers.billing_delivery_method', 'customers.preferred_language'];
+    c_indexes CONSTANT text[] := ARRAY[
+        -- @@INDEXES@@
+        'CREATE INDEX communications_customer_idx ON public.communications USING btree (customer_id, sent_at)',
+        'CREATE INDEX communications_invoice_idx ON public.communications USING btree (invoice_id) WHERE (invoice_id IS NOT NULL)',
+        'CREATE INDEX communications_tenant_kind_idx ON public.communications USING btree (tenant_id, kind, sent_at)',
+        'CREATE UNIQUE INDEX communications_id_tenant_key ON public.communications USING btree (id, tenant_id)',
+        'CREATE UNIQUE INDEX communications_pkey ON public.communications USING btree (id)'
+    ]::text[];
+BEGIN
+    -- Every trigger on the seven new tables, exactly, and every -34 trigger on an older table, with its enabled mode.
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        (SELECT pg_catalog.pg_get_triggerdef(t.oid) || ' | ' || t.tgenabled::text AS x
+           FROM pg_catalog.pg_trigger t JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid
+          WHERE NOT t.tgisinternal AND c.relnamespace = 'public'::regnamespace AND c.relname = ANY (c_tabset)
+         EXCEPT SELECT unnest(c_triggers))
+        UNION ALL
+        (SELECT unnest(c_triggers)
+         EXCEPT SELECT pg_catalog.pg_get_triggerdef(t.oid) || ' | ' || t.tgenabled::text
+                  FROM pg_catalog.pg_trigger t WHERE NOT t.tgisinternal)) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-34 trigger is missing, changed, added or not ENABLE ALWAYS:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_constraints) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint k
+                        WHERE k.convalidated AND k.conrelid::regclass::text || ' ' || k.conname || ' ' || pg_catalog.pg_get_constraintdef(k.oid) = d);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-34 constraint is missing, changed or not validated:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_tables) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_class c
+                        WHERE c.oid = pg_catalog.to_regclass('public.' || split_part(d, ' | ', 1))
+                          AND split_part(d, ' | ', 1) || ' | ' || coalesce(c.relacl::text, '-') || ' | ' || c.relrowsecurity::text || ' | ' || c.relforcerowsecurity::text = d);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-34 table''s grants or row security have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    -- r2 (Codex S3, Opus S3): every column of the three new tables with its
+    -- NOT NULL and column grants; any column grant on the enrollments or
+    -- program_types.
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        (SELECT c.relname || '.' || a.attname || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-') AS x
+           FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+          WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped
+            AND (c.relname = ANY (c_newtabs) OR c.relname || '.' || a.attname = ANY (c_oldcols))
+         EXCEPT SELECT unnest(c_columns))
+        UNION ALL
+        (SELECT unnest(c_columns)
+         EXCEPT SELECT c.relname || '.' || a.attname || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-')
+                  FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+                 WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped)) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-34 column''s nullability or column grants have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    -- r3 (Fable N2): the events' indexes, exactly: an added unique index
+    -- would let ON CONFLICT drop an event whose trigger already moved a status.
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        (SELECT i.indexdef AS x FROM pg_catalog.pg_indexes i
+          WHERE i.schemaname = 'public' AND i.tablename = 'communications'
+         EXCEPT SELECT unnest(c_indexes))
+        UNION ALL
+        (SELECT unnest(c_indexes)
+         EXCEPT SELECT i.indexdef FROM pg_catalog.pg_indexes i WHERE i.schemaname = 'public')) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-34 index on communications is missing, changed or added:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_funcs) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc f
+                        WHERE f.oid = pg_catalog.to_regprocedure('public.' || split_part(d, ' | ', 1))
+                          AND split_part(d, ' | ', 1) || ' | ' || f.prosecdef::text || ' | ' || f.provolatile::text || ' | ' || f.proisstrict::text
+                              || ' | ' || coalesce(array_to_string(f.proconfig, ';'), '-')
+                              || ' | ' || coalesce(f.proacl::text, '-') || ' | ' || pg_catalog.md5(f.prosrc) = d);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-34 function is missing, or its body, security, volatility, strictness, settings or grants have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        (SELECT p.tablename || ' | ' || p.policyname || ' | ' || p.cmd || ' | ' || p.permissive || ' | ' || p.roles::text
+                || ' | ' || coalesce(p.qual, '-') || ' | ' || coalesce(p.with_check, '-') AS x
+           FROM pg_catalog.pg_policies p WHERE p.schemaname = 'public' AND p.tablename = ANY (c_tabset)
+         EXCEPT SELECT unnest(c_policies))
+        UNION ALL
+        (SELECT unnest(c_policies)
+         EXCEPT SELECT p.tablename || ' | ' || p.policyname || ' | ' || p.cmd || ' | ' || p.permissive || ' | ' || p.roles::text
+                       || ' | ' || coalesce(p.qual, '-') || ' | ' || coalesce(p.with_check, '-')
+                  FROM pg_catalog.pg_policies p WHERE p.schemaname = 'public')) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-34 table''s row-security policies have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+END;
+$fn$;
+COMMENT ON FUNCTION public.assert_communication_guard_invariants() IS
+    'v5.4.2-34. Raises invalid_grant_operation (0LP01) unless, as built: every trigger on -34''s seven tables (exactly) and -34''s triggers on older tables (invoices, dunning_events, service_order_field_visits, customer_program_enrollment_events, customers, bill_messages), with their enabled mode; -34''s constraints on its tables and on older ones; the grants and row security of the seven tables; every column of the seven tables and -34''s columns on older ones (NOT NULL, column grants); the indexes of communications exactly; -34''s functions and the helpers they rest on; the seven tables'' policies.';
+REVOKE ALL ON FUNCTION public.assert_communication_guard_invariants() FROM PUBLIC;
+
+-- @@CARRIED assert_collections_guard_invariants@@
+CREATE OR REPLACE FUNCTION public.assert_collections_guard_invariants() RETURNS void
+    LANGUAGE plpgsql STABLE
+    SET search_path = public, pg_temp
+    AS $fn$
+DECLARE
+    v_bad text;
+    c_triggers CONSTANT text[] := ARRAY[
+        -- @@TRIGGERS@@
+        'CREATE TRIGGER a_enforce_adhoc_charge_decision BEFORE INSERT OR UPDATE OF collections_decision_id, triggered_by_invoice_id, charge_type ON public.adhoc_charges FOR EACH ROW EXECUTE FUNCTION enforce_adhoc_charge_decision() | A',
+        'CREATE TRIGGER a_enforce_disconnect_order BEFORE INSERT OR UPDATE ON public.service_orders FOR EACH ROW EXECUTE FUNCTION enforce_disconnect_order() | A',
+        'CREATE TRIGGER a_enforce_do_not_disconnect_projection BEFORE INSERT OR UPDATE OF do_not_disconnect ON public.customers FOR EACH ROW EXECUTE FUNCTION enforce_do_not_disconnect_projection() | A',
+        'CREATE TRIGGER a_enforce_dunning_stage_projection BEFORE INSERT OR UPDATE OF dunning_stage ON public.invoices FOR EACH ROW EXECUTE FUNCTION enforce_dunning_stage_projection() | A',
+        'CREATE TRIGGER a_enforce_late_fee_ledger BEFORE INSERT ON public.account_ledger FOR EACH ROW EXECUTE FUNCTION enforce_late_fee_ledger() | A',
+        'CREATE TRIGGER a_enforce_late_fee_line BEFORE INSERT OR UPDATE OF charge_type, adhoc_charge_id, invoice_id, amount ON public.invoice_line_items FOR EACH ROW EXECUTE FUNCTION enforce_late_fee_line() | A',
+        'CREATE TRIGGER a_enforce_meter_deployment_history BEFORE INSERT OR UPDATE ON public.meter_deployments FOR EACH ROW EXECUTE FUNCTION enforce_meter_deployment_history() | A',
+        'CREATE TRIGGER append_only BEFORE DELETE OR UPDATE ON public.collections_conditions FOR EACH ROW EXECUTE FUNCTION enforce_append_only() | A',
+        'CREATE TRIGGER append_only BEFORE DELETE OR UPDATE ON public.collections_decisions FOR EACH ROW EXECUTE FUNCTION enforce_append_only() | A',
+        'CREATE TRIGGER append_only BEFORE DELETE OR UPDATE ON public.dunning_events FOR EACH ROW EXECUTE FUNCTION enforce_append_only() | A',
+        'CREATE TRIGGER append_only BEFORE DELETE OR UPDATE ON public.service_order_field_approvals FOR EACH ROW EXECUTE FUNCTION enforce_append_only() | A',
+        'CREATE TRIGGER append_only BEFORE DELETE OR UPDATE ON public.service_order_field_visits FOR EACH ROW EXECUTE FUNCTION enforce_append_only() | A',
+        'CREATE TRIGGER a_stamp_created_at BEFORE INSERT ON public.collections_decisions FOR EACH ROW EXECUTE FUNCTION stamp_log_created_at() | A',
+        'CREATE TRIGGER a_stamp_created_at BEFORE INSERT ON public.dunning_events FOR EACH ROW EXECUTE FUNCTION stamp_log_created_at() | A',
+        'CREATE TRIGGER a_stamp_created_at BEFORE INSERT ON public.service_order_field_approvals FOR EACH ROW EXECUTE FUNCTION stamp_log_created_at() | A',
+        'CREATE TRIGGER a_stamp_created_at BEFORE INSERT ON public.service_order_field_visits FOR EACH ROW EXECUTE FUNCTION stamp_log_created_at() | A',
+        'CREATE TRIGGER b_enforce_collections_decision BEFORE INSERT ON public.collections_decisions FOR EACH ROW EXECUTE FUNCTION enforce_collections_decision() | A',
+        'CREATE TRIGGER b_enforce_dunning_communication BEFORE INSERT ON public.dunning_events FOR EACH ROW EXECUTE FUNCTION enforce_dunning_communication() | A',
+        'CREATE TRIGGER b_enforce_dunning_event BEFORE INSERT ON public.dunning_events FOR EACH ROW EXECUTE FUNCTION enforce_dunning_event() | A',
+        'CREATE TRIGGER b_enforce_field_approval BEFORE INSERT ON public.service_order_field_approvals FOR EACH ROW EXECUTE FUNCTION enforce_field_approval() | A',
+        'CREATE TRIGGER b_enforce_field_visit BEFORE INSERT ON public.service_order_field_visits FOR EACH ROW EXECUTE FUNCTION enforce_field_visit() | A',
+        'CREATE TRIGGER b_enforce_visit_notice_and_read BEFORE INSERT OR UPDATE ON public.service_order_field_visits FOR EACH ROW EXECUTE FUNCTION enforce_visit_notice_and_read() | A',
+        'CREATE TRIGGER enrollment_recompute_dnd AFTER INSERT OR DELETE OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION recompute_do_not_disconnect() | A',
+        'CREATE TRIGGER no_hard_delete BEFORE DELETE ON public.dunning_events FOR EACH ROW EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.collections_conditions FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.collections_decisions FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.dunning_events FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.service_order_field_approvals FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.service_order_field_visits FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER z_dunning_move_stage AFTER INSERT ON public.dunning_events FOR EACH ROW EXECUTE FUNCTION dunning_move_stage() | A'
+    ]::text[];
+    c_constraints CONSTANT text[] := ARRAY[
+        -- @@CONSTRAINTS@@
+        'adhoc_charges adhoc_charges_decision_fkey FOREIGN KEY (collections_decision_id, tenant_id, customer_id) REFERENCES collections_decisions(id, tenant_id, customer_id)',
+        'collections_conditions collections_conditions_code_check CHECK ((condition_code ~ ''^[a-z][a-z0-9_]*$''::text))',
+        'collections_conditions collections_conditions_description_check CHECK ((description ~ ''[[:alnum:]]''::text))',
+        'collections_conditions collections_conditions_kind_check CHECK ((kind = ANY (ARRAY[''protection''::text, ''bar''::text, ''rule''::text])))',
+        'collections_conditions collections_conditions_pkey PRIMARY KEY (condition_code)',
+        'collections_decisions collections_decisions_act_check CHECK ((act = ANY (ARRAY[''notice''::text, ''late_fee''::text, ''disconnect_order''::text, ''disconnect_execute''::text, ''collections_referral''::text])))',
+        'collections_decisions collections_decisions_calculated_by_check CHECK ((calculated_by ~ ''[[:alnum:]]''::text))',
+        'collections_decisions collections_decisions_created_by_fkey FOREIGN KEY (created_by, tenant_id) REFERENCES users(id, tenant_id)',
+        'collections_decisions collections_decisions_customer_fkey FOREIGN KEY (customer_id, tenant_id) REFERENCES customers(id, tenant_id)',
+        'collections_decisions collections_decisions_id_tenant_customer_key UNIQUE (id, tenant_id, customer_id)',
+        'collections_decisions collections_decisions_id_tenant_id_key UNIQUE (id, tenant_id)',
+        'collections_decisions collections_decisions_inputs_check CHECK (((jsonb_typeof(inputs) = ''object''::text) AND (inputs_fingerprint ~ ''[[:alnum:]]''::text)))',
+        'collections_decisions collections_decisions_invoice_fkey FOREIGN KEY (invoice_id, tenant_id, customer_id) REFERENCES invoices(id, tenant_id, customer_id)',
+        'collections_decisions collections_decisions_location_fkey FOREIGN KEY (location_id, tenant_id) REFERENCES service_locations(id, tenant_id)',
+        'collections_decisions collections_decisions_meter_fkey FOREIGN KEY (meter_id, tenant_id) REFERENCES meters(id, tenant_id)',
+        'collections_decisions collections_decisions_outcome_check CHECK ((outcome = ANY (ARRAY[''eligible''::text, ''blocked''::text, ''unevaluable''::text])))',
+        'collections_decisions collections_decisions_pkey PRIMARY KEY (id)',
+        'collections_decisions collections_decisions_supersedes_fkey FOREIGN KEY (supersedes_id, tenant_id, customer_id) REFERENCES collections_decisions(id, tenant_id, customer_id)',
+        'dunning_events dunning_events_decision_fkey FOREIGN KEY (collections_decision_id, tenant_id, customer_id) REFERENCES collections_decisions(id, tenant_id, customer_id)',
+        'dunning_events dunning_events_invoice_id_fkey FOREIGN KEY (invoice_id, tenant_id, customer_id) REFERENCES invoices(id, tenant_id, customer_id)',
+        'service_order_field_approvals service_order_field_approvals_approved_by_fkey FOREIGN KEY (approved_by, tenant_id) REFERENCES users(id, tenant_id)',
+        'service_order_field_approvals service_order_field_approvals_id_tenant_id_key UNIQUE (id, tenant_id)',
+        'service_order_field_approvals service_order_field_approvals_kind_check CHECK ((kind = ANY (ARRAY[''meter_mismatch''::text, ''no_evidence''::text])))',
+        'service_order_field_approvals service_order_field_approvals_order_fkey FOREIGN KEY (service_order_id, tenant_id) REFERENCES service_orders(id, tenant_id)',
+        'service_order_field_approvals service_order_field_approvals_pkey PRIMARY KEY (id)',
+        'service_order_field_approvals service_order_field_approvals_reason_code_check CHECK ((reason_code ~ ''^[a-z][a-z0-9_]*$''::text))',
+        'service_order_field_approvals service_order_field_approvals_visit_fkey FOREIGN KEY (visit_id, tenant_id) REFERENCES service_order_field_visits(id, tenant_id)',
+        'service_order_field_visits service_order_field_visits_created_by_fkey FOREIGN KEY (created_by, tenant_id) REFERENCES users(id, tenant_id)',
+        'service_order_field_visits service_order_field_visits_decision_fkey FOREIGN KEY (collections_decision_id, tenant_id) REFERENCES collections_decisions(id, tenant_id)',
+        'service_order_field_visits service_order_field_visits_final_reading_fkey FOREIGN KEY (final_reading_id) REFERENCES meter_readings(id)',
+        'service_order_field_visits service_order_field_visits_id_tenant_id_key UNIQUE (id, tenant_id)',
+        'service_order_field_visits service_order_field_visits_mismatch_approval_fkey FOREIGN KEY (mismatch_approval_id, tenant_id) REFERENCES service_order_field_approvals(id, tenant_id)',
+        'service_order_field_visits service_order_field_visits_no_evidence_approval_fkey FOREIGN KEY (no_evidence_approval_id, tenant_id) REFERENCES service_order_field_approvals(id, tenant_id)',
+        'service_order_field_visits service_order_field_visits_notice_left_fkey FOREIGN KEY (notice_left_communication_id) REFERENCES communications(id)',
+        'service_order_field_visits service_order_field_visits_order_fkey FOREIGN KEY (service_order_id, tenant_id) REFERENCES service_orders(id, tenant_id)',
+        'service_order_field_visits service_order_field_visits_outcome_check CHECK (((outcome = ANY (ARRAY[''executed''::text, ''aborted''::text])) AND ((outcome = ''aborted''::text) = (abort_reason IS NOT NULL)) AND ((abort_reason IS NULL) OR (abort_reason = ANY (ARRAY[''meter_mismatch''::text, ''payment_shown''::text, ''medical_evidence''::text, ''dispute_pending''::text, ''no_access''::text, ''safety''::text, ''other''::text]))) AND ((outcome = ''executed''::text) OR ((collections_decision_id IS NULL) AND (mismatch_approval_id IS NULL) AND (no_evidence_approval_id IS NULL)))))',
+        'service_order_field_visits service_order_field_visits_pkey PRIMARY KEY (id)',
+        'service_orders service_orders_decision_fkey FOREIGN KEY (collections_decision_id, tenant_id, customer_id) REFERENCES collections_decisions(id, tenant_id, customer_id)'
+    ]::text[];
+    c_indexes CONSTANT text[] := ARRAY[
+        -- @@INDEXES@@
+        'CREATE INDEX invoice_line_items_adhoc_charge_idx ON public.invoice_line_items USING btree (adhoc_charge_id) WHERE (adhoc_charge_id IS NOT NULL)',
+        'CREATE UNIQUE INDEX adhoc_charges_one_per_decision ON public.adhoc_charges USING btree (collections_decision_id) WHERE (collections_decision_id IS NOT NULL)',
+        'CREATE UNIQUE INDEX dunning_events_one_per_decision ON public.dunning_events USING btree (collections_decision_id, invoice_id) WHERE (collections_decision_id IS NOT NULL)',
+        'CREATE UNIQUE INDEX service_order_field_visits_one_executed ON public.service_order_field_visits USING btree (service_order_id) WHERE (outcome = ''executed''::text)',
+        'CREATE UNIQUE INDEX service_order_field_visits_one_per_decision ON public.service_order_field_visits USING btree (collections_decision_id) WHERE (collections_decision_id IS NOT NULL)',
+        'CREATE UNIQUE INDEX service_orders_one_per_decision ON public.service_orders USING btree (collections_decision_id) WHERE (collections_decision_id IS NOT NULL)'
+    ]::text[];
+    c_tables CONSTANT text[] := ARRAY[
+        -- @@TABLES@@
+        'collections_conditions | {tally=arwdDxt/tally,tally_app=r/tally,tally_core=r/tally} | false | false',
+        'collections_decisions | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true',
+        'collections_record_seq | {tally=rwU/tally,tally_app=U/tally} | false | false',
+        'dunning_events | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true',
+        'service_order_field_approvals | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true',
+        'service_order_field_visits | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true'
+    ]::text[];
+    c_funcs CONSTANT text[] := ARRAY[
+        -- @@FUNCS@@
+        'collections_act_check(uuid,text,uuid,uuid,uuid,date,boolean,text,timestamp with time zone) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | d5419967809482361f181503a96af31b',
+        'collections_cover_blocks(uuid,text,uuid,uuid,uuid,uuid,date,timestamp with time zone) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | a9e558630568708d0ad2c39d7cdc1e57',
+        'collections_dunning_act(text) | false | i | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | d0b1c60d4468467c60f3e1267a768cb5',
+        'collections_dunning_stage(text,text) | false | i | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | c81411c23e59e0300dc393ab1421fb3b',
+        'collections_is_late_fee_charge(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 83e4d2eed15378e7c151787b95ac3d42',
+        'collections_late_fee_lock(uuid,text) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | c26f3b5f2061796fb3832144b299b1b1',
+        'collections_late_fee_net(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 22a86bbb89007ab19a4234072a8eb0f3',
+        'collections_late_fee_written_off(uuid) | false | s | false | search_path=public, pg_temp;enable_seqscan=off;enable_hashjoin=off;enable_mergejoin=off | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 1008feb38ceec1e54001cb2fee8a9058',
+        'collections_ledger_beneath_write_off(uuid) | false | s | false | search_path=public, pg_temp;enable_seqscan=off;enable_hashjoin=off;enable_mergejoin=off | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 0d2ffafdec333b5f4afe5c88a5f3ffb5',
+        'collections_live_decision(uuid,text,uuid,uuid,uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 5664aca156e9333ca55bc3f1b7687092',
+        'collections_subject_lock(uuid,text,uuid,uuid,uuid,uuid,text) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 989726561d9a07397fcd5366645c3762',
+        'collections_tenant_check(text,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 34b48e32230558f03f17bc0e9c0dd94b',
+        'dunning_move_stage() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 10f3561dd34ee3cbce9cd28ea3a5372c',
+        'enforce_adhoc_charge_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 0a3389337298bece0d426d406e25bff4',
+        'enforce_append_only() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 70eaae82893a6a4a07b3801d57467534',
+        'enforce_collections_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | efbcf1af725d232c5880344d5e529360',
+        'enforce_disconnect_order() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 989a3f28e2be4d6b1faec6fa1751f60f',
+        'enforce_do_not_disconnect_projection() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | a24841f9cbd29ed54831ad5d322a73b8',
+        'enforce_dunning_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 4610b8973fd23c7e55e6c17f9b68d33a',
+        'enforce_dunning_stage_projection() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | aa535ee6ca418d9d92d23e83ea207a13',
+        'enforce_field_approval() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 84da1f4fb9c30a4c995bd941b7641d58',
+        'enforce_field_visit() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 03006f8bda3335ed3d492ef9839195c7',
+        'enforce_late_fee_ledger() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | e53776f7d63feb6b9256592933abb117',
+        'enforce_late_fee_line() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 792786c9b663d7a8375c22ef519e5101',
+        'enforce_meter_deployment_history() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 34a44840ded78b0d8414d725d4194a64',
+        'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
+        'is_invoice_issued(text) | false | i | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | ae7902d156c2325132cef9149cae622f',
+        'ledger_entry_remaining(uuid) | false | s | false | search_path=public, pg_temp;enable_seqscan=off;enable_hashjoin=off;enable_mergejoin=off | {tally=X/tally,tally_app=X/tally,tally_core=X/tally,tally_void=X/tally} | 4bd52ff6c58d57ed77ffab4dd4e3c982',
+        'ledger_tree_ids(uuid) | false | s | false | search_path=public, pg_temp;enable_seqscan=off;enable_hashjoin=off;enable_mergejoin=off | {tally=X/tally,tally_app=X/tally,tally_core=X/tally,tally_void=X/tally} | 4134bdab5a0142f442fa6e358d5d0e94',
+        'ledger_tree_root(uuid) | false | s | false | search_path=public, pg_temp;enable_seqscan=off;enable_hashjoin=off;enable_mergejoin=off | {tally=X/tally,tally_app=X/tally,tally_core=X/tally,tally_void=X/tally} | acbde38a331aa6e2311194dd657707c3',
+        'recompute_do_not_disconnect() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | ca1d56c5057c24aca744cb8229d03777',
+        'stamp_log_created_at() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 557d1880e43c1e30af14dbb05b16ece3'
+    ]::text[];
+    c_policies CONSTANT text[] := ARRAY[
+        -- @@POLICIES@@
+        'collections_decisions | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'dunning_events | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'service_order_field_approvals | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'service_order_field_visits | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -'
+    ]::text[];
+    c_notnull CONSTANT text[] := ARRAY[
+        -- @@NOTNULL@@
+        'collections_conditions.condition_code',
+        'collections_conditions.created_at',
+        'collections_conditions.description',
+        'collections_conditions.kind',
+        'collections_decisions.act',
+        'collections_decisions.active_conditions',
+        'collections_decisions.calculated_by',
+        'collections_decisions.created_at',
+        'collections_decisions.customer_id',
+        'collections_decisions.evaluation_date',
+        'collections_decisions.id',
+        'collections_decisions.inputs',
+        'collections_decisions.inputs_fingerprint',
+        'collections_decisions.outcome',
+        'collections_decisions.tenant_id',
+        'collections_decisions.unevaluable_conditions',
+        'dunning_events.created_at',
+        'dunning_events.customer_id',
+        'dunning_events.event_date',
+        'dunning_events.event_type',
+        'dunning_events.id',
+        'dunning_events.invoice_id',
+        'dunning_events.metadata',
+        'dunning_events.tenant_id',
+        'dunning_events.triggered_automatically',
+        'service_order_field_approvals.approved_by',
+        'service_order_field_approvals.created_at',
+        'service_order_field_approvals.id',
+        'service_order_field_approvals.kind',
+        'service_order_field_approvals.reason_code',
+        'service_order_field_approvals.service_order_id',
+        'service_order_field_approvals.tenant_id',
+        'service_order_field_visits.arrived_at',
+        'service_order_field_visits.created_at',
+        'service_order_field_visits.evidence_refs',
+        'service_order_field_visits.id',
+        'service_order_field_visits.matched',
+        'service_order_field_visits.outcome',
+        'service_order_field_visits.service_order_id',
+        'service_order_field_visits.tenant_id',
+        'service_orders.created_at'
+    ]::text[];
+    c_col_acls CONSTANT text[] := ARRAY[
+        -- @@COLACLS@@
+
+    ]::text[];
+    c_tabset CONSTANT text[] := ARRAY['collections_conditions', 'collections_decisions', 'service_order_field_visits', 'service_order_field_approvals', 'dunning_events'];
+BEGIN
+    -- Triggers: each as built, with its enabled mode (A for -26's own).
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_triggers) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_trigger t
+                        WHERE NOT t.tgisinternal AND pg_catalog.pg_get_triggerdef(t.oid) || ' | ' || t.tgenabled::text = d);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-26 trigger is missing, changed, or not ENABLE ALWAYS:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    -- r4 (Opus S3): on the new tables and dunning_events, no other trigger.
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        SELECT pg_catalog.pg_get_triggerdef(t.oid) || ' | ' || t.tgenabled::text AS x
+          FROM pg_catalog.pg_trigger t JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid
+         WHERE NOT t.tgisinternal AND c.relnamespace = 'public'::regnamespace AND c.relname = ANY (c_tabset)
+        EXCEPT SELECT unnest(c_triggers)) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a trigger was added to a v5.4.2-26 table:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_constraints) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint k
+                        WHERE k.convalidated AND k.conrelid::regclass::text || ' ' || k.conname || ' ' || pg_catalog.pg_get_constraintdef(k.oid) = d);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-26 constraint is missing, changed or not validated:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_indexes) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_indexes x
+                         JOIN pg_catalog.pg_class i ON i.relname = x.indexname AND i.relnamespace = 'public'::regnamespace
+                         JOIN pg_catalog.pg_index n ON n.indexrelid = i.oid
+                        WHERE x.schemaname = 'public' AND n.indisvalid AND x.indexdef = d);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-26 index is missing, changed or not valid:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_tables) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_class c
+                        WHERE c.oid = pg_catalog.to_regclass('public.' || split_part(d, ' | ', 1))
+                          AND split_part(d, ' | ', 1) || ' | ' || coalesce(c.relacl::text, '-') || ' | ' || c.relrowsecurity::text || ' | ' || c.relforcerowsecurity::text = d);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-26 table''s grants or row security have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_funcs) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc f
+                        WHERE f.oid = pg_catalog.to_regprocedure('public.' || split_part(d, ' | ', 1))
+                          AND split_part(d, ' | ', 1) || ' | ' || f.prosecdef::text || ' | ' || f.provolatile::text || ' | ' || f.proisstrict::text
+                              || ' | ' || coalesce(array_to_string(f.proconfig, ';'), '-')
+                              || ' | ' || coalesce(f.proacl::text, '-') || ' | ' || pg_catalog.md5(f.prosrc) = d);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-26 function is missing, or its body, security, volatility, strictness, settings or grants have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    -- r3 (Codex S3): the new tables' policies, exactly, and no other.
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        (SELECT p.tablename || ' | ' || p.policyname || ' | ' || p.cmd || ' | ' || p.permissive || ' | ' || p.roles::text
+                || ' | ' || coalesce(p.qual, '-') || ' | ' || coalesce(p.with_check, '-') AS x
+           FROM pg_catalog.pg_policies p WHERE p.schemaname = 'public' AND p.tablename = ANY (c_tabset)
+         EXCEPT SELECT unnest(c_policies))
+        UNION ALL
+        (SELECT unnest(c_policies)
+         EXCEPT SELECT p.tablename || ' | ' || p.policyname || ' | ' || p.cmd || ' | ' || p.permissive || ' | ' || p.roles::text
+                       || ' | ' || coalesce(p.qual, '-') || ' | ' || coalesce(p.with_check, '-')
+                  FROM pg_catalog.pg_policies p WHERE p.schemaname = 'public')) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-26 table''s row-security policies have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    -- Every NOT NULL column of the new tables and dunning_events, and
+    -- service_orders.created_at (r4), still NOT NULL (one way: a column made
+    -- NOT NULL later is not refused).
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_notnull) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_attribute a
+                        WHERE a.attrelid = pg_catalog.to_regclass('public.' || split_part(d, '.', 1)) AND a.attname = split_part(d, '.', 2)
+                          AND a.attnotnull AND NOT a.attisdropped);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-26 column has lost NOT NULL:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    -- Column grants on the new tables and dunning_events, exactly, and no other.
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        (SELECT c.relname || '.' || a.attname || ' | ' || a.attacl::text AS x
+           FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+          WHERE c.relnamespace = 'public'::regnamespace AND c.relname = ANY (c_tabset)
+            AND a.attnum > 0 AND NOT a.attisdropped AND a.attacl IS NOT NULL
+         EXCEPT SELECT unnest(c_col_acls))
+        UNION ALL
+        (SELECT unnest(c_col_acls)
+         EXCEPT SELECT c.relname || '.' || a.attname || ' | ' || a.attacl::text
+                  FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+                 WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped AND a.attacl IS NOT NULL)) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-26 table''s column grants have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+END;
+$fn$;
+COMMENT ON FUNCTION public.assert_collections_guard_invariants() IS
+    'v5.4.2-26 (r2-r4). Raises invalid_grant_operation (0LP01) unless, as built: every -26 trigger, dunning_events'' (on which the stage rests) and meter_deployments'' history guard (on which a removed meter''s rule rests), with its enabled mode — and on the new tables and dunning_events no other trigger; every -26 constraint and unique index, valid; the grants and row security of the four new tables, the record sequence and dunning_events; the body, security, volatility, strictness, settings and grants of every -26 function and of the earlier helpers its guards rest on (stamp_log_created_at, enforce_append_only, enforce_no_hard_delete, is_invoice_issued, recompute_do_not_disconnect, enforce_meter_deployment_history, ledger_entry_remaining, ledger_tree_ids, ledger_tree_root; r4: no other patch''s invariant pins them); exactly, the policies and column grants of the new tables and dunning_events; and their NOT NULL columns and service_orders.created_at still NOT NULL (one way). It reads catalogue state only. The lists are the catalogue''s own text (tests/v5.4.2-26/fill-manifest.py).';
+REVOKE ALL ON FUNCTION public.assert_collections_guard_invariants() FROM PUBLIC;
+-- @@END CARRIED@@
+
+-- @@CARRIED assert_enrollment_guard_invariants@@
+CREATE OR REPLACE FUNCTION public.assert_enrollment_guard_invariants() RETURNS void
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $fn$
+DECLARE
+    v_bad text;
+    c_triggers CONSTANT text[] := ARRAY[
+        -- @@TRIGGERS@@
+        'CREATE TRIGGER a0_fill_enrollment_event_notice BEFORE INSERT ON public.customer_program_enrollment_events FOR EACH ROW EXECUTE FUNCTION fill_enrollment_event_notice() | A',
+        'CREATE TRIGGER a_enforce_enrollment_attestation BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_attestation() | A',
+        'CREATE TRIGGER a_enforce_enrollment_event BEFORE INSERT ON public.customer_program_enrollment_events FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_event() | A',
+        'CREATE TRIGGER a_enforce_enrollment_lifecycle BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_lifecycle() | A',
+        'CREATE TRIGGER a_enforce_enrollment_not_pending_dispute BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_not_pending_dispute() | A',
+        'CREATE TRIGGER a_enforce_load_window_closure_written_once BEFORE INSERT OR DELETE OR UPDATE ON public.tenant_load_window_closures FOR EACH ROW EXECUTE FUNCTION enforce_load_window_closure_written_once() | A',
+        'CREATE TRIGGER a_enforce_payment_plan_row BEFORE INSERT OR DELETE OR UPDATE ON public.payment_plan_installments FOR EACH ROW EXECUTE FUNCTION enforce_payment_plan_row() | A',
+        'CREATE TRIGGER a_enforce_payment_plan_row BEFORE INSERT OR DELETE OR UPDATE ON public.payment_plan_terms FOR EACH ROW EXECUTE FUNCTION enforce_payment_plan_row() | A',
+        'CREATE TRIGGER a_enforce_tenant_cutover_date BEFORE INSERT OR UPDATE OF cutover_date ON public.tenants FOR EACH ROW EXECUTE FUNCTION enforce_tenant_cutover_date() | A',
+        'CREATE TRIGGER b_close_tenant_load_window BEFORE UPDATE OF cutover_date ON public.tenants FOR EACH ROW EXECUTE FUNCTION close_tenant_load_window() | A',
+        'CREATE TRIGGER b_enforce_enrollment_event_append_only BEFORE DELETE OR UPDATE ON public.customer_program_enrollment_events FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_event_append_only() | A',
+        'CREATE TRIGGER c_require_enrollment_lapse_notice BEFORE INSERT ON public.customer_program_enrollment_events FOR EACH ROW EXECUTE FUNCTION require_enrollment_lapse_notice() | A',
+        'CREATE TRIGGER enforce_enrollment_not_agency_pledge BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_not_agency_pledge() | A',
+        'CREATE TRIGGER enforce_tenant_configuration_history_immutable BEFORE DELETE OR UPDATE ON public.tenant_configuration_history FOR EACH ROW EXECUTE FUNCTION enforce_tenant_configuration_history_immutable() | A',
+        'CREATE TRIGGER enforce_tenant_configuration_history_no_truncate BEFORE TRUNCATE ON public.tenant_configuration_history FOR EACH STATEMENT EXECUTE FUNCTION enforce_tenant_configuration_history_immutable() | A',
+        'CREATE TRIGGER enrollment_customer_immutable BEFORE UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_enrollment_customer_immutable() | O',
+        'CREATE TRIGGER enrollment_recompute_dnd AFTER INSERT OR DELETE OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION recompute_do_not_disconnect() | A',
+        'CREATE TRIGGER enrollment_supersedes_chain BEFORE INSERT OR UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION validate_enrollment_supersedes_chain() | O',
+        'CREATE TRIGGER guard_tenant_configuration_history_source BEFORE INSERT ON public.tenant_configuration_history FOR EACH ROW EXECUTE FUNCTION guard_tenant_configuration_history_source() | O',
+        'CREATE TRIGGER no_hard_delete BEFORE DELETE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.customer_program_enrollment_events FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.customer_program_enrollments FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.payment_plan_installments FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.payment_plan_terms FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER no_truncate BEFORE TRUNCATE ON public.tenant_load_window_closures FOR EACH STATEMENT EXECUTE FUNCTION enforce_no_hard_delete() | A',
+        'CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.customer_program_enrollments FOR EACH ROW EXECUTE FUNCTION update_updated_at() | O',
+        'CREATE TRIGGER trg_record_tenant_configuration_change AFTER INSERT OR UPDATE ON public.tenants FOR EACH ROW EXECUTE FUNCTION record_tenant_configuration_change() | A'
+    ]::text[];
+    c_constraints CONSTANT text[] := ARRAY[
+        -- @@CONSTRAINTS@@
+        'customer_program_enrollment_events customer_program_enrollment_events_breach_cause_check CHECK ((breach_cause = ANY (ARRAY[''missed_installment''::text, ''new_arrears''::text, ''late_payments''::text])))',
+        'customer_program_enrollment_events customer_program_enrollment_events_enrollment_id_fkey FOREIGN KEY (enrollment_id) REFERENCES customer_program_enrollments(id)',
+        'customer_program_enrollment_events customer_program_enrollment_events_installment_id_fkey FOREIGN KEY (installment_id) REFERENCES payment_plan_installments(id)',
+        'customer_program_enrollment_events customer_program_enrollment_events_notice_communication_fkey FOREIGN KEY (notice_communication_id) REFERENCES communications(id)',
+        'customer_program_enrollment_events customer_program_enrollment_events_pkey PRIMARY KEY (id)',
+        'customer_program_enrollment_events customer_program_enrollment_events_recorded_by_fkey FOREIGN KEY (recorded_by) REFERENCES users(id)',
+        'customer_program_enrollment_events customer_program_enrollment_events_recorder_check CHECK (((recorded_by IS NOT NULL) OR (from_status IS NULL)))',
+        'customer_program_enrollment_events customer_program_enrollment_events_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
+        'customer_program_enrollment_events customer_program_enrollment_events_to_status_check CHECK ((to_status = ANY (ARRAY[''pending_application''::text, ''active''::text, ''expired''::text, ''breached''::text, ''completed''::text, ''canceled''::text, ''superseded''::text])))',
+        'customer_program_enrollments customer_program_enrollments_expiry_type_check CHECK ((expiry_type = ANY (ARRAY[''calendar''::text, ''event''::text])))',
+        'customer_program_enrollments customer_program_enrollments_installment_agreement_fkey FOREIGN KEY (installment_agreement_id) REFERENCES customer_program_enrollments(id)',
+        'customer_program_enrollments customer_program_enrollments_status_check CHECK ((status = ANY (ARRAY[''pending_application''::text, ''active''::text, ''expired''::text, ''breached''::text, ''completed''::text, ''canceled''::text, ''superseded''::text])))',
+        'customer_program_enrollments customer_program_enrollments_supersedes_enrollment_id_fkey FOREIGN KEY (supersedes_enrollment_id) REFERENCES customer_program_enrollments(id)',
+        'customer_program_enrollments idx_cpe_one_active_per_type EXCLUDE USING btree (tenant_id WITH =, customer_id WITH =, program_type WITH =) WHERE ((status = ''active''::text)) DEFERRABLE',
+        'payment_plan_installments payment_plan_installments_amount_check CHECK (((amount > (0)::numeric) AND (amount <> ''NaN''::numeric)))',
+        'payment_plan_installments payment_plan_installments_enrollment_id_fkey FOREIGN KEY (enrollment_id) REFERENCES customer_program_enrollments(id)',
+        'payment_plan_installments payment_plan_installments_number_check CHECK ((installment_number > 0))',
+        'payment_plan_installments payment_plan_installments_one_number UNIQUE (enrollment_id, installment_number)',
+        'payment_plan_installments payment_plan_installments_pkey PRIMARY KEY (id)',
+        'payment_plan_installments payment_plan_installments_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
+        'payment_plan_terms payment_plan_terms_covered_amount_check CHECK (((covered_amount > (0)::numeric) AND (covered_amount <> ''NaN''::numeric)))',
+        'payment_plan_terms payment_plan_terms_enrollment_id_fkey FOREIGN KEY (enrollment_id) REFERENCES customer_program_enrollments(id)',
+        'payment_plan_terms payment_plan_terms_pkey PRIMARY KEY (enrollment_id)',
+        'payment_plan_terms payment_plan_terms_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)',
+        'tenant_load_window_closures tenant_load_window_closures_pkey PRIMARY KEY (tenant_id)',
+        'tenant_load_window_closures tenant_load_window_closures_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES tenants(id)'
+    ]::text[];
+    c_tables CONSTANT text[] := ARRAY[
+        -- @@TABLES@@
+        'customer_program_enrollment_events | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true',
+        'customer_program_enrollments | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true',
+        'payment_plan_installments | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true',
+        'payment_plan_terms | {tally=arwdDxt/tally,tally_app=arw/tally,tally_core=r/tally} | true | true',
+        'program_types | {tally=arwdDxt/tally,tally_app=r/tally,tally_core=r/tally} | false | false',
+        'tenant_load_window_closures | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true'
+    ]::text[];
+    c_funcs CONSTANT text[] := ARRAY[
+        -- @@FUNCS@@
+        'close_tenant_load_window() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 1fe992786321ce3b9541c7ddd2dad56b',
+        'enforce_enrollment_attestation() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | b24cc97c5b1cda1f0e043fe817a8f0cf',
+        'enforce_enrollment_customer_immutable() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | abf7a92651dbc77991084cdeb68c4890',
+        'enforce_enrollment_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | bbbb09a36efd6b0b294819a1bf2f8fee',
+        'enforce_enrollment_event_append_only() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 5453116c119c1ad8720dce4e039514b0',
+        'enforce_enrollment_lifecycle() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 1abfe87e3f383ea7f99e6d591c8833a3',
+        'enforce_enrollment_not_agency_pledge() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | e67a818838dcf71b63104d9b3fbc3536',
+        'enforce_enrollment_not_pending_dispute() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 7fe658b78d6e6c4684198f163f6c1a5a',
+        'enforce_load_window_closure_written_once() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | c106533797a92cdc0574f015bba4248c',
+        'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
+        'enforce_payment_plan_row() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 94f57db4dc0452146fdbe8e41e1816b7',
+        'enforce_tenant_configuration_history_immutable() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | d34ab1fdb3ad108bd5bc970299aaa524',
+        'enforce_tenant_cutover_date() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 21353602aaffe3806affd4c7303b6560',
+        'enrollments_past_end(uuid,date) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 0f33ddcd1af044a5ddfca04803cecebe',
+        'guard_tenant_configuration_history_source() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 443bbc86163c3e8d09b8e709c059fa35',
+        'recompute_do_not_disconnect() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | ca1d56c5057c24aca744cb8229d03777',
+        'record_tenant_configuration_change() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | f0b833c5be9a5e73c4717bd8d766b937',
+        'update_updated_at() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 5b733ab523bad442e4b10f836de9e4ba',
+        'validate_enrollment_supersedes_chain() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | b5ad559c24d75ffd96ef1842da5c0d57'
+    ]::text[];
+    c_policies CONSTANT text[] := ARRAY[
+        -- @@POLICIES@@
+        'customer_program_enrollment_events | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'customer_program_enrollments | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'payment_plan_installments | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'payment_plan_terms | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -',
+        'tenant_load_window_closures | tenant_isolation | ALL | PERMISSIVE | {public} | (is_platform_admin() OR (tenant_id = get_user_tenant_id())) | -'
+    ]::text[];
+    c_columns CONSTANT text[] := ARRAY[
+        -- @@COLUMNS@@
+        'customer_program_enrollment_events.breach_cause | false | -',
+        'customer_program_enrollment_events.effective_date | true | -',
+        'customer_program_enrollment_events.enrollment_id | true | -',
+        'customer_program_enrollment_events.evidence_ref | false | -',
+        'customer_program_enrollment_events.from_status | false | -',
+        'customer_program_enrollment_events.id | true | -',
+        'customer_program_enrollment_events.installment_id | false | -',
+        'customer_program_enrollment_events.is_load | true | -',
+        'customer_program_enrollment_events.notice_communication_id | false | -',
+        'customer_program_enrollment_events.notice_ref | false | -',
+        'customer_program_enrollment_events.notice_sent_on | false | -',
+        'customer_program_enrollment_events.reason | true | -',
+        'customer_program_enrollment_events.recorded_at | true | -',
+        'customer_program_enrollment_events.recorded_by | false | -',
+        'customer_program_enrollment_events.tenant_id | true | -',
+        'customer_program_enrollment_events.to_status | true | -',
+        'customer_program_enrollments.customer_id | true | -',
+        'customer_program_enrollments.effective_start_date | true | -',
+        'customer_program_enrollments.expiry_type | true | -',
+        'customer_program_enrollments.program_type | true | -',
+        'customer_program_enrollments.status | true | -',
+        'customer_program_enrollments.tenant_id | true | -',
+        'payment_plan_installments.amount | true | -',
+        'payment_plan_installments.created_at | true | -',
+        'payment_plan_installments.due_date | true | -',
+        'payment_plan_installments.enrollment_id | true | -',
+        'payment_plan_installments.id | true | -',
+        'payment_plan_installments.installment_number | true | -',
+        'payment_plan_installments.tenant_id | true | -',
+        'payment_plan_terms.covered_amount | true | -',
+        'payment_plan_terms.created_at | true | -',
+        'payment_plan_terms.current_bills_required | true | -',
+        'payment_plan_terms.enrollment_id | true | -',
+        'payment_plan_terms.tenant_id | true | -',
+        'tenant_load_window_closures.closed_at | true | -',
+        'tenant_load_window_closures.go_live | true | -',
+        'tenant_load_window_closures.tenant_id | true | -'
+    ]::text[];
+    c_tabset CONSTANT text[] := ARRAY['customer_program_enrollments', 'customer_program_enrollment_events', 'payment_plan_terms', 'payment_plan_installments', 'tenant_load_window_closures'];
+    c_newtabs CONSTANT text[] := ARRAY['customer_program_enrollment_events', 'payment_plan_terms', 'payment_plan_installments', 'tenant_load_window_closures'];
+    c_gatecols CONSTANT text[] := ARRAY['tenant_id', 'customer_id', 'program_type', 'status', 'effective_start_date', 'expiry_type'];
+    c_indexes CONSTANT text[] := ARRAY[
+        -- @@INDEXES@@
+        'CREATE INDEX customer_program_enrollment_events_enrollment_idx ON public.customer_program_enrollment_events USING btree (enrollment_id, recorded_at)',
+        'CREATE UNIQUE INDEX customer_program_enrollment_events_pkey ON public.customer_program_enrollment_events USING btree (id)'
+    ]::text[];
+BEGIN
+    -- Every trigger on the four tables, exactly, with its enabled mode.
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        (SELECT pg_catalog.pg_get_triggerdef(t.oid) || ' | ' || t.tgenabled::text AS x
+           FROM pg_catalog.pg_trigger t JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid
+          WHERE NOT t.tgisinternal AND c.relnamespace = 'public'::regnamespace AND c.relname = ANY (c_tabset)
+         EXCEPT SELECT unnest(c_triggers))
+        UNION ALL
+        (SELECT unnest(c_triggers)
+         EXCEPT SELECT pg_catalog.pg_get_triggerdef(t.oid) || ' | ' || t.tgenabled::text
+                  FROM pg_catalog.pg_trigger t WHERE NOT t.tgisinternal)) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-33 trigger is missing, changed, added or not ENABLE ALWAYS:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_constraints) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint k
+                        WHERE k.convalidated AND k.conrelid::regclass::text || ' ' || k.conname || ' ' || pg_catalog.pg_get_constraintdef(k.oid) = d);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-33 constraint is missing, changed or not validated:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_tables) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_class c
+                        WHERE c.oid = pg_catalog.to_regclass('public.' || split_part(d, ' | ', 1))
+                          AND split_part(d, ' | ', 1) || ' | ' || coalesce(c.relacl::text, '-') || ' | ' || c.relrowsecurity::text || ' | ' || c.relforcerowsecurity::text = d);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-33 table''s grants or row security have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    -- r2 (Codex S3, Opus S3): every column of the three new tables with its
+    -- NOT NULL and column grants; any column grant on the enrollments or
+    -- program_types.
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        (SELECT c.relname || '.' || a.attname || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-') AS x
+           FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+          WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped
+            AND (c.relname = ANY (c_newtabs)
+                 OR (c.relname = 'customer_program_enrollments' AND a.attname = ANY (c_gatecols))
+                 OR (c.relname IN ('customer_program_enrollments', 'program_types') AND a.attacl IS NOT NULL))
+         EXCEPT SELECT unnest(c_columns))
+        UNION ALL
+        (SELECT unnest(c_columns)
+         EXCEPT SELECT c.relname || '.' || a.attname || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-')
+                  FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+                 WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped)) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-33 column''s nullability or column grants have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    -- r3 (Fable N2): the events' indexes, exactly: an added unique index
+    -- would let ON CONFLICT drop an event whose trigger already moved a status.
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        (SELECT i.indexdef AS x FROM pg_catalog.pg_indexes i
+          WHERE i.schemaname = 'public' AND i.tablename = 'customer_program_enrollment_events'
+         EXCEPT SELECT unnest(c_indexes))
+        UNION ALL
+        (SELECT unnest(c_indexes)
+         EXCEPT SELECT i.indexdef FROM pg_catalog.pg_indexes i WHERE i.schemaname = 'public')) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-33 index on customer_program_enrollment_events is missing, changed or added:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(d, E'\n  ' ORDER BY d) INTO v_bad FROM unnest(c_funcs) d
+     WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc f
+                        WHERE f.oid = pg_catalog.to_regprocedure('public.' || split_part(d, ' | ', 1))
+                          AND split_part(d, ' | ', 1) || ' | ' || f.prosecdef::text || ' | ' || f.provolatile::text || ' | ' || f.proisstrict::text
+                              || ' | ' || coalesce(array_to_string(f.proconfig, ';'), '-')
+                              || ' | ' || coalesce(f.proacl::text, '-') || ' | ' || pg_catalog.md5(f.prosrc) = d);
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-33 function is missing, or its body, security, volatility, strictness, settings or grants have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+    SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
+        (SELECT p.tablename || ' | ' || p.policyname || ' | ' || p.cmd || ' | ' || p.permissive || ' | ' || p.roles::text
+                || ' | ' || coalesce(p.qual, '-') || ' | ' || coalesce(p.with_check, '-') AS x
+           FROM pg_catalog.pg_policies p WHERE p.schemaname = 'public' AND p.tablename = ANY (c_tabset)
+         EXCEPT SELECT unnest(c_policies))
+        UNION ALL
+        (SELECT unnest(c_policies)
+         EXCEPT SELECT p.tablename || ' | ' || p.policyname || ' | ' || p.cmd || ' | ' || p.permissive || ' | ' || p.roles::text
+                       || ' | ' || coalesce(p.qual, '-') || ' | ' || coalesce(p.with_check, '-')
+                  FROM pg_catalog.pg_policies p WHERE p.schemaname = 'public')) w;
+    IF v_bad IS NOT NULL THEN
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-33 table''s row-security policies have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+    END IF;
+END;
+$fn$;
+COMMENT ON FUNCTION public.assert_enrollment_guard_invariants() IS
+    'v5.4.2-33. Raises invalid_grant_operation (0LP01) unless, as built: every trigger on customer_program_enrollments and -33''s three tables (exactly, ENABLE ALWAYS where so built), -33''s constraints and the two older ones its gates rely on (expiry type, renewal link), the grants and row security of the four tables and program_types, every column of the three new tables with its NOT NULL and column grants, the NOT NULL of the enrollment columns the gates read, and any column grant on the enrollments or program_types, the events'' indexes exactly, -33''s functions and the enrollment helpers they rest on, the go-live closures table, its closing trigger on tenants, the go-live history recorder and the history table''s triggers (r4: M2), and -12''s go-live rule on tenants (r5), and the four tables'' policies.';
+REVOKE ALL ON FUNCTION public.assert_enrollment_guard_invariants() FROM PUBLIC;
+-- @@END CARRIED@@
+
+DO $$ BEGIN
+    PERFORM public.assert_communication_guard_invariants();
+    PERFORM public.assert_enrollment_guard_invariants();
+    PERFORM public.assert_collections_guard_invariants();
+    PERFORM public.assert_dispute_guard_invariants();
+    PERFORM public.assert_shortfall_guard_invariants();
+    PERFORM public.assert_suspense_pledge_guard_invariants();
+    PERFORM public.assert_cash_guard_invariants();
+    PERFORM public.assert_periods_guard_invariants();
+    PERFORM public.assert_seal_role_invariants();
+    PERFORM public.assert_core_role_invariants();
+    PERFORM public.assert_tenant_isolation_invariants();
+    PERFORM public.assert_rule_table_invariants();
+    PERFORM public.assert_no_hard_delete_invariants();
+    PERFORM public.assert_wave1_guard_invariants();
+END $$;
 
 -- ============================================================================
 -- END PATCH v5.4.2-34

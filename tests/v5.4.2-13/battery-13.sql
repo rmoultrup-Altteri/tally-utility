@@ -108,7 +108,8 @@ BEGIN
   VALUES (v_t, v_id, 'gas', 'usage_charge', 'Gas', p_amount, p_meter, p_units, 'ccf', 1, 1, p_units, p_units, 1, 'regulated');
   PERFORM pg_temp.snap(v_id, p_pe, now());
   SET LOCAL session_replication_role = replica;
-  UPDATE public.invoices SET status = 'sent', first_issued_at = now() WHERE id = v_id;
+  -- v5.4.2-34 (B2): a bill is sent only by its record; the fixture needs an issued bill, and pending is issued.
+  UPDATE public.invoices SET status = 'pending', first_issued_at = now() WHERE id = v_id;
   SET LOCAL session_replication_role = origin;
   RETURN v_id;
 END $$;
