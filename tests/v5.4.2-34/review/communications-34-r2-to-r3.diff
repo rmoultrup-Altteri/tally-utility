@@ -1,0 +1,182 @@
+--- communications-34-frozen-r2.sh	2026-12-22 11:18:34
++++ communications-34-frozen-r3.sh	2026-12-22 13:20:40
+@@ -59,6 +59,9 @@
+ X8=${P}19; X9=${P}1a; X10=${P}1b; E4=${P}24
+ G6=${P}3a; G7=${P}3b; G8=${P}3c; W6=${P}3d; W7=${P}3e; W8=${P}3f; G9=${P}42; G10=${P}43
+ DE1=${P}51
++# r3 legs
++M17=${P}61; R17=${P}62; DO17=${P}63; DO17B=${P}64; SO17=${P}65; SO17B=${P}66; DX17=${P}67; DX17B=${P}68; V17=${P}69; V17B=${P}6a
++D4=${P}da; X11=${P}1d; DE2=${P}52; N2=${P}44; N3=${P}45
+ A_OUT=$(mktemp); B_OUT=$(mktemp)
+ trap 'rm -f "$A_OUT" "$B_OUT" "$FAKE_NF"' EXIT
+ fail=0
+@@ -97,6 +100,13 @@
+ dec() {  # $1 id, $2 supersedes (or NULL)
+ local sup="NULL"; [ "${2:-NULL}" != NULL ] && sup="'$2'"
+ echo "INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, location_id, meter_id, evaluation_date, outcome, active_conditions, unevaluable_conditions, governing_condition, valid_until, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ('$1', '$T', '$C1', 'notice', '$I5', '$L', NULL, $TODAY, 'eligible', '{}'::text[], '{}'::text[], NULL, $TODAY + 30, $sup, '{\"race34\": true}', 'fp-$1', 'core race34');"
++}
++ddec() {  # $1 id, $2 act (disconnect_order|disconnect_execute), $3 supersedes (or NULL): about C1's service at L, no meter
++local sup="NULL"; [ "${3:-NULL}" != NULL ] && sup="'$3'"
++echo "INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, location_id, meter_id, evaluation_date, outcome, active_conditions, unevaluable_conditions, governing_condition, valid_until, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ('$1', '$T', '$C1', '$2', NULL, '$L', NULL, $TODAY, 'eligible', '{}'::text[], '{}'::text[], NULL, $TODAY, $sup, '{\"race34\": true}', 'fp-$1', 'core race34');"
++}
++visit() {  # $1 id, $2 order, $3 execute decision, $4 arrival (SQL): executed, no notice left, the turn-off read cited
++echo "INSERT INTO public.service_order_field_visits (id, tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number, outcome, collections_decision_id, evidence_refs, final_reading_id) VALUES ('$1', '$T', '$2', $4, 'SN-34', 'L', 'executed', '$3', '{photo-1}', '$R17');"
+ }
+ cnt() {  # $1 table, $2 id
+ echo "SELECT count(*) FROM public.$1 WHERE id = '$2'"
+@@ -304,6 +314,22 @@
+   if [ "$n" -ge 1 ]; then echo "FAIL $1: damage: admitted ($n row read back)"; else echo "BROKEN $1: admitted and wrote nothing"; fi
+ else echo "BROKEN $1: $OUT"; fi
+ fail=1
++}
++
++seqleg() {  # $1 label, $2 SQL (one session, its own transactions), $3 the fragment of the regression's refusal, $4 readback query, $5 expected
++# r3 (Codex S2): only the named regression's refusal is a FAIL; any other
++# failure (connection, timeout, permission, an unrelated guard) is BROKEN.
++local st got
++OUT=$(psqlq 2>&1 <<SQL
++$2
++SQL
++); st=$?
++if [ "$st" -ne 0 ]; then
++  if echo "$OUT" | grep -qF "$3"; then echo "FAIL $1: damage: refused: $OUT"; else echo "BROKEN $1: $OUT"; fi
++  fail=1; return
++fi
++if ! got=$(psqlq -c "$4" 2>&1 </dev/null); then echo "BROKEN $1: the readback failed: $got"; fail=1; return; fi
++if [ "$got" = "$5" ]; then echo "PASS $1"; else echo "FAIL $1: got [$got], expected [$5]"; fail=1; fi
+ }
+ 
+ # --selftest (r5, Codex r4 S1): the producers themselves, fed literal psql
+@@ -360,6 +386,14 @@
+ st_case "one: admitted, its row reads back (real damage)" FAIL one t "BEGIN;" "25000" "q"
+ FAKE_OUT=('' 0) FAKE_ST=(0 0)
+ st_case "one: admitted and wrote nothing" BROKEN one t "BEGIN;" "25000" "q"
++# seqleg() (r3)
++FAKE_OUT=('ERROR:  23514: dunning event: decision x is superseded [A4]') FAKE_ST=(3); st_case "seqleg: the regression's refusal" FAIL seqleg t "q" "is superseded" "r" "1"
++FAKE_OUT=('psql: error: connection to server failed: Connection refused') FAKE_ST=(2); st_case "seqleg: the connection fails" BROKEN seqleg t "q" "is superseded" "r" "1"
++FAKE_OUT=('ERROR:  57014: canceling statement due to statement timeout') FAKE_ST=(3); st_case "seqleg: a timeout" BROKEN seqleg t "q" "is superseded" "r" "1"
++FAKE_OUT=('ERROR:  23514: communication: ... [L2b]') FAKE_ST=(3); st_case "seqleg: an unrelated guard" BROKEN seqleg t "q" "is superseded" "r" "1"
++FAKE_OUT=('' 1) FAKE_ST=(0 0); st_case "seqleg: admitted, its row reads back" PASS seqleg t "q" "is superseded" "r" "1"
++FAKE_OUT=('' 0) FAKE_ST=(0 0); st_case "seqleg: admitted, nothing reads back" FAIL seqleg t "q" "is superseded" "r" "1"
++FAKE_OUT=('' '') FAKE_ST=(0 2); st_case "seqleg: the readback fails" BROKEN seqleg t "q" "is superseded" "r" "1"
+ # expect()
+ FAKE_OUT=('psql: error: FATAL:  terminating connection due to administrator command') FAKE_ST=(2)
+ st_case "expect: the readback fails" BROKEN expect t "q" "open/1"
+@@ -456,13 +490,17 @@
+ # second later, runs and commits while A sleeps; then A runs its statement.
+ # Nothing waits: the point is a transaction begun before a committed change
+ # (r2, Opus B1, Fable B1, Codex B4). Sets AST/BST, A_TXT/B_TXT.
+-staggered() {  # $1 A's statement (after its sleep), $2 B's statement
++staggered() {  # $1 A's statement (after its sleep), $2 B's statement, $3 a query true once B has committed (the barrier)
++# r3 (Codex S2): before its statement A proves B committed (its row is
++# visible under READ COMMITTED); otherwise A stops with "race34 barrier",
++# which the caller reports BROKEN, never a pass in the opposite order.
+ "${PSQL[@]}" >"$A_OUT" 2>&1 <<SQL &
+ SET application_name = 'race34_a';
+ BEGIN;
+ $AS_OP
+ SELECT now();
+ SELECT pg_sleep(2.5);
++DO \$b\$ BEGIN IF NOT ($3) THEN RAISE EXCEPTION 'race34 barrier: B had not committed'; END IF; END \$b\$;
+ $1
+ COMMIT;
+ SQL
+@@ -481,27 +519,27 @@
+ }
+ 
+ # CM10 (sequential, separate transactions): a notice logged after its
+-# decision was superseded (Codex B2).
+-OUT=$(psqlq 2>&1 <<SQL
+-BEGIN; $AS_OP $(notice $X8 disconnection_notice $VD1EN "now()" "'$I5'" "'$L'" "'$D2'") COMMIT;
++# decision was superseded (Codex B2; r3: the step is a log line).
++seqleg "CM10 a notice sent under a live decision is logged after the decision was superseded" "BEGIN; $AS_OP $(notice $X8 disconnection_notice $VD1EN "now()" "'$I5'" "'$L'" "'$D2'") COMMIT;
+ BEGIN; $AS_OP $(dec $D3 $D2) COMMIT;
+-BEGIN; $AS_OP INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date, collections_decision_id, communication_id) VALUES ('$DE1', '$T', '$I5', '$C1', 'shutoff_notice_sent', now(), '$D2', '$X8'); COMMIT;
+-SQL
+-); st=$?
+-if [ "$st" -ne 0 ]; then echo "FAIL CM10 a notice sent under a live decision, logged after the decision was superseded, is refused: $OUT"; fail=1
+-else expect "CM10 a notice sent under a live decision is logged after the decision was superseded" "$(cnt dunning_events $DE1)" "1"; fi
++BEGIN; $AS_OP INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date, collections_decision_id, communication_id) VALUES ('$DE1', '$T', '$I5', '$C1', 'shutoff_notice_sent', now(), '$D2', '$X8'); COMMIT;" \
++  "is superseded" "$(cnt dunning_events $DE1)" "1"
+ 
+ # CM11 route 1: an election begun before a withdrawal committed.
+-staggered "UPDATE public.customers SET billing_delivery_method = 'email' WHERE id = '$C6';" "$(consent $W6 $C6 withdraw $G6)"
+-if [ "$BST" -ne 0 ]; then echo "BROKEN CM11: the withdrawal failed: $B_TXT"; fail=1
++staggered "UPDATE public.customers SET billing_delivery_method = 'email' WHERE id = '$C6';" "$(consent $W6 $C6 withdraw $G6)" \
++  "EXISTS (SELECT 1 FROM public.customer_delivery_consents WHERE id = '$W6')"
++if echo "$A_TXT" | grep -qF "race34 barrier"; then echo "BROKEN CM11: B had not committed when A ran"; fail=1
++elif [ "$BST" -ne 0 ]; then echo "BROKEN CM11: the withdrawal failed: $B_TXT"; fail=1
+ elif [ "$AST" -ne 0 ] && echo "$A_TXT" | grep -qF "[P3]"; then expect "CM11 an election begun before a committed withdrawal is refused, and the customer stays on mail" "SELECT billing_delivery_method FROM public.customers WHERE id = '$C6'" "mail"
+ elif [ "$AST" -eq 0 ]; then echo "FAIL CM11: damage: the election begun before the withdrawal was admitted ($(psqlq -c "SELECT billing_delivery_method FROM public.customers WHERE id = '$C6'" </dev/null))"; fail=1
+ else echo "BROKEN CM11: the election failed for another reason: $A_TXT"; fail=1; fi
+ 
+ # CM11b route 2: two grants withdrawn by overlapping transactions, the
+ # earlier-begun landing last.
+-staggered "$(consent $W7 $C7 withdraw $G7)" "INSERT INTO public.customer_delivery_consents (id, tenant_id, customer_id, action, channel, scope, withdraws_id) VALUES ('$W8', '$T', '$C7', 'withdraw', 'email', 'all', '$G8');"
+-if [ "$AST" -ne 0 ] || [ "$BST" -ne 0 ]; then echo "BROKEN CM11b: a withdrawal failed: A $A_TXT / B $B_TXT"; fail=1
++staggered "$(consent $W7 $C7 withdraw $G7)" "INSERT INTO public.customer_delivery_consents (id, tenant_id, customer_id, action, channel, scope, withdraws_id) VALUES ('$W8', '$T', '$C7', 'withdraw', 'email', 'all', '$G8');" \
++  "EXISTS (SELECT 1 FROM public.customer_delivery_consents WHERE id = '$W8')"
++if echo "$A_TXT" | grep -qF "race34 barrier"; then echo "BROKEN CM11b: B had not committed when A ran"; fail=1
++elif [ "$AST" -ne 0 ] || [ "$BST" -ne 0 ]; then echo "BROKEN CM11b: a withdrawal failed: A $A_TXT / B $B_TXT"; fail=1
+ else expect "CM11b both grants withdrawn by overlapping transactions: the customer is moved to mail" "SELECT billing_delivery_method FROM public.customers WHERE id = '$C7'" "mail"; fi
+ 
+ # CM11c route 3 and CM12: the isolation pins.
+@@ -523,7 +561,7 @@
+ # CM14 a disconnection notice while its bill is being voided (Opus S1).
+ two "$AS_SUP SELECT public.void_invoice('$I6', '$SUP', 'wrong_rate', 'race34 void', true);" \
+     "$(notice $X10 disconnection_notice $VD1EN "now()" "'$I6'" "'$L'" "'$D5'")"
+-verdict "CM14 a disconnection notice for a bill being voided: waits, then is refused" 1 "void" "$(cnt communications $X10)"
++verdict "CM14 a disconnection notice for a bill being voided: waits, then is refused" 1 "is void; no disconnection notice" "$(cnt communications $X10)"
+ 
+ # CM15 the same grant twice at once (Ryan 2026-12-22).
+ two "$(consent $G9 $C8 grant)" "INSERT INTO public.customer_delivery_consents (id, tenant_id, customer_id, action, channel, scope, granted_via) VALUES ('$G10', '$T', '$C8', 'grant', 'email', 'bills', 'portal');"
+@@ -535,4 +573,49 @@
+ verdict "CM16 a delivery recorded while its bill is voided: waits on the bill, then is admitted" 0 "" "$(cnt communication_events $E5)"
+ expect "CM16b … and nothing is projected onto the void bill" "SELECT (status = 'void' AND delivery_confirmed_at IS NULL)::text FROM public.invoices WHERE id = '$I7'" "true"
+ 
++# CM17 a setting change against a visit (r3: the visit share-locks its utility's row)
++"${PSQL[@]}" >/dev/null <<SQL || { echo "BROKEN CM17: setup"; fail=1; }
++BEGIN;
++INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_id, service_type, start_date) VALUES ('$M17', '$T', 'R34-M', 'SN-34', '$L', 'gas', DATE '2020-01-01');
++INSERT INTO public.meter_readings (id, tenant_id, meter_id, reading_date, reading_value, reading_purpose) VALUES ('$R17', '$T', '$M17', $TODAY, 34, 'turn_off');
++$AS_OP
++$(ddec $DO17 disconnect_order)
++INSERT INTO public.service_orders (id, tenant_id, order_number, order_type, description, customer_id, location_id, collections_decision_id) VALUES ('$SO17', '$T', 'R34-SO17', 'disconnect', 'race34', '$C1', '$L', '$DO17');
++$(ddec $DO17B disconnect_order $DO17)
++INSERT INTO public.service_orders (id, tenant_id, order_number, order_type, description, customer_id, location_id, collections_decision_id) VALUES ('$SO17B', '$T', 'R34-SO17B', 'disconnect', 'race34', '$C1', '$L', '$DO17B');
++$(ddec $DX17 disconnect_execute)
++COMMIT;
++SQL
++OFF="RESET ROLE; UPDATE public.tenants SET settings = settings || '{\"disconnect_notice_left_required\": false}'::jsonb WHERE id = '$T';"
++ON="UPDATE public.tenants SET settings = settings || '{\"disconnect_notice_left_required\": true}'::jsonb WHERE id = '$T';"
++two "$OFF" "$(visit $V17 $SO17 $DX17 "now()")"
++verdict "CM17 a visit while the requirement is being switched off, arriving after the switch: waits on the utility, then is admitted" 0 "" "$(cnt service_order_field_visits $V17)"
++expect "CM17b … and the history agrees: not required at its arrival" \
++  "SELECT (NOT public.disconnect_notice_left_required_as_of('$T', (SELECT arrived_at FROM public.service_order_field_visits WHERE id = '$V17')))::text" "true"
++psqlq -c "$ON" >/dev/null </dev/null || { echo "BROKEN CM17c: switching back on"; fail=1; }
++psqlq >/dev/null 2>&1 <<SQL || { echo "BROKEN CM17c: the second execute decision"; fail=1; }
++BEGIN; $AS_OP $(ddec $DX17B disconnect_execute $DX17) COMMIT;
++SQL
++at=$(psqlq -c "SELECT clock_timestamp()" </dev/null)
++two "$OFF" "$(visit $V17B $SO17B $DX17B "TIMESTAMPTZ '$at'")"
++verdict "CM17c a visit that arrived before the switch, recorded while it is made: waits, then is refused (required at its arrival)" 1 "[N2a]" "$(cnt service_order_field_visits $V17B)"
++
++# CM18 a successor decision begun before a notice it does not see (Fable B1, Opus S2)
++staggered "$(dec $D4 $D3)" "$(notice $X11 disconnection_notice $VD1EN "now()" "'$I5'" "'$L'" "'$D3'")" \
++  "EXISTS (SELECT 1 FROM public.communications WHERE id = '$X11')"
++if echo "$A_TXT" | grep -qF "race34 barrier"; then echo "BROKEN CM18: B had not committed when A ran"; fail=1
++elif [ "$BST" -ne 0 ]; then echo "BROKEN CM18: the notice failed: $B_TXT"; fail=1
++elif [ "$AST" -ne 0 ] && echo "$A_TXT" | grep -q "40001\|retry"; then echo "PASS CM18 a successor begun before a notice under its predecessor was mailed is retried (40001)"
++elif [ "$AST" -eq 0 ]; then echo "FAIL CM18: damage: the successor was stamped before the notice it did not see"; fail=1
++else echo "BROKEN CM18: the successor failed for another reason: $A_TXT"; fail=1; fi
++seqleg "CM18b … its retry is admitted, and the notice's step is logged under the decision it went out under" \
++  "BEGIN; $AS_OP $(dec $D4 $D3) COMMIT;
++BEGIN; $AS_OP INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date, collections_decision_id, communication_id) VALUES ('$DE2', '$T', '$I5', '$C1', 'shutoff_notice_sent', now(), '$D3', '$X11'); COMMIT;" \
++  "is superseded" "$(cnt dunning_events $DE2)" "1"
++
++# CM19 one format need started twice at once (the customer lock orders them)
++two "INSERT INTO public.customer_format_needs (id, tenant_id, customer_id, need, action, effective_date, reason) VALUES ('$N2', '$T', '$C8', 'large_print', 'start', $TODAY, 'race34 asked by phone');" \
++    "INSERT INTO public.customer_format_needs (id, tenant_id, customer_id, need, action, effective_date, reason) VALUES ('$N3', '$T', '$C8', 'large_print', 'start', $TODAY, 'race34 asked by letter');"
++verdict "CM19 a format need started while the same start is recorded: waits on the customer, then is refused" 1 "[P1]" "$(cnt customer_format_needs $N3)"
++
+ exit $fail

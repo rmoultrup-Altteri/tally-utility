@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 **Generated**: 2026-12-22 (-34 round 2 built)
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-34 round 2 reviewed by all three (not yet); r3 plan written** (`application/notices-build-2026-12-21/v5.4.2-34-r3-plan.md`: the late notice log and the notice's own decision, the setting's timing and writer, the meterless final read, the retirement dead end, pre-34 delivery values refused; tests and mutations). Every item settled by rule; nothing waits on Ryan but the go-ahead to build r3. r2 frozen copies and reports in `tests/v5.4.2-34/review/` (Codex's probes run: B1, B2, N2 held).
+**Status**: **-34 r3 frozen 2026-12-22 and in review** (Opus, Fable, Codex; brief `tests/v5.4.2-34/review/review-brief-34-r3.md`). r3 built from `application/notices-build-2026-12-21/v5.4.2-34-r3-plan.md` (see its As built): battery-34 254, races 35, mutations 96/96, ports unchanged and passing, `ci.sh` all pass (60). Next: run Codex's r3 probes, merge the three reports.
 
 ## Goal
 

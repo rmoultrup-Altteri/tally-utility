@@ -231,6 +231,15 @@ BEGIN
   UPDATE public.notice_template_versions SET approved_at = approved_at - make_interval(days => p_days) WHERE id = pg_temp.id(p_ver);
   ALTER TABLE public.notice_template_versions ENABLE ALWAYS TRIGGER a_enforce_notice_template_version;
 END $$;
+-- r3: a decision recorded earlier in this one transaction (now() is the same
+-- for every row here, so the order decision < notice < successor needs the
+-- decision moved back; -34 r3's notice check reads decisions as of sent_at).
+CREATE FUNCTION pg_temp.backdate_dec(p_dec text, p_by interval) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  ALTER TABLE public.collections_decisions DISABLE TRIGGER append_only;
+  UPDATE public.collections_decisions SET created_at = created_at - p_by WHERE id = pg_temp.id(p_dec);
+  ALTER TABLE public.collections_decisions ENABLE ALWAYS TRIGGER append_only;
+END $$;
 CREATE FUNCTION pg_temp.inv(p_code text) RETURNS public.invoices LANGUAGE sql STABLE AS $$
   SELECT * FROM public.invoices WHERE id = pg_temp.u(p_code)
 $$;
@@ -388,10 +397,10 @@ SELECT pg_temp.admits('T2s the door hanger, lapse and reminder wording approved'
   pg_temp.ver('VH0', 'TH', 1, DATE '2026-01-01') || ';' || pg_temp.var('VH0en', 'VH0', 'en') || ';' || pg_temp.approve('VH0')
   || ';' || pg_temp.ver('VL1', 'TL', 1, DATE '2026-01-01') || ';' || pg_temp.var('VL1en', 'VL1', 'en') || ';' || pg_temp.approve('VL1')
   || ';' || pg_temp.approve('VR1'));
-SELECT pg_temp.admits('T2t an approved version may be retired (its bracket closed)',
-  format('UPDATE public.notice_template_versions SET effective_end = DATE ''2026-12-31'' WHERE id = %L', pg_temp.id('VR1')) || ';' ||
-  pg_temp.ver('VR2', 'TR', 2, DATE '2027-01-01') || ';' || pg_temp.var('VR2en', 'VR2', 'en') || ';' || pg_temp.approve('VR2')
-  || format(';UPDATE public.notice_template_versions SET status = ''retired'', effective_end = DATE ''2027-01-01'' WHERE id = %L', pg_temp.id('VR2')));
+SELECT pg_temp.admits('T2t a version approved for later is retired before its start, claiming no day (r3: its end the day before its start)',
+  format('UPDATE public.notice_template_versions SET effective_end = %L WHERE id = %L', pg_temp.today() + 9, pg_temp.id('VR1')) || ';' ||
+  pg_temp.ver('VR2', 'TR', 2, pg_temp.today() + 10) || ';' || pg_temp.var('VR2en', 'VR2', 'en') || ';' || pg_temp.approve('VR2')
+  || format(';UPDATE public.notice_template_versions SET status = ''retired'', effective_end = %L WHERE id = %L', pg_temp.today() + 9, pg_temp.id('VR2')));
 -- r2: the door hanger, lapse and reminder wording approved long ago (fixture).
 RESET ROLE;
 SELECT pg_temp.backdate('VH0', 400); SELECT pg_temp.backdate('VL1', 400); SELECT pg_temp.backdate('VR1', 400);
@@ -491,6 +500,18 @@ SELECT pg_temp.refuses_at('B2a a bill is not set sent directly', format('UPDATE 
 SELECT pg_temp.refuses_at('B2b sent_at is not written directly', format('UPDATE public.invoices SET sent_at = now() WHERE id = %L', pg_temp.u('01')), '23514', '[B2]');
 SELECT pg_temp.refuses_at('B3a the delivery columns are not written directly',
   format('UPDATE public.invoices SET delivery_attempts = 3 WHERE id = %L', pg_temp.u('01')), '23514', '[B3]');
+SELECT pg_temp.refuses_at('B3b the failure reason is not written directly',
+  format('UPDATE public.invoices SET delivery_failed_reason = ''bounced'' WHERE id = %L', pg_temp.u('01')), '23514', '[B3]');
+SELECT pg_temp.refuses_at('B3c the confirmation is not written directly',
+  format('UPDATE public.invoices SET delivery_confirmed_at = now() WHERE id = %L', pg_temp.u('01')), '23514', '[B3]');
+SELECT pg_temp.refuses_at('B3d a bill is not inserted with attempts',
+  format($q$INSERT INTO public.invoices (tenant_id, invoice_number, customer_id, location_id, is_consolidated, invoice_date, billing_period, period_start, period_end, due_date, amount_due, delivery_attempts)
+            VALUES (%L, 'B34-IY', %L, %L, false, DATE '2026-03-01', '2026-02', DATE '2026-02-01', DATE '2026-02-28', DATE '2026-03-20', 60.00, 1)$q$,
+         pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.u('d1')), '23514', '[B3]');
+SELECT pg_temp.refuses_at('B3e … nor with a confirmation',
+  format($q$INSERT INTO public.invoices (tenant_id, invoice_number, customer_id, location_id, is_consolidated, invoice_date, billing_period, period_start, period_end, due_date, amount_due, delivery_confirmed_at)
+            VALUES (%L, 'B34-IZ', %L, %L, false, DATE '2026-03-01', '2026-02', DATE '2026-02-01', DATE '2026-02-28', DATE '2026-03-20', 60.00, now())$q$,
+         pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.u('d1')), '23514', '[B3]');
 SELECT pg_temp.refuses_at('B2g a bill is not inserted already sent',
   format($q$INSERT INTO public.invoices (tenant_id, invoice_number, customer_id, location_id, is_consolidated, invoice_date, billing_period, period_start, period_end, due_date, amount_due, status, sent_at)
             VALUES (%L, 'B34-IX', %L, %L, false, DATE '2026-03-01', '2026-02', DATE '2026-02-01', DATE '2026-02-28', DATE '2026-03-20', 60.00, 'sent', now())$q$,
@@ -519,12 +540,15 @@ RESET ROLE;
 SELECT pg_temp.as_user('b1');
 SET LOCAL ROLE tally_app;
 SELECT pg_temp.admits('N1a a notice decision for bill 03 at d2', pg_temp.dec('DN', 'notice', 'c2', '03', 'd2', NULL, pg_temp.today()));
+RESET ROLE;
+SELECT pg_temp.backdate_dec('DN', interval '2 minutes');
+SET LOCAL ROLE tally_app;
 SELECT pg_temp.refuses_at('N1b a disconnection notice names its decision',
   pg_temp.com('N0', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_var => 'VD2en'), '23514', '[N1a]');
 SELECT pg_temp.refuses_at('N1c the decision is for its bill',
   pg_temp.com('N2', 'c1', 'disconnection_notice', 'mail', p_invoice => '01', p_loc => 'd1', p_dec => 'DN', p_var => 'VD2en'), '23514', 'is about bill');
 SELECT pg_temp.admits('N1d the notice, under its live decision',
-  pg_temp.com('N1', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN', p_var => 'VD2en'));
+  pg_temp.com('N1', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN', p_var => 'VD2en', p_sent => now() - interval '1 minute'));
 SELECT pg_temp.refuses_at('N1e a shutoff notice step cites its communication', pg_temp.dun('DE0', '03', 'c2', 'shutoff_notice_sent', 'DN', NULL), '23514', '[N1b]');
 SELECT pg_temp.refuses_at('N1f the step cites a notice of its own bill and decision', pg_temp.dun('DE1', '03', 'c2', 'shutoff_notice_sent', 'DN', 'R8'), '23514', '[N1b]');
 SELECT pg_temp.admits('N1g the step cites its notice', pg_temp.dun('DE2', '03', 'c2', 'shutoff_notice_sent', 'DN', 'N1'));
@@ -558,8 +582,8 @@ SELECT pg_temp.refuses_at('N2f4 today''s cycle read is not a final read', pg_tem
 SELECT pg_temp.admits('N2g with the notice left and the read', pg_temp.visit('VI4', 'SO1', 'DX', 'H3', '71'));
 RESET ROLE;
 SELECT pg_temp.ok('N2h the setting reads required when unset, off where turned off',
-  public.disconnect_notice_left_required_as_of(pg_temp.u('a1'), now())
-  AND NOT public.disconnect_notice_left_required_as_of(pg_temp.u('a3'), now()));
+  public.disconnect_notice_left_required_as_of(pg_temp.u('a1'), clock_timestamp())
+  AND NOT public.disconnect_notice_left_required_as_of(pg_temp.u('a3'), clock_timestamp()));
 SELECT pg_temp.refuses_at('N2i the setting is a boolean',
   format('UPDATE public.tenants SET settings = settings || ''{"disconnect_notice_left_required": "no"}''::jsonb WHERE id = %L', pg_temp.u('a2')), '23514', 'disconnect_notice_left');
 SELECT pg_temp.refuses_state('N2j the reader takes a finite instant', format('SELECT public.disconnect_notice_left_required_as_of(%L, ''infinity'')', pg_temp.u('a1')), '22004');
@@ -746,6 +770,34 @@ SELECT pg_temp.admits('R2-4b before go-live the utility''s history may be loaded
   format($q$INSERT INTO public.tenant_configuration_history (tenant_id, config_key, old_value, new_value, effective_from, change_source, change_reason)
             VALUES (%L, 'settings.disconnect_notice_left_required', NULL, 'false', TIMESTAMPTZ '2020-01-01 00:00Z', 'backfill', 'bat34')$q$, pg_temp.u('a2')));
 SELECT pg_temp.as_user('b1');
+-- r3 -- items 1 and 2: the notice is checked as of its mailing; its step is a log line
+RESET ROLE;
+SELECT pg_temp.backdate_dec('DN2', interval '1 minute');
+SET LOCAL ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.admits('R3-1a a notice under DN2, mailed 30 seconds ago',
+  pg_temp.com('N4', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN2', p_var => 'VD2en', p_sent => now() - interval '30 seconds'));
+SELECT pg_temp.admits('R3-1b DN3 supersedes DN2 now', pg_temp.dec('DN3', 'notice', 'c2', '03', 'd2', NULL, pg_temp.today(), 'DN2', 'fp-DN3'));
+SELECT pg_temp.admits('R3-1c the notice''s step is logged after its decision was superseded (a log line, not checked live)',
+  pg_temp.dun('DE9', '03', 'c2', 'shutoff_notice_sent', 'DN2', 'N4'));
+SELECT pg_temp.admits('R3-2a a notice mailed under DN2 before it was superseded, recorded late, cites DN2',
+  pg_temp.com('N6', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN2', p_var => 'VD2en', p_sent => now() - interval '20 seconds'));
+SELECT pg_temp.refuses_at('R3-1c0 the step names the decision its notice went out under',
+  pg_temp.dun('DE10', '03', 'c2', 'shutoff_notice_sent', 'DN3', 'N6'), '23514', '[N1b]');
+SELECT pg_temp.refuses_at('R3-1c1 the step does not cite a copy of its notice',
+  pg_temp.com('N6c', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN2', p_var => 'VD2en', p_sent => now() - interval '20 seconds',
+              p_sha => pg_temp.h('N6'), p_contact => 'f2', p_copies => 'N6')
+  || ';' || pg_temp.dun('DE11', '03', 'c2', 'shutoff_notice_sent', 'DN2', 'N6c'), '23514', '[N1b]');
+SELECT pg_temp.refuses_at('R3-1c2 a reminder step cites a reminder about its own bill',
+  pg_temp.dun('DE12', '0a', 'c1', 'reminder_sent', NULL, 'R8'), '23514', '[N1b]');
+SELECT pg_temp.refuses_at('R3-2b a notice mailed before DN3 was recorded does not cite DN3',
+  pg_temp.com('N5', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN3', p_var => 'VD2en', p_sent => now() - interval '10 minutes'),
+  '23514', 'before its decision');
+SELECT pg_temp.refuses_at('R3-2c a notice mailed after DN3 was recorded does not cite DN2',
+  pg_temp.com('N8', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN2', p_var => 'VD2en'), '23514', 'is superseded');
+SELECT pg_temp.refuses_at('R3-2d a successor stamped at the instant of a notice under its predecessor is retried',
+  pg_temp.com('N7', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN3', p_var => 'VD2en')
+  || ';' || pg_temp.dec('DN4', 'notice', 'c2', '03', 'd2', NULL, pg_temp.today(), 'DN3', 'fp-DN4'), '40001', 'retry');
 -- item 2: an outcome for a bill voided after it was sent
 SELECT pg_temp.admits('R2-2a bill 03 mailed, then voided',
   pg_temp.com('S3', 'c2', 'bill', 'mail', p_invoice => '03', p_sha => pg_temp.h('bill/B34-I3'), p_sent => now() - interval '1 day')
@@ -772,7 +824,7 @@ SELECT pg_temp.refuses_at('R2-16d a draft is not retired directly',
   || format(';UPDATE public.notice_template_versions SET status = ''retired'', effective_end = %L WHERE id = %L', pg_temp.today(), pg_temp.id('VZ2')),
   '23514', 'approved before it is retired');
 SELECT pg_temp.refuses_at('R2-16e a retired version''s end date is not moved',
-  format('UPDATE public.notice_template_versions SET effective_end = DATE ''2027-02-01'' WHERE id = %L', pg_temp.id('VR2')), '23514', '[T2b]');
+  format('UPDATE public.notice_template_versions SET effective_end = %L WHERE id = %L', pg_temp.today() + 40, pg_temp.id('VR2')), '23514', '[T2b]');
 SELECT pg_temp.refuses_at('R2-16f a bill is not set sent through a writable CTE',
   format('WITH x AS (UPDATE public.invoices SET status = ''sent'' WHERE id = %L RETURNING 1) SELECT count(*) FROM x', pg_temp.u('0b')), '23514', '[B2]');
 SELECT pg_temp.refuses_at('R2-16g … nor its sent_at, with several bills in one statement',
@@ -804,6 +856,66 @@ SELECT pg_temp.refuses_at('R2-16k in replica mode, as the owner, sent_at is stil
 SET LOCAL session_replication_role = origin;
 SELECT pg_temp.ok('R2-16l bill 0b is still pending and unsent', (SELECT status = 'pending' AND sent_at IS NULL FROM pg_temp.inv('0b')));
 SET LOCAL ROLE tally_app;
+
+-- ============================================================== R3 (round 2's findings)
+-- item 4: an order naming no meter reads a meter at its own location
+SELECT pg_temp.admits('R3-4a an order at d1 naming no meter',
+  pg_temp.dec('DO2', 'disconnect_order', 'c1', NULL, 'd1', NULL, pg_temp.today(), 'DO', 'fp-DO2') || ';' || pg_temp.so('SO2', 'c1', 'd1', NULL, 'DO2')
+  || ';' || pg_temp.com('H4', 'c1', 'door_hanger', 'door_hanger', p_loc => 'd1', p_var => 'VH0en'));
+SELECT pg_temp.refuses_at('R3-4b its final read is not another customer''s meter''s', pg_temp.visit('VI9', 'SO2', 'DX', 'H4', '72'), '23514', '[N2b]');
+RESET ROLE;
+INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip)
+VALUES (pg_temp.u('d4'), pg_temp.u('a1'), pg_temp.u('c1'), 'L4', '4 Main', 'Brenham', 'TX', '77833');
+SET LOCAL ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.refuses_at('R3-4c the door hanger left at the customer''s other premises is not the notice left at this one',
+  pg_temp.com('H5', 'c1', 'door_hanger', 'door_hanger', p_loc => 'd4', p_var => 'VH0en') || ';' || pg_temp.visit('VI13', 'SO2', 'DX', 'H5', '71'), '23514', '[N2a]');
+-- item 5: retirement brings an end earlier; a version retired before its start claims no day
+SELECT pg_temp.admits('R3-5a a reminder wording in effect, ending in 60 days',
+  pg_temp.tpl('TF', 'reminder_f', 'reminder') || ';' || pg_temp.ver('VF1', 'TF', 1, pg_temp.today() - 30, pg_temp.today() + 60)
+  || ';' || pg_temp.var('VF1en', 'VF1', 'en') || ';' || pg_temp.approve('VF1'));
+SELECT pg_temp.refuses_at('R3-5b retirement never moves the end later',
+  format('UPDATE public.notice_template_versions SET status = ''retired'', effective_end = %L WHERE id = %L', pg_temp.today() + 61, pg_temp.id('VF1')), '23514', '[T2f]');
+SELECT pg_temp.admits('R3-5c retirement brings the end to today',
+  format('UPDATE public.notice_template_versions SET status = ''retired'', effective_end = %L WHERE id = %L', pg_temp.today(), pg_temp.id('VF1')));
+SELECT pg_temp.admits('R3-5d the next wording takes the days the retired one gave up',
+  pg_temp.ver('VF2', 'TF', 2, pg_temp.today() + 1) || ';' || pg_temp.var('VF2en', 'VF2', 'en') || ';' || pg_temp.approve('VF2'));
+SELECT pg_temp.admits('R3-5e VR2, retired before its start, leaves its days to the next version',
+  pg_temp.ver('VR3', 'TR', 3, pg_temp.today() + 10) || ';' || pg_temp.var('VR3en', 'VR3', 'en') || ';' || pg_temp.approve('VR3'));
+SELECT pg_temp.refuses_at('R3-5g a version not yet in effect does not retire claiming its start day',
+  format('UPDATE public.notice_template_versions SET status = ''retired'', effective_end = effective_start WHERE id = %L', pg_temp.id('VR3')), '23514', '[T2f]');
+SELECT pg_temp.ok('R3-5f VR2''s bracket is empty', (SELECT status = 'retired' AND effective_end = effective_start - 1 FROM public.notice_template_versions WHERE id = pg_temp.id('VR2')));
+-- item 3: after go-live the setting's history follows tenants.settings, stamped at the clock
+RESET ROLE;
+SELECT pg_temp.refuses_at('R3-3a after go-live a hand-written setting row is refused, even dated now',
+  format($q$INSERT INTO public.tenant_configuration_history (tenant_id, config_key, old_value, new_value, effective_from, change_source, change_reason)
+            VALUES (%L, 'settings.disconnect_notice_left_required', NULL, 'false', now(), 'manual', 'bat34')$q$, pg_temp.u('a1')), '23514', '[N2c]');
+SELECT pg_temp.ok('R3-3b before the change, an arrival now reads required', public.disconnect_notice_left_required_as_of(pg_temp.u('a1'), now()));
+SELECT pg_temp.admits('R3-3c the utility switches the requirement off',
+  format('UPDATE public.tenants SET settings = settings || ''{"disconnect_notice_left_required": false}''::jsonb WHERE id = %L', pg_temp.u('a1')));
+SELECT pg_temp.ok('R3-3d the change takes effect at the clock when written, after this transaction began',
+  (SELECT bool_and(effective_from > now()) FROM public.tenant_configuration_history
+    WHERE tenant_id = pg_temp.u('a1') AND config_key = 'settings.disconnect_notice_left_required'));
+SELECT pg_temp.ok('R3-3e the same arrival still reads required; an arrival after the change reads off',
+  public.disconnect_notice_left_required_as_of(pg_temp.u('a1'), now())
+  AND NOT public.disconnect_notice_left_required_as_of(pg_temp.u('a1'), clock_timestamp()));
+-- item 6: delivery history one loaded sending cannot represent is refused by name
+SELECT pg_temp.refuses_at('R3-6a the backfill refuses a bill with three attempts before -34',
+  'SET CONSTRAINTS ALL IMMEDIATE; ALTER TABLE public.invoices DISABLE TRIGGER a_enforce_invoice_sending_record; '
+  || format('UPDATE public.invoices SET sent_at = now() - interval ''40 days'', delivery_attempts = 3 WHERE id = %L; ', pg_temp.u('0b'))
+  || 'ALTER TABLE public.invoices ENABLE ALWAYS TRIGGER a_enforce_invoice_sending_record; SELECT public.backfill_bill_sendings()',
+  '23514', 'B34-IB');
+SELECT pg_temp.refuses_at('R3-6b the backfill is the owner''s alone', 'SET LOCAL ROLE tally_app; SELECT public.backfill_bill_sendings()', '42501', 'permission denied for function backfill_bill_sendings');
+-- the one-visit and active-read rules (r2, untested until r3)
+RESET ROLE;
+INSERT INTO public.meter_readings (id, tenant_id, meter_id, reading_date, reading_value, reading_purpose, status)
+VALUES (pg_temp.u('76'), pg_temp.u('a1'), pg_temp.u('e1'), pg_temp.today(), 52, 'turn_off', 'under_review');
+SET LOCAL ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.refuses_at('R3-8a a turn-off read under review is not the final read', pg_temp.visit('VI11', 'SO2', 'DX', 'H4', '76'), '23514', '[N2b]');
+SELECT pg_temp.refuses_at('R3-8b one door hanger is the notice left at one visit',
+  pg_temp.dec('DX2', 'disconnect_execute', 'c1', NULL, 'd1', NULL, pg_temp.today(), 'DX', 'fp-DX2') || ';' || pg_temp.visit('VI12', 'SO2', 'DX2', 'H3', '71'),
+  '23505', 'service_order_field_visits_one_per_notice_left');
 
 -- ============================================================== H tenancy, invariants
 SELECT pg_temp.ok('H1 a1 sees none of a2''s communications', NOT EXISTS (SELECT 1 FROM public.communications WHERE tenant_id = pg_temp.u('a2')));
