@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 **Generated**: 2026-12-22 (-34 round 2 built)
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-34 r3 reviewed 2026-12-22, all three not yet; r4 planned** (`application/notices-build-2026-12-21/v5.4.2-34-r4-plan.md`). Round 2's blocking items closed. New: retirement can extend an end already set (all three); the retry misses a covering location-wide decision (Codex). Item 6 (a notice mailed inside an open superseding decision's transaction) settled by rule under AC-66 (decisions in short transactions, one subject at a time): residual, no schema change. Next: build r4.
+**Status**: **-34 r4 built 2026-12-22, not yet frozen** (`application/notices-build-2026-12-21/v5.4.2-34-r4-plan.md`, As built). Battery-34 270, races 36 (CM20 fails against frozen r3), mutations 108/108, `ci.sh` all pass (60). Next: on Ryan's go-ahead, freeze r4 (brief r4 from r3's, Codex prompt) and round 4 with all three reviewers.
 
 ## Goal
 
