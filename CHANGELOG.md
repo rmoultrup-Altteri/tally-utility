@@ -6,6 +6,20 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-21 (money) — notices started: inventory, two of Ryan's calls, design, v5.4.2-34 drafted and tested
+
+**What was done:**
+- Claimed -34 (notices, wave 5). Source inventory and triage (`application/notices-build-2026-12-21/source-inventory.md`): 14 notice invariants and Kyle's rulings (GBM), 16 TAC §7.45 (binds no city system), the cast tariffs (Sealy 7 days and a hearing; Stinnett and Brenham silent; Brenham counts a disconnect notice against a deposit refund), the scenarios, ACs and Ryan's rulings, and the live schema.
+- Ryan's calls (DECISION-LOG 2026-12-21): one record of everything sent, bills included (option 2 of 3); the notice left at an executed disconnect is a utility setting, required by default (option 2 of 3).
+- Design (`v5.4.2-34-design.md`) and patch `sql/v5.4.2-34-communications.sql` (draft, not frozen): versioned notice wording approved by a supervisor and frozen; `communications` (add-only, no entry = not sent) and `communication_events`; a bill is sent, and its sent_at and delivery columns written, only from its record; a disconnection notice is the act checked against its decision, and the dunning step cites it; an executed disconnect cites its final read and (by the setting) the door hanger; a lapse cites its lapse notice; format needs, electronic-delivery consent, the delivery default now `mail` (Kyle R-3/R-6), preferred language dated. -26's and -33's invariants carried forward, lists refilled (`tests/v5.4.2-34/fill-manifest.py`).
+- Battery `tests/v5.4.2-34/battery-34.sql`: 155 checks, written first, all pass on a clone. Battery -13's fixture bill ported to `pending`.
+
+**Failed approaches:** non-hex fixture ids; a pg_temp helper created as tally_app; a requirement trigger ordered before -33's guard preempted its refusals (split into a fill before and a requirement after); -34 put in `ci.sh` PENDING broke battery-26 (executed visits), race -26 and battery-33 (lapses): reverted, ports are next.
+
+**Test results:** battery-34 155/155 on a clone (strict apply). `ci.sh` with -34 pending: every battery but -26 and -33 green, race -26 CR11/CR15 broken by N2 (expected ports); not left pending.
+
+**Next:** port battery-26, race -26 and battery-33; put -34 in PENDING; races for -34; freeze and review (Opus, Fable, Codex).
+
 ## 2026-12-17 to 12-20 (money) — v5.4.2-33 (program enrollments) rounds 2 to 6 built and reviewed; three of Ryan's rules; -33 mirrored
 
 **What was done:**

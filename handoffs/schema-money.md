@@ -2,66 +2,74 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 # Handoff: schema stream "money": cash, disputes, collections, enrollments, notices
 
-**Generated**: 2026-12-20 (after -33's mirror)
+**Generated**: 2026-12-21 (notices started)
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-33 (program enrollments) mirrored into tu.sql on 2026-12-20** after six review rounds (all three reviewers ready on round 6). The mirror queue is empty and `ci.sh` PENDING is empty. Nothing of this stream is in review. Next: notices.
+**Status**: **-34 (notices: one record of everything sent) is drafted and tested, not frozen.** Inventory, design, two of Ryan's calls, battery (155 checks, all pass on a clone), patch, invariants filled. **Not yet in `ci.sh` PENDING**: three earlier test files must be ported first (below). Nothing is in review; the mirror queue is empty.
 
 ## Goal
 
 Close this stream's half of the open invariants, in order (Ryan, 2026-11-02):
 1. -23, -27, -24, -25, -26, -33: done (mirrored).
-2. **Notices (wave 5)**: not started. Start with a source inventory, then triage by rule (memory: source inventory first).
-3. New rule types (wave 7): per-jurisdiction collections rule data (CI-067, CI-069); the late fee's grace, rate, cap and exempt programs (CI-054); breach-trigger and grace values for payment plans (CI-060); §7.45's medical-hold law row, the 20 days and 5 working days, keyed by owner type (CI-081, -33 R5).
+2. **Notices (wave 5): -34 in progress.**
+3. New rule types (wave 7): per-jurisdiction collections rule data (CI-067, CI-069); the late fee's grace, rate, cap and exempt programs (CI-054); breach-trigger and grace values for payment plans (CI-060); §7.45's medical-hold law row (CI-081, -33 R5); now also -34's R3 (notice sequences, minimum days, §7.45's mail-or-hand rule, the Spanish duty).
 
 ## Waiting on others
 
-- **Kyle:** K-22 (whether a written-off late fee may be charged again or only recovered; -26 R9, AC-63); K-14, K-19, K-17. Kyle said he ruled on batches 3–8 in a GBM file not yet pushed (scenarios' CHANGELOG 2026-12-17). Check GBM `HEAD..origin/main` at start.
-- **Counsel:** whether *Memphis Light v. Craft* (1978) reaches a Texas city's customers.
-- **Whoever owns `tenant_configuration_history`** (board note 2026-12-19): the app can name its own `seq` on a `manual` or `backfill` row; -33's closing trigger reads the highest seq.
+- **Kyle:** K-22, K-14, K-19, K-17, K-25 (posting or sending starts a bill's 15 days); the 3G-3H brief's notice questions (one consent grant or two; sent or delivered completes a step; missing language variant). None blocks -34 (its residuals R1, R2).
+- **Counsel:** *Memphis Light v. Craft*; CI-135's breach clock.
+- **Whoever owns `tenant_configuration_history`** (board note 2026-12-19).
 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM; read the board.
-2. Ask Ryan whether to start notices (the next item in his 2026-11-02 order) or something else; then claim a patch number on the board before creating any file.
-3. For notices: inventory sources first (GBM invariants in the CI-082–099 block that mention notices, Kyle's rulings, `law/`, the scenarios repo), triage by rule, design, tests first.
+2. **Port the three earlier tests -34 breaks**, then put -34 in `ci.sh` PENDING (`sql/v5.4.2-34-communications.sql:communications`) and add `34` to the battery loop (both reverted at wrap-up so other streams' CI stays green):
+   - `tests/v5.4.2-26/battery-26.sql` (~40 executed visits; first failure F2 VX): an executed disconnect now cites its final read (N2b) and, unless the utility's setting is off, a door-hanger communication (N2a). Suggested port: set `settings.disconnect_notice_left_required = false` for its tenant in the fixtures (exercises Ryan's setting) and have `pg_temp.visit()` pass a `final_reading_id` of the order's meter for executed visits (add a reading per meter); keep one check that the requirement bites when the setting is on.
+   - `tests/v5.4.2-26/races/collections-26.sh` (CR11, CR15, CR15b-d): the same for its executions.
+   - `tests/v5.4.2-33/battery-33.sql` (first failure S4o): a protective calendar lapse after go-live now cites a `lapse_notice` communication (N3). Suggested port: fixtures add an approved lapse template variant per tenant used; `pg_temp.ev()` with a notice builds the communication in a CTE and passes `notice_communication_id`.
+   Run `ci.sh` (check the lock and `pg_stat_activity` first).
+3. Write `tests/v5.4.2-34/races/communications-34.sh` (harness from `races/enrollments-33.sh`): two first sendings of one bill at once (one `sent_at`); a notice recorded while its decision is superseded; an outcome vs a resend; a consent withdrawn while email is elected; REPEATABLE READ refused. Then mutations if time.
+4. Freeze -34 (hash), launch the three reviewers (memory: all three before mirror), merge findings into an r2 plan.
 
 ## In flight at wrap-up (check first)
 
-Nothing is running. Clone `pre33` is gone (the `--build` replaced the container). The container now holds a fresh `tally` built from tu.sql through -33. Two `crystaldba/postgres-mcp` containers may still run (not this stream's; leave them).
+Nothing running. Scratch databases m34, fill34 dropped. The container's `tally` is unchanged (through -33).
 
 ## Not Yet Done
 
-- [ ] Notices (wave 5).
-- [ ] **For later money patches** (unchanged): a bill's credit line (K-17); one charge part due later; a split check for a deposit and a bill (SCN-0091 c); a pledge's received day and the credit-netting timing setting; a penalty on the ledger with no bill line (SCN-0092); a credit to the state posts no ledger row (SCN-0088 c); -27 R3's settling record (SCN-0101 b); a posting undone while its payment is pending; NaN amounts and unpinned helpers in -23; the two -23 escheat gaps; `dunning_events`' plan events citing an enrollment event (-33 R4).
-- [ ] CI-070's final read at disconnect and the notice-left flag with its content version (may fit notices).
+- [ ] -34: ports above, races, mutations, review rounds, mirror; then the parity re-grade (CI-094 GAP, CI-095, CI-097, CI-068, CI-070, CI-088, CI-093 candidates), AC entries (the record, B2's "sent only by the record", N1-N3, P3), DEPLOY-VERIFICATION, GBM section.
+- [ ] Board: `customers` gains -34's trigger (`a_enforce_delivery_election`) and its default changes to `mail`; `bill_messages` gains a freeze trigger; tell rates and scenarios at freeze (a note is on the board).
+- [ ] For later money patches (unchanged): a bill's credit line (K-17); one charge part due later; a split check (SCN-0091 c); a pledge's received day; a penalty with no bill line (SCN-0092); SCN-0088 c; SCN-0101 b; a posting undone while pending; NaN and unpinned helpers in -23; the two -23 escheat gaps; `dunning_events`' plan events citing an enrollment event (-33 R4).
 - [ ] The late fee's grace, rate, cap and exempt programs still have no data home (CI-054).
 
 ## Key Decisions (this session; DECISION-LOG has Ryan's)
 
 | Decision | Where |
 |---|---|
-| Ryan 2026-12-17: a breach for new arrears or late payments cites evidence; any user may record it | DECISION-LOG 2026-12-17 |
-| Ryan 2026-12-19: a missed installment counts only if due on or after the day the plan was recorded active, and before the breach | DECISION-LOG 2026-12-19 (r4) |
-| Ryan 2026-12-19: the core waits for the local due day (the premise's zone) to end before breaching; the schema stays on UTC days | DECISION-LOG 2026-12-19 (r6); AC-69 |
-| Ryan 2026-12-20: mirror -33 with one post-verdict header comment fix, no seventh round | DECISION-LOG 2026-12-20 |
-| Loading from the old system closes for good once a passed go-live is moved or cleared (`tenant_load_window_closures`; settled by rule) | -33 r4 plan |
+| Ryan 2026-12-21: one record of everything sent, bills included (option 2 of 3) | DECISION-LOG 2026-12-21 |
+| Ryan 2026-12-21: the notice left at a disconnection is a utility setting, required by default (option 2 of 3) | DECISION-LOG 2026-12-21 |
+| `billing_delivery_method` default becomes `mail`; electronic election needs a live grant (Kyle R-3/R-6; settled by rule) | design P3 |
+| A notice's communication is the act checked against its decision; the dunning step logs it (-26's "the act's own record is the act") | design N1 |
+| Approval stamps the session's user (-26's approval pattern) | design, settled list |
+| -26's and -33's invariants carried forward, lists only (fill script checks it) | `tests/v5.4.2-34/fill-manifest.py` |
 
 ## Failed Approaches (Don't Repeat These)
 
-- **Battery fixtures:** ids must be hex (`dg` fails; use `d0`); a sed rename hit the original fixtures (rename by line range); user id `b4` is the platform admin. Aging a tenant's history lets a load-window mutation slip through: keep one tenant un-aged.
-- **Timing:** race ER1 and mutation M14 failed once each on timing and passed rerun alone. Rerun alone before suspecting the patch (race lock-wait checks are load-sensitive).
-- **Shell:** a background `ci.sh > file` redirect failed once with "no such file"; `touch` the file first. zsh does not split a command held in a variable; race scripts in a heredoc need `< /dev/null`.
-- Earlier ones still hold (-26): refusing every ledger row whose named entry is not yet written; counting a write-off by labels and signs; a shared scratch folder for reviewers; read previous stages from events, not the projection.
+- Fixture ids must be hex: `k1`, `r1` fail (again); use `f1`, `71`.
+- A helper created after `SET LOCAL ROLE tally_app` fails (TEMP revoked): create pg_temp functions as owner.
+- A refused check that creates a row (`refuses_at`) rolls it back: recreate it before a later check uses it.
+- Row triggers fire before CHECK constraints: a trigger rule on a vocabulary column preempts the CHECK test; limit the rule to known values.
+- Another utility's or an inactive user sees no rows (RLS): an UPDATE "accepts" with 0 rows; assert the row is unchanged instead of a refusal.
+- A trigger requiring a fact runs before -33's guard by name order and preempts its refusals: run requirements after (`c_` prefix), fills before (`a0_`).
+- Don't leave a patch in `ci.sh` PENDING while it breaks other patches' batteries (other streams run ci.sh).
 
 ## Current State
 
-- `tally` carries everything through -30, -26 and -33. tu.sql 59,137 lines, md5 `0ef033ccec733dc6b8f4b9163093a093`. `ci.sh` 56/56 on the build (2026-12-20); PENDING empty.
-- Counts after -33: 171 tables, 132 policies, 645 triggers, 712 functions, 866 indexes (DEPLOY-VERIFICATION). Parity **93 of 135** (33 PARTIAL, 8 GAP).
-- -33's record: `sql/v5.4.2-33-program-enrollments.sql`, `tests/v5.4.2-33/` (battery 245, races 20, mutations 129), reviews in `tests/v5.4.2-33/review/`, AC-69.
-- Roadmap: wave 4 done; dashboard datasets `phases` v27, `parts` v11, `parity` v7.
+- `tally` through -30, -26, -33 (unchanged this session). tu.sql 59,137 lines, md5 `0ef033ccec733dc6b8f4b9163093a093`.
+- -34: `sql/v5.4.2-34-communications.sql` (~1,950 lines), `tests/v5.4.2-34/battery-34.sql` (155 checks), `tests/v5.4.2-34/fill-manifest.py`; `application/notices-build-2026-12-21/` (source inventory, design). Battery -13's fixture bill ported (`pending`, not `sent`).
+- Roadmap: wave 5 in progress; datasets `phases` v28, `parts` v12.
 
 ## Warnings
 
 - Before a mirror or `ci.sh --build`, check that no other stream is mid-run (`pg_stat_activity`, the ci lock).
 - Revoke TEMP after every TEMPLATE clone. Never edit frozen review copies or bodies mirrored into `tu.sql`.
-- -33 added a trigger on `tenants` (`b_close_tenant_load_window`): a test elsewhere that moves a passed `cutover_date` will now record a closure.
+- After any change to a pinned object, re-run `tests/v5.4.2-34/fill-manifest.py` (it refills -34's, -26's and -33's lists).
