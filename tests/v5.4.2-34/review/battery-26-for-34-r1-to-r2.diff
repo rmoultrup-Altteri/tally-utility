@@ -1,0 +1,41 @@
+--- battery-26-for-34-frozen-r1.sql	2026-12-22 09:18:33
++++ battery-26-for-34-frozen-r2.sql	2026-12-22 11:18:34
+@@ -126,20 +126,34 @@
+ -- visit(): a field visit, as SQL.
+ CREATE FUNCTION pg_temp.visit(p_name text, p_order text, p_at timestamptz, p_serial text, p_locnum text, p_outcome text,
+                               p_reason text, p_dec text, p_mm text, p_ne text, p_evidence text[], p_tenant text DEFAULT 'a1') RETURNS text LANGUAGE sql STABLE AS $$
+-  SELECT format($q$INSERT INTO public.service_order_field_visits (id, tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number,
++  SELECT CASE WHEN p_outcome = 'executed' AND p_reason IS NULL AND p_ne IS NULL
++              THEN format('SELECT pg_temp.final_read(%L, %L); ', p_order, p_at) ELSE '' END
++      || format($q$INSERT INTO public.service_order_field_visits (id, tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number,
+                      outcome, abort_reason, collections_decision_id, mismatch_approval_id, no_evidence_approval_id, evidence_refs, final_reading_id)
+                    VALUES (%L, %L, %L, %L, %L, %L, %L, %L, %L, %L, %L, %L::text[], %s)$q$,
+                 pg_temp.id(p_name), pg_temp.u(p_tenant), pg_temp.id(p_order), p_at, p_serial, p_locnum, p_outcome, p_reason,
+                 pg_temp.id(p_dec), pg_temp.id(p_mm), pg_temp.id(p_ne), coalesce(p_evidence, '{}'),
+                 -- v5.4.2-34 (N2b): an executed disconnect with no no-evidence approval cites its final read of the order's
+-                -- meter (the fixtures' reading of it); any other visit cites none.
++                -- meter; r2: a turn-off read taken on the visit's UTC day (final_read() writes it first); any other visit cites none.
+                 CASE WHEN p_outcome = 'executed' AND p_reason IS NULL AND p_ne IS NULL THEN
+                   format($r$(SELECT r.id FROM public.meter_readings r JOIN public.service_orders o ON o.id = %L
+-                              WHERE o.order_type = 'disconnect' AND r.reading_value = 26
++                              WHERE o.order_type = 'disconnect' AND r.reading_value = 26 AND r.reading_purpose = 'turn_off'
++                                AND r.reading_date = (%L::timestamptz AT TIME ZONE 'UTC')::date
+                                 AND (r.meter_id = o.meter_id OR (o.meter_id IS NULL AND r.meter_id IN (SELECT m.id FROM public.meters m WHERE m.location_id = o.location_id)))
+-                              ORDER BY r.meter_id LIMIT 1)$r$, pg_temp.id(p_order))
++                              ORDER BY r.meter_id LIMIT 1)$r$, pg_temp.id(p_order), p_at)
+                 ELSE 'NULL' END)
+ $$;
++-- final_read(): v5.4.2-34 r2 (N2b): the turn-off read a crew takes at an
++-- execution, on the visit's UTC day, for every disconnect order's meter (or
++-- the meters at its location), written as the owner before the visit.
++CREATE FUNCTION pg_temp.final_read(p_order text, p_at timestamptz) RETURNS void LANGUAGE sql AS $$
++  INSERT INTO public.meter_readings (tenant_id, meter_id, reading_date, reading_value, reading_purpose)
++  SELECT o.tenant_id, m.id, (p_at AT TIME ZONE 'UTC')::date, 26, 'turn_off'
++    FROM public.service_orders o JOIN public.meters m ON (m.id = o.meter_id OR (o.meter_id IS NULL AND m.location_id = o.location_id))
++   WHERE o.id = pg_temp.id(p_order)
++     AND NOT EXISTS (SELECT 1 FROM public.meter_readings r WHERE r.meter_id = m.id AND r.reading_value = 26 AND r.reading_purpose = 'turn_off'
++                        AND r.reading_date = (p_at AT TIME ZONE 'UTC')::date)
++$$;
+ -- appr(): a supervisor's approval, as SQL.
+ CREATE FUNCTION pg_temp.appr(p_name text, p_order text, p_kind text, p_visit text, p_reason text, p_evidence text,
+                              p_approved_by text DEFAULT NULL, p_tenant text DEFAULT 'a1') RETURNS text LANGUAGE sql STABLE AS $$

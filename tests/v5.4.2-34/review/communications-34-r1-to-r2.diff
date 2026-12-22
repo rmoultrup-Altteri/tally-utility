@@ -1,0 +1,154 @@
+--- communications-34-frozen-r1.sh	2026-12-22 09:18:33
++++ communications-34-frozen-r2.sh	2026-12-22 11:18:34
+@@ -53,6 +53,12 @@
+ E1=${P}21; E2=${P}22; E3=${P}23
+ G1=${P}31; G2=${P}32; G3=${P}33; W1=${P}34; W2=${P}35; W3=${P}36; W4=${P}37; W5=${P}38; G5=${P}39
+ N1=${P}41
++# r2 legs
++C6=${P}c6; C7=${P}c7; C8=${P}c8; I6=${P}b6; I7=${P}b7; S7=${P}1c; E5=${P}25
++D3=${P}d7; D4=${P}d8; D5=${P}d9
++X8=${P}19; X9=${P}1a; X10=${P}1b; E4=${P}24
++G6=${P}3a; G7=${P}3b; G8=${P}3c; W6=${P}3d; W7=${P}3e; W8=${P}3f; G9=${P}42; G10=${P}43
++DE1=${P}51
+ A_OUT=$(mktemp); B_OUT=$(mktemp)
+ trap 'rm -f "$A_OUT" "$B_OUT" "$FAKE_NF"' EXIT
+ fail=0
+@@ -124,7 +130,8 @@
+   ('$OP', '$T', 'Op', 'op@race34.test', 'operator'), ('$SUP', '$T', 'Sup', 'sup@race34.test', 'tenant_admin');
+ INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES
+   ('$C1', '$T', 'R34-C1', 'residential'), ('$C2', '$T', 'R34-C2', 'residential'), ('$C3', '$T', 'R34-C3', 'residential'),
+-  ('$C4', '$T', 'R34-C4', 'residential'), ('$C5', '$T', 'R34-C5', 'residential');
++  ('$C4', '$T', 'R34-C4', 'residential'), ('$C5', '$T', 'R34-C5', 'residential'),
++  ('$C6', '$T', 'R34-C6', 'residential'), ('$C7', '$T', 'R34-C7', 'residential'), ('$C8', '$T', 'R34-C8', 'residential');
+ INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip) VALUES ('$L', '$T', '$C1', 'L', '1 Main', 'Brenham', 'TX', '77833');
+ CREATE FUNCTION pg_temp.bill(p_id uuid, p_num text) RETURNS void LANGUAGE plpgsql AS \$f\$
+ DECLARE i public.invoices%ROWTYPE;
+@@ -147,9 +154,13 @@
+         FROM public.invoice_line_items l WHERE l.invoice_id = i.id));
+   UPDATE public.invoices SET status = 'pending' WHERE id = p_id;
+ END \$f\$;
+-SELECT pg_temp.bill('$I1', 'R34-I1'), pg_temp.bill('$I2', 'R34-I2'), pg_temp.bill('$I4', 'R34-I4'), pg_temp.bill('$I5', 'R34-I5');
++SELECT pg_temp.bill('$I1', 'R34-I1'), pg_temp.bill('$I2', 'R34-I2'), pg_temp.bill('$I4', 'R34-I4'), pg_temp.bill('$I5', 'R34-I5'), pg_temp.bill('$I6', 'R34-I6'), pg_temp.bill('$I7', 'R34-I7');
++-- r2 (B1: not sent before its issue): the bills were issued a month ago.
++UPDATE public.invoices SET first_issued_at = now() - interval '30 days' WHERE tenant_id = '$T';
+ INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
+-VALUES ('$T', '$C1', DATE '2026-03-01', 'charge', 'R34-I2', 60.00, 'invoice', '$I2');
++VALUES ('$T', '$C1', DATE '2026-03-01', 'charge', 'R34-I2', 60.00, 'invoice', '$I2'),
++       ('$T', '$C1', DATE '2026-03-01', 'charge', 'R34-I6', 60.00, 'invoice', '$I6'),
++       ('$T', '$C1', DATE '2026-03-01', 'charge', 'R34-I7', 60.00, 'invoice', '$I7');
+ SET LOCAL app.user_id = '$OP';
+ SET LOCAL ROLE tally_app;
+ $(tpl $TD disconnection_notice disconnection_notice)
+@@ -169,11 +180,23 @@
+ $(approve $VD1) $(approve $VF) $(approve $VG)
+ SELECT set_config('app.user_id', '$OP', true);
+ $(sendbill $S4 $I4 "now() - interval '1 day'")
++$(sendbill $S7 $I7 "now() - interval '1 day'")
+ $(dec $D1)
+ $(consent $G1 $C2 grant)
+ $(consent $G2 $C3 grant)
+ $(consent $G3 $C4 grant)
+ $(consent $G5 $C5 grant)
++$(consent $G6 $C6 grant)
++$(consent $G7 $C7 grant)
++INSERT INTO public.customer_delivery_consents (id, tenant_id, customer_id, action, channel, scope, granted_via) VALUES ('$G8', '$T', '$C7', 'grant', 'email', 'all', 'portal');
++INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, location_id, meter_id, evaluation_date, outcome, active_conditions, unevaluable_conditions, governing_condition, valid_until, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ('$D5', '$T', '$C1', 'notice', '$I6', '$L', NULL, $TODAY, 'eligible', '{}'::text[], '{}'::text[], NULL, $TODAY + 30, NULL, '{"race34": true}', 'fp-$D5', 'core race34');
++COMMIT;
++SQL
++# The election in its own transaction, after its grants committed.
++[ "$SELFTEST" = 1 ] || "${PSQL[@]}" >/dev/null <<SQL || { echo "SETUP FAIL: the election"; exit 2; }
++BEGIN;
++SET LOCAL app.user_id = '$OP'; SET LOCAL ROLE tally_app;
++UPDATE public.customers SET billing_delivery_method = 'email' WHERE id = '$C7';
+ COMMIT;
+ SQL
+ 
+@@ -428,4 +451,88 @@
+ INSERT INTO public.customer_format_needs (id, tenant_id, customer_id, need, action, effective_date, reason) VALUES ('$N1', '$T', '$C5', 'large_print', 'start', $TODAY, 'race34 asked by phone');
+ COMMIT;" "25000" "$(cnt customer_format_needs $N1)"
+ 
++# ---------------------------------------------------------------- r2 legs
++# staggered(): A begins first and sleeps before its statement; B, begun a
++# second later, runs and commits while A sleeps; then A runs its statement.
++# Nothing waits: the point is a transaction begun before a committed change
++# (r2, Opus B1, Fable B1, Codex B4). Sets AST/BST, A_TXT/B_TXT.
++staggered() {  # $1 A's statement (after its sleep), $2 B's statement
++"${PSQL[@]}" >"$A_OUT" 2>&1 <<SQL &
++SET application_name = 'race34_a';
++BEGIN;
++$AS_OP
++SELECT now();
++SELECT pg_sleep(2.5);
++$1
++COMMIT;
++SQL
++APID=$!
++sleep 1
++"${PSQL[@]}" >"$B_OUT" 2>&1 <<SQL
++SET application_name = 'race34_b';
++BEGIN;
++$AS_OP
++$2
++COMMIT;
++SQL
++BST=$?
++wait $APID; AST=$?
++A_TXT=$(cat "$A_OUT"); B_TXT=$(cat "$B_OUT")
++}
++
++# CM10 (sequential, separate transactions): a notice logged after its
++# decision was superseded (Codex B2).
++OUT=$(psqlq 2>&1 <<SQL
++BEGIN; $AS_OP $(notice $X8 disconnection_notice $VD1EN "now()" "'$I5'" "'$L'" "'$D2'") COMMIT;
++BEGIN; $AS_OP $(dec $D3 $D2) COMMIT;
++BEGIN; $AS_OP INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date, collections_decision_id, communication_id) VALUES ('$DE1', '$T', '$I5', '$C1', 'shutoff_notice_sent', now(), '$D2', '$X8'); COMMIT;
++SQL
++); st=$?
++if [ "$st" -ne 0 ]; then echo "FAIL CM10 a notice sent under a live decision, logged after the decision was superseded, is refused: $OUT"; fail=1
++else expect "CM10 a notice sent under a live decision is logged after the decision was superseded" "$(cnt dunning_events $DE1)" "1"; fi
++
++# CM11 route 1: an election begun before a withdrawal committed.
++staggered "UPDATE public.customers SET billing_delivery_method = 'email' WHERE id = '$C6';" "$(consent $W6 $C6 withdraw $G6)"
++if [ "$BST" -ne 0 ]; then echo "BROKEN CM11: the withdrawal failed: $B_TXT"; fail=1
++elif [ "$AST" -ne 0 ] && echo "$A_TXT" | grep -qF "[P3]"; then expect "CM11 an election begun before a committed withdrawal is refused, and the customer stays on mail" "SELECT billing_delivery_method FROM public.customers WHERE id = '$C6'" "mail"
++elif [ "$AST" -eq 0 ]; then echo "FAIL CM11: damage: the election begun before the withdrawal was admitted ($(psqlq -c "SELECT billing_delivery_method FROM public.customers WHERE id = '$C6'" </dev/null))"; fail=1
++else echo "BROKEN CM11: the election failed for another reason: $A_TXT"; fail=1; fi
++
++# CM11b route 2: two grants withdrawn by overlapping transactions, the
++# earlier-begun landing last.
++staggered "$(consent $W7 $C7 withdraw $G7)" "INSERT INTO public.customer_delivery_consents (id, tenant_id, customer_id, action, channel, scope, withdraws_id) VALUES ('$W8', '$T', '$C7', 'withdraw', 'email', 'all', '$G8');"
++if [ "$AST" -ne 0 ] || [ "$BST" -ne 0 ]; then echo "BROKEN CM11b: a withdrawal failed: A $A_TXT / B $B_TXT"; fail=1
++else expect "CM11b both grants withdrawn by overlapping transactions: the customer is moved to mail" "SELECT billing_delivery_method FROM public.customers WHERE id = '$C7'" "mail"; fi
++
++# CM11c route 3 and CM12: the isolation pins.
++one "CM11c an electronic election under REPEATABLE READ is refused" "BEGIN ISOLATION LEVEL REPEATABLE READ;
++$AS_OP
++UPDATE public.customers SET billing_delivery_method = 'email' WHERE id = '$C5';
++COMMIT;" "25000" "SELECT count(*) FROM public.customers WHERE id = '$C5' AND billing_delivery_method = 'email'"
++one "CM12 a version's end date under REPEATABLE READ is refused" "BEGIN ISOLATION LEVEL REPEATABLE READ;
++$AS_OP
++$AS_SUP
++UPDATE public.notice_template_versions SET effective_end = $TODAY + 400 WHERE id = '$VD1';
++COMMIT;" "25000" "SELECT count(*) FROM public.notice_template_versions WHERE id = '$VD1' AND effective_end IS NOT NULL"
++
++# CM13 a sending against an outcome on one bill (Fable S1, Codex S4).
++two "$(sendbill $X9 $I1 "now()")" "$(outcome $E4 $X1 vendor_accepted "now() - interval '1 hour'")"
++verdict "CM13 an outcome while the bill is being sent again: waits on the bill, then is admitted" 0 "" "$(cnt communication_events $E4)"
++expect "CM13b … and the bill counts every sending" "SELECT delivery_attempts::text FROM public.invoices WHERE id = '$I1'" "3"
++
++# CM14 a disconnection notice while its bill is being voided (Opus S1).
++two "$AS_SUP SELECT public.void_invoice('$I6', '$SUP', 'wrong_rate', 'race34 void', true);" \
++    "$(notice $X10 disconnection_notice $VD1EN "now()" "'$I6'" "'$L'" "'$D5'")"
++verdict "CM14 a disconnection notice for a bill being voided: waits, then is refused" 1 "void" "$(cnt communications $X10)"
++
++# CM15 the same grant twice at once (Ryan 2026-12-22).
++two "$(consent $G9 $C8 grant)" "INSERT INTO public.customer_delivery_consents (id, tenant_id, customer_id, action, channel, scope, granted_via) VALUES ('$G10', '$T', '$C8', 'grant', 'email', 'bills', 'portal');"
++verdict "CM15 a second email grant for bills while the first is recorded: waits on the customer, then is refused" 1 "[P2]" "$(cnt customer_delivery_consents $G10)"
++
++# CM16 an outcome while its bill is being voided (r2 item 7: the projection
++# locks the bill before it reads; read first, it would write onto a void bill).
++two "$AS_SUP SELECT public.void_invoice('$I7', '$SUP', 'wrong_rate', 'race34 void', true);" "$(outcome $E5 $S7 delivered "now() - interval '1 hour'")"
++verdict "CM16 a delivery recorded while its bill is voided: waits on the bill, then is admitted" 0 "" "$(cnt communication_events $E5)"
++expect "CM16b … and nothing is projected onto the void bill" "SELECT (status = 'void' AND delivery_confirmed_at IS NULL)::text FROM public.invoices WHERE id = '$I7'" "true"
++
+ exit $fail

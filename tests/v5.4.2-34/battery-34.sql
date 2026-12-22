@@ -755,6 +755,56 @@ SELECT pg_temp.ok('R2-2c the return is on record; the void bill is as it was at 
   EXISTS (SELECT 1 FROM public.communication_events WHERE id = pg_temp.id('OS3'))
   AND (SELECT status = 'void' AND delivery_failed_reason IS NULL AND delivery_attempts = 1 FROM pg_temp.inv('03')));
 
+-- item 16: shapes and branches round 1 found untested (bill 0b: pending, never sent)
+RESET ROLE;
+SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('0b'), 'B34-IB', pg_temp.u('c1'), pg_temp.u('d1'), true);
+SET LOCAL ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.refuses_at('R2-16a a template''s kind is fixed',
+  format('UPDATE public.notice_templates SET kind = ''reminder'' WHERE id = %L', pg_temp.id('TD')), '23514', '[T1]');
+SELECT pg_temp.admits('R2-16b … its title may change',
+  format('UPDATE public.notice_templates SET title = ''bat34 retitled'' WHERE id = %L', pg_temp.id('TD')));
+SELECT pg_temp.refuses_at('R2-16c a version is not inserted approved',
+  format($q$INSERT INTO public.notice_template_versions (id, tenant_id, template_id, version_number, effective_start, status)
+            VALUES (%L, %L, %L, 9, %L, 'approved')$q$, pg_temp.id('VZ1'), pg_temp.u('a1'), pg_temp.id('TD'), pg_temp.today() + 900), '23514', '[T2a]');
+SELECT pg_temp.refuses_at('R2-16d a draft is not retired directly',
+  pg_temp.ver('VZ2', 'TD', 9, pg_temp.today() + 900)
+  || format(';UPDATE public.notice_template_versions SET status = ''retired'', effective_end = %L WHERE id = %L', pg_temp.today(), pg_temp.id('VZ2')),
+  '23514', 'approved before it is retired');
+SELECT pg_temp.refuses_at('R2-16e a retired version''s end date is not moved',
+  format('UPDATE public.notice_template_versions SET effective_end = DATE ''2027-02-01'' WHERE id = %L', pg_temp.id('VR2')), '23514', '[T2b]');
+SELECT pg_temp.refuses_at('R2-16f a bill is not set sent through a writable CTE',
+  format('WITH x AS (UPDATE public.invoices SET status = ''sent'' WHERE id = %L RETURNING 1) SELECT count(*) FROM x', pg_temp.u('0b')), '23514', '[B2]');
+SELECT pg_temp.refuses_at('R2-16g … nor its sent_at, with several bills in one statement',
+  format('UPDATE public.invoices SET sent_at = now() WHERE id IN (%L, %L)', pg_temp.u('0b'), pg_temp.u('01')), '23514', '[B2]');
+-- the load window's branches of the step (N1b) and the lapse (N3): a2 is not yet live
+SELECT pg_temp.as_user('b3');
+SELECT pg_temp.admits('R2-16h before go-live a loaded reminder step needs no communication',
+  format($q$INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date)
+            VALUES (%L, %L, %L, %L, 'reminder_sent', TIMESTAMPTZ '2025-06-01 12:00Z')$q$, pg_temp.id('DZ1'), pg_temp.u('a2'), pg_temp.u('05'), pg_temp.u('c3')));
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.refuses_at('R2-16i after go-live the same step is refused',
+  format($q$INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date)
+            VALUES (%L, %L, %L, %L, 'reminder_sent', now())$q$, pg_temp.id('DZ2'), pg_temp.u('a1'), pg_temp.u('01'), pg_temp.u('c1')), '23514', '[N1b]');
+RESET ROLE;
+INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date, effective_end_date, expiry_type)
+VALUES (pg_temp.id('ENZ'), pg_temp.u('a2'), pg_temp.u('c3'), 'elderly_disabled', DATE '2026-01-01', pg_temp.today() - 10, 'calendar');
+SET LOCAL ROLE tally_app;
+SELECT pg_temp.as_user('b3');
+SELECT pg_temp.admits('R2-16j before go-live a lapse loaded with a reference and a day',
+  format($q$INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason)
+            VALUES (%L, %L, 'active', DATE '2026-01-01', 'bat34 enrolled')$q$, pg_temp.u('a2'), pg_temp.id('ENZ'))
+  || format($q$;INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason, notice_ref, notice_sent_on)
+            VALUES (%L, %L, 'expired', %L, 'bat34 lapsed', 'old letter 7', %L)$q$, pg_temp.u('a2'), pg_temp.id('ENZ'), pg_temp.today(), pg_temp.today() - 5));
+SELECT pg_temp.as_user('b1');
+RESET ROLE;
+SET LOCAL session_replication_role = replica;
+SELECT pg_temp.refuses_at('R2-16k in replica mode, as the owner, sent_at is still not written directly',
+  format('UPDATE public.invoices SET sent_at = now() WHERE id = %L', pg_temp.u('0b')), '23514', '[B2]');
+SET LOCAL session_replication_role = origin;
+SELECT pg_temp.ok('R2-16l bill 0b is still pending and unsent', (SELECT status = 'pending' AND sent_at IS NULL FROM pg_temp.inv('0b')));
+SET LOCAL ROLE tally_app;
+
 -- ============================================================== H tenancy, invariants
 SELECT pg_temp.ok('H1 a1 sees none of a2''s communications', NOT EXISTS (SELECT 1 FROM public.communications WHERE tenant_id = pg_temp.u('a2')));
 SELECT pg_temp.refuses_state('H2 a1 writes none of a2''s', pg_temp.com('X1', 'c3', 'general', 'mail', p_tenant => 'a2'), '42501');
