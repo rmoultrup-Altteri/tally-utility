@@ -1,0 +1,115 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 3
+INSERT 0 6
+INSERT 0 4
+INSERT 0 2
+INSERT 0 4
+INSERT 0 3
+INSERT 0 6
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+UPDATE 8
+UPDATE 1
+UPDATE 1
+INSERT 0 2
+INSERT 0 1
+UPDATE 1
+CREATE FUNCTION
+GRANT
+SET CONSTRAINTS
+ALTER TABLE
+UPDATE 1
+ALTER TABLE
+psql:/tmp/03-backfill.sql:350: NOTICE:  S1 backfill of one old sending with zero attempts (predicted accepted) SQLSTATE=00000 message=accepted
+ observe 
+---------
+ t
+(1 row)
+
+ invoice_number | delivery_attempts | original_sendings 
+----------------+-------------------+-------------------
+ B34-I1         |                 0 |                 1
+(1 row)
+
+ app_backfill | core_backfill 
+--------------+---------------
+ f            | f
+(1 row)
+
+ROLLBACK

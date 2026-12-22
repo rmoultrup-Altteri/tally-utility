@@ -1,0 +1,176 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 3
+INSERT 0 6
+INSERT 0 4
+INSERT 0 2
+INSERT 0 4
+INSERT 0 3
+INSERT 0 6
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+UPDATE 8
+UPDATE 1
+UPDATE 1
+INSERT 0 2
+INSERT 0 1
+UPDATE 1
+CREATE FUNCTION
+GRANT
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/02-decision-boundaries.sql:347: NOTICE:  PASS fixture notice wording
+psql:/tmp/02-decision-boundaries.sql:348: NOTICE:  PASS fixture eligible meter-specific decision
+ admits 
+--------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/02-decision-boundaries.sql:350: NOTICE:  PASS fixture notice under that decision
+psql:/tmp/02-decision-boundaries.sql:352: NOTICE:  caught SQLSTATE=40001 message=collections decision: a disconnection notice under decision 8cf468d0-64b1-1682-15b6-502bbdcf82a1 was mailed after this transaction began (2026-12-22 19:28:02.069587+00), and this decision would be stamped before it: retry [N1a] (v5.4.2-34)
+psql:/tmp/02-decision-boundaries.sql:352: NOTICE:  PASS control direct successor at the mailing instant retries: refused by [N1a] (collections decision: a disconnection notice under decision 8cf468d0-64b1-1682-15b6-502bbdcf82a1 was mailed after this t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/02-decision-boundaries.sql:363: NOTICE:  B2 later broad block (predicted accepted rather than retry) SQLSTATE=00000 message=accepted
+ observe 
+---------
+ t
+(1 row)
+
+                  id                  |               meter_id               | supersedes_id | outcome  |          created_at           
+--------------------------------------+--------------------------------------+---------------+----------+-------------------------------
+ 8cf468d0-64b1-1682-15b6-502bbdcf82a1 | 00000000-0000-4000-8000-0000000034e1 |               | eligible | 2026-12-22 19:28:02.069587+00
+ 37d5dadb-487e-f05e-55b8-1b7187eb33c6 |                                      |               | blocked  | 2026-12-22 19:28:02.069587+00
+(2 rows)
+
+psql:/tmp/02-decision-boundaries.sql:368: NOTICE:  B2 recheck original notice at original sent_at (predicted A10 refusal) SQLSTATE=23514 message=codex r3 original mailing: decision 8cf468d0-64b1-1682-15b6-502bbdcf82a1 is eligible, but the live decision for the same act at location 00000000-0000-4000-8000-0000000034d1 covering it is not: 37d5dadb-487e-f05e-55b8-1b7187eb33c6 (blocked, the whole location) — a block at the location binds every meter there [A10] (v5.4.2-26)
+ observe 
+---------
+ f
+(1 row)
+
+psql:/tmp/02-decision-boundaries.sql:370: NOTICE:  B2 same mailing facts recorded after block (predicted A10 refusal) SQLSTATE=23514 message=communication disconnection_notice: decision 8cf468d0-64b1-1682-15b6-502bbdcf82a1 is eligible, but the live decision for the same act at location 00000000-0000-4000-8000-0000000034d1 covering it is not: 37d5dadb-487e-f05e-55b8-1b7187eb33c6 (blocked, the whole location) — a block at the location binds every meter there [A10] (v5.4.2-26)
+ observe 
+---------
+ f
+(1 row)
+
+ observe 
+---------
+ t
+(1 row)
+
+psql:/tmp/02-decision-boundaries.sql:372: NOTICE:  control original notice can still be logged SQLSTATE=00000 message=accepted
+RESET
+DO
+SET
+ current_user | may_insert_decisions | may_read_notices 
+--------------+----------------------+------------------
+ tally_core   | f                    | t
+(1 row)
+
+ core_sees_own_notice 
+----------------------
+                    1
+(1 row)
+
+psql:/tmp/02-decision-boundaries.sql:386: NOTICE:  core direct decision insert: source grants predict 42501 SQLSTATE=42501 message=permission denied for table collections_decisions
+ observe 
+---------
+ f
+(1 row)
+
+RESET
+ROLLBACK
