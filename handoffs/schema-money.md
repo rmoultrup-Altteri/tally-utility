@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 **Generated**: 2026-12-22 (-34 round 2 built)
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-34 r4 reviewed 2026-12-22: Opus, Fable and Codex all ready** (no blocking). r5 planned, words and tests only (`application/notices-build-2026-12-21/v5.4.2-34-r5-plan.md`): R16 and AC-66 wording, stale comments, one untested retry direction, labels, N2 coverage inventory. Next: on Ryan's go-ahead build r5, a confirmation round, then the mirror on his approval.
+**Status**: **-34 r5 built 2026-12-22, not yet frozen** (words and tests only; r4 had all three ready). Battery-34 273, races 36, mutations 113/113 (M41 on a rerun: CM7 timing), `ci.sh` all pass (60). Next: on Ryan's go-ahead freeze r5 and a confirmation round with all three; then the mirror on his approval.
 
 ## Goal
 

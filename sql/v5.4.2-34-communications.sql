@@ -3,7 +3,8 @@
 -- Draft r1, 2026-12-21; r2, 2026-12-22 (round 1's findings,
 -- application/notices-build-2026-12-21/v5.4.2-34-r2-plan.md); r3, 2026-12-22
 -- (round 2's, v5.4.2-34-r3-plan.md); r4, 2026-12-22 (round 3's,
--- v5.4.2-34-r4-plan.md). Money stream.
+-- v5.4.2-34-r4-plan.md); r5, 2026-12-22 (round 4's, words and tests,
+-- v5.4.2-34-r5-plan.md). Money stream.
 --
 -- Authority: Ryan 2026-12-21 ("go ahead with notices, claim -34"; "one record
 -- for everything sent, bills included"; the notice left at a disconnection is
@@ -98,7 +99,9 @@
 --   record's exactly; the backfill refuses delivery history it cannot
 --   represent (backfill_bill_sendings).
 -- r4 (round 3): retirement never moves an end date later, and a version in
---   effect keeps its start day [T2f]. The retry covers every decision that
+--   effect keeps its start day and every day a sending cites it [T2f, T2e]
+--   (r5: an end may still come back toward the last sending's day, so a
+--   later version may take days no sending of this one cites). The retry covers every decision that
 --   can change a notice's A10 answer (the same act, customer, bill and
 --   location; the whole location or the notice's meter), not only its
 --   decision's successor. A notice-left setting row loaded before go-live
@@ -107,6 +110,9 @@
 --   records nothing) and projects the one sending onto the bill. A notice's
 --   sent_at is an instant compared with its decision's stamp: the
 --   application stores the true instant, not a mail date at midnight.
+-- r5 (round 4; words and tests only): R16 and AC-66's second reason state
+--   both outcomes; stale comments corrected; the backfill's two edges named
+--   (R20); the retry's second direction tested.
 --
 -- Lock order (rows actually taken):
 --   a communication: its wording's version FOR SHARE; a bill's sending, the
@@ -157,14 +163,32 @@
 --       decision that supersedes or covers its decision is in an open
 --       transaction, and recorded after that transaction commits, is placed
 --       after it by the stamps (a decision is stamped at its transaction's
---       start; -26 R8) and refused under both decisions. No stamp fixes it:
---       the core writes decisions in short transactions, one subject at a
---       time (AC-66), so the window is one subject's write. Such a mailing is
---       the decision run's operator's to resolve; a clerk never restates its
---       instant. A notice "now" and a decision covering it in one transaction
---       are always retried: the core does not compose them.
+--       start; -26 R8). Under its own decision it is refused [A4]; under a
+--       blocked or unevaluable successor too [A3], so it cannot be recorded;
+--       under an eligible successor it is admitted, though that decision was
+--       not committed at the mailing (r5, Opus S1, Fable S2, Codex S1). No
+--       stamp fixes it: the core writes decisions in short transactions, one
+--       subject at a time (AC-66), so the window is one subject's write. Such
+--       a mailing is the decision run's operator's to resolve: never cite a
+--       decision that was not committed at the mailing, and a clerk never
+--       restates its instant. Composition is a caller rule (r5): in one
+--       transaction, a notice mailed at the transaction's start, written
+--       before a decision covering it, makes that decision retry on every
+--       attempt, so the core does not write a notice and then a decision
+--       covering it in one transaction (deciding, then notifying, is
+--       admitted).
 --   R17. (r4, Fable N4) Two changes of the notice-left setting in one
 --       transaction leave their interval in the history (both named).
+--   R18. (r5, Fable N2) The retry compares mailings with the transaction's
+--       start, which -26's stamp gives a decision written by the app; the
+--       owner, who can supply created_at, is outside the guards by design.
+--   R19. (r5, Opus N4) A transaction begun before go-live and held past it
+--       can still write a notice-left setting row with its own date (the
+--       load window is read as of its start); onboarding is the owner's.
+--   R20. (r5, Opus N2) The backfill: a void legacy bill gets its one loaded
+--       sending but keeps its delivery columns (sealed, -12); a legacy
+--       pending bill with a send date and an open delivery-blocking exception
+--       stops the patch at -05's gate, which names the bill.
 -- ============================================================================
 
 SELECT to_regclass('public.communications') IS NOT NULL AS already \gset
@@ -395,8 +419,9 @@ BEGIN
     -- r4 (Opus B1, Fable B1, Codex B1): never later than an end already set
     -- (it is not implied: an end in the past is below today), and a version
     -- already in effect keeps its start day (only one not yet in effect takes
-    -- the empty bracket): retirement never rewrites which wording answered
-    -- for a past day.
+    -- the empty bracket); with T2e an end never comes back before the day of
+    -- a sending that cites the version (r5: it may come back toward that
+    -- day, freeing days no sending of this version cites).
     IF OLD.status = 'approved' AND NEW.status = 'retired'
        AND (NEW.effective_end IS NULL
             OR NEW.effective_end > OLD.effective_end
@@ -422,7 +447,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_notice_template_version() IS
-    'v5.4.2-34 (T2). BEFORE INSERT OR UPDATE on notice_template_versions: a version starts as a draft; approval by the session''s active tenant_admin of the utility, stamped, with at least one variant; approved or retired, frozen but for one end date and retirement; retirement closes the bracket at today or earlier [T2f] (r2); an end date never before the day of a sending that cites the version (T2e; sendings share-lock the version). Updates only under READ COMMITTED (r2).';
+    'v5.4.2-34 (T2). BEFORE INSERT OR UPDATE on notice_template_versions: a version starts as a draft; approval by the session''s active tenant_admin of the utility, stamped, with at least one variant; approved or retired, frozen but for one end date and retirement; retirement closes the bracket at today or earlier, never later than an end already set, for a version in effect not before its start, and for one not yet in effect at the day before its start (an empty bracket) [T2f] (r2-r4); an end date never before the day of a sending that cites the version (T2e; sendings share-lock the version). Updates only under READ COMMITTED (r2).';
 CREATE TRIGGER a_enforce_notice_template_version BEFORE INSERT OR UPDATE ON public.notice_template_versions
     FOR EACH ROW EXECUTE FUNCTION public.enforce_notice_template_version();
 ALTER TABLE public.notice_template_versions ENABLE ALWAYS TRIGGER a_enforce_notice_template_version;
@@ -885,7 +910,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.project_bill_sending(uuid) IS
-    'v5.4.2-34 (B2, B3; r2). Writes a bill''s sending from its record, under the bill''s row lock taken first: sent_at once (the first sending), pending -> sent, delivery_attempts (its sendings, not copies), delivery_failed_reason (the latest bounce or return of an original), delivery_confirmed_at (the first delivery of an original); a value from before -34 the record does not hold is kept. A void bill is left as it was at the void. Called from the record''s AFTER triggers; a direct call changes nothing (the fence at depth 1).';
+    'v5.4.2-34 (B2, B3; r2). Writes a bill''s sending from its record, under the bill''s row lock taken first: sent_at once (the first sending), pending -> sent, delivery_attempts (its sendings, not copies), delivery_failed_reason (the latest bounce or return of an original), delivery_confirmed_at (the first delivery of an original), each exactly the record''s (r3). A void bill is left as it was at the void. Called from the record''s AFTER triggers; a direct call changes nothing (the fence at depth 1).';
 REVOKE ALL ON FUNCTION public.project_bill_sending(uuid) FROM PUBLIC;
 -- tally_app keeps EXECUTE (default privileges): the record's AFTER triggers run
 -- it as the inserting role. Called directly it runs its UPDATE at trigger
@@ -1039,7 +1064,10 @@ BEGIN
     -- but any decision that can change the notice's A10 answer: the same act,
     -- customer, bill and location, the whole location or the notice's meter
     -- (A10's coverage, without its deployment test: a wider retry costs only
-    -- a retry).
+    -- a retry). r5 (Fable S1): x.id = NEW.supersedes_id is implied by the
+    -- coverage clause (-26's C4a: a successor names the live decision of its
+    -- own subject; C3a: a notice decision names its location); kept as the
+    -- plain statement of the first case.
     IF EXISTS (
            SELECT 1 FROM public.communications c JOIN public.collections_decisions x ON x.id = c.collections_decision_id
             WHERE c.kind = 'disconnection_notice' AND c.sent_at >= pg_catalog.now()
@@ -1055,7 +1083,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_decision_after_notices() IS
-    'v5.4.2-34 (N1a, r3). BEFORE INSERT on collections_decisions, after -26''s guard (which holds the subject''s lock): a successor whose transaction began at or before the mailing of a disconnection notice under the decision it supersedes is refused 40001, to be retried, so a notice is always checked against the decision live at its mailing.';
+    'v5.4.2-34 (N1a, r3, r4). BEFORE INSERT on collections_decisions, after -26''s guard (which holds the subject''s lock): a decision whose transaction began at or before the mailing of a disconnection notice under a decision it supersedes or covers (the same act, customer, bill and location; the whole location or the same meter) is refused 40001, to be retried, so its stamp follows every notice it could change. A notice recorded after such a decision commits is residual R16.';
 REVOKE ALL ON FUNCTION public.enforce_decision_after_notices() FROM PUBLIC, tally_app, tally_core;
 CREATE TRIGGER c_enforce_decision_after_notices BEFORE INSERT ON public.collections_decisions
     FOR EACH ROW EXECUTE FUNCTION public.enforce_decision_after_notices();
@@ -1238,7 +1266,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_notice_left_setting_forward() IS
-    'v5.4.2-34 (N2c, r2, r3). BEFORE INSERT on tenant_configuration_history: once the utility''s load window has closed, a row for settings.disconnect_notice_left_required is written only by the tenants trigger (a change to tenants.settings; a direct insert is refused) and takes effect at the database clock when written; before go-live, history may be loaded with its own dates.';
+    'v5.4.2-34 (N2c, r2, r3). BEFORE INSERT on tenant_configuration_history: once the utility''s load window has closed, a row for settings.disconnect_notice_left_required is written only by the tenants trigger (a change to tenants.settings; a direct insert is refused) and takes effect at the database clock when written; before go-live, history may be loaded with its own past dates (r4: a date later than the clock is refused).';
 REVOKE ALL ON FUNCTION public.enforce_notice_left_setting_forward() FROM PUBLIC, tally_app, tally_core;
 CREATE TRIGGER a_enforce_notice_left_setting_forward BEFORE INSERT ON public.tenant_configuration_history
     FOR EACH ROW EXECUTE FUNCTION public.enforce_notice_left_setting_forward();
@@ -1989,7 +2017,7 @@ DECLARE
         'enforce_communication() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 3736f2909db2cbea4e95be49cb569b5a',
         'enforce_communication_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 08857616914d91086aa3d364bf842c4d',
         'enforce_customer_format_need() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | f9aead9906c514b730b8adc479d72ff6',
-        'enforce_decision_after_notices() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 000a5a9dcdeabce4b1c50a5e8acf0963',
+        'enforce_decision_after_notices() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 4b123c4ac2bd6f7072c39aaf649bf598',
         'enforce_delivery_consent() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 93a3a727632e2945665ac6210d63901b',
         'enforce_delivery_election() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 4338f1acd49ada42f09c8cadc7f0deac',
         'enforce_dunning_communication() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 9a5495eb52d034ca87f9e251ed1d093b',
@@ -2000,7 +2028,7 @@ DECLARE
         'enforce_notice_left_setting_forward() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 673f860fbe306a37cf1f7e183aec4f24',
         'enforce_notice_template() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | ff36b043f0b4be9dd96e50480da6743f',
         'enforce_notice_template_variant() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 7a1cc4843918711f0b8e742af6e60a5a',
-        'enforce_notice_template_version() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 6feb90114bcba96a2a10dfe826de32e1',
+        'enforce_notice_template_version() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 784e0ebce6e7b8265ba9e20fe65bc637',
         'enforce_visit_notice_and_read() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 5a60e0cb1f4256aafbe35d9e72498d52',
         'fill_enrollment_event_notice() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 3351d694e6ef857784422464d7298335',
         'log_customer_attribute_changes() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 233120056ca80b2effb06254fc25c936',
