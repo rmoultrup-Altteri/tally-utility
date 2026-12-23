@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 **Generated**: 2026-12-22 (-34 round 2 built)
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-34 r5 frozen 2026-12-22, in confirmation review** (Opus, Fable, Codex; brief `tests/v5.4.2-34/review/review-brief-34-r5.md`; words and tests only, r4 was ready from all three). Battery-34 273, races 36, mutations 113/113, `ci.sh` all pass (60). Next: Codex's probes if any, merge; if all ready, ask Ryan to approve the mirror.
+**Status**: **-34 r5 reviewed 2026-12-23: Opus, Fable and Codex all ready; nothing blocks the mirror.** Left, text only: R16 and AC-66 tell a replacing decision from a covering one (an eligible cover leaves the notice's own citation valid; a blocked cover refuses it by A10); the backfill COMMENT's void-bill exception; the retry comment's equivalence (a loaded notice can cite a late-fee decision, so the supersedes clause is not redundant there); the runner's label scan misses refuses_state; N2c's label. Next: Ryan's call on the mirror.
 
 ## Goal
 
