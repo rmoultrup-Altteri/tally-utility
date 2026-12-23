@@ -8,6 +8,34 @@
 
 **This document is the live parity record** (Ryan, 2026-10-15). The grades in `gas-billing-memory/application/canonical-invariants.md` are frozen as of v5.4.2-12 (2026-09-23); GBM's ingestion manifest points here. Re-grade here, in a dated update section, after each mirrored patch.
 
+## Update — 2026-12-23 (after v5.4.2-34)
+
+**How this was graded.** Read against -34's header (the lock order, residuals R1–R20, notes), its design and source inventory (`application/notices-build-2026-12-21/`), six review rounds (Opus, Fable and Codex ready on r4, r5 and r6), its battery (273 checks), races (36), mutations (113), AC-66's second reason, and each invariant's statement in GBM. The inventory maps CI-094, CI-095, CI-068, CI-070 and CI-097 to build, CI-088 and CI-066 to record only, CI-093 to a re-grade once the record exists, and CI-096 and CI-135 to not this patch.
+
+| Class | After -33 | Now | Change |
+|---|---|---|---|
+| REP+PROT | 67 | **72** | +5 |
+| REP | 26 | **26** | 0 |
+| PARTIAL | 33 | **29** | −4 |
+| GAP | 8 | **7** | −1 |
+| BLOCKED | 0 | **0** | 0 |
+| N/A | 1 | **1** | 0 |
+| **Total** | 135 | 135 | |
+
+**Done for step 1** (REP+PROT + REP): **98 of 135**, plus CI-036 ruled out of platform scope. **Open: 36** (29 PARTIAL, 7 GAP).
+
+| CI | Was | Now | Conf | By | What closed it | What is left |
+|---|---|---|---|---|---|---|
+| CI-094 | GAP | REP+PROT | high | -34 (T) | Notice templates with numbered versions, an effective bracket that never overlaps, approval by the utility's active supervisor (stamped), language and format variants, frozen once approved; retirement closes the bracket and never rewrites a past day a sending cites; approved bill messages frozen the same way. | Which law or tariff row a template answers is a reference to wave 7's rule rows. |
+| CI-095 | PARTIAL | REP+PROT | high | -34 (L, B; Ryan 2026-12-21) | One add-only record of everything sent, bills included: kind, channel, wording version, language and format sent, content reference and hash, recipient and address, sent and recorded times; copies name what they copy; outcomes as add-only events; a bill's first sending fixed once and its delivery columns the record's; electronic consent as an add-only record. "No entry = not sent": a step and a disconnect visit cite their communication. | The vendor's per-envelope match is CI-135. |
+| CI-070 | PARTIAL | REP+PROT | med | -34 (N2; Ryan 2026-12-21) | Both items -26 left: an executed disconnect cites the notice left (a door hanger at the order's premises on the visit's day), required unless the utility turned the setting off (default required, changed only through its settings after go-live, read as of the arrival), and the final read (a standing final or turn-off read of the order's meter, that day). | — |
+| CI-097 | PARTIAL | REP+PROT | med | -34 (P, L3) | Format needs as a dated add-only record (large print, braille, screen reader, paper required); the language and format actually sent on each communication, matching its wording's variant. | Whether a wrong one counts as not served is the core's per jurisdiction; Kyle may extend the format list (a CHECK list). |
+| CI-093 | PARTIAL | REP+PROT | med | -34 (with -19's CI-099) | The two weak links named are closed: the outbound communication record exists (CI-095) and collections steps cite their content and outcomes; `ai_audit_log` was made append-only by -19. | A composite: each part's own residuals. |
+| CI-068 | PARTIAL | PARTIAL | high | -34 (N1) | A reminder or shutoff-notice step cites its communication (bill, customer, kind, decision, day; not a copy); -26 had made steps gated acts. | The sequence's order and elapsed days as law rows (wave 7); working days on Kyle's calendar. |
+| CI-088 | PARTIAL | PARTIAL | med | -34 (L3) | The rendered notice's language and wording version are on the record. | The Spanish duty and the utility's exemption record are wave 7 rule rows (Texas munis are outside §7.45). |
+
+CI-096 stays PARTIAL (each sending now carries the image's reference and hash; the object store's retention is the platform's, R7) and CI-135 stays GAP (the per-envelope match and the breach record, R8). CI-066 stays REP (a copy is a record row naming its recipient contact).
+
 ## Update — 2026-12-20 (after v5.4.2-33)
 
 **How this was graded.** Read against -33's header (the lock order, residuals R1–R8, notes), its design and source inventory (`application/enrollments-build-2026-12-16/`), six review rounds (Opus, Fable and Codex ready on r6), its battery (245 checks), races (20), mutations (129), AC-69, and each invariant's statement in GBM. The inventory maps six CIs to -33: CI-065, CI-082, CI-083, CI-060 and CI-081 to build, CI-059 to no schema.

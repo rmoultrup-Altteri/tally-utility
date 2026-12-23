@@ -6,6 +6,22 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-22 to 12-23 (money) — v5.4.2-34 (notices) rounds 3 to 6 reviewed, r4 to r6 built; -34 mirrored
+
+**What was done:**
+- Froze r3 to r6 and ran Opus, Fable and Codex each round; ran Codex's probes every round (appended to `codex-rN.md`). r3: all three not yet. r4: all three ready. r5 (words and tests) and r6 (words only, a confirmation round at Ryan's request): all three ready. Codex r6 left one wording item on the version guard's COMMENT.
+- r4's fixes: a notice template version's retirement can no longer move an end date later or before an in-effect start; a decision begun before a disconnection notice it could supersede or cover is retried (40001), including a location-wide decision over a meter notice (race CM20); the setting's load-window history may only record the past; a loaded notice no longer satisfies a live step's log flag; the backfill skips bills that already have a sending.
+- A notice mailed inside an open decision's transaction: after checking the core's notes (Ryan's request), settled by AC-66 as residual R16; AC-66 gained a second reason, worded exactly in r6.
+- Mirrored -34 on Ryan's approval ("approve the mirror of r6 as frozen"): a pure append of 2,597 lines (tu.sql 61,734, md5 `421eaa94…`), `ci.sh --build` 58/58, dumps and catalog identity equal to the patched clone's, TEMP off for every app role. DEPLOY-VERIFICATION, parity (98 of 135: CI-094, CI-095, CI-070, CI-097, CI-093 to REP+PROT), DECISION-LOG, board note to rates and scenarios, GBM Section CF, roadmap (wave 5 done).
+
+**Decisions:** Ryan 2026-12-23: mirror as frozen, the COMMENT fix carried to the next money patch; the confirmation round before mirroring. Settled by rule: R16 under AC-66.
+
+**Failed approaches:** the label-uniqueness check first matched every pg_temp call, then missed `refuses_state`; a backfill test blocked first by the image write-once trigger, then by the validated pair CHECK (replaced by an equivalence account); a mutation reported missed because race CM7 hit a timing problem first (caught when rerun alone); the mirror append's junction and ending first had the wrong blank lines (fixed before the build).
+
+**Tests:** battery-34 273, races 36, mutations 113/113, ci.sh 60/60 before and 58/58 on the build.
+
+**Next:** wave 7 (new rule types), source inventory first; reissue the version guard's COMMENT in the next money patch.
+
 ## 2026-12-22 (money) — v5.4.2-34 round 1 reviewed; round 2 built and tested; two calls settled
 
 **What was done:**
@@ -139,51 +155,3 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 **Failed approaches:** writing "a dispute records an amount, not lines" without grepping -25 (it has optional disputed-amount lines and a per-line reader); wording Kyle's tier test as "a penalty or a cut-off" (his is the cut-off alone); taking the next K-number from this stream's handoff without checking the roadmap (K-22 was the money stream's).
 
 **Next steps:** fold in Kyle's batches 3 – 9 when answered; the reviewers' remaining dispute gaps (a revised disputed amount, a second dispute after the first is decided, overlapping disputes, a decision on day 60, a back-dated city rule, a regulator referral, Bluebonnet's payment figures); then weather normalization and state machines.
-
----
-
-## 2026-11-28 to 11-29 (money) — v5.4.2-26 (collections decisions): rounds 3 to 5 reviewed, r4 and r5 built, r6 planned
-
-**What was done:**
-- **Round 3** (r3 frozen 80a444f): all three "not yet" (one late fee billed or posted twice by two sessions outside READ COMMITTED; a partial reversal let the full fee post again). Codex's 7 probes run by the author, all as predicted.
-- **r4 built** (49f57f6): the fee's guards pin READ COMMITTED under the charge's lock, the charge read FOR SHARE; what of a charge stands on the ledger (postings plus reversal trees) never exceeds its amount; one route per charge (settled by rule); a closed bill reopens only on a step whose decision names it; a decision begun before an unseen execution retries 40001; `later_blocks` on visits; the invariant pins nine shared helpers and refuses added triggers. **Round 4:** all three "not yet" (a restoration skipped the one-route and standing checks; a gated charge under another line or ledger type escaped). Codex's 9 probes run, all as predicted.
-- **K-22 to Kyle** (Ryan 2026-11-28: "We have to ask Kyle"): may a written-off late fee be charged again? Drafted (`application/kyle-brief-2026-11-28-written-off-late-fee.md`); Ryan sent it by Slack. Default by rule meanwhile: no, only by recovery.
-- **r5 built** (85175cc, frozen ba5bd61): a restoration held to a fresh posting's conditions; the written-off fee keeps its route; the charge, not the label, says what a row is; a late fee above zero; an index on lines by charge; the retry's microsecond tie; race verdicts prove every outcome by readback and self-test on literal psql outputs. Battery 354, races 34, mutations 207/207, ci 56/56. **Round 5:** all three "not yet": the written-off count read labels and signs (a recovery taken back, or a write-off of a credit, gave $10 or $7 from $5); a row under one charge naming another; NaN; the K-22 alternative is three terms, not two. Codex's 12 probes run, all as predicted (probe 02 stopped at a setup the ledger's CHECK refused; its last cases did not run).
-- **r6 planned** (`application/wave3-build-2026-10-18/v5.4.2-26-r6-plan.md`): count a write-off by position.
-- PATCH-LESSONS: `once-on-each-route-is-twice` (new in r4, extended in r5). Roadmap: K-22 added, -26's status refreshed.
-
-**Tried and dropped:** counting a write-off by its rows' labels (r5); checking the other route only on fresh writes (r4); a mutation of the restoration's isolation pin (-23 duplicates it). Reported to Ryan as 30 race self-test cases; there are 28 (corrected in the r5 plan).
-
-**Next:** on Ryan's go-ahead, build r6; freeze and review with all three. Watch for Kyle's K-22 answer.
-
----
-
-## 2026-11-27, later (money) — v5.4.2-26 (collections decisions): rounds 1 and 2 reviewed, r3 built
-
-**What was done:**
-- **Kyle:** the credit-line question (K-17) was never sent; recovered word for word from the 11-22 transcript into `application/kyle-brief-2026-11-22-credit-line.md`; Ryan sent it. The two leftover postgres-mcp containers stopped.
-- **-26 round 1** (first review ever; drafted 2026-10-19): re-tested on the base with -25 (ci 56/56, mutations 127/127), frozen, reviewed by Opus, Fable and Codex: all "not yet" (five blocking: another customer's execute decision; a location-wide block ignored at a meter; a cancel after execution at REPEATABLE READ; multi-row stage chaining; actor links not tied to the utility). Codex's 6 probes run by the author, all as predicted.
-- **r2 built** (plan `application/wave3-build-2026-10-18/v5.4.2-26-r2-plan.md`): the 15 findings; `assert_collections_guard_invariants` with `fill-manifest.py`; battery-21's late-fee line bills a gated charge. Battery 249, races 13, mutations 152/152. **Round 2:** all three "not yet" (a late-synced execution could never be recorded; premises passed to another customer; one charge billed any number of times). Codex's 5 probes run, all as predicted.
-- **r3 built** (plan `-r3-plan.md`, pushed 54f7bd8, not frozen): an execution judged as of its arrival; premises and the order's decisions checked at execution; a removed meter's block binds nothing; late fees billed and posted once at the charge's amount; closed bills reopen only on a gated step; no step on a void bill; an order's recorded time the database's; race verdicts name their damage, the mutation classifier self-tested; the invariant pins policies, NOT NULL, column grants, volatility and dunning_events. battery-22's ledger late fee posts a gated charge. Battery 288, races 19, migration P0–P7b, mutations 177/177, ci 56/56.
-- Settled by rule (Ryan may overrule): escalation steps move a bill's stage only forward; from a payment plan any step moves it, a resolved or written-off bill only on a gated step.
-- Two PATCH-LESSONS: `optional-key-splits-a-subject`, `every-guard-reading-other-rows-pins-isolation`.
-
-**Tried and dropped:** refusing collection steps on draft bills (battery-19 logs one; void bills only); the "decision recorded before the act" bound without as-of liveness (r2: a late sync could cite nothing); a lock key with the meter in it (r1).
-
-**Next:** on Ryan's go-ahead, freeze r3 (battery-21 and battery-22 among the frozen files) and review with all three.
-
----
-
-## 2026-11-27 (money) — v5.4.2-25 (disputes) rounds 8 and 9 reviewed; mirrored
-
-**What was done:**
-- **Round 8** frozen and reviewed (Opus, Fable, Codex): Opus and Fable ready; Codex not yet, on one sentence of residual R10 (the seeded 16 TAC §7.45 employee stage is not final). Codex's three probes run by the author on fresh clones of frozen r8, all as predicted.
-- **Round 9** built (wording only: R10's direction (a) keeps every appeal the law gives before its last stage; the seed sentence names the last stage), frozen and reviewed: all three ready, nothing to fix. Battery 351, mutations 199/199, ci.sh 59/59. Plans `application/wave3-build-2026-10-18/v5.4.2-25-r8-plan.md`, `-r9-plan.md`.
-- **Mirrored on Ryan's approval** (commit 894eecf): patch body appended to `tu.sql` (56,306 lines, md5 ac1901a7…); -25 out of PENDING. Verified: schema dumps with and without privileges and catalog identity equal to `tally` + frozen r9 (13,524 lines, md5 fe30daf0…); init md5 matches; ci.sh --build 56/56; TEMP off for every app role; counts 163 tables / 125 policies / 612 triggers / 680 functions.
-- Records: DEPLOY-VERIFICATION (new Current line, v5.4.2-25 section); AC-54 to AC-60 and AC-46 updated; parity update (CI-074 GAP to REP; 88 of 135); DECISION-LOG; board (queue now -26, note to rates and scenarios); GBM Section CC; roadmap (parity data refreshed, stale since -28; wave 2 done; dashboard datasets `phases` v20, `parity` v5, `parts` v9). Changelog: 8 oldest entries to `changelog-archive/2026-11.md`.
-
-**Tried and dropped:** a global r7→r8 sed over the Codex prompt (it also rewrote the round-7 file references; fixed by a targeted edit); running the probe script under zsh (`$P` as a command fails; bash script instead).
-
-**Next:** -26 (collections decisions), first review; at its mirror, update AC-10. The container was replaced, so -25's mutation base and other scratch databases are gone.
-
----
