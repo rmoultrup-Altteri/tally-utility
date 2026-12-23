@@ -7,6 +7,9 @@
 #   LR1b A decides a late fee on a bill issued July 5, citing the shop tariff,
 #        and holds; B closes that tariff on July 5: waits, then is refused
 #        (a citing record needs it in force).
+#   LR1c A decides a late fee on a bill issued July 3, citing the city's shop
+#        law row, and holds; B closes that law row on July 3: waits, then is
+#        refused.
 #   LR2  A corrects a calendar day and holds; B corrects the same entry: waits,
 #        then is refused (it names an entry already corrected) [R1c].
 #   LR2b A enters a new closed day and holds; B enters the same day: waits,
@@ -17,7 +20,13 @@
 #   LR4  A writes a plan's terms citing the plan tariff and holds; B closes that
 #        tariff on the plan's first day: waits, then is refused.
 #   LR5  a rule cited in a later transaction than its decision is refused [R4h].
-#   LR6  a decision citing its rules under REPEATABLE READ is refused (25000).
+#   LR6  a decision citing its rules, LR6b a calendar entry, and LR6c the end of
+#        a delay, under REPEATABLE READ, are refused (25000).
+#   LR7  A asks for a delay on July 20 and holds; B closes the due-date law on
+#        July 20: waits, then is refused.
+#   LR8  A accepts proof on a standing request and holds; B closes the due-date
+#        law on August 3, the issue day of a bill it now covers: waits, then is
+#        refused.
 # The design's list had "a delay ended while a late fee is decided" and "a day
 # corrected while a due date is read". Neither is a race the database referees:
 # it checks which rule a fee cites, never its date (design L4), and a read is
@@ -45,6 +54,7 @@ Q1=${P}21; Q2=${P}22; E1=${P}23; E2=${P}24; E3=${P}25; E4=${P}26
 D1=${P}31; D2=${P}32; D3=${P}33; D4=${P}34
 X1=${P}41; X2=${P}42; X3=${P}43; X4=${P}44; X5=${P}45; X6=${P}46; X7=${P}47; X8=${P}48
 EN=${P}51
+I5=${P}b5; I6=${P}b6; Q3=${P}27; E5=${P}28; D5=${P}35; X9=${P}49; XA=${P}4a; D6=${P}36; XB=${P}4b; H6=${P}e7; E6=${P}29
 A_OUT=$(mktemp); B_OUT=$(mktemp)
 trap 'rm -f "$A_OUT" "$B_OUT" "$FAKE_NF"' EXIT
 fail=0
@@ -138,7 +148,8 @@ BEGIN
         FROM public.invoice_line_items l WHERE l.invoice_id = i.id));
   UPDATE public.invoices SET status = 'pending' WHERE id = p_id;
 END \$f\$;
-SELECT pg_temp.bill('$I1', 'R35-I1', '$C1', '$L1', DATE '2026-07-05'), pg_temp.bill('$I2', 'R35-I2', '$C2', '$L2', DATE '2026-07-05'), pg_temp.bill('$I3', 'R35-I3', '$C1', '$L1', DATE '2026-07-06');
+SELECT pg_temp.bill('$I1', 'R35-I1', '$C1', '$L1', DATE '2026-07-05'), pg_temp.bill('$I2', 'R35-I2', '$C2', '$L2', DATE '2026-07-05'), pg_temp.bill('$I3', 'R35-I3', '$C1', '$L1', DATE '2026-07-06'),
+  pg_temp.bill('$I5', 'R35-I5', '$C1', '$L1', DATE '2026-08-03'), pg_temp.bill('$I6', 'R35-I6', '$C2', '$L2', DATE '2026-07-03');
 COMMIT;
 SQL
 # --probe (used before the patch exists): the fixtures above need nothing of -35.
@@ -159,6 +170,8 @@ $(request $Q2 $I3)
 INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date, expiry_type) VALUES ('$EN', '$T', '$C1', 'payment_arrangement', $TODAY, 'calendar');
 $(dec $D3 $C1 $I3)
 $(citel $X5 $D3 residential) $(citet $X6 $D3 residential $TR)
+$(dec $D6 $C1 $I1 | sed "s/'eligible', '{}'::text\[\], '{}'::text\[\], NULL, DATE '2026-09-20'/'unevaluable', '{}'::text[], '{no_rule_in_force}'::text[], NULL, NULL/")
+$(citel $XB $D6 residential)
 COMMIT;
 SQL
 
@@ -363,6 +376,8 @@ return $bad
 if [ "$SELFTEST" = 1 ]; then selftest; exit $?; fi
 
 # LR1b first: LR1 closes the residential tariff, this one the shop's.
+two "$(dec $D5 $C2 $I6) $(citel $X9 $D5 small_commercial) $(citet $XA $D5 small_commercial $TS)" "RESET ROLE; UPDATE public.late_fee_rules SET effective_to = DATE '2026-07-03' WHERE id = $(law late_fee_rules small_commercial);"
+verdict "LR1c a law row closed while a decision cites it: the close waits, then is refused" 1 "cannot close on" "SELECT 1 - count(*) FROM public.late_fee_rules WHERE id = $(law late_fee_rules small_commercial)"
 two "$(dec $D2 $C2 $I2) $(citel $X3 $D2 small_commercial) $(citet $X4 $D2 small_commercial $TS)" "$(close late_fee_tariffs $TS "DATE '2026-07-05'")"
 verdict "LR1b a tariff closed while a decision cites it: the close waits, then is refused" 1 "cannot close on" "$(closed late_fee_tariffs $TS)"
 
@@ -414,10 +429,20 @@ two "INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_am
     "$(close payment_plan_tariffs $TP "$TODAY")"
 verdict "LR4 a plan tariff closed on the first day of a plan being written under it: waits, then is refused" 1 "cannot close on" "$(closed payment_plan_tariffs $TP)"
 
-# LR5: D3 committed at setup with both its rules; a citation added later comes too late (refused before the once-only key is reached).
-one "LR5 a rule cited after its decision was committed" "BEGIN; $AS_OP INSERT INTO public.collections_decision_rules (id, tenant_id, decision_id, state_code, service_type, system_kind, customer_class, late_fee_tariff_id) VALUES ('$X7', '$T', '$D3', 'TX', 'gas', 'distribution', 'residential', '$TR'); COMMIT;" "[R4h]" "$(cnt collections_decision_rules $X7)"
+# LR7, LR8
+two "INSERT INTO public.due_date_delay_requests (id, tenant_id, customer_id, location_id, invoice_id, scope, requested_on, state_code, service_type, system_kind, attests_residential, attests_entire_premises) VALUES ('$Q3', '$T', '$C1', '$L1', '$I1', 'this_and_later', DATE '2026-07-20', 'TX', 'gas', 'distribution', true, true);" \
+    "RESET ROLE; UPDATE public.payment_due_rules SET effective_to = DATE '2026-07-20' WHERE id = $(law payment_due_rules residential);"
+verdict "LR7 the due-date law closed while a delay is asked for under it: the close waits, then is refused" 1 "cannot close on" "SELECT 1 - count(*) FROM public.payment_due_rules WHERE id = $(law payment_due_rules residential)"
+two "$(event $E5 $Q3 proof_accepted | sed "s/2026-07-10/2026-07-20/")" \
+    "RESET ROLE; UPDATE public.payment_due_rules SET effective_to = DATE '2026-08-03' WHERE id = $(law payment_due_rules residential);"
+verdict "LR8 the due-date law closed on the day of a bill a proof now covers: the close waits, then is refused" 1 "cannot close on" "SELECT 1 - count(*) FROM public.payment_due_rules WHERE id = $(law payment_due_rules residential)"
+
+# LR5: D6 committed at setup, unevaluable, citing its law only; the tariff added later comes too late (no key or commit check stands behind [R4h] here).
+one "LR5 a rule cited after its decision was committed" "BEGIN; $AS_OP INSERT INTO public.collections_decision_rules (id, tenant_id, decision_id, state_code, service_type, system_kind, customer_class, late_fee_tariff_id) VALUES ('$X7', '$T', '$D6', 'TX', 'gas', 'distribution', 'residential', '$TR'); COMMIT;" "[R4h]" "$(cnt collections_decision_rules $X7)"
 # LR6
-one "LR6 rules cited under REPEATABLE READ" "BEGIN ISOLATION LEVEL REPEATABLE READ; $AS_OP $(dec $D4 $C1 $I1) $(citel $X8 $D4 residential) COMMIT;" "25000" "$(cnt collections_decision_rules $X8)"
+one "LR6 rules cited under REPEATABLE READ" "BEGIN ISOLATION LEVEL REPEATABLE READ; $AS_OP $(dec $D4 $C1 $I5) $(citel $X8 $D4 residential) COMMIT;" "25000" "$(cnt collections_decision_rules $X8)"
+one "LR6b a calendar entry under REPEATABLE READ" "BEGIN ISOLATION LEVEL REPEATABLE READ; $AS_OP $(day $H6 2026-12-25) COMMIT;" "25000" "$(cnt utility_calendar_days $H6)"
+one "LR6c a delay ended under REPEATABLE READ" "BEGIN ISOLATION LEVEL REPEATABLE READ; $AS_OP $(event $E6 $Q3 ended | sed "s/2026-07-10/2026-07-21/") COMMIT;" "25000" "$(cnt due_date_delay_events $E6)"
 
 [ "$fail" = 0 ] && echo "races 35: all legs pass"
 exit $fail

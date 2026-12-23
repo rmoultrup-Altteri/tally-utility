@@ -315,7 +315,8 @@ END $$;
 --   01 issued June 16, 02 July 1 (the first day of 10%), 03 June 30 (the last of 5%),
 --   05 June 20, corrected by 04 on July 10, corrected again by 06 on July 20,
 --   0f July 12 (gas and water), 1d August 1, 1e August 3, 1a August 5 (gas and a
---   general charge), 1b August 6 (a general charge only), 1f Nov 20 (water only).
+--   general charge), 1b August 6 (a general charge only), 19 December 20 (after the
+--   delay ended), 1f Nov 20 (water only).
 -- The senior's: 0b Oct 16, 0a Nov 16 (the bill named), 0c Dec 16, 0e Dec 18 (due
 -- Jan 20 as printed), 11 Dec 18; 0d Nov 16 at c1's other premise.
 INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
@@ -386,6 +387,7 @@ SELECT pg_temp.bill('1d', 'c1', 'd1', DATE '2026-08-01', DATE '2026-08-17');
 SELECT pg_temp.bill('1e', 'c1', 'd1', DATE '2026-08-03', DATE '2026-08-18');
 SELECT pg_temp.bill('1f', 'c1', 'd1', DATE '2026-11-20', DATE '2026-12-05', NULL, 'a1', '{water}');
 SELECT pg_temp.bill('1a', 'c1', 'd1', DATE '2026-08-05', DATE '2026-08-20', NULL, 'a1', '{gas,general}');
+SELECT pg_temp.bill('19', 'c1', 'd1', DATE '2026-12-20', DATE '2027-01-04');
 SELECT pg_temp.bill('1b', 'c1', 'd1', DATE '2026-08-06', DATE '2026-08-21', NULL, 'a1', '{general}');
 --@fixtures-end
 -- The fixtures' deferred checks run here, as the owner; immediate from here on
@@ -510,6 +512,9 @@ SELECT pg_temp.undone('F1b … 15 days is allowed',
   pg_temp.tar('x', 'payment_due_tariffs', 'a2', 'residential', DATE '2026-01-01', pg_temp.due()));
 SELECT pg_temp.refuses_at('F1c a fixed day of the month at least 14 days after issue',
   pg_temp.tar('x', 'payment_due_tariffs', 'a2', 'residential', DATE '2026-01-01', pg_temp.due('{"due": {"kind": "day_of_month", "day": 1, "at_least_days": 14}}')), '23514', 'minimum_days');
+SELECT pg_temp.ok('F1c2 a due date in a form the comparison cannot read is refused, never waved through',
+  array_to_string(public.payment_due_tariff_compare('{"terms": {"due": {"kind": "new_form"}}}',
+    '[{"id": "x", "terms": {"governs": "law", "minimum_days": {"kind": "days", "days": 15}}}]'), '; ') ~ '^minimum_days');
 SELECT pg_temp.undone('F1d … at least 15 is allowed',
   pg_temp.tar('x', 'payment_due_tariffs', 'a2', 'residential', DATE '2026-01-01', pg_temp.due('{"due": {"kind": "day_of_month", "day": 1, "at_least_days": 15}}')));
 SELECT pg_temp.refuses_at('F1e the same 14 days for a small shop (7.45 protects it too)',
@@ -528,7 +533,7 @@ SELECT pg_temp.refuses_at('F1j a district''s due date, whose minimum has not bee
   pg_temp.tar('x', 'payment_due_tariffs', 'a4', 'residential', DATE '2026-01-01', pg_temp.due('{"due": {"kind": "days_after_issue", "days": 60}}')), '23514', 'unverified');
 SELECT pg_temp.as_user('b2');
 SELECT pg_temp.refuses_at('F1k another utility writes a tariff for a1',
-  pg_temp.tar('x', 'payment_due_tariffs', 'a1', 'other', DATE '2026-01-01', pg_temp.due()), '42501', 'row-level security');
+  pg_temp.tar('x', 'payment_due_tariffs', 'a1', 'other', DATE '2026-01-01', pg_temp.due()), '42501', 'a utility writes its own rows only');
 RESET ROLE;
 
 -- ============================================================== F2 what a late fee is
@@ -577,10 +582,16 @@ SELECT pg_temp.ok('F2j2 a monthly rate is charged again each month too: looser t
        "once_per_balance": {"required": true, "citation": "x"}, "exempt_programs": {"codes": [], "citation": "x"}}}]'), '; ') ~ '^once_per_balance');
 SELECT pg_temp.refuses_at('F2k 1.51% a month against 1.5%',
   pg_temp.tar('x', 'late_fee_tariffs', 'a4', 'residential', DATE '2026-01-01',
-              pg_temp.fee('{"amount": {"kind": "percent_per_month", "percent": 1.51}, "exempt_programs": {"codes": ["elderly_disabled"]}}')), '23514', 'cap');
+              pg_temp.fee('{"amount": {"kind": "percent_per_month", "percent": 1.51}, "exempt_programs": {"codes": ["elderly_disabled"]}}')), '23514', 'percent a month; the tariff charges 1.51');
 SELECT pg_temp.undone('F2l … 1.5% a month is allowed (18% a year exactly)',
   pg_temp.tar('x', 'late_fee_tariffs', 'a4', 'residential', DATE '2026-01-01',
               pg_temp.fee('{"amount": {"kind": "percent_per_month", "percent": 1.5}, "exempt_programs": {"codes": ["elderly_disabled"]}}')));
+SELECT pg_temp.ok('F2l2 a fee in a form the comparison cannot read is refused under either cap',
+  array_to_string(public.late_fee_tariff_compare('{"terms": {"charged": "yes", "amount": {"kind": "new_form"}}}',
+    '[{"id": "x", "terms": {"governs": "law", "cap": {"kind": "one_time", "percent": 5}}}]'), '; ') ~ '^cap');
+SELECT pg_temp.ok('F2l3 … the monthly cap likewise',
+  array_to_string(public.late_fee_tariff_compare('{"terms": {"charged": "yes", "amount": {"kind": "new_form"}}}',
+    '[{"id": "x", "terms": {"governs": "law", "cap": {"kind": "monthly", "percent_per_month": 1.5, "percent_per_year": 18}}}]'), '; ') ~ '^cap');
 SELECT pg_temp.refuses_at('F2m the same 1.5% a month where the year is capped at 12%',
   pg_temp.tar('x', 'late_fee_tariffs', 'a4', 'governmental', DATE '2026-01-01', pg_temp.fee('{"amount": {"kind": "percent_per_month", "percent": 1.5}}')), '23514', 'percent_per_year');
 SELECT pg_temp.undone('F2n … 1% a month is allowed there',
@@ -622,6 +633,12 @@ SELECT pg_temp.refuses_at('F3a a 5.01% plan penalty against the law''s 5%',
   pg_temp.tar('x', 'payment_plan_tariffs', 'a2', 'residential', DATE '2026-01-01', pg_temp.plan('{"one_time_penalty": {"kind": "percent", "percent": 5.01}}')), '23514', 'one_time_penalty');
 SELECT pg_temp.undone('F3b … 5% is allowed',
   pg_temp.tar('x', 'payment_plan_tariffs', 'a2', 'residential', DATE '2026-01-01', pg_temp.plan('{"one_time_penalty": {"kind": "percent", "percent": 5}}')));
+SELECT pg_temp.ok('F3b2 a plan penalty in a form the comparison cannot read is refused',
+  array_to_string(public.payment_plan_tariff_compare('{"terms": {"one_time_penalty": {"kind": "new_form"}}}',
+    '[{"id": "x", "terms": {"governs": "law", "one_time_penalty": {"kind": "percent", "percent": 5}}}]'), '; ') ~ '^one_time_penalty');
+SELECT pg_temp.ok('F3b3 any plan penalty where the law allows none',
+  array_to_string(public.payment_plan_tariff_compare(jsonb_build_object('terms', pg_temp.plan('{"one_time_penalty": {"kind": "percent", "percent": 1}}')),
+    '[{"id": "x", "terms": {"governs": "law", "one_time_penalty": {"kind": "not_allowed"}}}]'), '; ') ~ 'allows none');
 SELECT pg_temp.undone('F3c … a shop''s plan is the utility''s own: 8%',
   pg_temp.tar('x', 'payment_plan_tariffs', 'a2', 'small_commercial', DATE '2026-01-01', pg_temp.plan('{"one_time_penalty": {"kind": "percent", "percent": 8}}')));
 SELECT pg_temp.refuses_at('F3d a plan that nothing can break',
@@ -699,7 +716,7 @@ SELECT pg_temp.refuses_at('C7d a utility open on Mondays only, every Monday of a
   SELECT '00000000-0000-4000-8000-0000000035a3', DATE '2027-01-04' + 7 * n, false, false, 'bat35 closed' FROM generate_series(0, 60) n;
   SELECT public.utility_next_business_day('00000000-0000-4000-8000-0000000035a3', DATE '2027-01-04', now())$q$, 'P0002', '[R1d]');
 SET ROLE tally_app;
-SELECT pg_temp.refuses_at('C8 another utility enters a day for a1', pg_temp.day('x', DATE '2028-01-03', false, false), '42501', 'row-level security');
+SELECT pg_temp.refuses_at('C8 another utility enters a day for a1', pg_temp.day('x', DATE '2028-01-03', false, false), '42501', 'a utility writes its own rows only');
 RESET ROLE;
 
 -- ============================================================== S the senior's delay (R2, R3)
@@ -715,6 +732,12 @@ SELECT pg_temp.ok('S2f … the bill itself is untouched: December 1 is still wha
   (SELECT due_date = DATE '2026-12-01' FROM public.invoices WHERE id = pg_temp.u('0a')));
 SELECT pg_temp.ok('S3a a later bill is covered', pg_temp.due_on('0c') = DATE '2027-01-10');
 SELECT pg_temp.ok('S3b a bill issued before the one named is not', pg_temp.due_on('0b') = DATE '2026-11-02');
+SELECT pg_temp.undone('S3b2 … though its own 25 days had not run when the customer asked',
+  pg_temp.req('QY', 'c1', 'd1', '1e', 'this_and_later', DATE '2026-08-04') || '; ' || pg_temp.rev('QY', 'proof_accepted', DATE '2026-08-04')
+  || $q$; DO $x$ BEGIN
+      IF pg_temp.due_on('1d') <> DATE '2026-08-17' OR pg_temp.due_on('1e') <> DATE '2026-08-28' THEN
+        RAISE EXCEPTION 'read % and %', pg_temp.due_on('1d'), pg_temp.due_on('1e');
+      END IF; END $x$$q$);
 SELECT pg_temp.ok('S3c a bill at the customer''s other premise is not (the delay is for the premises asked about)', pg_temp.due_on('0d') = DATE '2026-12-01');
 SELECT pg_temp.ok('S3c2 a later bill for another service alone (water) is not: the request was for gas', pg_temp.due_on('1f') = DATE '2026-12-05');
 SELECT pg_temp.ok('S3d a bill already due later than its 25th day keeps its printed date: a delay never shortens', pg_temp.due_on('0e') = DATE '2027-01-20');
@@ -760,16 +783,33 @@ SELECT pg_temp.refuses_at('S9c4 an event on another utility''s request', pg_temp
 SELECT pg_temp.admits('S9d proof accepted', pg_temp.rev('Q6', 'proof_accepted', DATE '2026-12-18'));
 SELECT pg_temp.refuses_at('S9e proof accepted twice', pg_temp.rev('Q6', 'proof_accepted', DATE '2026-12-18'), '23514', '[R2d]');
 SELECT pg_temp.refuses_at('S9f anything after the end', pg_temp.rev('Q1', 'proof_accepted', DATE '2026-12-20'), '23514', '[R2d]');
+SELECT pg_temp.refuses_at('S9f2 … on a request that never had its proof',
+  pg_temp.req('x', 'c1', 'd1', '0c', 'one_bill', DATE '2026-12-18') || '; ' || pg_temp.rev('x', 'ended', DATE '2026-12-18') || '; '
+  || pg_temp.rev('x', 'proof_accepted', DATE '2026-12-19'), '23514', '[R2d]');
 SELECT pg_temp.refuses_at('S9g a request is never edited', format($q$UPDATE public.due_date_delay_requests SET scope = 'one_bill' WHERE id = %L$q$, pg_temp.id('Q6')), '42501', 'due_date_delay_requests');
 RESET ROLE;
 SELECT pg_temp.refuses_at('S9h … not by the owner either', format($q$UPDATE public.due_date_delay_requests SET scope = 'one_bill' WHERE id = %L$q$, pg_temp.id('Q6')), '23001', 'due_date_delay_requests');
 SELECT pg_temp.refuses_at('S9i nor an event deleted', format($q$DELETE FROM public.due_date_delay_events WHERE request_id = %L$q$, pg_temp.id('Q6')), '23001', 'due_date_delay_events');
 SELECT pg_temp.refuses_at('S10a the city''s law row, read for bills up to December 18, cannot close on the 18th',
   pg_temp.close('payment_due_rules', pg_temp.law('payment_due_rules', 'municipal', 'residential'), DATE '2026-12-18'), '23514', 'cannot close on');
-SELECT pg_temp.undone('S10b … the 19th is fine', pg_temp.close('payment_due_rules', pg_temp.law('payment_due_rules', 'municipal', 'residential'), DATE '2026-12-19'));
+SELECT pg_temp.undone('S10b … the 19th is fine (bill 19, issued on the 20th, came after the delay ended)', pg_temp.close('payment_due_rules', pg_temp.law('payment_due_rules', 'municipal', 'residential'), DATE '2026-12-19'));
 SELECT pg_temp.refuses_at('S11 a request where the law gives no delay (the law closed and nothing in its place)',
   pg_temp.close('payment_due_rules', pg_temp.law('payment_due_rules', 'municipal', 'residential'), DATE '2026-12-19') || '; '
   || pg_temp.req('x', 'c1', 'd1', '11', 'one_bill', DATE '2026-12-20'), '23514', '[R2c]');
+SELECT pg_temp.refuses_at('S11b … or where the law then in force states that there is none',
+  pg_temp.close('payment_due_rules', pg_temp.law('payment_due_rules', 'municipal', 'residential'), DATE '2026-12-19') || '; '
+  || pg_temp.lawrow('LN', 'payment_due_rules', 'payment_due', 'residential', jsonb_build_object('governs', 'law', 'citation', 'battery', 'minimum_days', '{"kind": "none", "citation": "battery"}'::jsonb, 'delay_on_request', '{"kind": "none", "citation": "battery"}'::jsonb), DATE '2026-12-19', 'municipal') || '; '
+  || pg_temp.req('x', 'c1', 'd1', '11', 'one_bill', DATE '2026-12-20'), '23514', 'gives no delay of the scope one_bill');
+SELECT pg_temp.refuses_at('S11c … or gives it for one bill only, and a standing one is asked for',
+  pg_temp.close('payment_due_rules', pg_temp.law('payment_due_rules', 'municipal', 'residential'), DATE '2026-12-19') || '; '
+  || pg_temp.lawrow('LN', 'payment_due_rules', 'payment_due', 'residential', jsonb_build_object('governs', 'law', 'citation', 'battery', 'minimum_days', '{"kind": "none", "citation": "battery"}'::jsonb, 'delay_on_request', '{"kind": "until_day", "minimum_age": 60, "until_day": 25, "scopes": ["one_bill"], "conditions": ["residential_customer", "occupies_entire_premises"], "citation": "battery"}'::jsonb), DATE '2026-12-19', 'municipal') || '; '
+  || pg_temp.req('x', 'c1', 'd1', '11', 'this_and_later', DATE '2026-12-20'), '23514', 'gives no delay of the scope this_and_later');
+SELECT pg_temp.undone('S12 a request recorded after its proof (the proof''s transaction began first) counts from its own recording',
+  pg_temp.req('QZ', 'c1', 'd5', '0d', 'one_bill', DATE '2026-12-02', '2026-12-03 10:05+00') || '; ' || pg_temp.rev('QZ', 'proof_accepted', DATE '2026-12-02', '2026-12-03 10:00+00')
+  || $q$; DO $x$ BEGIN
+      IF pg_temp.due_on('0d', '2026-12-03 10:02+00') <> DATE '2026-12-01' OR pg_temp.due_on('0d', '2026-12-03 10:06+00') <> DATE '2026-12-11' THEN
+        RAISE EXCEPTION 'read % then %', pg_temp.due_on('0d', '2026-12-03 10:02+00'), pg_temp.due_on('0d', '2026-12-03 10:06+00');
+      END IF; END $x$$q$);
 
 -- ============================================================== D a decision cites its rules (R4)
 -- Every decision here is made on August 20, long after the fee went to 10%.
@@ -941,6 +981,13 @@ SELECT pg_temp.admits('P3a both rows written while the plan is pending, and the 
     pg_temp.law('payment_plan_rules', 'municipal', 'residential'), pg_temp.id('PP1'), pg_temp.id('E1')) || '; ' || pg_temp.act('E1')));
 SELECT pg_temp.refuses_at('P3b the terms are fixed from activation', format('UPDATE public.payment_plan_terms SET plan_tariff_id = NULL WHERE enrollment_id = %L', pg_temp.id('E1')), '23514', '[P3c]');
 SELECT pg_temp.refuses_at('P3c the cited tariff cannot close on the plan''s first day', pg_temp.close('payment_plan_tariffs', pg_temp.id('PP1'), pg_temp.today()), '23514', 'cannot close on');
+RESET ROLE;
+SELECT pg_temp.refuses_at('P3f nor the cited plan law', pg_temp.close('payment_plan_rules', pg_temp.law('payment_plan_rules', 'municipal', 'residential'), pg_temp.today()), '23514', 'cannot close on');
+SET ROLE tally_app;
+SELECT pg_temp.refuses_at('P3g a pending plan moved to start before its cited tariff did is not activated',
+  pg_temp.chk(pg_temp.enr('E3', 'c1', pg_temp.today()) || '; ' || pg_temp.terms('E3', pg_temp.law('payment_plan_rules', 'municipal', 'residential'), pg_temp.id('PP1')) || '; '
+    || pg_temp.inst('E3', pg_temp.today() + 30) || format('; UPDATE public.customer_program_enrollments SET effective_start_date = DATE ''2019-12-31'' WHERE id = %L; ', pg_temp.id('E3'))
+    || pg_temp.act('E3')), '23514', 'is not in force on 2019-12-31');
 SELECT pg_temp.admits('P3d … it may close the day after, and a harsher one follow it',
   pg_temp.close('payment_plan_tariffs', pg_temp.id('PP1'), pg_temp.today() + 1) || '; '
   || pg_temp.tar('PP3', 'payment_plan_tariffs', 'a1', 'residential', pg_temp.today() + 1, pg_temp.plan('{"one_time_penalty": {"kind": "percent", "percent": 20}}')));
@@ -961,10 +1008,11 @@ SELECT pg_temp.ok('H1 a utility sees none of another''s rows',
   AND (SELECT count(*) = 1 FROM public.due_date_delay_requests) AND (SELECT count(*) = 1 FROM public.due_date_delay_events));
 SELECT pg_temp.refuses_at('H2 nor reads the date that counts on another''s bill',
   $q$SELECT public.invoice_due_date_as_of('00000000-0000-4000-8000-00000000350a', now())$q$, 'P0002', '[R3a]');
-SELECT pg_temp.refuses_at('H3 nor asks for a delay in another''s name', pg_temp.req('x', 'c1', 'd1', '0c', 'one_bill', DATE '2026-12-18'), '42501', 'row-level security');
+SELECT pg_temp.refuses_at('H3 nor asks for a delay in another''s name', pg_temp.req('x', 'c1', 'd1', '0c', 'one_bill', DATE '2026-12-18'), '42501', 'a utility writes its own rows only');
 RESET ROLE;
 SELECT pg_temp.refuses_at('H4 a law row is never edited', $q$UPDATE public.late_fee_rules SET source_note = 'x'$q$, '23001', 'late_fee_rules');
 SELECT pg_temp.refuses_at('H5 a calendar entry is never edited, by the owner either', $q$UPDATE public.utility_calendar_days SET is_business_day = true$q$, '23001', 'utility_calendar_days');
+SELECT pg_temp.refuses_at('H5b nor a citation', $q$UPDATE public.collections_decision_rules SET customer_class = 'other'$q$, '23001', 'collections_decision_rules');
 SELECT pg_temp.refuses_at('H6 a citation is never truncated, even with CASCADE', 'TRUNCATE public.collections_decision_rules CASCADE', '23001', 'collections_decision_rules');
 SELECT pg_temp.ok('H7 the comments say the core works out amounts and dates, and that a bill''s due date is read through its reader',
   (SELECT bool_and(obj_description(t, 'pg_class') ~* 'core') FROM unnest(ARRAY['public.payment_due_tariffs'::regclass, 'public.late_fee_tariffs'::regclass, 'public.payment_plan_tariffs'::regclass]) t)

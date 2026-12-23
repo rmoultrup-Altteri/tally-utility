@@ -1877,7 +1877,6 @@ DECLARE
     v_delay jsonb;
 BEGIN
     PERFORM public.lateness_tenant_check('due_date_delay_requests', NEW.tenant_id);
-    PERFORM public.assert_rule_read_committed('a due-date delay request');
     IF NEW.requested_on > (pg_catalog.now() AT TIME ZONE 'UTC')::date THEN
         RAISE EXCEPTION USING
             MESSAGE = format('due-date delay request: dated %s, which has not come [R2g] (v5.4.2-35)', NEW.requested_on),
@@ -1918,7 +1917,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_due_date_delay_request() IS
-    'v5.4.2-35 (R2). BEFORE INSERT on due_date_delay_requests, under READ COMMITTED: not dated in the future [R2g]; both conditions attested [R2a]; the bill named is an issued bill of this customer, premise, service and state [R2b]; the utility''s residential due-date law in force on the day asked gives a delay of that scope [R2c], its row locked against a close until commit.';
+    'v5.4.2-35 (R2). BEFORE INSERT on due_date_delay_requests, under READ COMMITTED (rule_row_cite asserts it): not dated in the future [R2g]; both conditions attested [R2a]; the bill named is an issued bill of this customer, premise, service and state [R2b]; the utility''s residential due-date law in force on the day asked gives a delay of that scope [R2c], its row locked against a close until commit.';
 
 CREATE OR REPLACE FUNCTION public.enforce_due_date_delay_event() RETURNS trigger
     LANGUAGE plpgsql
@@ -2335,7 +2334,6 @@ DECLARE
     v_state   boolean;
 BEGIN
     PERFORM public.lateness_tenant_check('collections_decision_rules', NEW.tenant_id);
-    PERFORM public.assert_rule_read_committed('citing a collections decision''s rule');
     SELECT * INTO d FROM public.collections_decisions x WHERE x.id = NEW.decision_id AND x.tenant_id = NEW.tenant_id;
     IF NOT FOUND OR d.recorded_txid IS DISTINCT FROM txid_current() THEN
         RAISE EXCEPTION USING
@@ -2367,7 +2365,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_collections_decision_rule() IS
-    'v5.4.2-35 (R4). BEFORE INSERT on collections_decision_rules, under READ COMMITTED: written in the decision''s own transaction [R4h]; the decision is about a late fee [R4g]; the bill, or a live child of a consolidated bill, carries that service, at a premise in that state (a bill naming no premise: the state of the utility''s profile) [R4i]; governing_date is the day the bill was first issued (the lineage''s original); the row cited is in force that day and is the law binding this utility, or its own tariff, for the class [R4d].';
+    'v5.4.2-35 (R4). BEFORE INSERT on collections_decision_rules, under READ COMMITTED (rule_row_cite asserts it): written in the decision''s own transaction [R4h]; the decision is about a late fee [R4g]; the bill, or a live child of a consolidated bill, carries that service, at a premise in that state (a bill naming no premise: the state of the utility''s profile) [R4i]; governing_date is the day the bill was first issued (the lineage''s original); the row cited is in force that day and is the law binding this utility, or its own tariff, for the class [R4d].';
 
 CREATE OR REPLACE FUNCTION public.enforce_late_fee_rules_cited() RETURNS trigger
     LANGUAGE plpgsql
@@ -2653,9 +2651,9 @@ DECLARE
         'assert_rule_read_committed(text) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | bbe697c1556aa47d7af712bb3f7a1d0c',
         'enforce_append_only() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 70eaae82893a6a4a07b3801d57467534',
         'enforce_collections_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | efbcf1af725d232c5880344d5e529360',
-        'enforce_collections_decision_rule() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | f6be05822bbe7a23f6ba06626ad19cf1',
+        'enforce_collections_decision_rule() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 09504d451e43d5d83cc5476adee01c4d',
         'enforce_due_date_delay_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | c4cc1ea2a98c7641a6f1fc637e1630aa',
-        'enforce_due_date_delay_request() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | a2ebef6eb1587ea30fe00d0407dba4c9',
+        'enforce_due_date_delay_request() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | f8ebde2c7c5fd82115e2cdbb9f3f69ac',
         'enforce_late_fee_rules_cited() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 6b350cb73c59e46901853f540a3419b2',
         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
         'enforce_payment_plan_row() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 94f57db4dc0452146fdbe8e41e1816b7',
