@@ -1,0 +1,2100 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 3
+INSERT 0 6
+INSERT 0 4
+INSERT 0 2
+INSERT 0 4
+INSERT 0 3
+INSERT 0 6
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+UPDATE 8
+UPDATE 1
+UPDATE 1
+INSERT 0 2
+INSERT 0 1
+UPDATE 1
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:333: NOTICE:  PASS V1 the seven tables exist
+psql:/tmp/00-frozen-functional.sql:337: NOTICE:  PASS V2 the four new columns exist
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:343: NOTICE:  PASS V3 tally_app may not update or delete the record of what was sent
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:347: NOTICE:  PASS V4 forced row security on every new table
+ ok 
+----
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:355: NOTICE:  PASS T1a a template
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:356: NOTICE:  caught SQLSTATE=23505 message=duplicate key value violates unique constraint "notice_templates_tenant_id_template_key_key"
+psql:/tmp/00-frozen-functional.sql:356: NOTICE:  PASS T1b a template key is unique per utility: refused by notice_templates (duplicate key value violates unique constraint "notice_templates_tenant_id_template_key_key")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:357: NOTICE:  caught SQLSTATE=23514 message=new row for relation "notice_templates" violates check constraint "notice_templates_kind_check"
+psql:/tmp/00-frozen-functional.sql:357: NOTICE:  PASS T1c a template kind is from the vocabulary: refused by notice_templates_kind_check (new row for relation "notice_templates" violates check constraint "notice_templates_kind_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:358: NOTICE:  caught SQLSTATE=23514 message=new row for relation "notice_templates" violates check constraint "notice_templates_kind_check"
+psql:/tmp/00-frozen-functional.sql:358: NOTICE:  PASS T1d a bill is not a template kind (its wording is its image): refused by notice_templates_kind_check (new row for relation "notice_templates" violates check constraint "notice_templates_kind_check")
+psql:/tmp/00-frozen-functional.sql:360: NOTICE:  PASS T1e templates for the door hanger, the lapse and the reminder
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:363: NOTICE:  PASS T2a a draft version and its variants
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:364: NOTICE:  caught SQLSTATE=23505 message=duplicate key value violates unique constraint "notice_template_variants_version_language_format_key"
+psql:/tmp/00-frozen-functional.sql:364: NOTICE:  PASS T3a one variant per language and format: refused by notice_template_variants (duplicate key value violates unique constraint "notice_template_variants_version_language_format_key")
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:365: NOTICE:  caught SQLSTATE=23514 message=new row for relation "notice_template_variants" violates check constraint "notice_template_variants_format_check"
+psql:/tmp/00-frozen-functional.sql:365: NOTICE:  PASS T3b a variant's format is from the vocabulary: refused by notice_template_variants_format_check (new row for relation "notice_template_variants" violates check constraint "notice_template_variants_format_check")
+psql:/tmp/00-frozen-functional.sql:368: NOTICE:  caught SQLSTATE=23514 message=new row for relation "notice_template_variants" violates check constraint "notice_template_variants_content_check"
+psql:/tmp/00-frozen-functional.sql:368: NOTICE:  PASS T3c a variant's fingerprint is 64 hex: refused by notice_template_variants_content_check (new row for relation "notice_template_variants" violates check constraint "notice_template_variants_content_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:369: NOTICE:  caught SQLSTATE=23514 message=notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e: approval is a supervisor's act (the session's active tenant_admin of the utility) [T2a] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:369: NOTICE:  PASS T2b an operator does not approve: refused by [T2a] (notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e: approval is a supervisor's act (the session's active tenan)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:370: NOTICE:  PASS T2c an inactive supervisor sees nothing to approve (row security)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:371: NOTICE:  PASS T2c2 and the version stays a draft
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:372: NOTICE:  PASS T2d another utility's supervisor sees nothing to approve
+ admits 
+--------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:373: NOTICE:  PASS T2d2 and the version stays a draft
+RESET
+psql:/tmp/00-frozen-functional.sql:375: NOTICE:  caught SQLSTATE=23514 message=notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e: approval is a supervisor's act (the session's active tenant_admin of the utility) [T2a] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:375: NOTICE:  PASS T2c3 the trigger itself refuses an inactive supervisor (as the owner, past row security): refused by [T2a] (notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e: approval is a supervisor's act (the session's active tenan)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:376: NOTICE:  caught SQLSTATE=23514 message=notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e: approval is a supervisor's act (the session's active tenant_admin of the utility) [T2a] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:376: NOTICE:  PASS T2d3 … and another utility's supervisor: refused by [T2a] (notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e: approval is a supervisor's act (the session's active tenan)
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:379: NOTICE:  PASS T2a2 a supervisor approves
+ admits 
+--------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:380: NOTICE:  PASS T2a3 the database stamps the approval and its supervisor
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:382: NOTICE:  caught SQLSTATE=23514 message=notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e is approved: its wording and start are frozen; it may be given an end date once, or retired; a change of wording is a new version [T2b] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:382: NOTICE:  PASS T2g an approved version's start is frozen: refused by [T2b] (notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e is approved: its wording and start are frozen; it may be gi)
+psql:/tmp/00-frozen-functional.sql:384: NOTICE:  caught SQLSTATE=23514 message=notice template variant: version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e is approved; its variants are frozen [T2b] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:384: NOTICE:  PASS T2h an approved version's variant is frozen: refused by [T2b] (notice template variant: version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e is approved; its variants are frozen [T2b] (v5.4.2)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:385: NOTICE:  caught SQLSTATE=23514 message=notice template variant: version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e is approved; its variants are frozen [T2b] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:385: NOTICE:  PASS T2i no variant is added to an approved version: refused by [T2b] (notice template variant: version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e is approved; its variants are frozen [T2b] (v5.4.2)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:387: NOTICE:  caught SQLSTATE=23514 message=notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e is approved: its wording and start are frozen; it may be given an end date once, or retired; a change of wording is a new version [T2b] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:387: NOTICE:  PASS T2j an approved version is not moved back to draft: refused by [T2b] (notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e is approved: its wording and start are frozen; it may be gi)
+psql:/tmp/00-frozen-functional.sql:389: NOTICE:  caught SQLSTATE=42501 message=permission denied for table notice_template_variants
+psql:/tmp/00-frozen-functional.sql:389: NOTICE:  PASS T2k a variant is never deleted: refused by notice_template_variants (permission denied for table notice_template_variants)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:391: NOTICE:  PASS T2l a draft version of the same template, starting later
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:392: NOTICE:  caught SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "notice_template_versions_no_overlap"
+psql:/tmp/00-frozen-functional.sql:392: NOTICE:  PASS T2m two approved versions of one template do not overlap: refused by notice_template_versions_no_overlap (conflicting key value violates exclusion constraint "notice_template_versions_no_overlap")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:394: NOTICE:  PASS T2n an approved version may be given an end
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:396: NOTICE:  caught SQLSTATE=23514 message=notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e is approved: its wording and start are frozen; it may be given an end date once, or retired; a change of wording is a new version [T2b] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:396: NOTICE:  PASS T2o an end, once given, is not moved: refused by [T2b] (notice template version dc84ffa6-9a54-e8cb-5992-ff23ffb5e69e is approved: its wording and start are frozen; it may be gi)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:397: NOTICE:  PASS T2p the next version then approves
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:400: NOTICE:  PASS T2q a draft variant may still change before approval
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:402: NOTICE:  caught SQLSTATE=23514 message=notice template version aa766b5f-126e-f765-2cb5-6640c9787fdf: a version is approved with at least one variant [T2c] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:402: NOTICE:  PASS T2r a version with no variant is not approved: refused by [T2c] (notice template version aa766b5f-126e-f765-2cb5-6640c9787fdf: a version is approved with at least one variant [T2c] (v5.)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:406: NOTICE:  PASS T2s the door hanger, lapse and reminder wording approved
+psql:/tmp/00-frozen-functional.sql:410: NOTICE:  PASS T2t a version approved for later is retired before its start, claiming no day (r3: its end the day before its start)
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+ backdate 
+----------
+ 
+(1 row)
+
+ backdate 
+----------
+ 
+(1 row)
+
+ backdate 
+----------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+RESET
+INSERT 0 2
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:424: NOTICE:  caught SQLSTATE=23514 message=bill message 66908cbd-f321-2092-b2c7-d65cacbb9498: going active is a supervisor's approval (the session's active tenant_admin of the utility) [T4] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:424: NOTICE:  PASS T4e an operator does not put a message on bills: refused by [T4] (bill message 66908cbd-f321-2092-b2c7-d65cacbb9498: going active is a supervisor's approval (the session's active tenant_)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:426: NOTICE:  caught SQLSTATE=23514 message=bill message 66908cbd-f321-2092-b2c7-d65cacbb9498: the approval is stamped by the database when the message goes active [T4] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:426: NOTICE:  PASS T4f nobody writes the approval by hand: refused by [T4] (bill message 66908cbd-f321-2092-b2c7-d65cacbb9498: the approval is stamped by the database when the message goes active )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:428: NOTICE:  caught SQLSTATE=23514 message=bill message 1a9f1e92-bfe4-4538-bbf9-a142d738e29e: a message starts as a draft and goes active by a supervisor's approval [T4] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:428: NOTICE:  PASS T4g a message is not inserted active: refused by [T4] (bill message 1a9f1e92-bfe4-4538-bbf9-a142d738e29e: a message starts as a draft and goes active by a supervisor's approva)
+psql:/tmp/00-frozen-functional.sql:430: NOTICE:  PASS T4h a supervisor puts it on bills
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:431: NOTICE:  PASS T4i the database stamped the approval
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:433: NOTICE:  caught SQLSTATE=23514 message=bill message 66908cbd-f321-2092-b2c7-d65cacbb9498 is active: its wording, targets, start and approval are frozen; it may be ended once and archived; a change is a new message [T4] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:433: NOTICE:  PASS T4a an approved bill message's body is frozen: refused by [T4] (bill message 66908cbd-f321-2092-b2c7-d65cacbb9498 is active: its wording, targets, start and approval are frozen; it may)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:435: NOTICE:  caught SQLSTATE=23514 message=bill message 66908cbd-f321-2092-b2c7-d65cacbb9498 is active: its wording, targets, start and approval are frozen; it may be ended once and archived; a change is a new message [T4] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:435: NOTICE:  PASS T4b an approved bill message's start is frozen: refused by [T4] (bill message 66908cbd-f321-2092-b2c7-d65cacbb9498 is active: its wording, targets, start and approval are frozen; it may)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:437: NOTICE:  PASS T4c an approved bill message may be ended and archived
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:439: NOTICE:  PASS T4d a draft bill message may still change
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:442: NOTICE:  PASS L1a a general letter, no wording template needed
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:444: NOTICE:  PASS L1b the database stamps who and when
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:445: NOTICE:  caught SQLSTATE=42501 message=permission denied for table communications
+psql:/tmp/00-frozen-functional.sql:445: NOTICE:  PASS L1c no update: refused (permission denied for table communications)
+ refuses_state 
+---------------
+ 
+(1 row)
+
+ refuses_state 
+---------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:446: NOTICE:  caught SQLSTATE=42501 message=permission denied for table communications
+psql:/tmp/00-frozen-functional.sql:446: NOTICE:  PASS L1d no delete: refused (permission denied for table communications)
+psql:/tmp/00-frozen-functional.sql:447: NOTICE:  caught SQLSTATE=23514 message=communication: sent_at (2026-12-23 01:30:51.206518+00) is when it left, never after it is recorded (2026-12-23 00:30:51.206518+00) [L1a] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:447: NOTICE:  PASS L1e not sent in the future: refused by [L1a] (communication: sent_at (2026-12-23 01:30:51.206518+00) is when it left, never after it is recorded (2026-12-23 00:30:51.)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:448: NOTICE:  caught SQLSTATE=23514 message=new row for relation "communications" violates check constraint "communications_content_check"
+psql:/tmp/00-frozen-functional.sql:448: NOTICE:  PASS L1f the content is referenced and fingerprinted: refused by communications_content_check (new row for relation "communications" violates check constraint "communications_content_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:450: NOTICE:  caught SQLSTATE=23514 message=new row for relation "communications" violates check constraint "communications_address_check"
+psql:/tmp/00-frozen-functional.sql:450: NOTICE:  PASS L1g an address is recorded: refused by communications_address_check (new row for relation "communications" violates check constraint "communications_address_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:451: NOTICE:  caught SQLSTATE=23514 message=communication: recorded by the session's active user (app.user_id) [L1b] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:451: NOTICE:  PASS L1h a recorder is a user: refused by [L1b] (communication: recorded by the session's active user (app.user_id) [L1b] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:453: NOTICE:  caught SQLSTATE=23514 message=new row for relation "communications" violates check constraint "communications_kind_check"
+psql:/tmp/00-frozen-functional.sql:453: NOTICE:  PASS L2a a kind from the vocabulary: refused by communications_kind_check (new row for relation "communications" violates check constraint "communications_kind_check")
+psql:/tmp/00-frozen-functional.sql:454: NOTICE:  caught SQLSTATE=23514 message=new row for relation "communications" violates check constraint "communications_channel_check"
+psql:/tmp/00-frozen-functional.sql:454: NOTICE:  PASS L4a a channel from the vocabulary: refused by communications_channel_check (new row for relation "communications" violates check constraint "communications_channel_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:455: NOTICE:  caught SQLSTATE=23514 message=communication: a reminder names its approved wording (template_variant_id) [L2a] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:455: NOTICE:  PASS L2b a regulated notice names its wording: refused by [L2a] (communication: a reminder names its approved wording (template_variant_id) [L2a] (v5.4.2-34, CI-094))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:456: NOTICE:  caught SQLSTATE=23514 message=communication: the wording named is an approved (or since retired) version of this utility's reminder template in effect on the day sent (2026-12-23) [L2b] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:456: NOTICE:  PASS L2c the wording is of its own kind: refused by [L2b] (communication: the wording named is an approved (or since retired) version of this utility's reminder template in effect)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:459: NOTICE:  caught SQLSTATE=23514 message=communication: the wording named is an approved (or since retired) version of this utility's reminder template in effect on the day sent (2026-12-23) [L2b] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:459: NOTICE:  PASS L2d the wording is approved: refused by [L2b] (communication: the wording named is an approved (or since retired) version of this utility's reminder template in effect)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:461: NOTICE:  caught SQLSTATE=23514 message=communication: the wording named is an approved (or since retired) version of this utility's reminder template in effect on the day sent (2025-12-15) [L2b] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:461: NOTICE:  PASS L2e the wording is in effect on the day sent: refused by [L2b] (communication: the wording named is an approved (or since retired) version of this utility's reminder template in effect)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:462: NOTICE:  caught SQLSTATE=23514 message=communication: the wording named is an approved (or since retired) version of this utility's reminder template in effect on the day sent (2026-12-23) [L2b] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:462: NOTICE:  PASS L2f a retired version is cited only for a day it was in effect: refused by [L2b] (communication: the wording named is an approved (or since retired) version of this utility's reminder template in effect)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:463: NOTICE:  caught SQLSTATE=23514 message=communication: the language and format sent (es, standard) are the variant's (en, standard) [L3] (v5.4.2-34, K-06)
+psql:/tmp/00-frozen-functional.sql:463: NOTICE:  PASS L3a the language sent is the variant's: refused by [L3] (communication: the language and format sent (es, standard) are the variant's (en, standard) [L3] (v5.4.2-34, K-06))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:465: NOTICE:  caught SQLSTATE=23514 message=communication: the language and format sent (en, large_print) are the variant's (en, standard) [L3] (v5.4.2-34, K-06)
+psql:/tmp/00-frozen-functional.sql:465: NOTICE:  PASS L3b the format sent is the variant's: refused by [L3] (communication: the language and format sent (en, large_print) are the variant's (en, standard) [L3] (v5.4.2-34, K-06))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:466: NOTICE:  caught SQLSTATE=23514 message=new row for relation "communications" violates check constraint "communications_language_check"
+psql:/tmp/00-frozen-functional.sql:466: NOTICE:  PASS L3c a language is from the vocabulary: refused by communications_language_check (new row for relation "communications" violates check constraint "communications_language_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:467: NOTICE:  PASS L2g a reminder with its wording
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:468: NOTICE:  caught SQLSTATE=23514 message=communication: bill 00000000-0000-4000-8000-000000003401 is not this customer's [L9] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:468: NOTICE:  PASS L9a a bill named is the customer's own: refused by [L9] (communication: bill 00000000-0000-4000-8000-000000003401 is not this customer's [L9] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:469: NOTICE:  caught SQLSTATE=23514 message=communication: location 00000000-0000-4000-8000-0000000034d2 is not this customer's [L9] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:469: NOTICE:  PASS L9b a location named is the customer's own: refused by [L9] (communication: location 00000000-0000-4000-8000-0000000034d2 is not this customer's [L9] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:470: NOTICE:  PASS L4b an email with no consent is still recorded (Kyle 5.1)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:472: NOTICE:  caught SQLSTATE=23514 message=communication: contact 00000000-0000-4000-8000-0000000034f2 is not this customer's [L5] (v5.4.2-34, D-3)
+psql:/tmp/00-frozen-functional.sql:472: NOTICE:  PASS L5a a recipient contact is the customer's own: refused by [L5] (communication: contact 00000000-0000-4000-8000-0000000034f2 is not this customer's [L5] (v5.4.2-34, D-3))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:473: NOTICE:  caught SQLSTATE=23514 message=communication: a copy names a contact of the customer and an original of the same customer that is not itself a copy, and carries its kind and content [L5] (v5.4.2-34, CI-066)
+psql:/tmp/00-frozen-functional.sql:473: NOTICE:  PASS L5b a copy names a contact: refused by [L5] (communication: a copy names a contact of the customer and an original of the same customer that is not itself a copy, an)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:475: NOTICE:  caught SQLSTATE=23514 message=communication: a copy names a contact of the customer and an original of the same customer that is not itself a copy, and carries its kind and content [L5] (v5.4.2-34, CI-066)
+psql:/tmp/00-frozen-functional.sql:475: NOTICE:  PASS L5c a copy carries its original's content: refused by [L5] (communication: a copy names a contact of the customer and an original of the same customer that is not itself a copy, an)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:477: NOTICE:  caught SQLSTATE=23514 message=communication: a copy names a contact of the customer and an original of the same customer that is not itself a copy, and carries its kind and content [L5] (v5.4.2-34, CI-066)
+psql:/tmp/00-frozen-functional.sql:477: NOTICE:  PASS L5d a copy is of the same customer's communication: refused by [L5] (communication: a copy names a contact of the customer and an original of the same customer that is not itself a copy, an)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:479: NOTICE:  PASS L5e a copy to the landlord
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:481: NOTICE:  caught SQLSTATE=23514 message=communication: a copy names a contact of the customer and an original of the same customer that is not itself a copy, and carries its kind and content [L5] (v5.4.2-34, CI-066)
+psql:/tmp/00-frozen-functional.sql:481: NOTICE:  PASS L5f a copy is never copied: refused by [L5] (communication: a copy names a contact of the customer and an original of the same customer that is not itself a copy, an)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:483: NOTICE:  caught SQLSTATE=23514 message=communication: a copy names a contact of the customer and an original of the same customer that is not itself a copy, and carries its kind and content [L5] (v5.4.2-34, CI-066)
+psql:/tmp/00-frozen-functional.sql:483: NOTICE:  PASS L5g a copy keeps its original's kind: refused by [L5] (communication: a copy names a contact of the customer and an original of the same customer that is not itself a copy, an)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:485: NOTICE:  caught SQLSTATE=23514 message=communication: a door hanger is left by hand (channel door_hanger or hand_delivery) at a named premises [L2c] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:485: NOTICE:  PASS L2h a door hanger is left by hand: refused by [L2c] (communication: a door hanger is left by hand (channel door_hanger or hand_delivery) at a named premises [L2c] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:486: NOTICE:  caught SQLSTATE=23514 message=communication: a door hanger is left by hand (channel door_hanger or hand_delivery) at a named premises [L2c] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:486: NOTICE:  PASS L2i a door hanger names its premises: refused by [L2c] (communication: a door hanger is left by hand (channel door_hanger or hand_delivery) at a named premises [L2c] (v5.4.2-34)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:489: NOTICE:  PASS E1a the vendor accepted, then delivered
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:490: NOTICE:  caught SQLSTATE=23514 message=new row for relation "communication_events" violates check constraint "communication_events_outcome_check"
+psql:/tmp/00-frozen-functional.sql:490: NOTICE:  PASS E1b an outcome from the vocabulary: refused by communication_events_outcome_check (new row for relation "communication_events" violates check constraint "communication_events_outcome_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:491: NOTICE:  caught SQLSTATE=23514 message=new row for relation "communication_events" violates check constraint "communication_events_reason_check"
+psql:/tmp/00-frozen-functional.sql:491: NOTICE:  PASS E1c a return names its reason: refused by communication_events_reason_check (new row for relation "communication_events" violates check constraint "communication_events_reason_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:492: NOTICE:  PASS E1d an email bounced
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:493: NOTICE:  caught SQLSTATE=23514 message=communication event: a96b1821-5d5a-4d58-f12f-28a9312661fe bounced or was returned; it is not delivered after that (send it again) [L6] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:493: NOTICE:  PASS E1e no delivery after a bounce: refused by [L6] (communication event: a96b1821-5d5a-4d58-f12f-28a9312661fe bounced or was returned; it is not delivered after that (send )
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:494: NOTICE:  caught SQLSTATE=23514 message=communication event: it happened between the sending (2026-12-23 00:30:51.206518+00) and now (2026-12-23 00:30:51.206518+00) [L6] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:494: NOTICE:  PASS E1f nothing happens before it was sent: refused by [L6] (communication event: it happened between the sending (2026-12-23 00:30:51.206518+00) and now (2026-12-23 00:30:51.206518)
+psql:/tmp/00-frozen-functional.sql:495: NOTICE:  caught SQLSTATE=23514 message=communication event: it happened between the sending (2026-12-23 00:30:51.206518+00) and now (2026-12-23 00:30:51.206518+00) [L6] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:495: NOTICE:  PASS E1g nothing is reported from the future: refused by [L6] (communication event: it happened between the sending (2026-12-23 00:30:51.206518+00) and now (2026-12-23 00:30:51.206518)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:496: NOTICE:  caught SQLSTATE=42501 message=permission denied for table communication_events
+psql:/tmp/00-frozen-functional.sql:496: NOTICE:  PASS E1h no update of an outcome: refused (permission denied for table communication_events)
+ refuses_state 
+---------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:497: NOTICE:  PASS E1i a letter returned, the customer deceased
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:498: NOTICE:  caught SQLSTATE=23514 message=communication event: c86838e0-6c59-fb29-8820-6e2220a3ae68 bounced or was returned; it is not delivered after that (send it again) [L6] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:498: NOTICE:  PASS E1j no delivery after a return: refused by [L6] (communication event: c86838e0-6c59-fb29-8820-6e2220a3ae68 bounced or was returned; it is not delivered after that (send )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:501: NOTICE:  caught SQLSTATE=23514 message=communication: bill B34-I2 is draft; only an issued bill is sent (a held bill is released first) [B1] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:501: NOTICE:  PASS B1a a draft bill is not sent: refused by [B1] (communication: bill B34-I2 is draft; only an issued bill is sent (a held bill is released first) [B1] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:502: NOTICE:  caught SQLSTATE=23514 message=communication: bill B34-I6 is held; only an issued bill is sent (a held bill is released first) [B1] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:502: NOTICE:  PASS B1b a held bill is not sent: refused by [B1] (communication: bill B34-I6 is held; only an issued bill is sent (a held bill is released first) [B1] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:503: NOTICE:  caught SQLSTATE=23514 message=communication: bill B34-I4 has open delivery-blocking exception(s) high_bill (billing_analyst) (CI-115 pre-delivery control gate) [B1] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:503: NOTICE:  PASS B1c a bill with an open blocking exception is not sent: refused by control gate) [B1] (communication: bill B34-I4 has open delivery-blocking exception(s) high_bill (billing_analyst) (CI-115 pre-delivery cont)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:504: NOTICE:  caught SQLSTATE=23514 message=communication: a bill's sending carries the bill's own image (its pdf_sha256) [B1] (v5.4.2-34, AC-39)
+psql:/tmp/00-frozen-functional.sql:504: NOTICE:  PASS B1d a bill's sending carries the bill's image: refused by [B1] (communication: a bill's sending carries the bill's own image (its pdf_sha256) [B1] (v5.4.2-34, AC-39))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:505: NOTICE:  caught SQLSTATE=23514 message=communication: a bill's sending names its bill [B1] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:505: NOTICE:  PASS B1e a bill's sending names its bill: refused by [B1] (communication: a bill's sending names its bill [B1] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:506: NOTICE:  caught SQLSTATE=23514 message=invoice B34-I1: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:506: NOTICE:  PASS B2a a bill is not set sent directly: refused by [B2] (invoice B34-I1: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:507: NOTICE:  caught SQLSTATE=23514 message=invoice B34-I1: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:507: NOTICE:  PASS B2b sent_at is not written directly: refused by [B2] (invoice B34-I1: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:509: NOTICE:  caught SQLSTATE=23514 message=invoice B34-I1: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:509: NOTICE:  PASS B3a the delivery columns are not written directly: refused by [B3] (invoice B34-I1: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:511: NOTICE:  caught SQLSTATE=23514 message=invoice B34-I1: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:511: NOTICE:  PASS B3w the failure reason is not written directly: refused by [B3] (invoice B34-I1: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:513: NOTICE:  caught SQLSTATE=23514 message=invoice B34-I1: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:513: NOTICE:  PASS B3x the confirmation is not written directly: refused by [B3] (invoice B34-I1: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:517: NOTICE:  caught SQLSTATE=23514 message=invoice B34-IY: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:517: NOTICE:  PASS B3y a bill is not inserted with attempts: refused by [B3] (invoice B34-IY: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:521: NOTICE:  caught SQLSTATE=23514 message=invoice B34-IZ: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:521: NOTICE:  PASS B3z … nor with a confirmation: refused by [B3] (invoice B34-IZ: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:525: NOTICE:  caught SQLSTATE=23514 message=invoice B34-IW: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:525: NOTICE:  PASS B3v … nor with a failure reason: refused by [B3] (invoice B34-IW: delivery_attempts, delivery_failed_reason and delivery_confirmed_at are written from the record [B3] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:529: NOTICE:  caught SQLSTATE=23514 message=invoice B34-IX: a bill is sent only by its record (a bill communication) [B2] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:529: NOTICE:  PASS B2g a bill is not inserted already sent: refused by [B2] (invoice B34-IX: a bill is sent only by its record (a bill communication) [B2] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:531: NOTICE:  PASS B2c the first emailing sends the bill
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:533: NOTICE:  PASS B2d the bill is sent, at the communication's time, once
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:536: NOTICE:  PASS B3b it bounced, then was mailed
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:538: NOTICE:  PASS B3c attempts counted, the failure kept, sent_at unchanged
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:539: NOTICE:  PASS B3d the mailing delivered
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:540: NOTICE:  PASS B3e delivery confirmed from the record
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:542: NOTICE:  PASS B2e a bill already paid gets its sent_at only
+ admits 
+--------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:543: NOTICE:  PASS B2f the paid bill stays paid
+psql:/tmp/00-frozen-functional.sql:546: NOTICE:  caught SQLSTATE=23514 message=communication: bill B34-I8 is void; only an issued bill is sent (a held bill is released first) [B1] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:546: NOTICE:  PASS B1f a void bill is not sent: refused by [B1] (communication: bill B34-I8 is void; only an issued bill is sent (a held bill is released first) [B1] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+ as_user 
+---------
+ 
+(1 row)
+
+SET
+psql:/tmp/00-frozen-functional.sql:553: NOTICE:  PASS N1a a notice decision for bill 03 at d2
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+ backdate_dec 
+--------------
+ 
+(1 row)
+
+SET
+psql:/tmp/00-frozen-functional.sql:558: NOTICE:  caught SQLSTATE=23514 message=communication: a disconnection notice names its bill, the service it threatens and its collections decision [N1a] (v5.4.2-34, AC-61)
+psql:/tmp/00-frozen-functional.sql:558: NOTICE:  PASS N1b a disconnection notice names its decision: refused by [N1a] (communication: a disconnection notice names its bill, the service it threatens and its collections decision [N1a] (v5.4.)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:560: NOTICE:  caught SQLSTATE=23514 message=communication disconnection_notice: decision 7a28fc91-ce9f-d20f-82b8-a0f6fbcd4073 is about bill 00000000-0000-4000-8000-000000003403, not 00000000-0000-4000-8000-000000003401 [A5] (v5.4.2-26)
+psql:/tmp/00-frozen-functional.sql:560: NOTICE:  PASS N1c the decision is for its bill: refused by is about bill (communication disconnection_notice: decision 7a28fc91-ce9f-d20f-82b8-a0f6fbcd4073 is about bill 00000000-0000-4000-8000-)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:562: NOTICE:  PASS N1d the notice, under its live decision
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:563: NOTICE:  caught SQLSTATE=23514 message=dunning event: shutoff_notice_sent cites the communication it logs (no entry = not sent) [N1b] (v5.4.2-34, CI-095)
+psql:/tmp/00-frozen-functional.sql:563: NOTICE:  PASS N1e a shutoff notice step cites its communication: refused by [N1b] (dunning event: shutoff_notice_sent cites the communication it logs (no entry = not sent) [N1b] (v5.4.2-34, CI-095))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:564: NOTICE:  caught SQLSTATE=23514 message=dunning event: shutoff_notice_sent cites a disconnection_notice sent to this customer about this bill under the same decision, not a copy [N1b] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:564: NOTICE:  PASS N1f the step cites a notice of its own bill and decision: refused by [N1b] (dunning event: shutoff_notice_sent cites a disconnection_notice sent to this customer about this bill under the same dec)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:565: NOTICE:  PASS N1g the step cites its notice
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:566: NOTICE:  caught SQLSTATE=23514 message=dunning event: reminder_sent cites the communication it logs (no entry = not sent) [N1b] (v5.4.2-34, CI-095)
+psql:/tmp/00-frozen-functional.sql:566: NOTICE:  PASS N1h a reminder step cites a reminder communication: refused by [N1b] (dunning event: reminder_sent cites the communication it logs (no entry = not sent) [N1b] (v5.4.2-34, CI-095))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:567: NOTICE:  PASS N1i a reminder step cites its reminder
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:569: NOTICE:  caught SQLSTATE=23514 message=dunning event: resolved sends nothing and cites no communication [N1b] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:569: NOTICE:  PASS N1j a step that sends nothing cites nothing: refused by [N1b] (dunning event: resolved sends nothing and cites no communication [N1b] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:570: NOTICE:  PASS N1k a superseding decision
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:572: NOTICE:  caught SQLSTATE=23514 message=communication disconnection_notice: decision 7a28fc91-ce9f-d20f-82b8-a0f6fbcd4073 is superseded by one recorded by 2026-12-23 00:30:51.206518+00 — the act cites the live decision for its subject [A4] (v5.4.2-26)
+psql:/tmp/00-frozen-functional.sql:572: NOTICE:  PASS N1l a notice under a superseded decision is refused: refused by is superseded (communication disconnection_notice: decision 7a28fc91-ce9f-d20f-82b8-a0f6fbcd4073 is superseded by one recorded by 2026-)
+psql:/tmp/00-frozen-functional.sql:577: NOTICE:  PASS N2a an execute decision and its order at d1
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:579: NOTICE:  caught SQLSTATE=23514 message=field visit: an executed disconnect cites the notice left at the premises (the utility requires it: disconnect_notice_left_required) [N2a] (v5.4.2-34, CI-070; Ryan 2026-12-21)
+psql:/tmp/00-frozen-functional.sql:579: NOTICE:  PASS N2b an executed disconnect cites the notice left (required by default): refused by [N2a] (field visit: an executed disconnect cites the notice left at the premises (the utility requires it: disconnect_notice_le)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:581: NOTICE:  caught SQLSTATE=23514 message=field visit: the notice left is a door hanger (not a copy) at the order's premises (00000000-0000-4000-8000-0000000034d1), left on the visit's day [N2a] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:581: NOTICE:  PASS N2c the notice left is a door hanger or hand delivery at the order's premises: refused by [N2a] (field visit: the notice left is a door hanger (not a copy) at the order's premises (00000000-0000-4000-8000-0000000034d1)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:582: NOTICE:  PASS N2d the door hanger left
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:583: NOTICE:  caught SQLSTATE=23514 message=field visit: an executed disconnect cites its final read, or the supervisor's no-evidence approval [N2b] (v5.4.2-34, CI-070, Kyle D9-1)
+psql:/tmp/00-frozen-functional.sql:583: NOTICE:  PASS N2e an executed disconnect cites its final read: refused by [N2b] (field visit: an executed disconnect cites its final read, or the supervisor's no-evidence approval [N2b] (v5.4.2-34, CI-)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:584: NOTICE:  caught SQLSTATE=23514 message=field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:584: NOTICE:  PASS N2f the final read is of the order's meter: refused by [N2b] (field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:586: NOTICE:  caught SQLSTATE=23514 message=field visit: the notice left is a door hanger (not a copy) at the order's premises (00000000-0000-4000-8000-0000000034d1), left on the visit's day [N2a] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:586: NOTICE:  PASS N2c2 a letter at the premises is not a door hanger: refused by [N2a] (field visit: the notice left is a door hanger (not a copy) at the order's premises (00000000-0000-4000-8000-0000000034d1)
+psql:/tmp/00-frozen-functional.sql:589: NOTICE:  caught SQLSTATE=23514 message=field visit: the notice left is a door hanger (not a copy) at the order's premises (00000000-0000-4000-8000-0000000034d1), left on the visit's day [N2a] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:589: NOTICE:  PASS N2c3 a copy of the door hanger (to the landlord) is not the notice left: refused by [N2a] (field visit: the notice left is a door hanger (not a copy) at the order's premises (00000000-0000-4000-8000-0000000034d1)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:590: NOTICE:  caught SQLSTATE=23514 message=field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:590: NOTICE:  PASS N2f2 a 2023 cycle read is not the final read: refused by [N2b] (field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:591: NOTICE:  caught SQLSTATE=23514 message=field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:591: NOTICE:  PASS N2f3 yesterday's turn-off read is not the visit's: refused by [N2b] (field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:592: NOTICE:  caught SQLSTATE=23514 message=field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:592: NOTICE:  PASS N2f4 today's cycle read is not a final read: refused by [N2b] (field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:596: NOTICE:  caught SQLSTATE=23514 message=field visit: the notice left is a door hanger (not a copy) at the order's premises (00000000-0000-4000-8000-0000000034d1), left on the visit's day [N2a] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:596: NOTICE:  PASS R5-8a yesterday's door hanger at the premises is not the notice left today: refused by [N2a] (field visit: the notice left is a door hanger (not a copy) at the order's premises (00000000-0000-4000-8000-0000000034d1)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:600: NOTICE:  caught SQLSTATE=23514 message=field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:600: NOTICE:  PASS R5-8b a read stored under another utility on the order's meter is not the final read (as the owner): refused by [N2b] (field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:601: NOTICE:  PASS N2g with the notice left and the read
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+psql:/tmp/00-frozen-functional.sql:605: NOTICE:  PASS N2h the setting reads required when unset, off where turned off
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:607: NOTICE:  caught SQLSTATE=23514 message=new row for relation "tenants" violates check constraint "tenants_disconnect_notice_left_check"
+psql:/tmp/00-frozen-functional.sql:607: NOTICE:  PASS N2i the setting is a boolean: refused by disconnect_notice_left (new row for relation "tenants" violates check constraint "tenants_disconnect_notice_left_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_state 
+---------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:608: NOTICE:  caught SQLSTATE=22004 message=disconnect_notice_left_required_as_of: tenant and a finite instant are both given; never default to now (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:608: NOTICE:  PASS N2j the reader takes a finite instant: refused (disconnect_notice_left_required_as_of: tenant and a finite instant are both given; never default to now (v5.4.2-34))
+RESET
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:624: NOTICE:  PASS N3a the enrollment is active
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:625: NOTICE:  caught SQLSTATE=23514 message=enrollment 1befc27d-a8ca-435c-aff6-7b1756c37412: a lapse cites its lapse notice (notice_communication_id); a reference and a date alone are for history loaded before go-live [N3] (v5.4.2-34, -33 R3)
+psql:/tmp/00-frozen-functional.sql:625: NOTICE:  PASS N3b after go-live a lapse cites its communication, not only a reference: refused by [N3] (enrollment 1befc27d-a8ca-435c-aff6-7b1756c37412: a lapse cites its lapse notice (notice_communication_id); a reference a)
+psql:/tmp/00-frozen-functional.sql:627: NOTICE:  caught SQLSTATE=23514 message=enrollment 1befc27d-a8ca-435c-aff6-7b1756c37412: a lapse cites a lapse notice sent to the enrollment's customer (not a copy) on or after the enrollment's start, and its notice day is that notice's; no other move cites one [N3] (v5.4.2-34, Kyle R-07)
+psql:/tmp/00-frozen-functional.sql:627: NOTICE:  PASS N3c the communication is a lapse notice (a reminder sent five days ago is not): refused by [N3] (enrollment 1befc27d-a8ca-435c-aff6-7b1756c37412: a lapse cites a lapse notice sent to the enrollment's customer (not a c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:629: NOTICE:  PASS N3d the lapse notice, sent five days ago
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:631: NOTICE:  caught SQLSTATE=23514 message=enrollment 1befc27d-a8ca-435c-aff6-7b1756c37412: a lapse cites a lapse notice sent to the enrollment's customer (not a copy) on or after the enrollment's start, and its notice day is that notice's; no other move cites one [N3] (v5.4.2-34, Kyle R-07)
+psql:/tmp/00-frozen-functional.sql:631: NOTICE:  PASS N3e the notice is of the enrollment's customer: refused by [N3] (enrollment 1befc27d-a8ca-435c-aff6-7b1756c37412: a lapse cites a lapse notice sent to the enrollment's customer (not a c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:633: NOTICE:  caught SQLSTATE=23514 message=enrollment event: recorded by the session's own user (app.user_id), an active user of the utility; the database fills recorded_by [S1c] (v5.4.2-33)
+psql:/tmp/00-frozen-functional.sql:633: NOTICE:  PASS N3e2 with no session user, the lapse citing its notice meets -33's refusal first (the fill refuses nothing): refused by [S1c] (enrollment event: recorded by the session's own user (app.user_id), an active user of the utility; the database fills re)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:635: NOTICE:  caught SQLSTATE=23514 message=enrollment event: recorded by the session's own user (app.user_id), an active user of the utility; the database fills recorded_by [S1c] (v5.4.2-33)
+psql:/tmp/00-frozen-functional.sql:635: NOTICE:  PASS N3e3 with a malformed session user, -33's refusal comes first too: refused by [S1c] (enrollment event: recorded by the session's own user (app.user_id), an active user of the utility; the database fills re)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:637: NOTICE:  PASS N3f the lapse cites its notice
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:639: NOTICE:  caught SQLSTATE=23514 message=notice template version f3b28f29-fc6e-3184-3872-2ad520012e4a: its end date (2026-12-13) falls before the day of a sending that used it [T2e] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:639: NOTICE:  PASS T2e an end date before the day of a sending that used the wording (LN1, five days ago) is refused: refused by [T2e] (notice template version f3b28f29-fc6e-3184-3872-2ad520012e4a: its end date (2026-12-13) falls before the day of a sendin)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:641: NOTICE:  PASS T2f … an end date on or after that day is admitted
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:644: NOTICE:  PASS N3g the database fills the notice's date and reference
+ ok 
+----
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:649: NOTICE:  PASS P1a large print from March 1
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:650: NOTICE:  caught SQLSTATE=23514 message=new row for relation "customer_format_needs" violates check constraint "customer_format_needs_need_check"
+psql:/tmp/00-frozen-functional.sql:650: NOTICE:  PASS P1b a need from the vocabulary: refused by customer_format_needs_need_check (new row for relation "customer_format_needs" violates check constraint "customer_format_needs_need_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:651: NOTICE:  caught SQLSTATE=23514 message=format need: start large_print on 2026-04-01: a need starts when not in effect and ends when in effect, after its last change (start 2026-03-01) [P1] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:651: NOTICE:  PASS P1c a need already in effect is not started again: refused by [P1] (format need: start large_print on 2026-04-01: a need starts when not in effect and ends when in effect, after its last c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:652: NOTICE:  caught SQLSTATE=23514 message=format need: end braille on 2026-04-01: a need starts when not in effect and ends when in effect, after its last change (none -) [P1] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:652: NOTICE:  PASS P1d a need not in effect is not ended: refused by [P1] (format need: end braille on 2026-04-01: a need starts when not in effect and ends when in effect, after its last change )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:653: NOTICE:  caught SQLSTATE=23514 message=format need: end large_print on 2026-02-01: a need starts when not in effect and ends when in effect, after its last change (start 2026-03-01) [P1] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:653: NOTICE:  PASS P1e an end is after its start: refused by [P1] (format need: end large_print on 2026-02-01: a need starts when not in effect and ends when in effect, after its last cha)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:654: NOTICE:  PASS P1f ended June 1
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:658: NOTICE:  PASS P1g the needs on a day
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:659: NOTICE:  caught SQLSTATE=42501 message=permission denied for table customer_format_needs
+psql:/tmp/00-frozen-functional.sql:659: NOTICE:  PASS P1h no update of a need: refused (permission denied for table customer_format_needs)
+ refuses_state 
+---------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:662: NOTICE:  caught SQLSTATE=23514 message=customer 00000000-0000-4000-8000-0000000034c2: electronic bill delivery (email) is elected only with a live email grant for bills; record the grant first [P3] (v5.4.2-34, Kyle R-6)
+psql:/tmp/00-frozen-functional.sql:662: NOTICE:  PASS P3a electing email bills needs a live grant: refused by [P3] (customer 00000000-0000-4000-8000-0000000034c2: electronic bill delivery (email) is elected only with a live email grant )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:664: NOTICE:  caught SQLSTATE=23514 message=new row for relation "customer_delivery_consents" violates check constraint "customer_delivery_consents_via_check"
+psql:/tmp/00-frozen-functional.sql:664: NOTICE:  PASS P2a a grant is given on the portal or by a confirmed email: refused by customer_delivery_consents_via_check (new row for relation "customer_delivery_consents" violates check constraint "customer_delivery_consents_via_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:665: NOTICE:  PASS P2b a grant for bills by email
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:668: NOTICE:  PASS P2c the grant is live for bills, not for notices
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:670: NOTICE:  PASS P3b then email bills may be elected
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:672: NOTICE:  caught SQLSTATE=23514 message=delivery consent: a withdrawal names a live grant of the same customer, channel and scope [P2] (v5.4.2-34, Kyle R-6)
+psql:/tmp/00-frozen-functional.sql:672: NOTICE:  PASS P2d a withdrawal names a live grant of the same customer: refused by [P2] (delivery consent: a withdrawal names a live grant of the same customer, channel and scope [P2] (v5.4.2-34, Kyle R-6))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:673: NOTICE:  PASS P3c the withdrawal always succeeds
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:676: NOTICE:  PASS P3d and moves the election to mail
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:677: NOTICE:  caught SQLSTATE=23514 message=delivery consent: a withdrawal names a live grant of the same customer, channel and scope [P2] (v5.4.2-34, Kyle R-6)
+psql:/tmp/00-frozen-functional.sql:677: NOTICE:  PASS P2e a grant is withdrawn once: refused by [P2] (delivery consent: a withdrawal names a live grant of the same customer, channel and scope [P2] (v5.4.2-34, Kyle R-6))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:678: NOTICE:  PASS P2f an "all" grant covers bills
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:680: NOTICE:  PASS P2g scope all covers both
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:681: NOTICE:  caught SQLSTATE=42501 message=permission denied for table customer_delivery_consents
+psql:/tmp/00-frozen-functional.sql:681: NOTICE:  PASS P2h no update of a consent: refused (permission denied for table customer_delivery_consents)
+ refuses_state 
+---------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:683: NOTICE:  PASS P4a the language changes
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:686: NOTICE:  PASS P4b and the change to Spanish is in the dated history, with its old value and time
+ ok 
+----
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:691: NOTICE:  PASS M1a a2 (not yet live) loads a reminder from the old system with no wording
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:693: NOTICE:  caught SQLSTATE=23514 message=communication: loads from the old system close when go-live has passed, and stay closed [M] (v5.4.2-34, -33 M2)
+psql:/tmp/00-frozen-functional.sql:693: NOTICE:  PASS M1b a1 (live) loads nothing: refused by [M] (communication: loads from the old system close when go-live has passed, and stay closed [M] (v5.4.2-34, -33 M2))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:699: NOTICE:  PASS R2-9a a quarterly reminder template, approved today from 2020
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:701: NOTICE:  caught SQLSTATE=23514 message=communication: sent 2026-12-13, before its wording was approved (2026-12-23) [L2d] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:701: NOTICE:  PASS R2-9b nothing is sent in wording before it was approved (sent ten days ago, approved today): refused by [L2d] (communication: sent 2026-12-13, before its wording was approved (2026-12-23) [L2d] (v5.4.2-34, CI-094))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:702: NOTICE:  caught SQLSTATE=23514 message=notice template version b2bc36e7-a95f-0a2f-4f5a-c4f2ccbe8b14: retirement closes its bracket: an end date no later than today, nor than an end already set, and for a version in effect not before its start; a version not yet in effect retires the day before its start, claiming no day [T2f] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:702: NOTICE:  PASS R2-9c retirement needs an end date: refused by [T2f] (notice template version b2bc36e7-a95f-0a2f-4f5a-c4f2ccbe8b14: retirement closes its bracket: an end date no later than t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:704: NOTICE:  caught SQLSTATE=23514 message=notice template version b2bc36e7-a95f-0a2f-4f5a-c4f2ccbe8b14: retirement closes its bracket: an end date no later than today, nor than an end already set, and for a version in effect not before its start; a version not yet in effect retires the day before its start, claiming no day [T2f] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:704: NOTICE:  PASS R2-9d … no later than today: refused by [T2f] (notice template version b2bc36e7-a95f-0a2f-4f5a-c4f2ccbe8b14: retirement closes its bracket: an end date no later than t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:707: NOTICE:  PASS R2-9e a reminder in VQ today, then VQ retired today
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:709: NOTICE:  PASS R2-9f a reminder recorded late, sent today in the now-retired wording, cites it
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:711: NOTICE:  caught SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "notice_template_versions_no_overlap"
+psql:/tmp/00-frozen-functional.sql:711: NOTICE:  PASS R2-9g a new version does not claim the retired one's days: refused by notice_template_versions_no_overlap (conflicting key value violates exclusion constraint "notice_template_versions_no_overlap")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:714: NOTICE:  caught SQLSTATE=23514 message=communication: bill B34-IA was issued 2026-11-23 00:30:51.206518+00; it is not sent before (2026-11-13 00:30:51.206518+00) [B1] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:714: NOTICE:  PASS R2-11 a bill's sending is not dated before its issue (issued 30 days ago, sent 40): refused by [B1] (communication: bill B34-IA was issued 2026-11-23 00:30:51.206518+00; it is not sent before (2026-11-13 00:30:51.206518+0)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:718: NOTICE:  PASS R2-6a bill 0a mailed, and a copy to the landlord
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:721: NOTICE:  PASS R2-6b the copy delivered, then returned; the original accepted by the vendor
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:723: NOTICE:  PASS R2-6c the bill is neither confirmed nor failed by its copy; one attempt
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:726: NOTICE:  PASS R2-14a a letter sent two days ago, delivered yesterday
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:728: NOTICE:  caught SQLSTATE=23514 message=communication event: b32861fd-494f-1341-78c9-d9db096528b5 bounced or was returned; it is not delivered after that (send it again) [L6] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:728: NOTICE:  PASS R2-14b a bounce reported late, dated before the delivery, is refused: refused by [L6] (communication event: b32861fd-494f-1341-78c9-d9db096528b5 bounced or was returned; it is not delivered after that (send )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:729: NOTICE:  PASS R2-14c a return dated after the delivery is recorded
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:732: NOTICE:  caught SQLSTATE=23505 message=duplicate key value violates unique constraint "dunning_events_one_per_communication"
+psql:/tmp/00-frozen-functional.sql:732: NOTICE:  PASS R2-5d a mailing is logged by one step: refused by dunning_events_one_per_communication (duplicate key value violates unique constraint "dunning_events_one_per_communication")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:735: NOTICE:  caught SQLSTATE=23514 message=dunning event: reminder_sent is dated the day its communication was sent (2026-12-22) [N1b] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:735: NOTICE:  PASS R2-5e the step is dated the day its communication went out: refused by [N1b] (dunning event: reminder_sent is dated the day its communication was sent (2026-12-22) [N1b] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+INSERT 0 1
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:745: NOTICE:  PASS R2-13a c1's enrollment active, its lapse notice sent five days ago, the lapse
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+INSERT 0 1
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:752: NOTICE:  PASS R2-13b a second enrollment of c1, from February, active
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:755: NOTICE:  caught SQLSTATE=23514 message=enrollment c15eabb5-750d-6029-118d-447b3d38915a: a lapse cites a lapse notice sent to the enrollment's customer (not a copy) on or after the enrollment's start, and its notice day is that notice's; no other move cites one [N3] (v5.4.2-34, Kyle R-07)
+psql:/tmp/00-frozen-functional.sql:755: NOTICE:  PASS R2-13c a lapse notice sent before the enrollment began does not warn of its lapse: refused by [N3] (enrollment c15eabb5-750d-6029-118d-447b3d38915a: a lapse cites a lapse notice sent to the enrollment's customer (not a c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:757: NOTICE:  caught SQLSTATE=23505 message=duplicate key value violates unique constraint "customer_program_enrollment_events_one_per_notice"
+psql:/tmp/00-frozen-functional.sql:757: NOTICE:  PASS R2-13d one lapse notice is cited by one lapse: refused by customer_program_enrollment_events_one_per_notice (duplicate key value violates unique constraint "customer_program_enrollment_events_one_per_notice")
+psql:/tmp/00-frozen-functional.sql:760: NOTICE:  caught SQLSTATE=23514 message=delivery consent: the customer already has a live portal grant for all; a second is not recorded [P2] (v5.4.2-34; Ryan 2026-12-22)
+psql:/tmp/00-frozen-functional.sql:760: NOTICE:  PASS R2-1a no second live grant of the same channel and scope: refused by [P2] (delivery consent: the customer already has a live portal grant for all; a second is not recorded [P2] (v5.4.2-34; Ryan 2)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:763: NOTICE:  PASS R2-1b c2: an email grant for bills and one for all; email elected
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:764: NOTICE:  PASS R2-1c the "all" grant withdrawn
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:766: NOTICE:  PASS R2-1d the bills grant still stands, so c2 stays on email (Ryan 2026-12-22)
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:767: NOTICE:  PASS R2-1e the bills grant withdrawn too
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:768: NOTICE:  PASS R2-1f … and c2 is on mail
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:770: NOTICE:  caught SQLSTATE=23514 message=customer 00000000-0000-4000-8000-0000000034c2: electronic bill delivery (both) is elected only with a live email grant for bills; record the grant first [P3] (v5.4.2-34, Kyle R-6)
+psql:/tmp/00-frozen-functional.sql:770: NOTICE:  PASS R2-1g a grant for notices does not admit email bills: refused by [P3] (customer 00000000-0000-4000-8000-0000000034c2: electronic bill delivery (both) is elected only with a live email grant f)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:772: NOTICE:  caught SQLSTATE=23514 message=customer 00000000-0000-4000-8000-0000000034c1: electronic bill delivery (email) is elected only with a live email grant for bills; record the grant first [P3] (v5.4.2-34, Kyle R-6)
+psql:/tmp/00-frozen-functional.sql:772: NOTICE:  PASS R2-1h a portal grant does not admit email bills: refused by [P3] (customer 00000000-0000-4000-8000-0000000034c1: electronic bill delivery (email) is elected only with a live email grant )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:773: NOTICE:  PASS R2-1i … but admits portal-only bills
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:775: NOTICE:  caught SQLSTATE=23514 message=customer 294154b2-6e1b-4383-864e-3a67ae3be32b: electronic bill delivery (email) is elected only with a live email grant for bills; record the grant first [P3] (v5.4.2-34, Kyle R-6)
+psql:/tmp/00-frozen-functional.sql:775: NOTICE:  PASS R2-1j after go-live a customer is not created on email bills: refused by [P3] (customer 294154b2-6e1b-4383-864e-3a67ae3be32b: electronic bill delivery (email) is elected only with a live email grant )
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:778: NOTICE:  PASS R2-1k before go-live, a customer paperless in the old system is loaded as it stood (no grant)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:781: NOTICE:  PASS R2-1l and is listed for the consent campaign (grandfathered, Kyle coda R-3)
+ ok 
+----
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:786: NOTICE:  caught SQLSTATE=23514 message=tenant configuration: once go-live has passed, disconnect_notice_left_required's history is written by a change to the utility's settings (tenants.settings), not by hand [N2c] (v5.4.2-34; Ryan 2026-12-21)
+psql:/tmp/00-frozen-functional.sql:786: NOTICE:  PASS R2-4a a backdated setting row is refused after go-live: refused by [N2c] (tenant configuration: once go-live has passed, disconnect_notice_left_required's history is written by a change to the u)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:790: NOTICE:  PASS R2-4b before go-live the utility's history may be loaded with its dates
+ admits 
+--------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+RESET
+ backdate_dec 
+--------------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:798: NOTICE:  PASS R3-1a a notice under DN2, mailed 30 seconds ago
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:799: NOTICE:  PASS R3-1b DN3 supersedes DN2 now
+psql:/tmp/00-frozen-functional.sql:801: NOTICE:  PASS R3-1c the notice's step is logged after its decision was superseded (a log line, not checked live)
+ admits 
+--------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:803: NOTICE:  PASS R3-2a a notice mailed under DN2 before it was superseded, recorded late, cites DN2
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:805: NOTICE:  caught SQLSTATE=23514 message=dunning event: shutoff_notice_sent cites a disconnection_notice sent to this customer about this bill under the same decision, not a copy [N1b] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:805: NOTICE:  PASS R3-1c0 the step names the decision its notice went out under: refused by [N1b] (dunning event: shutoff_notice_sent cites a disconnection_notice sent to this customer about this bill under the same dec)
+psql:/tmp/00-frozen-functional.sql:809: NOTICE:  caught SQLSTATE=23514 message=dunning event: shutoff_notice_sent cites a disconnection_notice sent to this customer about this bill under the same decision, not a copy [N1b] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:809: NOTICE:  PASS R3-1c1 the step does not cite a copy of its notice: refused by [N1b] (dunning event: shutoff_notice_sent cites a disconnection_notice sent to this customer about this bill under the same dec)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:811: NOTICE:  caught SQLSTATE=23514 message=dunning event: reminder_sent cites a reminder sent to this customer about this bill, not a copy [N1b] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:811: NOTICE:  PASS R3-1c2 a reminder step cites a reminder about its own bill: refused by [N1b] (dunning event: reminder_sent cites a reminder sent to this customer about this bill, not a copy [N1b] (v5.4.2-34))
+psql:/tmp/00-frozen-functional.sql:814: NOTICE:  caught SQLSTATE=23514 message=communication: the notice was mailed 2026-12-23 00:20:51.206518+00, before its decision 9dac5ab7-cba0-1aa1-d7fd-f176d4235cf0 was recorded (2026-12-23 00:30:51.206518+00) [N1a] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:814: NOTICE:  PASS R3-2b a notice mailed before DN3 was recorded does not cite DN3: refused by before its decision (communication: the notice was mailed 2026-12-23 00:20:51.206518+00, before its decision 9dac5ab7-cba0-1aa1-d7fd-f176d423)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:816: NOTICE:  caught SQLSTATE=23514 message=communication disconnection_notice: decision 7672ba5a-88a4-a2bc-9a37-60964957f1b2 is superseded by one recorded by 2026-12-23 00:30:51.206518+00 — the act cites the live decision for its subject [A4] (v5.4.2-26)
+psql:/tmp/00-frozen-functional.sql:816: NOTICE:  PASS R3-2c a notice mailed after DN3 was recorded does not cite DN2: refused by is superseded (communication disconnection_notice: decision 7672ba5a-88a4-a2bc-9a37-60964957f1b2 is superseded by one recorded by 2026-)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:819: NOTICE:  caught SQLSTATE=40001 message=collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this transaction began (2026-12-23 00:30:51.206518+00), and this decision would be stamped before it: retry; a notice and a decision covering it are not written in one transaction [N1a] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:819: NOTICE:  PASS R3-2d a successor stamped at the instant of a notice under its predecessor is retried: refused by retry (collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this tr)
+psql:/tmp/00-frozen-functional.sql:824: NOTICE:  caught SQLSTATE=40001 message=collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this transaction began (2026-12-23 00:30:51.206518+00), and this decision would be stamped before it: retry; a notice and a decision covering it are not written in one transaction [N1a] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:824: NOTICE:  PASS R4-2a a location-wide decision stamped at the instant of a notice under a meter's decision there is retried: refused by retry (collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this tr)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:828: NOTICE:  caught SQLSTATE=40001 message=collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this transaction began (2026-12-23 00:30:51.206518+00), and this decision would be stamped before it: retry; a notice and a decision covering it are not written in one transaction [N1a] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:828: NOTICE:  PASS R5-6a a meter's decision stamped at the instant of a notice under the location-wide decision is retried: refused by retry (collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this tr)
+psql:/tmp/00-frozen-functional.sql:830: NOTICE:  caught SQLSTATE=23514 message=dunning event: reminder_sent cites a reminder sent to this customer about this bill, not a copy [N1b] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:830: NOTICE:  PASS R4-7a a reminder step does not cite a disconnection notice: refused by [N1b] (dunning event: reminder_sent cites a reminder sent to this customer about this bill, not a copy [N1b] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:834: NOTICE:  PASS R2-2a bill 03 mailed, then voided
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:835: NOTICE:  PASS R2-2b the post office returns it, the customer deceased
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:838: NOTICE:  PASS R2-2c the return is on record; the void bill is as it was at the void
+ ok 
+----
+ 
+(1 row)
+
+RESET
+ bill 
+------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:846: NOTICE:  caught SQLSTATE=23514 message=notice template 6048f587-40aa-752d-2cc5-03bdcca473a6: its utility, key, kind and creation are fixed; only the title and rule reference change [T1] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:846: NOTICE:  PASS R2-16a a template's kind is fixed: refused by [T1] (notice template 6048f587-40aa-752d-2cc5-03bdcca473a6: its utility, key, kind and creation are fixed; only the title and )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:848: NOTICE:  PASS R2-16b … its title may change
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:851: NOTICE:  caught SQLSTATE=23514 message=notice template version 3e11e7c3-3adf-c2ad-c259-ff3445644c87: a version starts as a draft and is approved by an update [T2a] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:851: NOTICE:  PASS R2-16c a version is not inserted approved: refused by [T2a] (notice template version 3e11e7c3-3adf-c2ad-c259-ff3445644c87: a version starts as a draft and is approved by an update [)
+psql:/tmp/00-frozen-functional.sql:855: NOTICE:  caught SQLSTATE=23514 message=notice template version 7c4777f9-7f9d-bcea-1baf-a880dccd34f5: a draft is approved before it is retired [T2b] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:855: NOTICE:  PASS R2-16d a draft is not retired directly: refused by approved before it is retired (notice template version 7c4777f9-7f9d-bcea-1baf-a880dccd34f5: a draft is approved before it is retired [T2b] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:857: NOTICE:  caught SQLSTATE=23514 message=notice template version bd39ac03-de95-eb94-9956-f5573a81c757 is retired: its wording and start are frozen; it may be given an end date once, or retired; a change of wording is a new version [T2b] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:857: NOTICE:  PASS R2-16e a retired version's end date is not moved: refused by [T2b] (notice template version bd39ac03-de95-eb94-9956-f5573a81c757 is retired: its wording and start are frozen; it may be giv)
+psql:/tmp/00-frozen-functional.sql:859: NOTICE:  caught SQLSTATE=23514 message=invoice B34-IB: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:859: NOTICE:  PASS R2-16f a bill is not set sent through a writable CTE: refused by [B2] (invoice B34-IB: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:861: NOTICE:  caught SQLSTATE=23514 message=invoice B34-I1: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:861: NOTICE:  PASS R2-16g … nor its sent_at, with several bills in one statement: refused by [B2] (invoice B34-I1: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:866: NOTICE:  PASS R2-16h before go-live a loaded reminder step needs no communication
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:876: NOTICE:  caught SQLSTATE=23514 message=dunning event shutoff_notice_sent: decision b8c8105f-e525-563e-dc5f-e302666d0442 is superseded — the act cites the live decision for its subject [A4] (v5.4.2-26)
+psql:/tmp/00-frozen-functional.sql:876: NOTICE:  PASS R4-4a a step citing a loaded notice is refused under a decision superseded since: refused by is superseded (dunning event shutoff_notice_sent: decision b8c8105f-e525-563e-dc5f-e302666d0442 is superseded — the act cites the live )
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:880: NOTICE:  caught SQLSTATE=23514 message=dunning event: reminder_sent cites the communication it logs (no entry = not sent) [N1b] (v5.4.2-34, CI-095)
+psql:/tmp/00-frozen-functional.sql:880: NOTICE:  PASS R2-16i after go-live the same step is refused: refused by [N1b] (dunning event: reminder_sent cites the communication it logs (no entry = not sent) [N1b] (v5.4.2-34, CI-095))
+RESET
+INSERT 0 1
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:890: NOTICE:  PASS R2-16j before go-live a lapse loaded with a reference and a day
+ admits 
+--------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+RESET
+SET
+psql:/tmp/00-frozen-functional.sql:895: NOTICE:  caught SQLSTATE=23514 message=invoice B34-IB: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:895: NOTICE:  PASS R2-16k in replica mode, as the owner, sent_at is still not written directly: refused by [B2] (invoice B34-IB: a bill is sent, and its sent_at written, only by its record (a bill communication) [B2] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+psql:/tmp/00-frozen-functional.sql:897: NOTICE:  PASS R2-16l bill 0b is still pending and unsent
+ ok 
+----
+ 
+(1 row)
+
+SET
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:904: NOTICE:  PASS R3-4a an order at d1 naming no meter
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+psql:/tmp/00-frozen-functional.sql:905: NOTICE:  caught SQLSTATE=23514 message=field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:905: NOTICE:  PASS R3-4b its final read is not another customer's meter's: refused by [N2b] (field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5)
+INSERT 0 1
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:912: NOTICE:  caught SQLSTATE=23514 message=field visit: the notice left is a door hanger (not a copy) at the order's premises (00000000-0000-4000-8000-0000000034d1), left on the visit's day [N2a] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:912: NOTICE:  PASS R3-4c the door hanger left at the customer's other premises is not the notice left at this one: refused by [N2a] (field visit: the notice left is a door hanger (not a copy) at the order's premises (00000000-0000-4000-8000-0000000034d1)
+psql:/tmp/00-frozen-functional.sql:916: NOTICE:  PASS R3-5a a reminder wording in effect, ending in 60 days
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:918: NOTICE:  caught SQLSTATE=23514 message=notice template version df8c5072-8981-81a3-05e5-a40aee3cd12a: retirement closes its bracket: an end date no later than today, nor than an end already set, and for a version in effect not before its start; a version not yet in effect retires the day before its start, claiming no day [T2f] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:918: NOTICE:  PASS R3-5b retirement does not move a future end later, past today: refused by [T2f] (notice template version df8c5072-8981-81a3-05e5-a40aee3cd12a: retirement closes its bracket: an end date no later than t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:920: NOTICE:  PASS R3-5c retirement brings the end to today
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:922: NOTICE:  PASS R3-5d the next wording takes the days the retired one gave up
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:924: NOTICE:  PASS R3-5e VR2, retired before its start, leaves its days to the next version
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:926: NOTICE:  caught SQLSTATE=23514 message=notice template version 77df1fc7-7458-1dd1-9ad5-ca84d1fd77f5: retirement closes its bracket: an end date no later than today, nor than an end already set, and for a version in effect not before its start; a version not yet in effect retires the day before its start, claiming no day [T2f] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:926: NOTICE:  PASS R3-5g a version not yet in effect does not retire claiming its start day: refused by [T2f] (notice template version 77df1fc7-7458-1dd1-9ad5-ca84d1fd77f5: retirement closes its bracket: an end date no later than t)
+psql:/tmp/00-frozen-functional.sql:927: NOTICE:  PASS R3-5f VR2's bracket is empty
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:932: NOTICE:  PASS R4-1a a wording that was in effect from 60 to 30 days ago
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:934: NOTICE:  caught SQLSTATE=23514 message=notice template version e6e37148-cfab-6841-ae8a-bbf047abce09: retirement closes its bracket: an end date no later than today, nor than an end already set, and for a version in effect not before its start; a version not yet in effect retires the day before its start, claiming no day [T2f] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:934: NOTICE:  PASS R4-1b retiring an ended wording does not move its end to today: refused by [T2f] (notice template version e6e37148-cfab-6841-ae8a-bbf047abce09: retirement closes its bracket: an end date no later than t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:936: NOTICE:  caught SQLSTATE=23514 message=notice template version e6e37148-cfab-6841-ae8a-bbf047abce09: retirement closes its bracket: an end date no later than today, nor than an end already set, and for a version in effect not before its start; a version not yet in effect retires the day before its start, claiming no day [T2f] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:936: NOTICE:  PASS R4-1c … nor to a later past day: refused by [T2f] (notice template version e6e37148-cfab-6841-ae8a-bbf047abce09: retirement closes its bracket: an end date no later than t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:938: NOTICE:  caught SQLSTATE=23514 message=notice template version f3736894-e8ff-44cf-05ec-e339458b726e: retirement closes its bracket: an end date no later than today, nor than an end already set, and for a version in effect not before its start; a version not yet in effect retires the day before its start, claiming no day [T2f] (v5.4.2-34, CI-094)
+psql:/tmp/00-frozen-functional.sql:938: NOTICE:  PASS R4-1d a wording in effect does not retire giving up its start day: refused by [T2f] (notice template version f3736894-e8ff-44cf-05ec-e339458b726e: retirement closes its bracket: an end date no later than t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:940: NOTICE:  PASS R4-1e retiring an ended wording keeps its end
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+psql:/tmp/00-frozen-functional.sql:945: NOTICE:  caught SQLSTATE=23514 message=tenant configuration: once go-live has passed, disconnect_notice_left_required's history is written by a change to the utility's settings (tenants.settings), not by hand [N2c] (v5.4.2-34; Ryan 2026-12-21)
+psql:/tmp/00-frozen-functional.sql:945: NOTICE:  PASS R3-3a after go-live a hand-written setting row is refused, even dated now: refused by [N2c] (tenant configuration: once go-live has passed, disconnect_notice_left_required's history is written by a change to the u)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:946: NOTICE:  PASS R3-3b before the change, an arrival now reads required
+ ok 
+----
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:948: NOTICE:  PASS R3-3c the utility switches the requirement off
+psql:/tmp/00-frozen-functional.sql:951: NOTICE:  PASS R3-3d the change takes effect at the clock when written, after this transaction began
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:954: NOTICE:  PASS R3-3e the same arrival still reads required; an arrival after the change reads off
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:960: NOTICE:  caught SQLSTATE=23514 message=v5.4.2-34: bill(s) whose delivery history one loaded sending cannot represent (attempts beyond one, a failure or a confirmation): B34-IB; a data migration records their history
+psql:/tmp/00-frozen-functional.sql:960: NOTICE:  PASS R3-6a the backfill refuses a bill with three attempts before -34: refused by B34-IB (v5.4.2-34: bill(s) whose delivery history one loaded sending cannot represent (attempts beyond one, a failure or a confi)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:961: NOTICE:  caught SQLSTATE=42501 message=permission denied for function backfill_bill_sendings
+psql:/tmp/00-frozen-functional.sql:961: NOTICE:  PASS R3-6b the backfill is the owner's alone: refused by permission denied for function backfill_bill_sendings (permission denied for function backfill_bill_sendings)
+psql:/tmp/00-frozen-functional.sql:965: NOTICE:  caught SQLSTATE=23514 message=tenant configuration: disconnect_notice_left_required's history loaded before go-live records the past; effective 2027-01-22 00:30:51.605123+00 is later than now [N2c] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:965: NOTICE:  PASS R4-3a before go-live a setting row dated later than now is refused: refused by records the past (tenant configuration: disconnect_notice_left_required's history loaded before go-live records the past; effective 2027-0)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:968: NOTICE:  PASS R4-3b … one dated in the past loads
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:974: NOTICE:  caught SQLSTATE=23514 message=v5.4.2-34: bill(s) whose delivery history one loaded sending cannot represent (attempts beyond one, a failure or a confirmation): B34-IB; a data migration records their history
+psql:/tmp/00-frozen-functional.sql:974: NOTICE:  PASS R4-5a the backfill refuses a bill with a failure before -34: refused by B34-IB (v5.4.2-34: bill(s) whose delivery history one loaded sending cannot represent (attempts beyond one, a failure or a confi)
+psql:/tmp/00-frozen-functional.sql:979: NOTICE:  caught SQLSTATE=23514 message=v5.4.2-34: bill(s) whose delivery history one loaded sending cannot represent (attempts beyond one, a failure or a confirmation): B34-IB; a data migration records their history
+psql:/tmp/00-frozen-functional.sql:979: NOTICE:  PASS R4-5b … or a confirmation: refused by B34-IB (v5.4.2-34: bill(s) whose delivery history one loaded sending cannot represent (attempts beyond one, a failure or a confi)
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET CONSTRAINTS
+ALTER TABLE
+UPDATE 1
+ALTER TABLE
+psql:/tmp/00-frozen-functional.sql:984: NOTICE:  PASS R4-5c the backfill records one sending, for the one sent bill with none on record
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:987: NOTICE:  PASS R4-5d the bill sent before -34 with zero attempts now has one, as its record
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:988: NOTICE:  PASS R4-5e a second call records nothing
+ ok 
+----
+ 
+(1 row)
+
+RESET
+INSERT 0 1
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:995: NOTICE:  caught SQLSTATE=23514 message=field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5.4.2-34, CI-070)
+psql:/tmp/00-frozen-functional.sql:995: NOTICE:  PASS R3-8a a turn-off read under review is not the final read: refused by [N2b] (field visit: the final read is a final or turn-off read of the order's meter, active, taken on the visit's day [N2b] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:998: NOTICE:  caught SQLSTATE=23505 message=duplicate key value violates unique constraint "service_order_field_visits_one_per_notice_left"
+psql:/tmp/00-frozen-functional.sql:998: NOTICE:  PASS R3-8b one door hanger is the notice left at one visit: refused by service_order_field_visits_one_per_notice_left (duplicate key value violates unique constraint "service_order_field_visits_one_per_notice_left")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:1001: NOTICE:  PASS H1 a1 sees none of a2's communications
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:1002: NOTICE:  caught SQLSTATE=42501 message=communication: recorded by a user of the same utility [L1b] (v5.4.2-34)
+psql:/tmp/00-frozen-functional.sql:1002: NOTICE:  PASS H2 a1 writes none of a2's: refused (communication: recorded by a user of the same utility [L1b] (v5.4.2-34))
+ refuses_state 
+---------------
+ 
+(1 row)
+
+RESET
+psql:/tmp/00-frozen-functional.sql:1006: NOTICE:  caught SQLSTATE=0LP01 message=a v5.4.2-34 trigger is missing, changed, added or not ENABLE ALWAYS:
+  CREATE TRIGGER zz_bat34 BEFORE INSERT ON public.communications FOR EACH ROW EXECUTE FUNCTION update_updated_at() | O
+psql:/tmp/00-frozen-functional.sql:1006: NOTICE:  PASS H3 the invariant refuses an added trigger: refused by v5.4.2-34 (a v5.4.2-34 trigger is missing, changed, added or not ENABLE ALWAYS:
+  CREATE TRIGGER zz_bat34 BEFORE INSERT ON public.c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:1007: NOTICE:  PASS V5 the invariant holds as built
+ admits 
+--------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:1008: NOTICE:  PASS H4 -26's invariant still holds (manifest refilled)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/00-frozen-functional.sql:1009: NOTICE:  PASS H5 -33's invariant still holds
+psql:/tmp/00-frozen-functional.sql:1011: NOTICE:  battery-34: all checks passed
+DO
+ROLLBACK

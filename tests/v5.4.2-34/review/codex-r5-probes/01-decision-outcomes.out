@@ -1,0 +1,246 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 3
+INSERT 0 6
+INSERT 0 4
+INSERT 0 2
+INSERT 0 4
+INSERT 0 3
+INSERT 0 6
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+UPDATE 8
+UPDATE 1
+UPDATE 1
+INSERT 0 2
+INSERT 0 1
+UPDATE 1
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/01-decision-outcomes.sql:333: NOTICE:  PASS C0 notice wording
+ admits 
+--------
+ 
+(1 row)
+
+ backdate 
+----------
+ 
+(1 row)
+
+SET
+SAVEPOINT
+psql:/tmp/01-decision-outcomes.sql:341: NOTICE:  PASS C1 decision first and its notice in the same transaction
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/01-decision-outcomes.sql:343: NOTICE:  caught SQLSTATE=40001 message=collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this transaction began (2026-12-23 00:30:52.988209+00), and this decision would be stamped before it: retry; a notice and a decision covering it are not written in one transaction [N1a] (v5.4.2-34)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/01-decision-outcomes.sql:343: NOTICE:  PASS C2 notice first then same-meter successor retries: refused by [N1a] (collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this tr)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/01-decision-outcomes.sql:345: NOTICE:  caught SQLSTATE=40001 message=collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this transaction began (2026-12-23 00:30:52.988209+00), and this decision would be stamped before it: retry; a notice and a decision covering it are not written in one transaction [N1a] (v5.4.2-34)
+psql:/tmp/01-decision-outcomes.sql:345: NOTICE:  PASS C3 notice first then first broad decision retries: refused by [N1a] (collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this tr)
+ROLLBACK
+SAVEPOINT
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/01-decision-outcomes.sql:350: NOTICE:  PASS C4 location-wide decision then its notice
+psql:/tmp/01-decision-outcomes.sql:352: NOTICE:  caught SQLSTATE=40001 message=collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this transaction began (2026-12-23 00:30:52.988209+00), and this decision would be stamped before it: retry; a notice and a decision covering it are not written in one transaction [N1a] (v5.4.2-34)
+psql:/tmp/01-decision-outcomes.sql:352: NOTICE:  PASS C5 broad notice then first meter decision retries: refused by [N1a] (collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this tr)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ROLLBACK
+RESET
+psql:/tmp/01-decision-outcomes.sql:361: NOTICE:  PASS C6 eligible predecessor and eligible successor fixture
+ admits 
+--------
+ 
+(1 row)
+
+ backdate_dec 
+--------------
+ 
+(1 row)
+
+ backdate_dec 
+--------------
+ 
+(1 row)
+
+SET
+psql:/tmp/01-decision-outcomes.sql:367: NOTICE:  caught SQLSTATE=23514 message=communication disconnection_notice: decision 7a8079b8-9b07-4a98-26f5-6c31fab78885 is superseded by one recorded by 2026-12-23 00:30:22.988209+00 — the act cites the live decision for its subject [A4] (v5.4.2-26)
+psql:/tmp/01-decision-outcomes.sql:367: NOTICE:  PASS C7 original decision refused for mailing after successor stamp: refused by [A4] (communication disconnection_notice: decision 7a8079b8-9b07-4a98-26f5-6c31fab78885 is superseded by one recorded by 2026-)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/01-decision-outcomes.sql:369: NOTICE:  PASS C8 eligible successor accepts same mailing instant (R16 qualification)
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/01-decision-outcomes.sql:371: NOTICE:  PASS C9 a genuinely earlier mailing and later successor can coexist in one transaction
+RESET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/01-decision-outcomes.sql:382: NOTICE:  PASS C14 separate eligible meter and location subjects
+ admits 
+--------
+ 
+(1 row)
+
+ backdate_dec 
+--------------
+ 
+(1 row)
+
+ backdate_dec 
+--------------
+ 
+(1 row)
+
+SET
+psql:/tmp/01-decision-outcomes.sql:387: NOTICE:  PASS C15 eligible covering decision leaves original meter citation admissible
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+psql:/tmp/01-decision-outcomes.sql:395: NOTICE:  PASS C16 every fixture predecessor satisfies coverage
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  PASS C17 owner stamp retained blocked
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  caught SQLSTATE=23514 message=communication disconnection_notice: decision f54b977c-3d3c-77ea-83f7-2f426f35a8a2 is eligible, but the live decision for the same act at location 00000000-0000-4000-8000-0000000034d2 covering it is not: f8a4810c-611f-5b4a-d78e-fc5666898593 (blocked, the whole location) — a block at the location binds every meter there [A10] (v5.4.2-26)
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  PASS C18 noneligible cover refuses original via A10 blocked: refused by [A10] (communication disconnection_notice: decision f54b977c-3d3c-77ea-83f7-2f426f35a8a2 is eligible, but the live decision for)
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  caught SQLSTATE=23514 message=communication disconnection_notice: decision f8a4810c-611f-5b4a-d78e-fc5666898593 is blocked — only an eligible decision authorizes an act (an unevaluable one blocks) [A3] (v5.4.2-26)
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  PASS C19 noneligible cover cannot itself authorize via A3 blocked: refused by [A3] (communication disconnection_notice: decision f8a4810c-611f-5b4a-d78e-fc5666898593 is blocked — only an eligible decision)
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  caught SQLSTATE=ZX001 message=rollback this outcome fixture
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  PASS C17 owner stamp retained unevaluable
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  caught SQLSTATE=23514 message=communication disconnection_notice: decision f54b977c-3d3c-77ea-83f7-2f426f35a8a2 is eligible, but the live decision for the same act at location 00000000-0000-4000-8000-0000000034d2 covering it is not: 1e319109-3aca-0ad0-d16b-9f5c30e28ea1 (unevaluable, the whole location) — a block at the location binds every meter there [A10] (v5.4.2-26)
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  PASS C18 noneligible cover refuses original via A10 unevaluable: refused by [A10] (communication disconnection_notice: decision f54b977c-3d3c-77ea-83f7-2f426f35a8a2 is eligible, but the live decision for)
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  caught SQLSTATE=23514 message=communication disconnection_notice: decision 1e319109-3aca-0ad0-d16b-9f5c30e28ea1 is unevaluable — only an eligible decision authorizes an act (an unevaluable one blocks) [A3] (v5.4.2-26)
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  PASS C19 noneligible cover cannot itself authorize via A3 unevaluable: refused by [A3] (communication disconnection_notice: decision 1e319109-3aca-0ad0-d16b-9f5c30e28ea1 is unevaluable — only an eligible deci)
+psql:/tmp/01-decision-outcomes.sql:426: NOTICE:  caught SQLSTATE=ZX001 message=rollback this outcome fixture
+DO
+RESET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/01-decision-outcomes.sql:431: NOTICE:  caught SQLSTATE=23514 message=communication: location 00000000-0000-4000-8000-0000000034d1 is not this customer's [L9] (v5.4.2-34)
+psql:/tmp/01-decision-outcomes.sql:431: NOTICE:  PASS C20 another utility cannot load a door hanger at d1: refused by [L9] (communication: location 00000000-0000-4000-8000-0000000034d1 is not this customer's [L9] (v5.4.2-34))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ROLLBACK
