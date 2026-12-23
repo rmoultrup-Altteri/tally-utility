@@ -1,0 +1,157 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 3
+INSERT 0 6
+INSERT 0 4
+INSERT 0 2
+INSERT 0 4
+INSERT 0 3
+INSERT 0 6
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+UPDATE 8
+UPDATE 1
+UPDATE 1
+INSERT 0 2
+INSERT 0 1
+UPDATE 1
+ as_user 
+---------
+ 
+(1 row)
+
+psql:/tmp/03-retirement-and-loaded-retry.sql:281: NOTICE:  PASS T0 future approved version
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/03-retirement-and-loaded-retry.sql:283: NOTICE:  caught SQLSTATE=23514 message=notice template version 76f6cab4-e611-2fc9-230e-f21fde5e695b: retirement closes its bracket: an end date no later than today, nor than an end already set, and for a version in effect not before its start; a version not yet in effect retires the day before its start, claiming no day [T2f] (v5.4.2-34, CI-094)
+psql:/tmp/03-retirement-and-loaded-retry.sql:283: NOTICE:  PASS T1 today is not the exact empty-bracket end: refused by [T2f] (notice template version 76f6cab4-e611-2fc9-230e-f21fde5e695b: retirement closes its bracket: an end date no later than t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/03-retirement-and-loaded-retry.sql:285: NOTICE:  PASS T2 empty bracket ends four days after today
+ admits 
+--------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:/tmp/03-retirement-and-loaded-retry.sql:289: NOTICE:  PASS T3 future retirement end and empty bracket
+ status  | effective_start | effective_end 
+---------+-----------------+---------------
+ retired | 2026-12-28      | 2026-12-27
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/03-retirement-and-loaded-retry.sql:296: NOTICE:  PASS L0 late-fee decision without location
+ admits 
+--------
+ 
+(1 row)
+
+psql:/tmp/03-retirement-and-loaded-retry.sql:298: NOTICE:  PASS L1 loaded disconnection notice cites late-fee decision
+psql:/tmp/03-retirement-and-loaded-retry.sql:300: NOTICE:  PASS L2 loaded cited decision has no location
+ ok 
+----
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:/tmp/03-retirement-and-loaded-retry.sql:302: NOTICE:  caught SQLSTATE=40001 message=collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this transaction began (2026-12-23 01:39:02.068109+00), and this decision would be stamped before it: retry; a notice and a decision covering it are not written in one transaction [N1a] (v5.4.2-34)
+psql:/tmp/03-retirement-and-loaded-retry.sql:302: NOTICE:  PASS L3 its successor retries through the first disjunct: refused by [N1a] (collections decision: a disconnection notice under a decision this one would supersede or cover was mailed after this tr)
+ROLLBACK
