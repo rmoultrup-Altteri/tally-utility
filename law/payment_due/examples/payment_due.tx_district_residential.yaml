@@ -1,0 +1,6 @@
+# A district's or county's gas system: whether 16 TAC 7.45's 15 days reach it has not been read. "unverified" is not "none":
+# no due-date tariff can be written under it until it is.
+governs: law
+citation: Tex. Util. Code 182.002
+minimum_days: {kind: unverified, note: Whether 16 TAC 7.45 binds a district or county gas system has not been read.}
+delay_on_request: {kind: until_day, minimum_age: 60, until_day: 25, scopes: [one_bill, this_and_later], conditions: [residential_customer, occupies_entire_premises], citation: Tex. Util. Code 182.001-182.003}

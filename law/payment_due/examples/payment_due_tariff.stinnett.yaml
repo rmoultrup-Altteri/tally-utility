@@ -1,0 +1,5 @@
+# Due on a fixed day of the month, whatever day the bill went out. The text we hold states neither a least number of days nor
+# what happens on a closed day; 1 and none are placeholders for the city to confirm at setup (K-07), not its policy.
+citation: City of Stinnett fee schedule A7.000, ordinance 339-26
+due: {kind: day_of_month, day: 1, at_least_days: 1}
+roll: none

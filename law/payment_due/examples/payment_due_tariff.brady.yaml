@@ -1,0 +1,5 @@
+# Brady's own text says "due on receipt" in one place and at least 15 days after the bill in another; the later one is written
+# here. Which it means is the city's to confirm at setup (K-07).
+citation: City of Brady gas tariff
+due: {kind: days_after_issue, days: 15}
+roll: none

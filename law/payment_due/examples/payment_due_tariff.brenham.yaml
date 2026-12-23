@@ -1,0 +1,5 @@
+# "due within fifteen (15) days after issuance unless such day falls on a holiday or weekend, in which case payment is
+# due on the next work day" (brenham-gas.txt, lines 59-60).
+citation: City of Brenham gas tariff
+due: {kind: days_after_issue, days: 15}
+roll: next_business_day

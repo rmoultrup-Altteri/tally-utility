@@ -1,0 +1,6 @@
+# Any new arrears or one missed installment ends the plan at once (no city's own text: a test shape).
+citation: Battery policy, strict
+breach: {missed_installments: 1, new_arrears: {kind: any}, late_current_bills: {kind: not_a_trigger}}
+grace_days: 0
+on_breach: {full_balance_due: true}
+one_time_penalty: {kind: none}

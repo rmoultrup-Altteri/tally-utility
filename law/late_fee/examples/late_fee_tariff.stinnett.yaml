@@ -1,0 +1,8 @@
+# 10% of the amount due: everything owed, never an earlier penalty (Kyle 2026-11-03, answer 3). Monthly repeat is Pecan Flat's setting, not in the text.
+citation: City of Stinnett fee schedule A7.000, ordinance 339-26
+charged: "yes"
+type: penalty
+amount: {kind: percent, percent: 10}
+base: {kind: full_amount_owed, repeat: each_month}
+attaches: {kind: days_after_due, days: 1}
+exempt_programs: {codes: []}

@@ -1,0 +1,6 @@
+# A capping law: 1.5% a month and 18% a year (52 Pa. Code 56.22(a)).
+governs: law
+citation: 52 Pa. Code 56.22
+cap: {kind: monthly, percent_per_month: 1.5, percent_per_year: 18, citation: 52 Pa. Code 56.22(a)}
+once_per_balance: {required: false, citation: 52 Pa. Code 56.22}
+exempt_programs: {codes: [], citation: 52 Pa. Code 56.22}

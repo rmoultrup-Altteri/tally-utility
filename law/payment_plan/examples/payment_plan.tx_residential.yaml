@@ -1,0 +1,5 @@
+# Texas gas, investor-owned or cooperative, residential.
+governs: law
+citation: 16 TAC 7.45(2)(D)(iv)
+one_time_penalty: {kind: percent, percent: 5, barred_on_utility_error: true, citation: 16 TAC 7.45(2)(D)(iv)}
+finance_charge: {kind: not_allowed, citation: 16 TAC 7.45(2)(D)(iv)}

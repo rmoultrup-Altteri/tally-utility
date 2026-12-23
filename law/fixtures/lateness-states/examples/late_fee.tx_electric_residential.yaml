@@ -1,0 +1,6 @@
+# 16 TAC 25.28(b) allows the penalty on commercial and industrial bills only: on a residential bill, none.
+governs: law
+citation: 16 TAC 25.28(b)
+cap: {kind: not_allowed, citation: 16 TAC 25.28(b)}
+once_per_balance: {required: true, citation: 16 TAC 25.28(b)}
+exempt_programs: {codes: [], citation: 16 TAC 25.28(b)}

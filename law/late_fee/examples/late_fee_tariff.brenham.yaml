@@ -1,0 +1,8 @@
+# Net and gross rates: "the gross rates for delinquent payments are ten percent (10%) higher" (brenham-gas.txt, line 58).
+citation: City of Brenham gas tariff
+charged: "yes"
+type: forfeited_discount
+amount: {kind: percent, percent: 10}
+base: {kind: current_bill}
+attaches: {kind: days_after_due, days: 1}
+exempt_programs: {codes: []}

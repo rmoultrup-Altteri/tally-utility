@@ -1,0 +1,8 @@
+# Due the 1st, 10% after the 10th. What the 10% is taken on is not stated in the text we hold; current_bill is to be confirmed at setup.
+citation: City of Sealy gas tariff
+charged: "yes"
+type: penalty
+amount: {kind: percent, percent: 10}
+base: {kind: current_bill}
+attaches: {kind: day_of_month, day: 10}
+exempt_programs: {codes: []}

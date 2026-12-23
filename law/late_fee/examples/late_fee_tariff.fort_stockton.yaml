@@ -1,0 +1,8 @@
+# Due the 10th, 10% if unpaid on the 20th; the $50 service-order charge is not a late-fee term (design L3). The base is to be confirmed at setup.
+citation: City of Fort Stockton gas tariff
+charged: "yes"
+type: penalty
+amount: {kind: percent, percent: 10}
+base: {kind: current_bill}
+attaches: {kind: day_of_month, day: 20}
+exempt_programs: {codes: []}

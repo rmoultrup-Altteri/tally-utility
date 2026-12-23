@@ -1,0 +1,7 @@
+# 16 TAC 25.28(b): one penalty of at most 5% on a commercial or industrial bill, never twice on a balance. Its bar on charging
+# the state is by who the payer is, not a program, and is not said by this document (terms-35.py shows that shape refused).
+governs: law
+citation: 16 TAC 25.28(b)
+cap: {kind: one_time, percent: 5, citation: 16 TAC 25.28(b)}
+once_per_balance: {required: true, citation: 16 TAC 25.28(b)}
+exempt_programs: {codes: [], citation: 16 TAC 25.28(b)}

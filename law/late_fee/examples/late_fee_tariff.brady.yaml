@@ -1,0 +1,8 @@
+# 10%. The day it attaches and its base are to be confirmed at setup.
+citation: City of Brady gas tariff
+charged: "yes"
+type: penalty
+amount: {kind: percent, percent: 10}
+base: {kind: current_bill}
+attaches: {kind: days_after_due, days: 1}
+exempt_programs: {codes: []}

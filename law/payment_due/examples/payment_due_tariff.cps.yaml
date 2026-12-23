@@ -1,0 +1,5 @@
+# "not ... less than 16 calendar days after the date of the original bill's issuance"; never on a weekend or a CPS holiday.
+# Its wider delay (SSI recipients of any age) does not fit version 1: tests/v5.4.2-35/terms-35.py shows it refused.
+citation: CPS Energy Customer Terms and Conditions, Billing, c. Due Date
+due: {kind: days_after_issue, days: 16}
+roll: next_business_day

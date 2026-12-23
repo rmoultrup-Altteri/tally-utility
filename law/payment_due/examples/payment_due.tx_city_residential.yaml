@@ -1,0 +1,5 @@
+# A city-owned gas system: no minimum of its own from the state, but the senior's delay binds it (Kyle 2026-11-05, answer 18).
+governs: law
+citation: Tex. Util. Code 182.002
+minimum_days: {kind: none, citation: Tex. Util. Code 101.003(7)}
+delay_on_request: {kind: until_day, minimum_age: 60, until_day: 25, scopes: [one_bill, this_and_later], conditions: [residential_customer, occupies_entire_premises], citation: Tex. Util. Code 182.001-182.003}

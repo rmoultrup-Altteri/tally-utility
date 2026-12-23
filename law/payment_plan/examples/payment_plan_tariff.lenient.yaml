@@ -1,0 +1,6 @@
+# Arrears over $25, or two late bills in twelve months, with five days' grace (no city's own text: a test shape).
+citation: Battery policy, lenient
+breach: {missed_installments: 2, new_arrears: {kind: over_amount, amount: 25}, late_current_bills: {kind: count, count: 2, months: 12}}
+grace_days: 5
+on_breach: {full_balance_due: false}
+one_time_penalty: {kind: percent, percent: 5}

@@ -1,0 +1,5 @@
+# Texas gas, investor-owned or cooperative, residential: due no sooner than 15 days after issue, and the senior's delay.
+governs: law
+citation: 16 TAC 7.45(4)(A); Tex. Util. Code 182.002
+minimum_days: {kind: days, days: 15, citation: 16 TAC 7.45(4)(A)}
+delay_on_request: {kind: until_day, minimum_age: 60, until_day: 25, scopes: [one_bill, this_and_later], conditions: [residential_customer, occupies_entire_premises], citation: Tex. Util. Code 182.001-182.003}
