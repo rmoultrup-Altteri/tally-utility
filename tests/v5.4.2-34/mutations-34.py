@@ -403,12 +403,14 @@ def selftest() -> int:
             bad += 1
     print(f"selftest: {len(SELFTEST) - bad}/{len(SELFTEST)}")
     # r5 (Codex r4 S3): a mutation names its check by label, so every
-    # battery label is unique (and the race labels).
+    # battery label is unique (r6: refuses_state included; the race
+    # script's literal labels are listed, not checked: a race's PASS, FAIL
+    # and BROKEN branches repeat its label by design).
     import collections
     import re as _re
     for f in ("battery-34.sql", "races/communications-34.sh"):
         text = (HERE / f).read_text()
-        pat = r"pg_temp\.(?:ok|admits|refuses_at|refuses)\(\s*'([^ ']+)" if f.endswith(".sql") else r'echo "(?:PASS|FAIL|BROKEN) (CM[0-9]+[a-z0-9]*)[ :]'
+        pat = r"pg_temp\.(?:ok|admits|refuses_at|refuses_state)\(\s*'([^ ']+)" if f.endswith(".sql") else r'echo "(?:PASS|FAIL|BROKEN) (CM[0-9]+[a-z0-9]*)[ :]'
         labels = _re.findall(pat, text)
         dup = sorted(k for k, v in collections.Counter(labels).items() if v > 1)
         if f.endswith(".sql") and dup:

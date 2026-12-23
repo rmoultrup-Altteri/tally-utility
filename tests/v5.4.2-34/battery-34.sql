@@ -570,7 +570,7 @@ SELECT pg_temp.admits('N2a an execute decision and its order at d1',
   pg_temp.dec('DO', 'disconnect_order', 'c1', NULL, 'd1', NULL, pg_temp.today()) || ';' || pg_temp.so('SO1', 'c1', 'd1', 'e1', 'DO'));
 SELECT pg_temp.refuses_at('N2b an executed disconnect cites the notice left (required by default)',
   pg_temp.visit('VI0', 'SO1', 'DX', NULL, '71'), '23514', '[N2a]');
-SELECT pg_temp.refuses_at('N2c the notice left is a door hanger or hand delivery at the order''s premises',
+SELECT pg_temp.refuses_at('N2c the notice left is a door hanger at the order''s premises',
   pg_temp.visit('VI1', 'SO1', 'DX', 'G1', '71'), '23514', '[N2a]');
 SELECT pg_temp.admits('N2d the door hanger left', pg_temp.com('H3', 'c1', 'door_hanger', 'door_hanger', p_loc => 'd1', p_var => 'VH0en'));
 SELECT pg_temp.refuses_at('N2e an executed disconnect cites its final read', pg_temp.visit('VI2', 'SO1', 'DX', 'H3', NULL), '23514', '[N2b]');
