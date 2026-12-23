@@ -19,7 +19,7 @@ rows:
     commission_jurisdiction: any
     customer_class: residential
     effective_from: "2004-07-12"
-    source_note: "16 TAC 7.45(4)(A): due not less than 15 days after issuance. Tex. Util. Code 182.002-182.003: the delay to the 25th day. 182.005 lets a utility out only if it charges no residential late fee, does not suspend service before the 26th day after the bill, and is regulated under Title 2; the delay is kept for every such utility (fail toward protection)."
+    source_note: "16 TAC 7.45(4)(A): due not less than 15 days after issuance, or such other period as the regulatory authority orders; no such order has been read, and a shorter one would be its own row. Tex. Util. Code 182.002-182.003: the delay to the 25th day. 182.005's exclusion needs regulation under Title 2 (PURA), which a gas utility never has (Kyle 2026-11-05, answer 18). 16 TAC 7.45(2)(E) repeats the delay for gas and municipal utilities."
     terms:
       governs: law
       citation: 16 TAC 7.45(4)(A); Tex. Util. Code 182.002
@@ -33,7 +33,7 @@ rows:
     commission_jurisdiction: any
     customer_class: small_commercial
     effective_from: "2004-07-12"
-    source_note: "16 TAC 7.45(4)(A), for the small commercial customers 7.45 also protects. The ch. 182 delay is for residential customers only."
+    source_note: "16 TAC 7.45(4)(A), for the small commercial customers 7.45 also protects (or such other period as the regulatory authority orders; none has been read). The ch. 182 delay is for residential customers only."
     terms:
       governs: law
       citation: 16 TAC 7.45(4)(A)

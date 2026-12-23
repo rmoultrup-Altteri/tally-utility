@@ -17,7 +17,7 @@
 #   LR3  A ends a senior's delay and holds; B accepts proof on it: waits on the
 #        request, then is refused (nothing after the end) [R2d].
 #   LR3b A accepts proof and holds; B ends the delay: waits, then is admitted.
-#   LR4  A writes a plan's terms citing the plan tariff and holds; B closes that
+#   LR4  A activates a plan citing the plan tariff and holds; B closes that
 #        tariff on the plan's first day: waits, then is refused.
 #   LR5  a rule cited in a later transaction than its decision is refused [R4h].
 #   LR6  a decision citing its rules, LR6b a calendar entry, and LR6c the end of
@@ -27,6 +27,8 @@
 #   LR8  A accepts proof on a standing request and holds; B closes the due-date
 #        law on August 3, the issue day of a bill it now covers: waits, then is
 #        refused.
+#   LR9  as LR8, where the later bill falls under a newer law row than the one in
+#        force when the customer asked: that row's close waits too.
 # The design's list had "a delay ended while a late fee is decided" and "a day
 # corrected while a due date is read". Neither is a race the database referees:
 # it checks which rule a fee cites, never its date (design L4), and a read is
@@ -54,9 +56,30 @@ Q1=${P}21; Q2=${P}22; E1=${P}23; E2=${P}24; E3=${P}25; E4=${P}26
 D1=${P}31; D2=${P}32; D3=${P}33; D4=${P}34
 X1=${P}41; X2=${P}42; X3=${P}43; X4=${P}44; X5=${P}45; X6=${P}46; X7=${P}47; X8=${P}48
 EN=${P}51
-I5=${P}b5; I6=${P}b6; Q3=${P}27; E5=${P}28; D5=${P}35; X9=${P}49; XA=${P}4a; D6=${P}36; XB=${P}4b; H6=${P}e7; E6=${P}29
+I5=${P}b5; I6=${P}b6; Q3=${P}27; E5=${P}28; D5=${P}35; X9=${P}49; XA=${P}4a; D6=${P}36; XB=${P}4b; Q4=${P}2b; I7=${P}17; E7=${P}2a; LB=${P}5b; H6=${P}e7; E6=${P}29
 A_OUT=$(mktemp); B_OUT=$(mktemp)
 trap 'rm -f "$A_OUT" "$B_OUT" "$FAKE_NF"' EXIT
+BILLFN="CREATE FUNCTION pg_temp.bill(p_id uuid, p_num text, p_customer uuid, p_loc uuid, p_date date) RETURNS void LANGUAGE plpgsql AS \$f\$
+DECLARE i public.invoices%ROWTYPE;
+BEGIN
+  INSERT INTO public.invoices (id, tenant_id, invoice_number, customer_id, location_id, invoice_date, billing_period, period_start, period_end, due_date, amount_due)
+  VALUES (p_id, '$T', p_num, p_customer, p_loc, p_date, '2026-07', DATE '2026-07-01', p_date - 1, p_date + 15, 60.00);
+  INSERT INTO public.invoice_line_items (tenant_id, invoice_id, line_order, service_type, charge_type, description, amount, rate, regulatory_class)
+  VALUES ('$T', p_id, 0, 'gas', 'base_charge', 'Gas service', 60.00, 60.00, 'regulated');
+  SELECT * INTO i FROM public.invoices WHERE id = p_id;
+  INSERT INTO public.invoice_calculation_snapshots
+    (tenant_id, invoice_id, billing_run_id, valid_at, recorded_at, snapshot_schema_version, formula_version,
+     rate_inputs, gas_factors, wna_inputs, tax_inputs, read_inputs, customer_inputs, period_inputs, line_items)
+  VALUES (i.tenant_id, i.id, i.billing_run_id, p_date - 1, now(), 'v1', 'race35',
+     '{\"rate_schedule_id\":null,\"rate_schedule_version_id\":null,\"rate_schedule_code\":null,\"customer_type\":null,\"partial_period_policy\":null,\"items\":[]}',
+     '{\"pga_factor\":null,\"btu_factor\":null,\"pressure_factor\":null,\"temperature_factor\":null,\"meter_multiplier\":null,\"factor_stack_intermediates\":{}}',
+     '{\"applied\":false}', '{\"jurisdictions\":[],\"exemptions\":[],\"franchise_fees\":[]}', '{\"reads\":[]}',
+     jsonb_build_object('customer_id', i.customer_id, 'customer_class', null, 'location_id', i.location_id, 'premise_zones', '{}'::jsonb),
+     jsonb_build_object('period_start', i.period_start, 'period_end', i.period_end, 'days_in_period', i.period_end - i.period_start + 1, 'proration_policy', null),
+     (SELECT coalesce(jsonb_agg(jsonb_build_object('invoice_line_item_id', l.id, 'charge_type', l.charge_type, 'amount', l.amount)), '[]'::jsonb)
+        FROM public.invoice_line_items l WHERE l.invoice_id = i.id));
+  UPDATE public.invoices SET status = 'pending' WHERE id = p_id;
+END \$f\$;"
 fail=0
 TODAY="(now() AT TIME ZONE 'UTC')::date"
 
@@ -118,7 +141,7 @@ if [ "$SELFTEST" = 1 ]; then psqlq "$@" </dev/null; return; fi
 
 [ "$SELFTEST" = 1 ] || "${PSQL[@]}" >/dev/null <<SQL || { echo "SETUP FAIL: fixtures"; exit 2; }
 BEGIN;
-INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES ('$T', 'Race35', 'race35', DATE '2025-01-01');
+INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES ('$T', 'Race35', 'race35', $TODAY);  -- still being set up: its fees may cover the bills above [R4j]
 INSERT INTO public.users (id, tenant_id, display_name, email, role) VALUES ('$OP', '$T', 'Op', 'op@race35.test', 'operator');
 INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
 SELECT '$PL', 'municipality', 'TX', 'TX-RACE35', 'Race City 35', s.id, DATE '2000-01-01', 'race-35 fixture' FROM public.places s WHERE s.kind_code = 'state' AND s.state_code = 'TX';
@@ -127,27 +150,7 @@ VALUES ('$T', 'gas', 'distribution', 'TX', 'municipal', false, '$PL', DATE '2000
 INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES ('$C1', '$T', 'R35-C1', 'residential'), ('$C2', '$T', 'R35-C2', 'small_commercial');
 INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip) VALUES
   ('$L1', '$T', '$C1', 'L1', '1 Main', 'Brenham', 'TX', '77833'), ('$L2', '$T', '$C2', 'L2', '2 Main', 'Brenham', 'TX', '77833');
-CREATE FUNCTION pg_temp.bill(p_id uuid, p_num text, p_customer uuid, p_loc uuid, p_date date) RETURNS void LANGUAGE plpgsql AS \$f\$
-DECLARE i public.invoices%ROWTYPE;
-BEGIN
-  INSERT INTO public.invoices (id, tenant_id, invoice_number, customer_id, location_id, invoice_date, billing_period, period_start, period_end, due_date, amount_due)
-  VALUES (p_id, '$T', p_num, p_customer, p_loc, p_date, '2026-07', DATE '2026-07-01', p_date - 1, p_date + 15, 60.00);
-  INSERT INTO public.invoice_line_items (tenant_id, invoice_id, line_order, service_type, charge_type, description, amount, rate, regulatory_class)
-  VALUES ('$T', p_id, 0, 'gas', 'base_charge', 'Gas service', 60.00, 60.00, 'regulated');
-  SELECT * INTO i FROM public.invoices WHERE id = p_id;
-  INSERT INTO public.invoice_calculation_snapshots
-    (tenant_id, invoice_id, billing_run_id, valid_at, recorded_at, snapshot_schema_version, formula_version,
-     rate_inputs, gas_factors, wna_inputs, tax_inputs, read_inputs, customer_inputs, period_inputs, line_items)
-  VALUES (i.tenant_id, i.id, i.billing_run_id, p_date - 1, now(), 'v1', 'race35',
-     '{"rate_schedule_id":null,"rate_schedule_version_id":null,"rate_schedule_code":null,"customer_type":null,"partial_period_policy":null,"items":[]}',
-     '{"pga_factor":null,"btu_factor":null,"pressure_factor":null,"temperature_factor":null,"meter_multiplier":null,"factor_stack_intermediates":{}}',
-     '{"applied":false}', '{"jurisdictions":[],"exemptions":[],"franchise_fees":[]}', '{"reads":[]}',
-     jsonb_build_object('customer_id', i.customer_id, 'customer_class', null, 'location_id', i.location_id, 'premise_zones', '{}'::jsonb),
-     jsonb_build_object('period_start', i.period_start, 'period_end', i.period_end, 'days_in_period', i.period_end - i.period_start + 1, 'proration_policy', null),
-     (SELECT coalesce(jsonb_agg(jsonb_build_object('invoice_line_item_id', l.id, 'charge_type', l.charge_type, 'amount', l.amount)), '[]'::jsonb)
-        FROM public.invoice_line_items l WHERE l.invoice_id = i.id));
-  UPDATE public.invoices SET status = 'pending' WHERE id = p_id;
-END \$f\$;
+$BILLFN
 SELECT pg_temp.bill('$I1', 'R35-I1', '$C1', '$L1', DATE '2026-07-05'), pg_temp.bill('$I2', 'R35-I2', '$C2', '$L2', DATE '2026-07-05'), pg_temp.bill('$I3', 'R35-I3', '$C1', '$L1', DATE '2026-07-06'),
   pg_temp.bill('$I5', 'R35-I5', '$C1', '$L1', DATE '2026-08-03'), pg_temp.bill('$I6', 'R35-I6', '$C2', '$L2', DATE '2026-07-03');
 COMMIT;
@@ -168,6 +171,8 @@ $(day $H 2026-11-26)
 $(request $Q1 $I1)
 $(request $Q2 $I3)
 INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date, expiry_type) VALUES ('$EN', '$T', '$C1', 'payment_arrangement', $TODAY, 'calendar');
+INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required, state_code, service_type, system_kind, customer_class, plan_rule_id, plan_tariff_id) VALUES ('$EN', '$T', 100.00, true, 'TX', 'gas', 'distribution', 'residential', $(law payment_plan_rules residential), '$TP');
+INSERT INTO public.payment_plan_installments (tenant_id, enrollment_id, installment_number, due_date, amount) VALUES ('$T', '$EN', 1, $TODAY + 30, 100.00);
 $(dec $D3 $C1 $I3)
 $(citel $X5 $D3 residential) $(citet $X6 $D3 residential $TR)
 $(dec $D6 $C1 $I1 | sed "s/'eligible', '{}'::text\[\], '{}'::text\[\], NULL, DATE '2026-09-20'/'unevaluable', '{}'::text[], '{no_rule_in_force}'::text[], NULL, NULL/")
@@ -385,27 +390,7 @@ verdict "LR1b a tariff closed while a decision cites it: the close waits, then i
 # earliest; B's bill is therefore a new one, issued July 8.
 "${PSQL[@]}" >/dev/null <<SQL || { echo "SETUP FAIL: bill I4"; exit 2; }
 BEGIN;
-CREATE FUNCTION pg_temp.bill(p_id uuid, p_num text, p_customer uuid, p_loc uuid, p_date date) RETURNS void LANGUAGE plpgsql AS \$f\$
-DECLARE i public.invoices%ROWTYPE;
-BEGIN
-  INSERT INTO public.invoices (id, tenant_id, invoice_number, customer_id, location_id, invoice_date, billing_period, period_start, period_end, due_date, amount_due)
-  VALUES (p_id, '$T', p_num, p_customer, p_loc, p_date, '2026-07', DATE '2026-07-01', p_date - 1, p_date + 15, 60.00);
-  INSERT INTO public.invoice_line_items (tenant_id, invoice_id, line_order, service_type, charge_type, description, amount, rate, regulatory_class)
-  VALUES ('$T', p_id, 0, 'gas', 'base_charge', 'Gas service', 60.00, 60.00, 'regulated');
-  SELECT * INTO i FROM public.invoices WHERE id = p_id;
-  INSERT INTO public.invoice_calculation_snapshots
-    (tenant_id, invoice_id, billing_run_id, valid_at, recorded_at, snapshot_schema_version, formula_version,
-     rate_inputs, gas_factors, wna_inputs, tax_inputs, read_inputs, customer_inputs, period_inputs, line_items)
-  VALUES (i.tenant_id, i.id, i.billing_run_id, p_date - 1, now(), 'v1', 'race35',
-     '{"rate_schedule_id":null,"rate_schedule_version_id":null,"rate_schedule_code":null,"customer_type":null,"partial_period_policy":null,"items":[]}',
-     '{"pga_factor":null,"btu_factor":null,"pressure_factor":null,"temperature_factor":null,"meter_multiplier":null,"factor_stack_intermediates":{}}',
-     '{"applied":false}', '{"jurisdictions":[],"exemptions":[],"franchise_fees":[]}', '{"reads":[]}',
-     jsonb_build_object('customer_id', i.customer_id, 'customer_class', null, 'location_id', i.location_id, 'premise_zones', '{}'::jsonb),
-     jsonb_build_object('period_start', i.period_start, 'period_end', i.period_end, 'days_in_period', i.period_end - i.period_start + 1, 'proration_policy', null),
-     (SELECT coalesce(jsonb_agg(jsonb_build_object('invoice_line_item_id', l.id, 'charge_type', l.charge_type, 'amount', l.amount)), '[]'::jsonb)
-        FROM public.invoice_line_items l WHERE l.invoice_id = i.id));
-  UPDATE public.invoices SET status = 'pending' WHERE id = p_id;
-END \$f\$;
+$BILLFN
 SELECT pg_temp.bill('$I4', 'R35-I4', '$C1', '$L1', DATE '2026-07-08');
 COMMIT;
 SQL
@@ -425,9 +410,9 @@ two "$(event $E3 $Q2 proof_accepted)" "$(event $E4 $Q2 ended)"
 verdict "LR3b a delay ended while its proof is being accepted: waits, then is admitted" 0 "" "$(cnt due_date_delay_events $E4)"
 
 # LR4
-two "INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required, state_code, service_type, system_kind, customer_class, plan_rule_id, plan_tariff_id) VALUES ('$EN', '$T', 100.00, true, 'TX', 'gas', 'distribution', 'residential', $(law payment_plan_rules residential), '$TP');" \
+two "INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason) VALUES ('$T', '$EN', 'active', $TODAY, 'race35 signed');" \
     "$(close payment_plan_tariffs $TP "$TODAY")"
-verdict "LR4 a plan tariff closed on the first day of a plan being written under it: waits, then is refused" 1 "cannot close on" "$(closed payment_plan_tariffs $TP)"
+verdict "LR4 a plan tariff closed on the first day of a plan being activated under it: waits, then is refused" 1 "cannot close on" "$(closed payment_plan_tariffs $TP)"
 
 # LR7, LR8
 two "INSERT INTO public.due_date_delay_requests (id, tenant_id, customer_id, location_id, invoice_id, scope, requested_on, state_code, service_type, system_kind, attests_residential, attests_entire_premises) VALUES ('$Q3', '$T', '$C1', '$L1', '$I1', 'this_and_later', DATE '2026-07-20', 'TX', 'gas', 'distribution', true, true);" \
@@ -436,6 +421,24 @@ verdict "LR7 the due-date law closed while a delay is asked for under it: the cl
 two "$(event $E5 $Q3 proof_accepted | sed "s/2026-07-10/2026-07-20/")" \
     "RESET ROLE; UPDATE public.payment_due_rules SET effective_to = DATE '2026-08-03' WHERE id = $(law payment_due_rules residential);"
 verdict "LR8 the due-date law closed on the day of a bill a proof now covers: the close waits, then is refused" 1 "cannot close on" "SELECT 1 - count(*) FROM public.payment_due_rules WHERE id = $(law payment_due_rules residential)"
+
+# LR9: the law changed on August 10, between the request (July 20) and a later bill (August 20): accepted proof holds
+# the later bill's row too, not only the one in force when the customer asked. C2 has no other request.
+"${PSQL[@]}" >/dev/null <<SQL || { echo "SETUP FAIL: the second law row"; exit 2; }
+BEGIN;
+UPDATE public.payment_due_rules SET effective_to = DATE '2026-08-10' WHERE id = $(law payment_due_rules residential);
+INSERT INTO public.payment_due_rules (id, state_code, service_type, owner_types, system_kinds, commission_jurisdiction, customer_class, effective_from, source_note, terms_kind, terms_version, terms_source)
+SELECT '$LB', state_code, service_type, owner_types, system_kinds, commission_jurisdiction, customer_class, DATE '2026-08-10', source_note, terms_kind, terms_version, terms_source
+  FROM public.payment_due_rules WHERE state_code = 'TX' AND service_type = 'gas' AND customer_class = 'residential' AND 'municipal' = ANY (owner_types);
+$BILLFN
+SELECT pg_temp.bill('$I7', 'R35-I7', '$C2', '$L2', DATE '2026-08-20');
+$AS_OP
+INSERT INTO public.due_date_delay_requests (id, tenant_id, customer_id, location_id, invoice_id, scope, requested_on, state_code, service_type, system_kind, attests_residential, attests_entire_premises)
+VALUES ('$Q4', '$T', '$C2', '$L2', '$I2', 'this_and_later', DATE '2026-07-20', 'TX', 'gas', 'distribution', true, true);
+COMMIT;
+SQL
+two "$(event $E7 $Q4 proof_accepted | sed "s/2026-07-10/2026-07-20/")" "RESET ROLE; UPDATE public.payment_due_rules SET effective_to = DATE '2026-08-15' WHERE id = '$LB';"
+verdict "LR9 the law row a later bill reads, closed while proof is accepted: the close waits, then is refused" 1 "cannot close on" "SELECT count(*) FROM public.payment_due_rules WHERE id = '$LB' AND effective_to IS NOT NULL"
 
 # LR5: D6 committed at setup, unevaluable, citing its law only; the tariff added later comes too late (no key or commit check stands behind [R4h] here).
 one "LR5 a rule cited after its decision was committed" "BEGIN; $AS_OP INSERT INTO public.collections_decision_rules (id, tenant_id, decision_id, state_code, service_type, system_kind, customer_class, late_fee_tariff_id) VALUES ('$X7', '$T', '$D6', 'TX', 'gas', 'distribution', 'residential', '$TR'); COMMIT;" "[R4h]" "$(cnt collections_decision_rules $X7)"

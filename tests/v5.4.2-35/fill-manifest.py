@@ -36,16 +36,18 @@ SELF = "assert_lateness_guard_invariants"
 LISTS = ["TRIGGERS", "CONSTRAINTS", "TABLES", "FUNCS", "POLICIES", "COLUMNS", "INDEXES"]
 NEW_TABLES = ["collections_customer_classes", "utility_calendar_weeks", "utility_calendar_days", "due_date_delay_requests",
               "due_date_delay_events", "collections_decision_rules"]
+# The rule tables' own triggers are pinned by -17's and -21's invariants; their grants here.
+RULE_TABLES = ["payment_due_rules", "payment_due_tariffs", "late_fee_rules", "late_fee_tariffs", "payment_plan_rules", "payment_plan_tariffs"]
 # -35's triggers on older tables (pinned by name; those tables' other triggers are other patches').
 OLD_TRIGGERS = ["z_enforce_late_fee_rules_cited", "b_enforce_payment_plan_rules", "d_require_payment_plan_rules"]
 OLD_CONSTRAINTS = ["payment_due_rules_customer_class_fkey", "late_fee_rules_customer_class_fkey", "payment_plan_rules_customer_class_fkey",
                    "late_fee_tariffs_id_tenant_key", "payment_plan_tariffs_id_tenant_key", "payment_plan_terms_plan_rule_fkey",
                    "payment_plan_terms_plan_tariff_fkey", "payment_plan_terms_rules_check"]
 OLD_COLS = ["payment_plan_terms.state_code", "payment_plan_terms.service_type", "payment_plan_terms.system_kind",
-            "payment_plan_terms.customer_class", "payment_plan_terms.plan_rule_id", "payment_plan_terms.plan_tariff_id"]
+            "payment_plan_terms.customer_class", "payment_plan_terms.plan_rule_id", "payment_plan_terms.plan_tariff_id", "payment_plan_terms.rules_cited_on"]
 # Earlier functions -35's guards rest on.
 HELPER_FUNCS = ["enforce_append_only", "enforce_no_hard_delete", "stamp_log_created_at", "invoice_lineage_root", "rule_row_cite",
-                "rule_law_row_as_of", "assert_rule_read_committed", "enforce_payment_plan_row", "enforce_collections_decision"]
+                "rule_law_row_as_of", "tenant_load_window_open", "is_invoice_issued", "assert_rule_read_committed", "enforce_payment_plan_row", "enforce_collections_decision"]
 CARRIED = [("assert_collections_guard_invariants", "tests/v5.4.2-26/fill-manifest.py", "sql/v5.4.2-26-collections-decisions.sql"),
            ("assert_enrollment_guard_invariants", "tests/v5.4.2-33/fill-manifest.py", "sql/v5.4.2-33-program-enrollments.sql")]
 ALL_CALLS = ["assert_lateness_guard_invariants", "assert_communication_guard_invariants", "assert_enrollment_guard_invariants", "assert_collections_guard_invariants"]
@@ -120,7 +122,7 @@ def main() -> None:
                              AND (c.relname = ANY ({arr(NEW_TABLES)}) OR k.conname = ANY ({arr(OLD_CONSTRAINTS)}))
                            ORDER BY 1""",
         "TABLES": f"""SELECT c.relname || ' | ' || coalesce(c.relacl::text, '-') || ' | ' || c.relrowsecurity::text || ' | ' || c.relforcerowsecurity::text
-                       FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relname = ANY ({arr(NEW_TABLES)})
+                       FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relname = ANY ({arr(NEW_TABLES + RULE_TABLES)})
                       ORDER BY 1""",
         "FUNCS": f"""SELECT p.oid::regprocedure::text || ' | ' || p.prosecdef::text || ' | ' || p.provolatile::text || ' | ' || p.proisstrict::text
                             || ' | ' || coalesce(array_to_string(p.proconfig, ';'), '-')

@@ -1,40 +1,17 @@
 # Texas gas: what may be charged for late payment (v5.4.2-35).
-# No Texas gas rule we have read caps a late charge on a bill. An investor-owned or cooperative system's is an item of its
-# filed tariff (16 TAC 7.315(d)(1)(A)); a city sets its own (Tex. Util. Code 101.003(7); K-07). Each class is written
-# down, so that no row is never read as no limit. No district or county row (not read), and no governmental row (Gov't
-# Code ch. 2251 sets interest on a late public payment; whether it reaches these bills has not been read).
+# A city sets its own late charge (Tex. Util. Code 101.003(7); K-07), for every class. An investor-owned or cooperative
+# system's is an item of its filed tariff (16 TAC 7.315(d)(1)(A)), written here only for the customers outside 16 TAC 7.45.
+# NOT WRITTEN, so that no such fee can be set until it is settled: an investor-owned or cooperative system's residential
+# and small commercial customers. 16 TAC 7.45(4)(B) lets a utility allow "a discount in the amount of 5.0% for payment of
+# bills within 10 days", and a lost discount is one of the two kinds of late fee; whether that is a ceiling is with Kyle.
+# Also not written: a district or county (not read), and a governmental customer (Gov't Code ch. 2251 sets interest on a
+# late public payment; whether it reaches these bills has not been read).
 table: public.late_fee_rules
 kind: late_fee
 version: 1
 key: [customer_class]
 schema: late_fee.v1.schema.json
 rows:
-  - name: tx_gas_iou_coop_residential
-    state_code: TX
-    service_type: gas
-    owner_types: [investor_owned, cooperative]
-    system_kinds: [distribution]
-    commission_jurisdiction: any
-    customer_class: residential
-    effective_from: "2004-07-12"
-    source_note: "16 TAC 7.315(d)(1)(A): a filed rate schedule includes late payment charges and prompt payment provisions, so the charge is the utility's tariff item. Read 2026-12-23 through a summary with short quotations, not the full text; the date the section took effect was not read, and this row starts on the date used for 16 TAC 7.45."
-    terms:
-      governs: delegated_to_utility
-      citation: 16 TAC 7.315(d)(1)(A)
-      note: Late payment charges are an item of the utility's filed rate schedule.
-  - name: tx_gas_iou_coop_small_commercial
-    state_code: TX
-    service_type: gas
-    owner_types: [investor_owned, cooperative]
-    system_kinds: [distribution]
-    commission_jurisdiction: any
-    customer_class: small_commercial
-    effective_from: "2004-07-12"
-    source_note: "16 TAC 7.315(d)(1)(A): a filed rate schedule includes late payment charges and prompt payment provisions, so the charge is the utility's tariff item. Read 2026-12-23 through a summary with short quotations, not the full text; the date the section took effect was not read, and this row starts on the date used for 16 TAC 7.45."
-    terms:
-      governs: delegated_to_utility
-      citation: 16 TAC 7.315(d)(1)(A)
-      note: Late payment charges are an item of the utility's filed rate schedule.
   - name: tx_gas_iou_coop_other
     state_code: TX
     service_type: gas
