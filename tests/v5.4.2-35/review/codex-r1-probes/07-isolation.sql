@@ -1,0 +1,25 @@
+-- Source-only prediction; author runs as owner on fresh clone with frozen r1 applied.
+-- Revoke TEMP from PUBLIC/tally_app/tally_core on the clone before running.
+\set ON_ERROR_STOP on
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+DO $$ DECLARE t uuid; BEGIN
+ INSERT INTO public.tenants(name,slug) VALUES ('Codex isolation','codex-r1-isolation') RETURNING id INTO t;
+ BEGIN
+  INSERT INTO public.utility_calendar_weeks(tenant_id,effective_from,business_days,staffed_days,reason)
+  VALUES(t,DATE '2026-01-01','{1,2,3,4,5}','{1,2,3,4,5}','isolation probe');
+  RAISE NOTICE 'REPEATABLE READ: unexpectedly admitted';
+ EXCEPTION WHEN OTHERS THEN RAISE NOTICE 'REPEATABLE READ: SQLSTATE=% message=%',SQLSTATE,SQLERRM;
+ END;
+END $$;
+ROLLBACK;
+BEGIN ISOLATION LEVEL SERIALIZABLE;
+DO $$ DECLARE t uuid; BEGIN
+ INSERT INTO public.tenants(name,slug) VALUES ('Codex isolation','codex-r1-isolation') RETURNING id INTO t;
+ BEGIN
+  INSERT INTO public.utility_calendar_weeks(tenant_id,effective_from,business_days,staffed_days,reason)
+  VALUES(t,DATE '2026-01-01','{1,2,3,4,5}','{1,2,3,4,5}','isolation probe');
+  RAISE NOTICE 'SERIALIZABLE: unexpectedly admitted';
+ EXCEPTION WHEN OTHERS THEN RAISE NOTICE 'SERIALIZABLE: SQLSTATE=% message=%',SQLSTATE,SQLERRM;
+ END;
+END $$;
+ROLLBACK;
