@@ -110,7 +110,7 @@ The due-date roll reads the open-day calendar, so the calendar may have to move 
 
 ## 6. Open questions
 
-**For Ryan, before the second patch's design:** what the platform does when a city's tariff states a cut-off but no notice step (Stinnett, Brenham). The one conflict found between a city's own rule and law that may bind it.
+**For Ryan, before the second patch's design:** what the platform does when a city's tariff states a cut-off but no notice step (Stinnett, Brenham). The one conflict found between a city's own rule and law that may bind it. **Settled 2026-12-23 (Ryan): at least one written notice that says how to dispute the bill is required; the city chooses the days** (DECISION-LOG).
 
 **For Kyle (none blocks a design; each is a value in a row):**
 - Does a broken installment agreement end a medical hold before the 20 days are up? D9-2 says the hold ends with the agreement; §7.45(4)(H) sets 20 days and names no early end except a shorter agreed time. Until he answers, the row keeps the 20 days.

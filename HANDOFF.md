@@ -38,8 +38,9 @@ Claim the next free number here, commit and push, before creating the file. Numb
 | -28 | rates | small fixes: state-agency time zone (CI-010), dated rider order (CI-101), four-decimal rates (CI-109). **Mirrored 2026-11-04** (Ryan; ahead of -23/-25/-26). The meter test fee (CI-091) moved to its own patch after dated history |
 | -33 | money | program enrollments: an add-only history of status changes, allowed moves, `completed`, dates fixed once active, the supervisor rule on ending a protection, typed payment plans, a medical hold naming its plan (`application/enrollments-build-2026-12-16/`; Ryan 2026-12-16: an end date alone does not end a protection). **Mirrored 2026-12-20.** -31 and -32 left to rates (franchise fees; Texas cities) |
 | -34 | money | notices (wave 5): one record of everything sent, bills included (Ryan 2026-12-21); versioned wording; acts cite what was sent; format needs and consent; the notice left at a disconnect a utility setting, required by default (`application/notices-build-2026-12-21/`). **Mirrored 2026-12-22** (Ryan; Opus, Fable and Codex ready on r4, r5 and r6; r5 and r6 words and tests only; rounds 1–3 all three not yet). battery-13, battery-26, race -26 and battery-33 were ported with it and now run against `tally` |
+| -35 | money | what lateness costs: due-date, late-fee and payment-plan rule rows (law and tariff), the utility's calendar of business and staffed days, the 60-and-over due-date delay (Util. Code ch. 182), and decisions citing their rule row (`application/collections-rules-build-2026-12-23/`). In design 2026-12-23 |
 
-**Next free: -31** (rates plans -31 and -32), **then -35.**
+**Next free: -31** (rates plans -31 and -32), **then -36.**
 
 ## Mirror queue
 
