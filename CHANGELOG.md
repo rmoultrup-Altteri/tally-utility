@@ -6,15 +6,15 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
-## 2026-12-22 to 12-23 (money) — v5.4.2-34 (notices) rounds 3 to 6 reviewed, r4 to r6 built; -34 mirrored
+## 2026-12-22 (money) — v5.4.2-34 (notices) rounds 3 to 6 reviewed, r4 to r6 built; -34 mirrored
 
 **What was done:**
 - Froze r3 to r6 and ran Opus, Fable and Codex each round; ran Codex's probes every round (appended to `codex-rN.md`). r3: all three not yet. r4: all three ready. r5 (words and tests) and r6 (words only, a confirmation round at Ryan's request): all three ready. Codex r6 left one wording item on the version guard's COMMENT.
 - r4's fixes: a notice template version's retirement can no longer move an end date later or before an in-effect start; a decision begun before a disconnection notice it could supersede or cover is retried (40001), including a location-wide decision over a meter notice (race CM20); the setting's load-window history may only record the past; a loaded notice no longer satisfies a live step's log flag; the backfill skips bills that already have a sending.
 - A notice mailed inside an open decision's transaction: after checking the core's notes (Ryan's request), settled by AC-66 as residual R16; AC-66 gained a second reason, worded exactly in r6.
-- Mirrored -34 on Ryan's approval ("approve the mirror of r6 as frozen"): a pure append of 2,597 lines (tu.sql 61,734, md5 `421eaa94…`), `ci.sh --build` 58/58, dumps and catalog identity equal to the patched clone's, TEMP off for every app role. DEPLOY-VERIFICATION, parity (98 of 135: CI-094, CI-095, CI-070, CI-097, CI-093 to REP+PROT), DECISION-LOG, board note to rates and scenarios, GBM Section CF, roadmap (wave 5 done).
+- Mirrored -34 on Ryan's approval ("approve the mirror of r6 as frozen"): a pure append of 2,597 lines (tu.sql 61,734, md5 `7e25cd99…`), `ci.sh --build` 58/58, dumps and catalog identity equal to the patched clone's, TEMP off for every app role. DEPLOY-VERIFICATION, parity (98 of 135: CI-094, CI-095, CI-070, CI-097, CI-093 to REP+PROT), DECISION-LOG, board note to rates and scenarios, GBM Section CF, roadmap (wave 5 done).
 
-**Decisions:** Ryan 2026-12-23: mirror as frozen, the COMMENT fix carried to the next money patch; the confirmation round before mirroring. Settled by rule: R16 under AC-66.
+**Decisions:** Ryan 2026-12-22: mirror as frozen, the COMMENT fix carried to the next money patch; the confirmation round before mirroring. Settled by rule: R16 under AC-66.
 
 **Failed approaches:** the label-uniqueness check first matched every pg_temp call, then missed `refuses_state`; a backfill test blocked first by the image write-once trigger, then by the validated pair CHECK (replaced by an equivalence account); a mutation reported missed because race CM7 hit a timing problem first (caught when rerun alone); the mirror append's junction and ending first had the wrong blank lines (fixed before the build).
 

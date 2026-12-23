@@ -8,7 +8,7 @@
 
 **This document is the live parity record** (Ryan, 2026-10-15). The grades in `gas-billing-memory/application/canonical-invariants.md` are frozen as of v5.4.2-12 (2026-09-23); GBM's ingestion manifest points here. Re-grade here, in a dated update section, after each mirrored patch.
 
-## Update — 2026-12-23 (after v5.4.2-34)
+## Update — 2026-12-22 (after v5.4.2-34)
 
 **How this was graded.** Read against -34's header (the lock order, residuals R1–R20, notes), its design and source inventory (`application/notices-build-2026-12-21/`), six review rounds (Opus, Fable and Codex ready on r4, r5 and r6), its battery (273 checks), races (36), mutations (113), AC-66's second reason, and each invariant's statement in GBM. The inventory maps CI-094, CI-095, CI-068, CI-070 and CI-097 to build, CI-088 and CI-066 to record only, CI-093 to a re-grade once the record exists, and CI-096 and CI-135 to not this patch.
 

@@ -2,9 +2,9 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 # Handoff: schema stream "money": cash, disputes, collections, enrollments, notices
 
-**Generated**: 2026-12-23 (-34 mirrored)
+**Generated**: 2026-12-22 (-34 mirrored)
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-34 mirrored 2026-12-23** (Ryan: "approve the mirror of r6 as frozen"). Wave 5 (notices) is done on the schema side; parity 98 of 135. Next is wave 7 (new rule types), not started.
+**Status**: **-34 mirrored 2026-12-22** (Ryan: "approve the mirror of r6 as frozen"). Wave 5 (notices) is done on the schema side; parity 98 of 135. Next is wave 7 (new rule types), not started.
 
 ## Goal
 
@@ -22,7 +22,7 @@ Close this stream's half of the open invariants, in order (Ryan, 2026-11-02):
 
 1. `git pull --ff-only`; fetch GBM; read the board.
 2. Start wave 7 the way every money patch started: a source inventory first (the open CIs above, Kyle's rulings, the law/ examples, the rates stream's rule-terms convention), triage by rule, then one question at a time to Ryan only where money, law or a rule conflict needs him.
-3. The next money patch must also reissue `COMMENT ON FUNCTION public.enforce_notice_template_version()` with the two retirement cases as separate sentences. Codex r6 S1's text: "Retirement never moves an end date later than one already set. A version already in effect retires with an end date between its start and today; a version not yet in effect retires with its end exactly the day before its start, an empty bracket claiming no day. T2e also keeps every day of a sending that cites the version." (DECISION-LOG 2026-12-23.)
+3. The next money patch must also reissue `COMMENT ON FUNCTION public.enforce_notice_template_version()` with the two retirement cases as separate sentences. Codex r6 S1's text: "Retirement never moves an end date later than one already set. A version already in effect retires with an end date between its start and today; a version not yet in effect retires with its end exactly the day before its start, an empty bracket claiming no day. T2e also keeps every day of a sending that cites the version." (DECISION-LOG 2026-12-22.)
 
 ## In flight at wrap-up (check first)
 
@@ -38,8 +38,8 @@ Nothing running. `ci.sh --build` replaced the container: `tally` is a fresh buil
 
 | Decision | Where |
 |---|---|
-| Ryan 2026-12-23: mirror -34 as frozen at r6; the COMMENT fix goes to the next money patch | DECISION-LOG 2026-12-23 |
-| Ryan 2026-12-23: a words-only round 6 with a confirmation by all three before the mirror | DECISION-LOG 2026-12-23 |
+| Ryan 2026-12-22: mirror -34 as frozen at r6; the COMMENT fix goes to the next money patch | DECISION-LOG 2026-12-22 |
+| Ryan 2026-12-22: a words-only round 6 with a confirmation by all three before the mirror | DECISION-LOG 2026-12-22 |
 | A notice mailed inside an open superseding or covering decision's transaction: residual R16, bounded by AC-66 (settled by rule after checking the core's notes, at Ryan's request) | DECISION-LOG 2026-12-22; AC-66 second reason |
 | Earlier -34 calls (bills included; the notice left a setting; consents; grandfathered loads) | DECISION-LOG 2026-12-21, 12-22 |
 
@@ -61,9 +61,9 @@ Nothing running. `ci.sh --build` replaced the container: `tally` is a fresh buil
 
 ## Current State
 
-- `tally` through -30, -26, -33, -34 (fresh build). tu.sql 61,734 lines, md5 `421eaa94dc4cdac26b9ecb7eb0ee93eb`. Counts in DEPLOY-VERIFICATION's top line.
+- `tally` through -30, -26, -33, -34 (fresh build). tu.sql 61,734 lines, md5 `7e25cd99302607b0b2181772eccc4b6e`. Counts in DEPLOY-VERIFICATION's top line.
 - -34's tests now run against `tally` in `ci.sh` (58 steps, all pass); `PENDING` is empty.
-- Roadmap: wave 5 done; datasets `parity` v8, `parts` v13, `phases` v29.
+- Roadmap: wave 5 done; datasets `parity` v9, `parts` v14, `phases` v30.
 
 ## Warnings
 

@@ -6,10 +6,10 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
-## 2026-12-23 (money) — Ryan: mirror -34 as frozen at r6; the version guard's COMMENT fix goes to the next money patch
+## 2026-12-22 (money) — Ryan: mirror -34 as frozen at r6; the version guard's COMMENT fix goes to the next money patch
 
-- **v5.4.2-34 is mirrored into tu.sql exactly as frozen at r6 (Ryan, 2026-12-23: "approve the mirror of r6 as frozen"), and Codex r6 S1 (the version guard's COMMENT opens "today or earlier" before naming the not-yet-in-effect case) is carried to the next money patch, which reissues the COMMENT.** *Why:* all three reviewers said ready on r4, r5 and r6; the item is wording in a catalogue comment, its behaviour probed and right; mirroring the reviewed text keeps "what was reviewed is what was mirrored", and a COMMENT can be reissued by any later patch without touching a rule. Weighed and not taken: editing the COMMENT before the mirror (unreviewed text in tu.sql) or a seventh round.
-- **Before that, a words-only round 6 with a confirmation by all three (Ryan, 2026-12-23: "go ahead with the round 6 build and confirmation round")**, rather than fixing r5's wording and mirroring without review. *Why:* r5's own correction of R16 had been wrong; the confirmation found it right this time.
+- **v5.4.2-34 is mirrored into tu.sql exactly as frozen at r6 (Ryan, 2026-12-22: "approve the mirror of r6 as frozen"), and Codex r6 S1 (the version guard's COMMENT opens "today or earlier" before naming the not-yet-in-effect case) is carried to the next money patch, which reissues the COMMENT.** *Why:* all three reviewers said ready on r4, r5 and r6; the item is wording in a catalogue comment, its behaviour probed and right; mirroring the reviewed text keeps "what was reviewed is what was mirrored", and a COMMENT can be reissued by any later patch without touching a rule. Weighed and not taken: editing the COMMENT before the mirror (unreviewed text in tu.sql) or a seventh round.
+- **Before that, a words-only round 6 with a confirmation by all three (Ryan, 2026-12-22: "go ahead with the round 6 build and confirmation round")**, rather than fixing r5's wording and mirroring without review. *Why:* r5's own correction of R16 had been wrong; the confirmation found it right this time.
 
 ## 2026-12-22 (money) — settled by rule (AC-66): a notice mailed inside an open superseding or covering decision's transaction is a residual (-34 r4, R16)
 
