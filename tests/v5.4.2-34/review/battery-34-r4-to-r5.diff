@@ -1,0 +1,48 @@
+--- battery-34-frozen-r4.sql	2026-12-22 16:35:54
++++ battery-34-frozen-r5.sql	2026-12-22 18:24:47
+@@ -369,8 +369,8 @@
+ SELECT pg_temp.refuses_at('T2d3 … and another utility''s supervisor', pg_temp.approve('VD1', 'b6'), '23514', '[T2a]');
+ SET LOCAL ROLE tally_app;
+ SELECT pg_temp.as_user('b1');
+-SELECT pg_temp.admits('T2e a supervisor approves', pg_temp.approve('VD1'));
+-SELECT pg_temp.ok('T2f the database stamps the approval and its supervisor', (SELECT approved_at IS NOT NULL AND approved_by = pg_temp.u('b2') AND status = 'approved' FROM public.notice_template_versions WHERE id = pg_temp.id('VD1')));
++SELECT pg_temp.admits('T2a2 a supervisor approves', pg_temp.approve('VD1'));
++SELECT pg_temp.ok('T2a3 the database stamps the approval and its supervisor', (SELECT approved_at IS NOT NULL AND approved_by = pg_temp.u('b2') AND status = 'approved' FROM public.notice_template_versions WHERE id = pg_temp.id('VD1')));
+ SELECT pg_temp.refuses_at('T2g an approved version''s start is frozen',
+   format('UPDATE public.notice_template_versions SET effective_start = DATE ''2026-02-01'' WHERE id = %L', pg_temp.id('VD1')), '23514', '[T2b]');
+ SELECT pg_temp.refuses_at('T2h an approved version''s variant is frozen',
+@@ -583,6 +583,14 @@
+ SELECT pg_temp.refuses_at('N2f2 a 2023 cycle read is not the final read', pg_temp.visit('VI6', 'SO1', 'DX', 'H3', '73'), '23514', '[N2b]');
+ SELECT pg_temp.refuses_at('N2f3 yesterday''s turn-off read is not the visit''s', pg_temp.visit('VI7', 'SO1', 'DX', 'H3', '74'), '23514', '[N2b]');
+ SELECT pg_temp.refuses_at('N2f4 today''s cycle read is not a final read', pg_temp.visit('VI8', 'SO1', 'DX', 'H3', '75'), '23514', '[N2b]');
++-- r5 item 8: the door hanger's day; the final read's utility (the owner sees every utility's rows)
++SELECT pg_temp.refuses_at('R5-8a yesterday''s door hanger at the premises is not the notice left today',
++  pg_temp.com('H6', 'c1', 'door_hanger', 'door_hanger', p_loc => 'd1', p_var => 'VH0en', p_sent => now() - interval '1 day')
++  || ';' || pg_temp.visit('VI15', 'SO1', 'DX', 'H6', '71'), '23514', '[N2a]');
++SELECT pg_temp.refuses_at('R5-8b a read stored under another utility on the order''s meter is not the final read (as the owner)',
++  'RESET ROLE; ' || format($q$INSERT INTO public.meter_readings (id, tenant_id, meter_id, reading_date, reading_value, reading_purpose) VALUES (%L, %L, %L, %L, 9, 'final_read'); $q$,
++                          pg_temp.u('7f'), pg_temp.u('a3'), pg_temp.u('e1'), pg_temp.today())
++  || pg_temp.visit('VI16', 'SO1', 'DX', 'H3', '7f'), '23514', '[N2b]');
+ SELECT pg_temp.admits('N2g with the notice left and the read', pg_temp.visit('VI4', 'SO1', 'DX', 'H3', '71'));
+ RESET ROLE;
+ SELECT pg_temp.ok('N2h the setting reads required when unset, off where turned off',
+@@ -807,6 +815,10 @@
+   pg_temp.dec('DM', 'notice', 'c2', '03', 'd2', 'e2', pg_temp.today())
+   || ';' || pg_temp.com('N9', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DM', p_var => 'VD2en')
+   || ';' || pg_temp.dec('DN5', 'notice', 'c2', '03', 'd2', NULL, pg_temp.today(), 'DN3', 'fp-DN5'), '40001', 'retry');
++-- r5 item 6: the retry's other direction: a notice under the whole location, then a meter's decision there
++SELECT pg_temp.refuses_at('R5-6a a meter''s decision stamped at the instant of a notice under the location-wide decision is retried',
++  pg_temp.com('N10', 'c2', 'disconnection_notice', 'mail', p_invoice => '03', p_loc => 'd2', p_dec => 'DN3', p_var => 'VD2en')
++  || ';' || pg_temp.dec('DM2', 'notice', 'c2', '03', 'd2', 'e2', pg_temp.today()), '40001', 'retry');
+ SELECT pg_temp.refuses_at('R4-7a a reminder step does not cite a disconnection notice',
+   pg_temp.dun('DE13', '03', 'c2', 'reminder_sent', NULL, 'N6'), '23514', '[N1b]');
+ -- item 2: an outcome for a bill voided after it was sent
+@@ -895,7 +907,7 @@
+ SELECT pg_temp.admits('R3-5a a reminder wording in effect, ending in 60 days',
+   pg_temp.tpl('TF', 'reminder_f', 'reminder') || ';' || pg_temp.ver('VF1', 'TF', 1, pg_temp.today() - 30, pg_temp.today() + 60)
+   || ';' || pg_temp.var('VF1en', 'VF1', 'en') || ';' || pg_temp.approve('VF1'));
+-SELECT pg_temp.refuses_at('R3-5b retirement never moves the end later',
++SELECT pg_temp.refuses_at('R3-5b retirement does not move a future end later, past today',
+   format('UPDATE public.notice_template_versions SET status = ''retired'', effective_end = %L WHERE id = %L', pg_temp.today() + 61, pg_temp.id('VF1')), '23514', '[T2f]');
+ SELECT pg_temp.admits('R3-5c retirement brings the end to today',
+   format('UPDATE public.notice_template_versions SET status = ''retired'', effective_end = %L WHERE id = %L', pg_temp.today(), pg_temp.id('VF1')));

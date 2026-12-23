@@ -1,0 +1,50 @@
+--- mutations-34-frozen-r4.py	2026-12-22 16:35:54
++++ mutations-34-frozen-r5.py	2026-12-22 18:24:47
+@@ -289,7 +289,7 @@
+      rep(" OR NEW.effective_end < OLD.effective_start))", "))")),
+     ("M113", "the retry covers only a successor of the notice's decision (r3)", "R4-2a",
+      rep("                   OR (x.tenant_id = NEW.tenant_id AND x.act = NEW.act", "                   OR (false AND x.tenant_id = NEW.tenant_id AND x.act = NEW.act")),
+-    ("M114", "the retry ignores a meter decision under a location-wide one", "R4-2a",
++    ("M114", "the retry ignores a location-wide decision over a meter's notice", "R4-2a",
+      rep("AND (x.meter_id IS NULL OR NEW.meter_id IS NULL OR x.meter_id = NEW.meter_id)", "AND (x.meter_id IS NULL OR x.meter_id = NEW.meter_id)")),
+     ("M115", "a setting row loaded before go-live may be dated later (r3)", "R4-3a",
+      rep("    ELSIF NEW.config_key = 'settings.disconnect_notice_left_required' AND NEW.effective_from > pg_catalog.clock_timestamp() THEN",
+@@ -313,6 +313,17 @@
+          "IF NEW.delivery_attempts IS DISTINCT FROM 0 OR NEW.delivery_confirmed_at IS NOT NULL THEN")),
+     ("M122", "a step citing a communication of another kind", "R4-7a",
+      rep("OR v_c.kind IS DISTINCT FROM v_kind OR v_c.copies_communication_id IS NOT NULL\n", "OR v_c.copies_communication_id IS NOT NULL\n")),
++    # ---- r5: round 4's findings
++    ("M123", "the retry ignores a meter decision under a location-wide notice", "R5-6a",
++     rep("AND (x.meter_id IS NULL OR NEW.meter_id IS NULL OR x.meter_id = NEW.meter_id)", "AND (NEW.meter_id IS NULL OR x.meter_id = NEW.meter_id)")),
++    ("M124", "a notice left of another kind", "N2c2",
++     rep("OR v_c.kind IS DISTINCT FROM 'door_hanger' OR v_c.location_id IS DISTINCT FROM v_o.location_id", "OR v_c.location_id IS DISTINCT FROM v_o.location_id")),
++    ("M125", "a door hanger left on another day", "R5-8a",
++     rep("           OR (v_c.sent_at AT TIME ZONE 'UTC')::date IS DISTINCT FROM (NEW.arrived_at AT TIME ZONE 'UTC')::date THEN", "           THEN")),
++    ("M126", "a final read of another utility", "R5-8b",
++     rep("        IF v_r.tenant_id IS DISTINCT FROM NEW.tenant_id\n", "        IF false\n")),
++    ("M127", "a final read of another meter when the order names one", "N2f",
++     rep("OR NOT coalesce(v_r.meter_id = v_o.meter_id\n", "OR NOT coalesce(v_o.meter_id IS NOT NULL\n")),
+     # ---- the invariant (apply)
+     ("M70", "the setting's forward rule switched to ORIGIN only", "APPLY:a v5.4.2-34 trigger",
+      tail("ALTER TABLE public.tenant_configuration_history ENABLE TRIGGER a_enforce_notice_left_setting_forward;")),
+@@ -391,6 +402,20 @@
+             print(f"SELFTEST FAIL: {name} expected {'caught' if want else 'missed'}: {first}")
+             bad += 1
+     print(f"selftest: {len(SELFTEST) - bad}/{len(SELFTEST)}")
++    # r5 (Codex r4 S3): a mutation names its check by label, so every
++    # battery label is unique (and the race labels).
++    import collections
++    import re as _re
++    for f in ("battery-34.sql", "races/communications-34.sh"):
++        text = (HERE / f).read_text()
++        pat = r"pg_temp\.(?:ok|admits|refuses_at|refuses)\(\s*'([^ ']+)" if f.endswith(".sql") else r'echo "(?:PASS|FAIL|BROKEN) (CM[0-9]+[a-z0-9]*)[ :]'
++        labels = _re.findall(pat, text)
++        dup = sorted(k for k, v in collections.Counter(labels).items() if v > 1)
++        if f.endswith(".sql") and dup:
++            print(f"SELFTEST FAIL: duplicate battery labels: {dup}")
++            bad += 1
++        else:
++            print(f"labels: {f} {len(labels)} checks, unique" if not dup else f"labels: {f}: {len(set(labels))} distinct")
+     # r5 (Codex r4 S1): the race script's producers, fed literal psql outputs.
+     r = sh_ordered(["bash", str(HERE / "races/communications-34.sh"), "--selftest"])
+     last = (r.stdout.strip().splitlines() or [""])[-1]
