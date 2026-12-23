@@ -166,8 +166,14 @@ BEGIN
   ALTER TABLE public.tenant_configuration_history ENABLE ALWAYS TRIGGER enforce_tenant_configuration_history_immutable;
 END $$;
 -- terms(), inst(): a payment plan's terms and an installment, as SQL.
+-- v5.4.2-35 (R5): the terms cite the plan law and T1's plan tariff, without
+-- which a plan is not activated.
 CREATE FUNCTION pg_temp.terms(p_enr text, p_amount numeric, p_current boolean) RETURNS text LANGUAGE sql STABLE AS $$
-  SELECT format($q$INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required) VALUES (%L, %L, %L, %L)$q$,
+  SELECT format($q$INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required,
+                     state_code, service_type, system_kind, customer_class, plan_rule_id, plan_tariff_id)
+                   VALUES (%L, %L, %L, %L, 'TX', 'gas', 'distribution', 'residential',
+                     (SELECT r.id FROM public.payment_plan_rules r WHERE r.state_code = 'TX' AND r.service_type = 'gas' AND r.customer_class = 'residential' AND 'municipal' = ANY (r.owner_types) AND r.effective_to IS NULL),
+                     md5('tariff/B33')::uuid)$q$,
                 pg_temp.id(p_enr), pg_temp.u('a1'), p_amount, p_current)
 $$;
 CREATE FUNCTION pg_temp.inst(p_name text, p_enr text, p_no int, p_due date, p_amount numeric) RETURNS text LANGUAGE sql STABLE AS $$
@@ -249,6 +255,14 @@ INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES
   (pg_temp.u('a6'), 'T6 Gas 33', 'bat33-t6', pg_temp.today()),
   (pg_temp.u('a9'), 'T9 Gas 33', 'bat33-t9', pg_temp.today() - 300);
 ALTER TABLE public.tenants ENABLE ALWAYS TRIGGER trg_record_tenant_configuration_change;
+-- v5.4.2-35 (R5): T1 is a Texas city's gas system with a payment-plan tariff.
+INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+SELECT md5('place/B33')::uuid, 'municipality', 'TX', 'TX-B33', 'Fixture city B33', s.id, DATE '2000-01-01', 'test fixture'
+  FROM public.places s WHERE s.kind_code = 'state' AND s.state_code = 'TX';
+INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)
+VALUES (pg_temp.u('a1'), 'gas', 'distribution', 'TX', 'municipal', false, md5('place/B33')::uuid, DATE '2000-01-01', 'Fixture charter', DATE '2000-01-01');
+INSERT INTO public.payment_plan_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
+VALUES (md5('tariff/B33')::uuid, pg_temp.u('a1'), 'TX', 'gas', 'distribution', 'residential', DATE '2020-01-01', 'Fixture tariff', 'payment_plan_tariff', 1, '{"citation": "Battery tariff, payment plans", "breach": {"missed_installments": 1, "new_arrears": {"kind": "any"}, "late_current_bills": {"kind": "not_a_trigger"}}, "grace_days": 0, "on_breach": {"full_balance_due": true}, "one_time_penalty": {"kind": "none"}}');
 INSERT INTO public.users (id, tenant_id, display_name, email, role, is_active) VALUES
   (pg_temp.u('b1'), pg_temp.u('a1'), 'Op1', 'op1@bat33.test', 'operator', true),
   (pg_temp.u('b2'), pg_temp.u('a1'), 'Sup1', 'sup1@bat33.test', 'tenant_admin', true),

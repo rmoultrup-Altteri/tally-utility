@@ -42,6 +42,7 @@ trap 'exit 130' INT TERM HUP
 # close a county; review r3, Opus S1).
 P29_PENDING="(SELECT count(*) FROM public.places WHERE kind_code = 'county' AND state_code = 'TX' AND daterange(effective_from, effective_to, '[)') @> DATE '1900-01-01') < 254"
 PENDING=(
+  sql/v5.4.2-35-lateness.sql:late_fee_rules
 )
 BASE=ci_base
 # A pending patch with a migration test gets the base as it stood just before it applied.
@@ -134,7 +135,7 @@ battery() {  # $1 file
   q "$BASE" -qc "VACUUM public.account_ledger, public.payments, public.customer_credits" &&
   docker cp "$1" tally-pg:/tmp/battery.sql && q "$BASE" -o /dev/null -f /tmp/battery.sql
 }
-for n in 09 10 11 12 13 14 16 19 20 21 22 23 24 25 26 27 28 29 30 33 34; do
+for n in 09 10 11 12 13 14 16 19 20 21 22 23 24 25 26 27 28 29 30 33 34 35; do
   step "battery v5.4.2-$n" battery "tests/v5.4.2-$n/battery-$n.sql"
 done
 step "battery v5.4.2-17" tests/v5.4.2-17/run-battery-17.sh "$BASE"
@@ -180,7 +181,9 @@ cstep ci_r27 "races v5.4.2-27" tests/v5.4.2-27/races/shortfall-27.sh ci_r27
 cstep ci_r24 "races v5.4.2-24" tests/v5.4.2-24/races/suspense-24.sh ci_r24
 cstep ci_r33 "races v5.4.2-33" bash tests/v5.4.2-33/races/enrollments-33.sh ci_r33
 cstep ci_r34 "races v5.4.2-34" bash tests/v5.4.2-34/races/communications-34.sh ci_r34
+cstep ci_r35 "races v5.4.2-35" bash tests/v5.4.2-35/races/lateness-35.sh ci_r35
 step "law format v5.4.2-25" env LAWC_DB="$BASE" "$LAWC_PYTHON" tests/v5.4.2-25/terms-25.py
+step "law format v5.4.2-35" env LAWC_DB="$BASE" "$LAWC_PYTHON" tests/v5.4.2-35/terms-35.py
 # The migration runs on the base as it stood before -25 (PRE25, cloned in the pending loop); once -25 is
 # mirrored the clone is never made and this is skipped.
 if [ "$(q postgres -c "SELECT 1 FROM pg_database WHERE datname = '$PRE25'")" = "1" ]; then
@@ -211,6 +214,9 @@ fi
 
 if [ "$(q "$BASE" -c "SELECT to_regprocedure('public.assert_enrollment_guard_invariants()') IS NOT NULL")" = "t" ]; then
   step "enrollment guard invariants" q "$BASE" -c "SELECT public.assert_enrollment_guard_invariants()"
+fi
+if [ "$(q "$BASE" -c "SELECT to_regprocedure('public.assert_lateness_guard_invariants()') IS NOT NULL")" = "t" ]; then
+  step "lateness guard invariants" q "$BASE" -c "SELECT public.assert_lateness_guard_invariants()"
 fi
 
 printf '%s\n' "${results[@]}"

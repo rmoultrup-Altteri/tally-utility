@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tally-utility/law/payment_plan/payment_plan.v1.schema.json",
+  "title": "Payment plan rule, version 1",
+  "description": "What a state's law says about the cost of a payment plan, for one customer class: the most a one-time penalty on it may be, whether that penalty is barred when the bill was the utility's error, and whether a finance charge is allowed.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/law"
+    },
+    {
+      "$ref": "#/$defs/delegated"
+    }
+  ],
+  "$defs": {
+    "citation": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9]"
+    },
+    "one_time_penalty": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/penalty_percent"
+        },
+        {
+          "$ref": "#/$defs/penalty_not_allowed"
+        },
+        {
+          "$ref": "#/$defs/penalty_no_limit"
+        }
+      ]
+    },
+    "penalty_percent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "percent",
+        "barred_on_utility_error",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "percent"
+        },
+        "percent": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "barred_on_utility_error": {
+          "type": "boolean"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "penalty_not_allowed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "not_allowed"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "penalty_no_limit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "no_limit"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "finance_charge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "not_allowed",
+            "allowed"
+          ]
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "law": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "governs",
+        "citation",
+        "one_time_penalty",
+        "finance_charge"
+      ],
+      "properties": {
+        "governs": {
+          "type": "string",
+          "const": "law"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        },
+        "one_time_penalty": {
+          "$ref": "#/$defs/one_time_penalty"
+        },
+        "finance_charge": {
+          "$ref": "#/$defs/finance_charge"
+        }
+      }
+    },
+    "delegated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "governs",
+        "citation"
+      ],
+      "properties": {
+        "governs": {
+          "type": "string",
+          "const": "delegated_to_utility"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        },
+        "note": {
+          "type": "string",
+          "pattern": "[A-Za-z0-9]"
+        }
+      }
+    }
+  }
+}

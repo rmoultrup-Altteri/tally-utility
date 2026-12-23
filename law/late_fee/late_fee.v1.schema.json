@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tally-utility/law/late_fee/late_fee.v1.schema.json",
+  "title": "Late fee rule, version 1",
+  "description": "What a state's law says about charging for late payment, for one customer class: the most that may be charged, whether a balance may be charged only once, and the assistance programs whose customers may not be charged.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/law"
+    },
+    {
+      "$ref": "#/$defs/delegated"
+    }
+  ],
+  "$defs": {
+    "citation": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9]"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "cap": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/cap_monthly"
+        },
+        {
+          "$ref": "#/$defs/cap_one_time"
+        },
+        {
+          "$ref": "#/$defs/cap_not_allowed"
+        },
+        {
+          "$ref": "#/$defs/cap_none"
+        }
+      ]
+    },
+    "cap_monthly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "percent_per_month",
+        "percent_per_year",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "monthly"
+        },
+        "percent_per_month": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "percent_per_year": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1200
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "cap_one_time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "percent",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "one_time"
+        },
+        "percent": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "cap_not_allowed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "not_allowed"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "cap_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "once_per_balance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "citation"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "exempt_programs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "codes",
+        "citation"
+      ],
+      "properties": {
+        "codes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/code"
+          },
+          "maxItems": 64
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "law": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "governs",
+        "citation",
+        "cap",
+        "once_per_balance",
+        "exempt_programs"
+      ],
+      "properties": {
+        "governs": {
+          "type": "string",
+          "const": "law"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        },
+        "cap": {
+          "$ref": "#/$defs/cap"
+        },
+        "once_per_balance": {
+          "$ref": "#/$defs/once_per_balance"
+        },
+        "exempt_programs": {
+          "$ref": "#/$defs/exempt_programs"
+        }
+      }
+    },
+    "delegated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "governs",
+        "citation"
+      ],
+      "properties": {
+        "governs": {
+          "type": "string",
+          "const": "delegated_to_utility"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        },
+        "note": {
+          "type": "string",
+          "pattern": "[A-Za-z0-9]"
+        }
+      }
+    }
+  }
+}

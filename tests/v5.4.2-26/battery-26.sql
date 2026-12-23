@@ -87,6 +87,8 @@ CREATE FUNCTION pg_temp.today() RETURNS date LANGUAGE sql STABLE AS $$ SELECT (n
 CREATE FUNCTION pg_temp.as_user(p_code text) RETURNS void LANGUAGE sql AS $$ SELECT set_config('app.user_id', pg_temp.u(p_code)::text, true) $$;
 
 -- dec(): a decision, as SQL. p_sup names the decision it supersedes.
+-- v5.4.2-35 (R4): an eligible late fee is followed by its citations, the
+-- city's law row and T1's tariff, in the same string.
 CREATE FUNCTION pg_temp.dec(p_name text, p_act text, p_customer text, p_invoice text, p_loc text, p_meter text,
                             p_eval date, p_outcome text, p_active text[], p_uneval text[], p_gov text, p_until date,
                             p_sup text, p_fp text, p_tenant text DEFAULT 'a1') RETURNS text LANGUAGE sql STABLE AS $$
@@ -99,6 +101,12 @@ CREATE FUNCTION pg_temp.dec(p_name text, p_act text, p_customer text, p_invoice 
                 CASE WHEN p_loc IS NULL THEN NULL ELSE pg_temp.u(p_loc) END,
                 CASE WHEN p_meter IS NULL THEN NULL ELSE pg_temp.u(p_meter) END,
                 p_eval, p_outcome, coalesce(p_active, '{}'), coalesce(p_uneval, '{}'), p_gov, p_until, pg_temp.id(p_sup), p_fp)
+      || CASE WHEN p_act = 'late_fee' AND p_outcome = 'eligible' THEN
+           format($q$; INSERT INTO public.collections_decision_rules (tenant_id, decision_id, state_code, service_type, system_kind, customer_class, late_fee_rule_id, late_fee_tariff_id)
+                    SELECT %L, %L, 'TX', 'gas', 'distribution', 'residential', v.rule_id, v.tariff_id
+                      FROM (VALUES ((SELECT r.id FROM public.late_fee_rules r WHERE r.state_code = 'TX' AND r.service_type = 'gas' AND r.customer_class = 'residential' AND 'municipal' = ANY (r.owner_types) AND r.effective_to IS NULL), NULL::uuid),
+                                   (NULL, md5('tariff/B26')::uuid)) v(rule_id, tariff_id)$q$, pg_temp.u(p_tenant), pg_temp.id(p_name))
+         ELSE '' END
 $$;
 -- ev(): a dunning event, as SQL.
 CREATE FUNCTION pg_temp.ev(p_name text, p_invoice text, p_customer text, p_type text, p_at timestamptz, p_dec text,
@@ -245,6 +253,14 @@ INSERT INTO public.meter_readings (tenant_id, meter_id, reading_date, reading_va
 UPDATE public.tenants SET settings = settings || '{"disconnect_notice_left_required": false}'::jsonb WHERE id = pg_temp.u('a1');
 INSERT INTO public.tenant_configuration_history (tenant_id, config_key, old_value, new_value, effective_from, change_source, change_reason)
 VALUES (pg_temp.u('a1'), 'settings.disconnect_notice_left_required', NULL, 'false', TIMESTAMPTZ '2020-01-01 00:00Z', 'backfill', 'bat26: setting as of onboarding');
+-- v5.4.2-35 (R4): T1 is a Texas city's gas system with a late-fee tariff.
+INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+SELECT md5('place/B26')::uuid, 'municipality', 'TX', 'TX-B26', 'Fixture city B26', s.id, DATE '2000-01-01', 'test fixture'
+  FROM public.places s WHERE s.kind_code = 'state' AND s.state_code = 'TX';
+INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)
+VALUES (pg_temp.u('a1'), 'gas', 'distribution', 'TX', 'municipal', false, md5('place/B26')::uuid, DATE '2000-01-01', 'Fixture charter', DATE '2000-01-01');
+INSERT INTO public.late_fee_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
+VALUES (md5('tariff/B26')::uuid, pg_temp.u('a1'), 'TX', 'gas', 'distribution', 'residential', DATE '2020-01-01', 'Fixture tariff', 'late_fee_tariff', 1, '{"citation": "Fixture tariff, late charge", "charged": "yes", "type": "penalty", "amount": {"kind": "percent", "percent": 5}, "base": {"kind": "current_bill"}, "attaches": {"kind": "days_after_due", "days": 1}, "exempt_programs": {"codes": []}}');
 SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('01'), 'B26-I1', pg_temp.u('c1'), pg_temp.u('d1'), true);
 SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('02'), 'B26-I2', pg_temp.u('c1'), NULL, true);
 SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('03'), 'B26-I3', pg_temp.u('c2'), pg_temp.u('d2'), true);
@@ -745,6 +761,11 @@ RESET ROLE;
 SELECT pg_temp.refuses_at('H6 the owner edits a decision', format($q$UPDATE public.collections_decisions SET calculated_by = 'x' WHERE id = %L$q$, pg_temp.id('D3')), '23001', 'collections_decisions');
 SELECT pg_temp.refuses_at('H7 the owner deletes a visit', format($q$DELETE FROM public.service_order_field_visits WHERE id = %L$q$, pg_temp.id('V1')), '23001', 'service_order_field_visits');
 SELECT pg_temp.refuses_at('H8 the owner deletes an approval', format($q$DELETE FROM public.service_order_field_approvals WHERE id = %L$q$, pg_temp.id('AN')), '23001', 'service_order_field_approvals');
+-- v5.4.2-35 (R4): the late fees above meet their commit check here (each cites
+-- its rules); a table with a check pending is not truncated (55006), which
+-- would hide the refusal under test.
+SET CONSTRAINTS public.z_enforce_late_fee_rules_cited IMMEDIATE;
+SET CONSTRAINTS public.z_enforce_late_fee_rules_cited DEFERRED;
 SELECT pg_temp.refuses_at('H9 a decision is never truncated, even with CASCADE', 'TRUNCATE public.collections_decisions CASCADE', '23001', 'collections_decisions');
 SELECT pg_temp.admits('H10 tenant isolation holds over the new tables', $q$SELECT public.assert_tenant_isolation_invariants()$q$);
 SELECT pg_temp.admits('H11 the retention invariants hold: no new table can be deleted from', $q$SELECT public.assert_no_hard_delete_invariants()$q$);
@@ -1546,4 +1567,6 @@ SELECT pg_temp.admits('R11e the earlier patches'' invariants hold with -26', $q$
 
 
 SELECT 'battery-26: all checks passed' AS result;
+-- v5.4.2-35 (R4): and every later late fee, at the end.
+SET CONSTRAINTS public.z_enforce_late_fee_rules_cited IMMEDIATE;
 ROLLBACK;

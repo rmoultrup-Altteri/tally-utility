@@ -499,6 +499,18 @@ The schema counts days in UTC (R1): an installment counts as missed from the UTC
 
 *Wording corrected 2026-12-19 (review round 6, Fable S1): the first text said "the utility's own time zone", which the schema does not hold, and its Texas example was wrong for the two counties on Mountain time.*
 
+## What lateness costs (v5.4.2-35)
+
+### AC-70 — Read a bill's due date through the reader; cite a late fee's rules as it is decided — SILENT / REJECTS
+
+*Introduced by v5.4.2-35 (built 2026-12-23; not yet reviewed or mirrored).*
+
+- **SILENT: whether a bill is late.** Every reader that asks it (fees, notices, cut-offs, aging, paid-on-time counts) calls `invoice_due_date_as_of(bill, instant)`, never `invoices.due_date`. The printed date is never rewritten; a customer of 60 or over with accepted proof may have a later one. Keep the instant used, so the answer can be repeated. A bill the reader refuses (P0002) has no known law for its day: stop, do not fall back to the printed date.
+- **REJECTS: a late fee.** Insert the `eligible` decision and its `collections_decision_rules` rows in one READ COMMITTED transaction: one law row and one tariff row for each service with a line on the bill (on a consolidated bill, its child bills' lines too), all for the class the core determined. The database sets the governing date, the day the bill was first issued. A row cited later is refused.
+- **REJECTS: a payment plan.** Write its plan law and plan tariff on `payment_plan_terms` while it is pending; activation is refused without both. A history load is exempt.
+- **TRUSTED: the core's own.** The customer's class, the fee's amount and lines, whether an assistance program exempts the customer, and whether a plan's penalty is barred because the utility got the bill wrong.
+- **REJECTS: open days.** `utility_day_open()` and `utility_next_business_day()` raise until the utility has entered its week. Never assume Monday to Friday.
+
 ## Disputes (v5.4.2-25)
 
 ### AC-46 — Assess no late penalty on an amount a dispute protects — TRUSTED

@@ -25,6 +25,7 @@ import importlib.util
 import json
 import re
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -79,7 +80,7 @@ DUE_T_REFUSE = [
 
 FEE = {
     "governs": "law", "citation": "52 Pa. Code 56.22",
-    "cap": {"kind": "monthly", "percent_per_month": 1.5, "percent_per_year": 18, "citation": "52 Pa. Code 56.22(a)"},
+    "cap": {"kind": "monthly", "percent_per_month": Decimal("1.5"), "percent_per_year": 18, "citation": "52 Pa. Code 56.22(a)"},
     "once_per_balance": {"required": False, "citation": "x"},
     "exempt_programs": {"codes": [], "citation": "x"},
 }

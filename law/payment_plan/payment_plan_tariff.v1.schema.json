@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tally-utility/law/payment_plan/payment_plan_tariff.v1.schema.json",
+  "title": "Payment plan tariff, version 1",
+  "description": "A utility's own payment-plan policy, for one customer class: what breaks a plan, the days of grace before a break is recorded, whether the whole balance then falls due, and a one-time penalty.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "citation",
+    "breach",
+    "grace_days",
+    "on_breach",
+    "one_time_penalty"
+  ],
+  "properties": {
+    "citation": {
+      "$ref": "#/$defs/citation"
+    },
+    "breach": {
+      "$ref": "#/$defs/breach"
+    },
+    "grace_days": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 365
+    },
+    "on_breach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "full_balance_due"
+      ],
+      "properties": {
+        "full_balance_due": {
+          "type": "boolean"
+        }
+      }
+    },
+    "one_time_penalty": {
+      "$ref": "#/$defs/one_time_penalty"
+    }
+  },
+  "$defs": {
+    "citation": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9]"
+    },
+    "breach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "missed_installments",
+        "new_arrears",
+        "late_current_bills"
+      ],
+      "properties": {
+        "missed_installments": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "new_arrears": {
+          "$ref": "#/$defs/new_arrears"
+        },
+        "late_current_bills": {
+          "$ref": "#/$defs/late_current_bills"
+        }
+      }
+    },
+    "new_arrears": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/arrears_any"
+        },
+        {
+          "$ref": "#/$defs/arrears_over_amount"
+        },
+        {
+          "$ref": "#/$defs/arrears_not_a_trigger"
+        }
+      ]
+    },
+    "arrears_any": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "any"
+        }
+      }
+    },
+    "arrears_over_amount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "amount"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "over_amount"
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "arrears_not_a_trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "not_a_trigger"
+        }
+      }
+    },
+    "late_current_bills": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/late_bills_count"
+        },
+        {
+          "$ref": "#/$defs/late_bills_not_a_trigger"
+        }
+      ]
+    },
+    "late_bills_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "count",
+        "months"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "count"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "months": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        }
+      }
+    },
+    "late_bills_not_a_trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "not_a_trigger"
+        }
+      }
+    },
+    "one_time_penalty": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/penalty_percent"
+        },
+        {
+          "$ref": "#/$defs/penalty_none"
+        }
+      ]
+    },
+    "penalty_percent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "percent"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "percent"
+        },
+        "percent": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "penalty_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        }
+      }
+    }
+  }
+}

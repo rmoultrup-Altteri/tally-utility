@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tally-utility/law/payment_due/payment_due.v1.schema.json",
+  "title": "Payment due rule, version 1",
+  "description": "What a state's law says about when a bill is due, for one customer class: the fewest days between a bill's issue and its due date, and the later due date a customer may ask for. A minimum nobody has read is written unverified, never none. The core works the dates out.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/law"
+    },
+    {
+      "$ref": "#/$defs/delegated"
+    }
+  ],
+  "$defs": {
+    "citation": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9]"
+    },
+    "minimum_days": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/minimum_count"
+        },
+        {
+          "$ref": "#/$defs/minimum_none"
+        },
+        {
+          "$ref": "#/$defs/minimum_unverified"
+        }
+      ]
+    },
+    "minimum_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "days",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "days"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "minimum_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "minimum_unverified": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "note"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "unverified"
+        },
+        "note": {
+          "type": "string",
+          "pattern": "[A-Za-z0-9]"
+        }
+      }
+    },
+    "delay_on_request": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/delay_until_day"
+        },
+        {
+          "$ref": "#/$defs/delay_none"
+        }
+      ]
+    },
+    "delay_until_day": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "minimum_age",
+        "until_day",
+        "scopes",
+        "conditions",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "until_day"
+        },
+        "minimum_age": {
+          "type": "integer",
+          "minimum": 18,
+          "maximum": 120
+        },
+        "until_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "one_bill",
+              "this_and_later"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "residential_customer",
+              "occupies_entire_premises"
+            ]
+          },
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "delay_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "law": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "governs",
+        "citation",
+        "minimum_days",
+        "delay_on_request"
+      ],
+      "properties": {
+        "governs": {
+          "type": "string",
+          "const": "law"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        },
+        "minimum_days": {
+          "$ref": "#/$defs/minimum_days"
+        },
+        "delay_on_request": {
+          "$ref": "#/$defs/delay_on_request"
+        }
+      }
+    },
+    "delegated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "governs",
+        "citation"
+      ],
+      "properties": {
+        "governs": {
+          "type": "string",
+          "const": "delegated_to_utility"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        },
+        "note": {
+          "type": "string",
+          "pattern": "[A-Za-z0-9]"
+        }
+      }
+    }
+  }
+}

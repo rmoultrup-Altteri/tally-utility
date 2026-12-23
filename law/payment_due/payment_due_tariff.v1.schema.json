@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tally-utility/law/payment_due/payment_due_tariff.v1.schema.json",
+  "title": "Payment due tariff, version 1",
+  "description": "When a utility's own tariff makes a bill due, for one customer class: a number of days after issue, or a day of the month at least that many days after issue; and whether a due date on a day the utility is closed moves to its next business day.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "citation",
+    "due",
+    "roll"
+  ],
+  "properties": {
+    "citation": {
+      "$ref": "#/$defs/citation"
+    },
+    "due": {
+      "$ref": "#/$defs/due"
+    },
+    "roll": {
+      "type": "string",
+      "enum": [
+        "none",
+        "next_business_day"
+      ]
+    }
+  },
+  "$defs": {
+    "citation": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9]"
+    },
+    "due": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/due_days_after_issue"
+        },
+        {
+          "$ref": "#/$defs/due_day_of_month"
+        }
+      ]
+    },
+    "due_days_after_issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "days"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "days_after_issue"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        }
+      }
+    },
+    "due_day_of_month": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "day",
+        "at_least_days"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "day_of_month"
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 28
+        },
+        "at_least_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tally-utility/law/late_fee/late_fee_tariff.v1.schema.json",
+  "title": "Late fee tariff, version 1",
+  "description": "What a utility's own tariff charges for late payment, for one customer class, or that it charges nothing: how much, on what, when it attaches, and the programs it exempts. Earlier penalties are never part of what the fee is taken on.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/fee_charged"
+    },
+    {
+      "$ref": "#/$defs/fee_none"
+    }
+  ],
+  "$defs": {
+    "citation": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9]"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "fee_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "citation",
+        "charged"
+      ],
+      "properties": {
+        "citation": {
+          "$ref": "#/$defs/citation"
+        },
+        "charged": {
+          "type": "string",
+          "const": "none"
+        }
+      }
+    },
+    "fee_charged": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "citation",
+        "charged",
+        "type",
+        "amount",
+        "base",
+        "attaches",
+        "exempt_programs"
+      ],
+      "properties": {
+        "citation": {
+          "$ref": "#/$defs/citation"
+        },
+        "charged": {
+          "type": "string",
+          "const": "yes"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "forfeited_discount",
+            "penalty"
+          ]
+        },
+        "amount": {
+          "$ref": "#/$defs/amount"
+        },
+        "base": {
+          "$ref": "#/$defs/base"
+        },
+        "attaches": {
+          "$ref": "#/$defs/attaches"
+        },
+        "exempt_programs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "codes"
+          ],
+          "properties": {
+            "codes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/code"
+              },
+              "maxItems": 64
+            }
+          }
+        }
+      }
+    },
+    "amount": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/amount_percent"
+        },
+        {
+          "$ref": "#/$defs/amount_flat"
+        },
+        {
+          "$ref": "#/$defs/amount_percent_per_month"
+        }
+      ]
+    },
+    "amount_percent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "percent"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "percent"
+        },
+        "percent": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "amount_flat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "amount"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "flat"
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "amount_percent_per_month": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "percent"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "percent_per_month"
+        },
+        "percent": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "base": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/base_current_bill"
+        },
+        {
+          "$ref": "#/$defs/base_full_amount_owed"
+        }
+      ]
+    },
+    "base_current_bill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "current_bill"
+        }
+      }
+    },
+    "base_full_amount_owed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "repeat"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "full_amount_owed"
+        },
+        "repeat": {
+          "type": "string",
+          "enum": [
+            "once",
+            "each_month"
+          ]
+        }
+      }
+    },
+    "attaches": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/attaches_days_after_due"
+        },
+        {
+          "$ref": "#/$defs/attaches_day_of_month"
+        }
+      ]
+    },
+    "attaches_days_after_due": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "days"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "days_after_due"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        }
+      }
+    },
+    "attaches_day_of_month": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "day"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "day_of_month"
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 28
+        }
+      }
+    }
+  }
+}

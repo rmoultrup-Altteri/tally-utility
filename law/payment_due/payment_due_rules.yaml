@@ -1,0 +1,108 @@
+# Texas gas: when a bill is due (v5.4.2-35).
+# 16 TAC 7.45(4)(A): a bill of an investor-owned or cooperative system is due no sooner than 15 days after issue; 7.45
+# protects residential and small commercial customers. Tex. Util. Code ch. 182 binds every owner, public or private: a
+# residential customer of 60 or more who occupies the entire premises may ask that a bill, or it and every later one, be
+# due on the 25th day after issue, without penalty (Kyle 2026-11-05, answer 18).
+# A district's or county's minimum has not been read, so it is written unverified, never none. No governmental row:
+# whether a city or district gas system is a "vendor" under Gov't Code ch. 2251 has not been read.
+table: public.payment_due_rules
+kind: payment_due
+version: 1
+key: [customer_class]
+schema: payment_due.v1.schema.json
+rows:
+  - name: tx_gas_iou_coop_residential
+    state_code: TX
+    service_type: gas
+    owner_types: [investor_owned, cooperative]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: residential
+    effective_from: "2004-07-12"
+    source_note: "16 TAC 7.45(4)(A): due not less than 15 days after issuance. Tex. Util. Code 182.002-182.003: the delay to the 25th day. 182.005 lets a utility out only if it charges no residential late fee, does not suspend service before the 26th day after the bill, and is regulated under Title 2; the delay is kept for every such utility (fail toward protection)."
+    terms:
+      governs: law
+      citation: 16 TAC 7.45(4)(A); Tex. Util. Code 182.002
+      minimum_days: {kind: days, days: 15, citation: 16 TAC 7.45(4)(A)}
+      delay_on_request: {kind: until_day, minimum_age: 60, until_day: 25, scopes: [one_bill, this_and_later], conditions: [residential_customer, occupies_entire_premises], citation: Tex. Util. Code 182.001-182.003}
+  - name: tx_gas_iou_coop_small_commercial
+    state_code: TX
+    service_type: gas
+    owner_types: [investor_owned, cooperative]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: small_commercial
+    effective_from: "2004-07-12"
+    source_note: "16 TAC 7.45(4)(A), for the small commercial customers 7.45 also protects. The ch. 182 delay is for residential customers only."
+    terms:
+      governs: law
+      citation: 16 TAC 7.45(4)(A)
+      minimum_days: {kind: days, days: 15, citation: 16 TAC 7.45(4)(A)}
+      delay_on_request: {kind: none, citation: Tex. Util. Code 182.002(b)(1)}
+  - name: tx_gas_iou_coop_other
+    state_code: TX
+    service_type: gas
+    owner_types: [investor_owned, cooperative]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: other
+    effective_from: "2004-07-12"
+    source_note: "16 TAC 7.45(1): the section reaches residential and small commercial customers; a larger customer's due date is the utility's filed tariff."
+    terms:
+      governs: delegated_to_utility
+      citation: 16 TAC 7.45(1)
+      note: 16 TAC 7.45 protects residential and small commercial customers; the utility's own tariff sets when a larger customer's bill is due.
+  - name: tx_gas_municipal_residential
+    state_code: TX
+    service_type: gas
+    owner_types: [municipal]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: residential
+    effective_from: "1997-09-01"
+    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility, so 16 TAC 7.45's 15 days do not bind it. Ch. 182 does: it covers a public or private entity (Kyle 2026-11-05, answer 18), and 182.005's exemption needs regulation under Title 2, which a city's system never has."
+    terms:
+      governs: law
+      citation: Tex. Util. Code 182.002
+      minimum_days: {kind: none, citation: Tex. Util. Code 101.003(7)}
+      delay_on_request: {kind: until_day, minimum_age: 60, until_day: 25, scopes: [one_bill, this_and_later], conditions: [residential_customer, occupies_entire_premises], citation: Tex. Util. Code 182.001-182.003}
+  - name: tx_gas_municipal_small_commercial
+    state_code: TX
+    service_type: gas
+    owner_types: [municipal]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: small_commercial
+    effective_from: "1997-09-01"
+    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility; its own tariff sets the due date (K-07). The ch. 182 delay is for residential customers only."
+    terms:
+      governs: delegated_to_utility
+      citation: Tex. Util. Code 101.003(7)
+      note: A municipal corporation is not a gas utility under GURA; its own tariff sets when a bill is due.
+  - name: tx_gas_municipal_other
+    state_code: TX
+    service_type: gas
+    owner_types: [municipal]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: other
+    effective_from: "1997-09-01"
+    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility; its own tariff sets the due date (K-07). The ch. 182 delay is for residential customers only."
+    terms:
+      governs: delegated_to_utility
+      citation: Tex. Util. Code 101.003(7)
+      note: A municipal corporation is not a gas utility under GURA; its own tariff sets when a bill is due.
+  - name: tx_gas_district_county_residential
+    state_code: TX
+    service_type: gas
+    owner_types: [special_district, political_subdivision]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: residential
+    effective_from: "1997-09-01"
+    source_note: "Tex. Util. Code ch. 182 binds a public or private entity. Whether 16 TAC 7.45's 15 days reach a district's or county's gas system has not been read, so no due-date tariff can be written under this row until it is."
+    terms:
+      governs: law
+      citation: Tex. Util. Code 182.002
+      minimum_days: {kind: unverified, note: Whether 16 TAC 7.45 binds a district or county gas system has not been read.}
+      delay_on_request: {kind: until_day, minimum_age: 60, until_day: 25, scopes: [one_bill, this_and_later], conditions: [residential_customer, occupies_entire_premises], citation: Tex. Util. Code 182.001-182.003}

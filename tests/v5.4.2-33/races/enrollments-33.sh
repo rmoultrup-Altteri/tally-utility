@@ -95,7 +95,7 @@ inst() {  # $1 id, $2 plan, $3 number, $4 due (SQL), $5 amount
 echo "INSERT INTO public.payment_plan_installments (id, tenant_id, enrollment_id, installment_number, due_date, amount) VALUES ('$1', '$T', '$2', $3, $4, $5);"
 }
 terms() {  # $1 plan, $2 amount
-echo "INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required) VALUES ('$1', '$T', $2, true);"
+echo "INSERT INTO public.payment_plan_terms (enrollment_id, tenant_id, covered_amount, current_bills_required, state_code, service_type, system_kind, customer_class, plan_rule_id, plan_tariff_id) VALUES ('$1', '$T', $2, true, 'TX', 'gas', 'distribution', 'residential', (SELECT r.id FROM public.payment_plan_rules r WHERE r.state_code = 'TX' AND r.service_type = 'gas' AND r.customer_class = 'residential' AND 'municipal' = ANY (r.owner_types) AND r.effective_to IS NULL), md5('tariff/R33')::uuid);"
 }
 evcount() {  # $1 enrollment, $2 the move (r2: the trigger chooses the event's id)
 echo "SELECT count(*) FROM public.customer_program_enrollment_events WHERE enrollment_id = '$1' AND to_status = '$2'"
@@ -126,6 +126,14 @@ if [ "$SELFTEST" = 1 ]; then psqlq "$@" </dev/null; return; fi
 [ "$SELFTEST" = 1 ] || "${PSQL[@]}" >/dev/null <<SQL || { echo "SETUP FAIL: fixtures"; exit 2; }
 BEGIN;
 INSERT INTO public.tenants (id, name, slug) VALUES ('$T', 'Race33', 'race33');
+-- v5.4.2-35 (R5): a plan is activated with its plan law and tariff rows.
+INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+SELECT md5('place/R33')::uuid, 'municipality', 'TX', 'TX-R33', 'Fixture city R33', s.id, DATE '2000-01-01', 'test fixture'
+  FROM public.places s WHERE s.kind_code = 'state' AND s.state_code = 'TX';
+INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)
+VALUES ('$T', 'gas', 'distribution', 'TX', 'municipal', false, md5('place/R33')::uuid, DATE '2000-01-01', 'Fixture charter', DATE '2000-01-01');
+INSERT INTO public.payment_plan_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
+VALUES (md5('tariff/R33')::uuid, '$T', 'TX', 'gas', 'distribution', 'residential', DATE '2020-01-01', 'Fixture tariff', 'payment_plan_tariff', 1, '{"citation": "Battery tariff, payment plans", "breach": {"missed_installments": 1, "new_arrears": {"kind": "any"}, "late_current_bills": {"kind": "not_a_trigger"}}, "grace_days": 0, "on_breach": {"full_balance_due": true}, "one_time_penalty": {"kind": "none"}}');
 INSERT INTO public.users (id, tenant_id, display_name, email, role) VALUES
   ('$OP', '$T', 'Op', 'op@race33.test', 'operator'), ('$SUP', '$T', 'Sup', 'sup@race33.test', 'tenant_admin');
 INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES

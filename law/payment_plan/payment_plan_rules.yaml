@@ -1,0 +1,90 @@
+# Texas gas: what a payment plan may cost (v5.4.2-35).
+# 16 TAC 7.45(2)(D)(iv), investor-owned and cooperative systems, residential: one penalty of at most 5% on the original
+# amount, not where the bill is unusually high through the utility's error; never a finance charge. What breaks a plan is
+# the utility's own policy everywhere. A city sets its own terms (Tex. Util. Code 101.003(7); K-07). No district, county or
+# governmental row: not read.
+table: public.payment_plan_rules
+kind: payment_plan
+version: 1
+key: [customer_class]
+schema: payment_plan.v1.schema.json
+rows:
+  - name: tx_gas_iou_coop_residential
+    state_code: TX
+    service_type: gas
+    owner_types: [investor_owned, cooperative]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: residential
+    effective_from: "2004-07-12"
+    source_note: "16 TAC 7.45(2)(D)(iv): a plan may include a one-time 5% penalty for late payment on the original amount, except where the outstanding bill is unusually high as a result of the utility's error; no finance charge."
+    terms:
+      governs: law
+      citation: 16 TAC 7.45(2)(D)(iv)
+      one_time_penalty: {kind: percent, percent: 5, barred_on_utility_error: true, citation: 16 TAC 7.45(2)(D)(iv)}
+      finance_charge: {kind: not_allowed, citation: 16 TAC 7.45(2)(D)(iv)}
+  - name: tx_gas_iou_coop_small_commercial
+    state_code: TX
+    service_type: gas
+    owner_types: [investor_owned, cooperative]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: small_commercial
+    effective_from: "2004-07-12"
+    source_note: "16 TAC 7.45(2)(D) governs a residential customer's deferred payment plan; another customer's plan is the utility's own policy."
+    terms:
+      governs: delegated_to_utility
+      citation: 16 TAC 7.45(2)(D)
+      note: The section's payment-plan terms are for residential customers; the utility's own policy sets the others.
+  - name: tx_gas_iou_coop_other
+    state_code: TX
+    service_type: gas
+    owner_types: [investor_owned, cooperative]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: other
+    effective_from: "2004-07-12"
+    source_note: "16 TAC 7.45(2)(D) governs a residential customer's deferred payment plan; another customer's plan is the utility's own policy."
+    terms:
+      governs: delegated_to_utility
+      citation: 16 TAC 7.45(2)(D)
+      note: The section's payment-plan terms are for residential customers; the utility's own policy sets the others.
+  - name: tx_gas_municipal_residential
+    state_code: TX
+    service_type: gas
+    owner_types: [municipal]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: residential
+    effective_from: "1997-09-01"
+    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility; it sets its own payment plans (K-07)."
+    terms:
+      governs: delegated_to_utility
+      citation: Tex. Util. Code 101.003(7)
+      note: A municipal corporation is not a gas utility under GURA; its own policy sets its payment plans.
+  - name: tx_gas_municipal_small_commercial
+    state_code: TX
+    service_type: gas
+    owner_types: [municipal]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: small_commercial
+    effective_from: "1997-09-01"
+    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility; it sets its own payment plans (K-07)."
+    terms:
+      governs: delegated_to_utility
+      citation: Tex. Util. Code 101.003(7)
+      note: A municipal corporation is not a gas utility under GURA; its own policy sets its payment plans.
+  - name: tx_gas_municipal_other
+    state_code: TX
+    service_type: gas
+    owner_types: [municipal]
+    system_kinds: [distribution]
+    commission_jurisdiction: any
+    customer_class: other
+    effective_from: "1997-09-01"
+    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility; it sets its own payment plans (K-07)."
+    terms:
+      governs: delegated_to_utility
+      citation: Tex. Util. Code 101.003(7)
+      note: A municipal corporation is not a gas utility under GURA; its own policy sets its payment plans.
