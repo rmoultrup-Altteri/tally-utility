@@ -1,0 +1,235 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  proof old law floor=2026-11-20; successor floor=2026-12-16
+DO
+NOTICE:  expected advisory row keys: old=254621376690348429 successor=7149825082643262471
+ locktype |  classid   |   objid    | objsubid |     mode      | granted 
+----------+------------+------------+----------+---------------+---------
+ advisory |   59283659 |   98132365 |        1 | ExclusiveLock | t
+ advisory |   59283659 |   98132365 |        1 | ShareLock     | t
+ advisory | 1018068656 | 1764601566 |        1 | ShareLock     | t
+ advisory | 1202850732 | 3353260026 |        1 | ExclusiveLock | t
+ advisory | 1389384744 | 1985056700 |        1 | ShareLock     | t
+ advisory | 1664698376 |   18951175 |        1 | ShareLock     | t
+ advisory | 1986394194 | 2323870758 |        1 | ShareLock     | t
+ advisory | 2335196053 | 3635423268 |        1 | ShareLock     | t
+ advisory | 2415994905 | 3087683572 |        1 | ShareLock     | t
+ advisory | 3071851662 | 1750828465 |        1 | ExclusiveLock | t
+ advisory | 3500085856 | 1239301595 |        1 | ExclusiveLock | t
+ advisory | 3671153402 |  742452784 |        1 | ShareLock     | t
+(12 rows)
+
+SET CONSTRAINTS
+ROLLBACK

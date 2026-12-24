@@ -1,0 +1,245 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+DO
+UPDATE 1
+ as_user 
+---------
+ 
+(1 row)
+
+SET
+SET CONSTRAINTS
+SAVEPOINT
+DO
+RELEASE
+SAVEPOINT
+DO
+RELEASE
+SET CONSTRAINTS
+              label              | same_tx 
+---------------------------------+---------
+ savepoints: same top-level txid | t
+(1 row)
+
+RESET
+SAVEPOINT
+SET
+SET
+ERROR:  0A000: COPY FROM not supported with row-level security
+HINT:  Use INSERT statements instead.
+LOCATION:  DoCopy, copy.c:231
+invalid command \.
+ERROR:  0A000: COPY FROM not supported with row-level security
+HINT:  Use INSERT statements instead.
+LOCATION:  DoCopy, copy.c:231
+ERROR:  42601: syntax error at or near "00000000"
+LINE 1: 00000000-0000-4000-8000-0000000035f1,00000000-0000-4000-8000...
+        ^
+LOCATION:  scanner_yyerror, scan.l:1244

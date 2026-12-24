@@ -1,0 +1,237 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+ as_user 
+---------
+ 
+(1 row)
+
+DO
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+NOTICE:  codex-r3 caught SQLSTATE=23514 message=due-date delay request: 00000000-0000-4000-8000-000000003517 is not an issued gas bill of this customer at this premise in TX [R2b] (v5.4.2-35)
+NOTICE:  PASS request on unissued draft is refused: refused by [R2b] (due-date delay request: 00000000-0000-4000-8000-000000003517 is not an issued gas bill of this customer at this premise )
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS named forward-dated bill receives delay
+DO
+NOTICE:  B1 later regular bill: helper=<NULL> (expected 2026-12-24), due=2027-01-08 (expected 2027-01-18); printed due=2027-01-08
+NOTICE:  B1 PREDICTION CONFIRMED: standing request omitted the later-issued regular bill
+RESET
+DO
+SET CONSTRAINTS
+NOTICE:  B1 correction SQLSTATE=23514 message=account_ledger 9bda1d9a-e924-4744-ac86-72c2e9f7c8ae is dated 2026-12-24, before 2026-12-25, the date of the entry it names (22eb1ea0-a62e-4a4b-b90d-09d31d0aacc7): a reversal is dated on or after the entry it names (R-02, v5.4.2-23)
+ROLLBACK
