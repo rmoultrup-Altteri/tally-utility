@@ -1,0 +1,29 @@
+diff --git a/tests/v5.4.2-21/battery-21.sql b/tests/v5.4.2-21/battery-21.sql
+index 0e0c172..b2d7e39 100644
+--- a/tests/v5.4.2-21/battery-21.sql
++++ b/tests/v5.4.2-21/battery-21.sql
+@@ -374,11 +374,24 @@ RESET ROLE;
+ -- which cites the eligible late_fee decision on the earlier bill it is for.
+ RESET ROLE;
+ SELECT pg_temp.draft('00000000-0000-4000-8000-0000000021d5', 'B21-LFB');
++-- v5.4.2-35 (R4): an eligible late fee cites the law and the tariff for each
++-- service on its bill: a gas line, the utility's profile, its tariff.
++SELECT pg_temp.line('00000000-0000-4000-8000-0000000021d5', 'gas', 'base_charge', '{"rate": 10}');
++INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
++SELECT md5('place/B21')::uuid, 'municipality', 'TX', 'TX-B21', 'Fixture city B21', s.id, DATE '2000-01-01', 'test fixture'
++  FROM public.places s WHERE s.kind_code = 'state' AND s.state_code = 'TX';
++INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)
++VALUES ('00000000-0000-4000-8000-0000000021a1', 'gas', 'distribution', 'TX', 'municipal', false, md5('place/B21')::uuid, DATE '2000-01-01', 'Fixture charter', DATE '2000-01-01');
++INSERT INTO public.late_fee_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
++VALUES (md5('tariff/B21')::uuid, '00000000-0000-4000-8000-0000000021a1', 'TX', 'gas', 'distribution', 'residential', DATE '2020-01-01', 'Fixture tariff', 'late_fee_tariff', 1, '{"citation": "Fixture tariff, late charge", "charged": "yes", "type": "penalty", "amount": {"kind": "percent", "percent": 5}, "base": {"kind": "current_bill"}, "attaches": {"kind": "days_after_due", "days": 1}, "exempt_programs": {"codes": []}}');
+ SELECT pg_temp.snap('00000000-0000-4000-8000-0000000021d5', DATE '2026-01-31', now());
+ UPDATE public.invoices SET status = 'pending' WHERE id = '00000000-0000-4000-8000-0000000021d5';
+ INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, evaluation_date, outcome, valid_until, inputs, inputs_fingerprint, calculated_by)
+ VALUES ('00000000-0000-4000-8000-0000000021d6', '00000000-0000-4000-8000-0000000021a1', '00000000-0000-4000-8000-0000000021c1', 'late_fee',
+         '00000000-0000-4000-8000-0000000021d5', DATE '2026-02-21', 'eligible', DATE '2026-02-28', '{}', 'b21', 'battery-21');
++INSERT INTO public.collections_decision_rules (tenant_id, decision_id, state_code, service_type, system_kind, customer_class, late_fee_rule_id, late_fee_tariff_id)
++SELECT '00000000-0000-4000-8000-0000000021a1', '00000000-0000-4000-8000-0000000021d6', 'TX', 'gas', 'distribution', 'residential', v.rule_id, v.tariff_id
++  FROM (VALUES ((SELECT r.id FROM public.late_fee_rules r WHERE r.state_code = 'TX' AND r.service_type = 'gas' AND r.customer_class = 'residential' AND 'municipal' = ANY (r.owner_types) AND r.effective_to IS NULL), NULL::uuid), (NULL, md5('tariff/B21')::uuid)) v(rule_id, tariff_id);
+ INSERT INTO public.adhoc_charges (id, tenant_id, charge_number, customer_id, charge_type, description, amount, regulatory_class, effective_date,
+                                   triggered_by_invoice_id, collections_decision_id)
+ VALUES ('00000000-0000-4000-8000-0000000021d7', '00000000-0000-4000-8000-0000000021a1', 'B21-LF', '00000000-0000-4000-8000-0000000021c1', 'late_fee',

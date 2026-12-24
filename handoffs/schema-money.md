@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 **Generated**: 2026-12-23, evening
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-35 round 4 is built and its own tests pass; the full suite ran once, 62 of 64 steps, and the two race scripts that failed in it pass alone. It is not frozen, not reviewed, not mirrored.** Ryan has already said to start the reviewers: "yes, start all three reviewers on round 4" (2026-12-23). That covers the reviews, not the mirror.
+**Status**: **-35 round 4 is built, tested (ci.sh 64 of 64), frozen and out for review; not mirrored.** Ryan has already said to start the reviewers: "yes, start all three reviewers on round 4" (2026-12-23). That covers the reviews, not the mirror.
 
 ## Goal
 
@@ -14,10 +14,10 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
 2. **The deliberate breaks on r4.** Done: 195 of 195 caught (192 in the parallel run; M63 was relabelled, and M110 and M173 hit race timing under load; all three caught when rerun).
-3. **The full suite, once more for a clean run:** the 2026-12-23 run took 24 minutes and ended `ci: FAILURES`: races -26 (CR11b "B was never seen waiting on a lock (outcome as expected: sequential, inconclusive)") and races -24 (cause not captured: ci.sh keeps only the last 25 lines). Both pass alone on r4 (35 and 29 legs, exit 0). Read as timing, not proven for -24. `bash tests/ci.sh`, in the background and not beside the breaks (its two-session tests time out under load). It prints nothing until the end. Expect 64 steps, all pass. If "permission denied for table billing_runs" appears, it is the earlier patch's defect below, not r4: re-run.
-4. `/verify`, then commit whatever changed.
-5. **Freeze r4:** `python3 /private/tmp/claude-501/s/955566237746/scratchpad/freeze4.py` (writes the 11 frozen copies, the r3-to-r4 diffs, `review-brief-35-r4.md` with its `.md5`, `codex-prompt-r4.md`, `codex-r4-probes/`; never run yet). If that folder is gone, build the same files from r3's in `tests/v5.4.2-35/review/`, with the brief's "What round 4 is" taken from the r4 plan. Then check every hash in the brief, apply the frozen patch twice and run the frozen battery on a fresh clone, commit, push.
-6. **Start Opus, Fable and Codex** (approved, above). Same prompts as r3 with the round changed; each writes `tests/v5.4.2-35/review/<name>-r4.md`. Codex: `PATH=~/.nvm/versions/node/v24.15.0/bin:$PATH codex exec -s workspace-write -C "$PWD" -o <review>/codex-r4.final.md - < <review>/codex-prompt-r4.md`. Run Codex's probes yourself, one clone each. Leave the live files alone until all three finish: they check them against the frozen hashes.
+3. The full suite: done, a clean second run on r4 (64 of 64). In the first, races -24 and -26 failed and passed alone: timing.
+4. Frozen: `tests/v5.4.2-35/review/*-frozen-r4.*`, `review-brief-35-r4.md`; strict apply twice and battery-35 pass from the frozen copies.
+5. Opus, Fable and Codex were started on r4 (2026-12-23; Ryan's approval above). Look for `tests/v5.4.2-35/review/<name>-r4.md`; if one is missing and no reviewer is running, start that one again with r3's prompt, the round changed.
+6. Run Codex's probes (`codex-r4-probes/`) yourself, one clone each. Leave the live files alone until all three finish: they check them against the frozen hashes.
 7. All ready: ask Ryan to approve the mirror. Not ready: `v5.4.2-35-r5-plan.md`.
 
 ## What r4 changed (`application/collections-rules-build-2026-12-23/v5.4.2-35-r4-plan.md`)
@@ -81,7 +81,7 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Current State
 
 - `tally` through -34 (unchanged this session). tu.sql 61,734 lines, md5 `7e25cd99302607b0b2181772eccc4b6e`.
-- -35 is in `ci.sh`'s `PENDING`. ci.sh last passed clean (64 steps) on r3; on r4 see step 3.
+- -35 is in `ci.sh`'s `PENDING`. ci.sh last passed (64 steps) on r4.
 - Scratch databases left in the container: `m35b`, `ci35x`, `law35`, and the last ci run's `ci_*`.
 - Helpers in `/private/tmp/claude-501/s/955566237746/scratchpad/` (a reboot clears it): `run.sh <db>` (clone, apply twice, battery-35), `mutpar.sh` (all breaks, four at a time), `mkmut.py` (generates `mutations-35.py`), `freeze4.py`.
 

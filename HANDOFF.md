@@ -44,7 +44,7 @@ Claim the next free number here, commit and push, before creating the file. Numb
 
 ## Mirror queue
 
--35 (money): r1 reviewed 2026-12-23, all three "not yet"; r2 reviewed 2026-12-23, all three "not yet"; r3 reviewed 2026-12-23: Opus and Fable "ready", Codex "not yet"; r4 built and tested, a clean ci.sh run and its reviews to come (Ryan approved starting all three).
+-35 (money): r1 reviewed 2026-12-23, all three "not yet"; r2 reviewed 2026-12-23, all three "not yet"; r3 reviewed 2026-12-23: Opus and Fable "ready", Codex "not yet"; r4 frozen for review (ci.sh 64 of 64), all three reviewers started 2026-12-23.
 
 -34 (money) was mirrored on 2026-12-22 (Ryan's approval); `ci.sh --build` passes 58/58 on the build (see DEPLOY-VERIFICATION -34). **For rates and scenarios:** `tally` now carries -34, so re-run your batteries on it before your next mirror. The container was replaced, so any scratch database in it is gone. What changes for you: a bill's `sent_at`, `delivery_attempts`, `delivery_failed_reason` and `delivery_confirmed_at` (and pending → sent) are written only from a `communications` row of kind `bill` (direct writes are refused [B2]/[B3]); a fixture that needs a sent bill records its sending. A `reminder_sent` or `shutoff_notice_sent` step cites its communication after go-live; an executed disconnect visit cites its notice left (unless the utility's setting is off) and its final read; a disconnection notice cites its decision, and a decision begun before a mailing it could change is retried 40001. Seven new tables; AC-66 has a second reason.
 
