@@ -209,8 +209,9 @@ APID=$!
 # r5 (Opus r4 N1): B starts only once A holds its locks and sleeps; on a busy
 # machine a fixed second let B go first, and a right outcome read as damage.
 local i
+HELD=0
 for i in $(seq 1 60); do
-  [ "$(monq -c "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND application_name = 'race35_a' AND wait_event = 'PgSleep'" 2>/dev/null)" = 1 ] && break
+  [ "$(monq -c "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND application_name = 'race35_a' AND wait_event = 'PgSleep'" 2>/dev/null)" = 1 ] && { HELD=1; break; }
   kill -0 "$APID" 2>/dev/null || break
   sleep 0.1
 done
@@ -245,6 +246,7 @@ verdict() {  # $1 label, $2 want B to fail (1) or pass (0), $3 expected fragment
 local damage="" broken="" n
 if [ -z "${4:-}" ]; then echo "BROKEN $1: no readback query given"; fail=1; return; fi
 if [ "${AST:-0}" -ne 0 ]; then echo "BROKEN $1: session A itself failed: $(cat "$A_OUT" 2>/dev/null)"; fail=1; return; fi
+if [ "${HELD:-1}" = 0 ]; then echo "BROKEN $1: session A was never seen holding its locks, so the order is unknown"; fail=1; return; fi
 if [ "${WAITED:-0}" = E ]; then echo "BROKEN $1: the lock monitor's query failed"; fail=1; return; fi
 n=$(readback "$4") || { echo "BROKEN $1: B's row could not be read back"; fail=1; return; }
 if [ "$2" = 1 ]; then
@@ -328,6 +330,7 @@ BST=0 OUT=''
 FAKE_OUT=('') FAKE_ST=(2); st_case "verdict: B exit 0, its readback fails" BROKEN verdict t 1 "[A12]" "q"
 FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: B exit 0, zero rows (a zero-row insert)" BROKEN verdict t 1 "[A12]" "q"
 FAKE_OUT=(1) FAKE_ST=(0); st_case "verdict: B exit 0, its row reads back (real damage)" FAIL verdict t 1 "[A12]" "q"
+HELD=0; FAKE_OUT=(1) FAKE_ST=(0); st_case "verdict: A never seen holding its locks" BROKEN verdict t 1 "[A12]" "q"; HELD=1
 BST=3 OUT='ERROR:  23514: bill line on bill x: ... [A12] (v5.4.2-26)'
 FAKE_OUT=(0) FAKE_ST=(0); st_case "verdict: B refused as expected, nothing reads back" PASS verdict t 1 "[A12]" "q"
 FAKE_OUT=('') FAKE_ST=(2); st_case "verdict: B refused as expected, the readback fails" BROKEN verdict t 1 "[A12]" "q"
