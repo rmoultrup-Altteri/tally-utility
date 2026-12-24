@@ -6,6 +6,12 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-24 (money, -35 r5) — Ryan: a senior's standing request for extra time covers every bill first sent after they asked, whatever date is printed on it
+
+- **When a customer of 60 or more asks for extra time on a bill and every later one, a bill first sent after they asked is a later bill, even if it is dated before the bill they named (Ryan, 2026-12-24: "fix it first, and start round 5"; of two).** Example: a bill is sent December 21 and the customer asks on it; the next, held back, is sent December 24 but dated December 20: it is due January 14, not January 4. *Why:* the request is for every later bill, and the customer did not have this one when they asked; otherwise they could be charged a late fee ten days early through no fault of theirs. *Not chosen:* mirroring r4 with the gap written down as a limit (the customer could ask again on that bill, but would have to notice).
+- **Settled by the same rule:** "after they asked" is after the request was recorded, or on a day after the day they asked, so a request typed in late loses nothing; a bill the customer already had when they asked is not a later bill; such a bill counts from the day it went out, so one sent after the delay ended has none.
+- *Where it lives:* `v5.4.2-35-r5-plan.md`; `due_date_delay_bill_day()`; patch header L6; battery checks S4o to S4r.
+
 ## 2026-12-23 (money, -35 r3) — Ryan: where the law lowers a fee and the utility follows late, the bills sent in between carry no late fee
 
 - **A bill sent after a stricter law starts, but before the utility records a fee that obeys it, takes no late fee (Ryan, 2026-12-23: "go with no late fee"; of two).** Example: a city charges 5%; a law caps fees at 3% from November 1; a $100 bill goes out November 15; the city enters 3% on November 20. The old fee breaks the law and the new one came after the bill went out, so the customer owes $100. The same holds where a utility lowers its own fee and dates the change back. *Why:* it keeps the rule below simple (a fee entered after a bill went out does not reach it), the cost is small, and the utility avoids it by entering the new fee before the day it starts; an exception can be added later without changing any record. *Not chosen:* letting a later-recorded fee through because it is lower ($103): a second exception, and the database would have to rank a flat fee against a percentage.

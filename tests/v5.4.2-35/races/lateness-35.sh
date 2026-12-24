@@ -206,7 +206,14 @@ SELECT pg_sleep(3);
 COMMIT;
 SQL
 APID=$!
-sleep 1
+# r5 (Opus r4 N1): B starts only once A holds its locks and sleeps; on a busy
+# machine a fixed second let B go first, and a right outcome read as damage.
+local i
+for i in $(seq 1 60); do
+  [ "$(monq -c "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND application_name = 'race35_a' AND wait_event = 'PgSleep'" 2>/dev/null)" = 1 ] && break
+  kill -0 "$APID" 2>/dev/null || break
+  sleep 0.1
+done
 "${PSQL[@]}" >"$B_OUT" 2>&1 <<SQL &
 SET application_name = 'race35_b';
 BEGIN ${3:-};
