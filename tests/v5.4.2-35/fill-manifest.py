@@ -132,7 +132,7 @@ def main() -> None:
         "POLICIES": f"""SELECT p.tablename || ' | ' || p.policyname || ' | ' || p.cmd || ' | ' || p.permissive || ' | ' || p.roles::text
                                || ' | ' || coalesce(p.qual, '-') || ' | ' || coalesce(p.with_check, '-')
                           FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = ANY ({arr(NEW_TABLES)}) ORDER BY 1""",
-        "COLUMNS": f"""SELECT c.relname || '.' || a.attname || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-')
+        "COLUMNS": f"""SELECT c.relname || '.' || a.attname || ' | ' || format_type(a.atttypid, a.atttypmod) || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-')
                          FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
                         WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped
                           AND (c.relname = ANY ({arr(NEW_TABLES)}) OR c.relname || '.' || a.attname = ANY ({arr(OLD_COLS)}))

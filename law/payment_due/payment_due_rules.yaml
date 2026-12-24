@@ -47,10 +47,10 @@ rows:
     commission_jurisdiction: any
     customer_class: other
     effective_from: "2004-07-12"
-    source_note: "16 TAC 7.45(1): the section reaches residential and small commercial customers; a larger customer's due date is the utility's filed tariff."
+    source_note: "16 TAC 7.45, opening paragraph: the section reaches residential and small commercial customers; a larger customer's due date is the utility's filed tariff."
     terms:
       governs: delegated_to_utility
-      citation: 16 TAC 7.45(1)
+      citation: 16 TAC 7.45 (opening paragraph)
       note: 16 TAC 7.45 protects residential and small commercial customers; the utility's own tariff sets when a larger customer's bill is due.
   - name: tx_gas_municipal_residential
     state_code: TX

@@ -1,10 +1,10 @@
 -- ============================================================================
 -- PATCH v5.4.2-35 — what lateness costs (collections rules, wave 7, first of two)
--- Draft r2, 2026-12-23. Money stream.
+-- Draft r3, 2026-12-23. Money stream.
 --
 -- Authority: Ryan 2026-12-23 ("go with requiring the notice, start designing
 -- the first patch"; "go with the issue day"; "refuse it, with the setup
--- exception"), 2026-11-22 (a full-amount fee
+-- exception"; "go with no late fee"), 2026-11-22 (a full-amount fee
 -- says once or monthly), 2026-11-25 (stated before go-live). Kyle R-11, K-07,
 -- 2026-11-03 answer 3, 2026-11-05 answers 1-5, 18, 19; D8-1.
 -- Spec: application/collections-rules-build-2026-12-23/source-inventory.md;
@@ -29,13 +29,14 @@
 --   R4 collections_decision_rules: the rules a decision read. At commit, an
 --      eligible late-fee decision cites, for each service on its bill, one law
 --      row and one tariff row, in force on the day the bill was first issued
---      (the original's invoice_date, through every correction). The tariff
---      was on record before that bill went out, or was recorded while the
---      utility was being set up; and it is no looser than the law cited.
---   R5 payment_plan_terms gains its plan law and plan tariff row; a plan that
---      is not a history load is activated only with both, in force on its first
---      day or the day they were cited, whichever is later, and never before its
---      first day.
+--      (the original's invoice_date, through every correction). At least one
+--      service can carry the fee: its tariff charges one, was on record before
+--      that bill went out (or was recorded while the utility was being set up),
+--      and is no looser than the law cited.
+--   R5 payment_plan_terms gains its plan law and plan tariff row. A plan is
+--      activated only with both (a history load may cite neither); what it
+--      cites is in force on its first day or the day it was cited, whichever is
+--      later, no looser than its law, and never held for a day to come.
 --   R6 -34's version-guard comment, reissued (DECISION-LOG 2026-12-22).
 --
 -- Refusals this patch raises name their requirement in brackets: R1a no week
@@ -45,8 +46,8 @@
 --   service and state; R2c no delay in the law on the day asked; R2d the order
 --   of events; R2e what was seen, or why it ended; R2f the request is this
 --   utility's; R2g no future date, no
---   request before its bill; R3a no such bill (P0002); R4a-R4k the
---   citations; R5a-R5d the plan's rows; F2a, F2b the late-fee document.
+--   request before its bill went out; R3a no such bill (P0002); R4a-R4k the
+--   citations; R5a-R5e the plan's rows; F2a, F2b the late-fee document.
 --
 -- Not done here (the core's): any amount or date worked out from a rule;
 --   whether a program exempts this customer; the class named being the
@@ -58,16 +59,22 @@
 --   L3. Every service with its own lines on a bill needs its law and tariff
 --       row before the bill can carry a late fee. Only Texas gas has law rows
 --       today: a gas-and-water bill waits for the water rows.
---   L4. On a bill of several services, a fee needs at least one service whose
---       law allows it and whose tariff charges it; which lines it is taken on
---       is the core's.
+--   L4. On a bill of several services, a fee needs one service that can carry
+--       it. A service whose tariff charges nothing, breaks its law or was
+--       recorded too late is set aside, not refused, and the database does not
+--       say which: the core works it out and takes no fee on that service
+--       (AC-70). Where a law lowers the fee and the utility records its own
+--       late, the bills sent in between take none (Ryan 2026-12-23, r3).
 --   L5. A bill issued while the due-date law row is being closed is not seen by
 --       the close (no lock on issue): with no row in its place the reader finds
 --       no law for that bill and raises; with a successor row it answers by the
 --       successor, a delay or none. A voided bill holds no row open, so a read
 --       of one after a close may raise.
 --   L6. A delay asked for too late for one bill still reaches that bill's
---       later correction, whose own 25 days have not run.
+--       later correction, whose own 25 days have not run. A standing request
+--       that names a correction counts from the original's day, so it reaches
+--       bills issued between the two. A second correction issued after the end
+--       of a delay, of an original older than the bill named, has none.
 --   L7. How parent and child bills are built is not yet defined. A delay moves
 --       the date of the bill it was asked on, never a consolidated parent's. A
 --       parent's fee is judged on the child bills issued when it is decided:
@@ -80,7 +87,17 @@
 --       The same few seconds bound "on record before the bill went out" (R4j).
 --   L9. An investor-owned or cooperative system can set no late fee for
 --       residential or small commercial customers until 16 TAC 7.45(4)(B) (a
---       5% prompt-payment discount) is read: a ceiling or not (with Kyle).
+--       5% prompt-payment discount) is read: a ceiling or not (with Kyle). Nor
+--       can it record that it charges none; it simply has no tariff row. The
+--       class a decision names is the core's word (as -25), here too.
+--   L10. A bill's first_issued_at is written once, except by a superuser, who
+--       may correct it when loading history (-10). R4j and the delay rest on
+--       it, so such a correction after go-live can bring a bill under a later
+--       fee. No application role can make it.
+--   L11. A utility with no go-live day is being set up, for good: R4j then lets
+--       every fee through. The core refuses to bill for one without a go-live
+--       day (AC-70). A go-live that has passed closes the setup though it is
+--       moved later: move it before it passes.
 --
 -- Tests. battery-35 (tests/v5.4.2-35), terms-35.py, races/lateness-35.sh,
 --   mutations-35.py. Invariant lists: tests/v5.4.2-35/fill-manifest.py.
@@ -117,10 +134,10 @@ CREATE TABLE public.collections_customer_classes (
     CONSTRAINT collections_customer_classes_source_note_check CHECK (source_note ~ '[[:alnum:]]')
 );
 INSERT INTO public.collections_customer_classes (state_code, service_type, class_code, description, source_note) VALUES
-    ('TX', 'gas', 'residential', 'A residential customer', '16 TAC 7.45(1); Tex. Util. Code 182.002(b)(1): the senior delay reaches residential customers only'),
-    ('TX', 'gas', 'small_commercial', 'A small commercial customer', '16 TAC 7.45(1): the section protects residential and small commercial customers'),
+    ('TX', 'gas', 'residential', 'A residential customer', '16 TAC 7.45, opening paragraph; Tex. Util. Code 182.002(b)(1): the senior delay reaches residential customers only'),
+    ('TX', 'gas', 'small_commercial', 'A small commercial customer', '16 TAC 7.45, opening paragraph: the section protects residential and small commercial customers'),
     ('TX', 'gas', 'governmental', 'A governmental payer', 'Tex. Gov''t Code ch. 2251: interest on a late public payment. No law row in any family until its reach is read'),
-    ('TX', 'gas', 'other', 'Every other customer: large commercial and industrial', '16 TAC 7.45(1): outside the section''s protection');
+    ('TX', 'gas', 'other', 'Every other customer: large commercial and industrial', '16 TAC 7.45, opening paragraph: outside the section''s protection');
 COMMENT ON TABLE public.collections_customer_classes IS
     'v5.4.2-35. The customer classes the lateness law tells apart, per state and service: the key customer_class of the payment-due, late-fee and payment-plan rule tables. The core determines a customer''s class; a citation records it. Platform-held; never edited or deleted.';
 CREATE TRIGGER append_only BEFORE DELETE OR UPDATE ON public.collections_customer_classes FOR EACH ROW EXECUTE FUNCTION public.enforce_append_only();
@@ -1917,9 +1934,11 @@ BEGIN
             MESSAGE = format('due-date delay request: %s is not an issued %s bill of this customer at this premise in %s [R2b] (v5.4.2-35)', NEW.invoice_id, NEW.service_type, NEW.state_code),
             ERRCODE = 'check_violation';
     END IF;
-    IF NEW.requested_on < v_bill.invoice_date THEN
+    -- A bill dated ahead is asked about from the day it went out; one day of
+    -- grace, since the database's day begins in the American evening (L1).
+    IF NEW.requested_on < least(v_bill.invoice_date, (v_bill.first_issued_at AT TIME ZONE 'UTC')::date - 1) THEN
         RAISE EXCEPTION USING
-            MESSAGE = format('due-date delay request: dated %s, before the bill it names was issued (%s) [R2g] (v5.4.2-35)', NEW.requested_on, v_bill.invoice_date),
+            MESSAGE = format('due-date delay request: dated %s, before the bill it names was issued (%s) [R2g] (v5.4.2-35)', NEW.requested_on, least(v_bill.invoice_date, (v_bill.first_issued_at AT TIME ZONE 'UTC')::date)),
             ERRCODE = 'check_violation';
     END IF;
     -- The reader reads the law of the bill's own day: where none is known, say
@@ -1953,7 +1972,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_due_date_delay_request() IS
-    'v5.4.2-35 (R2). BEFORE INSERT on due_date_delay_requests, under READ COMMITTED (rule_row_cite asserts it): not dated in the future, nor before its bill [R2g]; both conditions attested [R2a]; the bill named is an issued bill of this customer, premise, service and state [R2b], of a day whose law is known [R2c]; the utility''s residential due-date law in force on the day asked gives a delay of that scope [R2c], its row locked against a close until commit.';
+    'v5.4.2-35 (R2). BEFORE INSERT on due_date_delay_requests, under READ COMMITTED (rule_row_cite asserts it): not dated in the future, nor before its bill''s date or, for a bill dated ahead, the day before it went out [R2g]; both conditions attested [R2a]; the bill named is an issued bill of this customer, premise, service and state [R2b], of a day whose law is known [R2c]; the utility''s residential due-date law in force on the day asked gives a delay of that scope [R2c], its row locked against a close until commit.';
 
 -- Which bills a request reaches, said once: the reader, the close floor and the
 -- proof's locks all ask it here.
@@ -1962,11 +1981,11 @@ CREATE OR REPLACE FUNCTION public.due_date_delay_bill_day(p_request_id uuid, p_i
     SET search_path TO 'public', 'pg_temp'
     AS $fn$
     SELECT CASE
-               WHEN ir.id = qr.id THEN ir.invoice_date
+               WHEN ir.id = qr.id THEN least(ir.invoice_date, (ir.first_issued_at AT TIME ZONE 'UTC')::date)
                WHEN q.scope = 'this_and_later' AND i.location_id = q.location_id
                     AND EXISTS (SELECT 1 FROM public.invoice_line_items l WHERE l.invoice_id = i.id AND l.service_type = q.service_type)
-               THEN CASE WHEN ir.invoice_date >= qr.invoice_date THEN ir.invoice_date
-                         WHEN i.invoice_date >= qr.invoice_date THEN i.invoice_date END
+               THEN CASE WHEN ir.invoice_date >= qr.invoice_date THEN least(ir.invoice_date, (ir.first_issued_at AT TIME ZONE 'UTC')::date)
+                         WHEN i.invoice_date >= qr.invoice_date THEN least(i.invoice_date, (i.first_issued_at AT TIME ZONE 'UTC')::date) END
            END
       FROM public.due_date_delay_requests q
       JOIN public.invoices i ON i.id = p_invoice_id AND i.tenant_id = q.tenant_id AND i.customer_id = q.customer_id
@@ -1975,7 +1994,7 @@ CREATE OR REPLACE FUNCTION public.due_date_delay_bill_day(p_request_id uuid, p_i
      WHERE q.id = p_request_id
 $fn$;
 COMMENT ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) IS
-    'v5.4.2-35 (R3). The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s; else, for a correction issued since, its own. Says nothing of proof or of an end.';
+    'v5.4.2-35 (R3). The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s; else, for a correction issued since, its own. The day is the bill''s date, or the UTC day it first went out where it was dated ahead: a bill in the customer''s hands is issued. Says nothing of proof or of an end.';
 REVOKE ALL ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) FROM PUBLIC, tally_app, tally_core;
 GRANT EXECUTE ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) TO tally_app, tally_core;
 
@@ -2222,7 +2241,7 @@ COMMENT ON COLUMN public.payment_plan_terms.plan_rule_id IS
 COMMENT ON COLUMN public.payment_plan_terms.plan_tariff_id IS
     'v5.4.2-35 (R5). The utility''s plan tariff in force on the plan''s first day, or on rules_cited_on if later: what breaks this plan, its grace and its penalty. A later tariff does not change a signed plan.';
 COMMENT ON COLUMN public.payment_plan_terms.rules_cited_on IS
-    'v5.4.2-35 (R5; Ryan 2026-12-23, r2). The UTC day the plan''s rules were written, the database''s own: a plan dated back does not take terms the utility had already withdrawn. Empty where they were written while the utility was being set up: a plan brought over is judged on its first day alone.';
+    'v5.4.2-35 (R5; Ryan 2026-12-23, r2). The UTC day the plan''s rules were written, the database''s own: a plan dated back does not take terms the utility had already withdrawn. Empty where they were written while the utility was being set up: a plan brought over is judged on its first day alone. One still pending when setup ends is dated when its terms are next written, and is not activated before that.';
 
 
 -- ----------------------------------------------------------------------------
@@ -2328,10 +2347,10 @@ $register$;
 -- The Texas rows (law/<area>/<area>_rules.seed.sql, embedded verbatim).
 -- Generated by tools/law/lawc.py emit — do not edit; edit the law file and re-emit.
 -- Each call inserts its law row, or finds it unchanged, or raises (public.rule_row_seed, v5.4.2-17).
--- source: law/payment_due/payment_due_rules.yaml sha256 5e7e647f1d3a047f8e001b23540b7354d6fbf4ebc52d7d1aa528a7896f3a4773
+-- source: law/payment_due/payment_due_rules.yaml sha256 ef948fda1c91d5f38102ad80050a842d22966451efe25abc46dd79c3be45851f
 SELECT public.rule_row_seed('public.payment_due_rules', $law${"commission_jurisdiction":null,"customer_class":"residential","effective_from":"2004-07-12","effective_to":null,"owner_types":["cooperative","investor_owned"],"service_type":"gas","source_note":"16 TAC 7.45(4)(A): due not less than 15 days after issuance, or such other period as the regulatory authority orders; no such order has been read, and a shorter one would be its own row. Tex. Util. Code 182.002-182.003: the delay to the 25th day. 182.005's exclusion needs regulation under Title 2 (PURA), which a gas utility never has (Kyle 2026-11-05, answer 18). 16 TAC 7.45(2)(E) repeats the delay for gas and municipal utilities.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"payment_due","terms_source":"{\"citation\":\"16 TAC 7.45(4)(A); Tex. Util. Code 182.002\",\"delay_on_request\":{\"citation\":\"Tex. Util. Code 182.001-182.003\",\"conditions\":[\"residential_customer\",\"occupies_entire_premises\"],\"kind\":\"until_day\",\"minimum_age\":60,\"scopes\":[\"one_bill\",\"this_and_later\"],\"until_day\":25},\"governs\":\"law\",\"minimum_days\":{\"citation\":\"16 TAC 7.45(4)(A)\",\"days\":15,\"kind\":\"days\"}}","terms_version":1}$law$::jsonb);  -- tx_gas_iou_coop_residential
 SELECT public.rule_row_seed('public.payment_due_rules', $law${"commission_jurisdiction":null,"customer_class":"small_commercial","effective_from":"2004-07-12","effective_to":null,"owner_types":["cooperative","investor_owned"],"service_type":"gas","source_note":"16 TAC 7.45(4)(A), for the small commercial customers 7.45 also protects (or such other period as the regulatory authority orders; none has been read). The ch. 182 delay is for residential customers only.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"payment_due","terms_source":"{\"citation\":\"16 TAC 7.45(4)(A)\",\"delay_on_request\":{\"citation\":\"Tex. Util. Code 182.002(b)(1)\",\"kind\":\"none\"},\"governs\":\"law\",\"minimum_days\":{\"citation\":\"16 TAC 7.45(4)(A)\",\"days\":15,\"kind\":\"days\"}}","terms_version":1}$law$::jsonb);  -- tx_gas_iou_coop_small_commercial
-SELECT public.rule_row_seed('public.payment_due_rules', $law${"commission_jurisdiction":null,"customer_class":"other","effective_from":"2004-07-12","effective_to":null,"owner_types":["cooperative","investor_owned"],"service_type":"gas","source_note":"16 TAC 7.45(1): the section reaches residential and small commercial customers; a larger customer's due date is the utility's filed tariff.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"payment_due","terms_source":"{\"citation\":\"16 TAC 7.45(1)\",\"governs\":\"delegated_to_utility\",\"note\":\"16 TAC 7.45 protects residential and small commercial customers; the utility's own tariff sets when a larger customer's bill is due.\"}","terms_version":1}$law$::jsonb);  -- tx_gas_iou_coop_other
+SELECT public.rule_row_seed('public.payment_due_rules', $law${"commission_jurisdiction":null,"customer_class":"other","effective_from":"2004-07-12","effective_to":null,"owner_types":["cooperative","investor_owned"],"service_type":"gas","source_note":"16 TAC 7.45, opening paragraph: the section reaches residential and small commercial customers; a larger customer's due date is the utility's filed tariff.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"payment_due","terms_source":"{\"citation\":\"16 TAC 7.45 (opening paragraph)\",\"governs\":\"delegated_to_utility\",\"note\":\"16 TAC 7.45 protects residential and small commercial customers; the utility's own tariff sets when a larger customer's bill is due.\"}","terms_version":1}$law$::jsonb);  -- tx_gas_iou_coop_other
 SELECT public.rule_row_seed('public.payment_due_rules', $law${"commission_jurisdiction":null,"customer_class":"residential","effective_from":"1997-09-01","effective_to":null,"owner_types":["municipal"],"service_type":"gas","source_note":"Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility, so 16 TAC 7.45's 15 days do not bind it. Ch. 182 does: it covers a public or private entity (Kyle 2026-11-05, answer 18), and 182.005's exemption needs regulation under Title 2, which a city's system never has.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"payment_due","terms_source":"{\"citation\":\"Tex. Util. Code 182.002\",\"delay_on_request\":{\"citation\":\"Tex. Util. Code 182.001-182.003\",\"conditions\":[\"residential_customer\",\"occupies_entire_premises\"],\"kind\":\"until_day\",\"minimum_age\":60,\"scopes\":[\"one_bill\",\"this_and_later\"],\"until_day\":25},\"governs\":\"law\",\"minimum_days\":{\"citation\":\"Tex. Util. Code 101.003(7)\",\"kind\":\"none\"}}","terms_version":1}$law$::jsonb);  -- tx_gas_municipal_residential
 SELECT public.rule_row_seed('public.payment_due_rules', $law${"commission_jurisdiction":null,"customer_class":"small_commercial","effective_from":"1997-09-01","effective_to":null,"owner_types":["municipal"],"service_type":"gas","source_note":"Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility; its own tariff sets the due date (K-07). The ch. 182 delay is for residential customers only.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"payment_due","terms_source":"{\"citation\":\"Tex. Util. Code 101.003(7)\",\"governs\":\"delegated_to_utility\",\"note\":\"A municipal corporation is not a gas utility under GURA; its own tariff sets when a bill is due.\"}","terms_version":1}$law$::jsonb);  -- tx_gas_municipal_small_commercial
 SELECT public.rule_row_seed('public.payment_due_rules', $law${"commission_jurisdiction":null,"customer_class":"other","effective_from":"1997-09-01","effective_to":null,"owner_types":["municipal"],"service_type":"gas","source_note":"Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility; its own tariff sets the due date (K-07). The ch. 182 delay is for residential customers only.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"payment_due","terms_source":"{\"citation\":\"Tex. Util. Code 101.003(7)\",\"governs\":\"delegated_to_utility\",\"note\":\"A municipal corporation is not a gas utility under GURA; its own tariff sets when a bill is due.\"}","terms_version":1}$law$::jsonb);  -- tx_gas_municipal_other
@@ -2514,17 +2533,14 @@ BEGIN
         SELECT * INTO r_law FROM public.late_fee_rules r WHERE r.id = v_law.late_fee_rule_id;
         SELECT * INTO r_tariff FROM public.late_fee_tariffs t WHERE t.id = v_tariff.late_fee_tariff_id;
         IF r_tariff.terms ->> 'charged' = 'yes' THEN
-            IF NOT public.lateness_tariff_on_record(NEW.tenant_id, r_tariff.created_at, v_sent) THEN
-                RAISE EXCEPTION USING
-                    MESSAGE = format('late-fee decision %s: its %s tariff row %s was recorded %s, after the bill first went out (%s) and after the utility''s setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)',
-                                     NEW.id, v_service, r_tariff.id, r_tariff.created_at, v_sent),
-                    ERRCODE = 'check_violation';
-            END IF;
             -- Measured again, by the same comparison as when the tariff was
             -- written: the law may have tightened since.
             v_loose := public.late_fee_tariff_compare(to_jsonb(r_tariff), jsonb_build_array(to_jsonb(r_law)));
-            IF cardinality(v_loose) > 0 THEN
-                v_barred := v_barred || v_loose;
+            IF NOT public.lateness_tariff_on_record(NEW.tenant_id, r_tariff.created_at, v_sent) THEN
+                v_barred := v_barred || format('%s: tariff row %s was recorded %s, after the bill first went out (%s) and after the utility''s setup; a fee does not reach a bill already sent [R4j]',
+                                               v_service, r_tariff.id, r_tariff.created_at, coalesce(v_sent::text, 'not recorded'));
+            ELSIF cardinality(v_loose) > 0 THEN
+                v_barred := v_barred || format('%s: the law cited does not allow the fee its tariff charges: %s [R4f]', v_service, array_to_string(v_loose, '; '));
             ELSE
                 v_fee := v_fee + 1;
             END IF;
@@ -2535,7 +2551,7 @@ BEGIN
     IF v_fee = 0 THEN
         RAISE EXCEPTION USING
             MESSAGE = CASE WHEN cardinality(v_barred) > 0
-                THEN format('late-fee decision %s: the law it cites does not allow the fee its tariff charges: %s [R4f] (v5.4.2-35)', NEW.id, array_to_string(v_barred, '; '))
+                THEN format('late-fee decision %s: no service on its bill can carry the fee. %s (v5.4.2-35)', NEW.id, array_to_string(v_barred, '; '))
                 ELSE format('late-fee decision %s: the tariff it cites charges no late fee [R4e] (v5.4.2-35)', NEW.id) END,
             ERRCODE = 'check_violation';
     END IF;
@@ -2543,7 +2559,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_late_fee_rules_cited() IS
-    'v5.4.2-35 (R4). At commit, on an eligible late-fee decision (the trigger''s WHEN: no other decision waits on it): it cites, for every service with a line on its bill or on a consolidated bill''s issued, unvoided children (general lines aside), one law row [R4a] and one tariff row [R4b], both for one class, system and state [R4c]; a tariff that charges was on record before the bill first went out, or was recorded during the utility''s setup [R4j]; and at least one service''s tariff charges a fee [R4e] no looser than the law cited with it [R4f]. Any other outcome may cite what it found.';
+    'v5.4.2-35 (R4). At commit, on an eligible late-fee decision (the trigger''s WHEN: no other decision waits on it): it cites, for every service with a line on its bill or on a consolidated bill''s issued, unvoided children (general lines aside), one law row [R4a] and one tariff row [R4b], both for one class, system and state [R4c]; and at least one service''s tariff charges a fee [R4e], was on record before the bill first went out or was recorded during the utility''s setup [R4j], and is no looser than the law cited with it [R4f]. A service that fails these is set aside, not refused (L4). Any other outcome may cite what it found.';
 REVOKE ALL ON FUNCTION public.enforce_collections_decision_rule(), public.enforce_late_fee_rules_cited() FROM PUBLIC, tally_app, tally_core;
 
 CREATE TRIGGER b_enforce_collections_decision_rule BEFORE INSERT ON public.collections_decision_rules
@@ -2561,9 +2577,11 @@ CREATE OR REPLACE FUNCTION public.enforce_payment_plan_rules() RETURNS trigger
 DECLARE
     v_on date;
 BEGIN
-    -- An edit of the other terms leaves the citation, and its day, as they were.
+    -- An edit of the other terms leaves the citation, and its day, as they were;
+    -- a citation written during setup is dated, and judged, once setup is over.
     IF TG_OP = 'UPDATE' AND (NEW.plan_rule_id, NEW.plan_tariff_id, NEW.state_code, NEW.service_type, NEW.system_kind, NEW.customer_class)
-           IS NOT DISTINCT FROM (OLD.plan_rule_id, OLD.plan_tariff_id, OLD.state_code, OLD.service_type, OLD.system_kind, OLD.customer_class) THEN
+           IS NOT DISTINCT FROM (OLD.plan_rule_id, OLD.plan_tariff_id, OLD.state_code, OLD.service_type, OLD.system_kind, OLD.customer_class)
+       AND (OLD.rules_cited_on IS NOT NULL OR public.tenant_load_window_open(NEW.tenant_id)) THEN
         NEW.rules_cited_on := OLD.rules_cited_on;
         RETURN NEW;
     END IF;
@@ -2583,7 +2601,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_payment_plan_rules() IS
-    'v5.4.2-35 (R5). BEFORE INSERT OR UPDATE on payment_plan_terms, after -33''s row guard (which locks the enrollment and fixes the terms from activation): a cited plan law or tariff row is in force on the plan''s first day, or today if later, and is this utility''s, for its service, state and class [R5a]. Stamps rules_cited_on when a citation is written; while the utility is being set up it stays empty and the first day alone counts.';
+    'v5.4.2-35 (R5). BEFORE INSERT OR UPDATE on payment_plan_terms, after -33''s row guard (which locks the enrollment and fixes the terms from activation): a cited plan law or tariff row is in force on the plan''s first day, or today if later, and is this utility''s, for its service, state and class [R5a]. Stamps rules_cited_on when a citation is written; while the utility is being set up it stays empty and the first day alone counts, and the first write after that dates it.';
 CREATE TRIGGER b_enforce_payment_plan_rules BEFORE INSERT OR UPDATE ON public.payment_plan_terms
     FOR EACH ROW EXECUTE FUNCTION public.enforce_payment_plan_rules();
 ALTER TABLE public.payment_plan_terms ENABLE ALWAYS TRIGGER b_enforce_payment_plan_rules;
@@ -2610,15 +2628,24 @@ BEGIN
     -- come: a mistyped year stays pending, and holds nothing.
     IF v_on > (pg_catalog.now() AT TIME ZONE 'UTC')::date AND num_nonnulls(t.plan_rule_id, t.plan_tariff_id) > 0 THEN
         RAISE EXCEPTION USING
-            MESSAGE = format('enrollment %s: a payment plan is activated no earlier than its first day, %s [R5c] (v5.4.2-35)', NEW.enrollment_id, v_on),
+            MESSAGE = format('enrollment %s: a payment plan is activated no earlier than its first day, %s; a pending plan protects nobody from a cut-off, so its first day is the day it is signed, and its installments may start later [R5c] (v5.4.2-35)', NEW.enrollment_id, v_on),
             ERRCODE = 'check_violation';
     END IF;
-    IF NEW.is_load THEN
+    -- A plan brought over need not cite its rules; what it cites is judged.
+    IF NEW.is_load AND num_nonnulls(t.plan_rule_id, t.plan_tariff_id) = 0 THEN
         RETURN NEW;
     END IF;
-    IF num_nonnulls(t.plan_rule_id, t.plan_tariff_id) < 2 THEN
+    IF NOT NEW.is_load AND num_nonnulls(t.plan_rule_id, t.plan_tariff_id) < 2 THEN
         RAISE EXCEPTION USING
             MESSAGE = format('enrollment %s: a payment plan is activated with the plan law and the plan tariff it was made under, so that what breaks it is known [R5b] (v5.4.2-35)', NEW.enrollment_id),
+            ERRCODE = 'check_violation';
+    END IF;
+    -- Written during setup and still pending after it: judged on its first day
+    -- alone, it could take a tariff withdrawn since. Writing the terms again
+    -- judges and dates them (they are fixed by now, -33 P3c, so not here).
+    IF t.rules_cited_on IS NULL AND NOT public.tenant_load_window_open(NEW.tenant_id) THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('enrollment %s: its rules were cited while the utility was being set up, and setup is over; write its terms again, which judges them by today, then activate it [R5e] (v5.4.2-35)', NEW.enrollment_id),
             ERRCODE = 'check_violation';
     END IF;
     -- Judged again: while the plan was pending its first day may have moved,
@@ -2636,7 +2663,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.require_payment_plan_rules() IS
-    'v5.4.2-35 (R5). BEFORE INSERT on customer_program_enrollment_events, after -33''s guard (which holds the enrollment FOR UPDATE): a payment plan is activated no earlier than its first day where it cites a rule [R5c]; and, a history load aside, only with both its plan law and its plan tariff row [R5b], each in force on its first day or the day they were cited if later [R5a], the tariff no looser than the law [R5d].';
+    'v5.4.2-35 (R5). BEFORE INSERT on customer_program_enrollment_events, after -33''s guard (which holds the enrollment FOR UPDATE): a payment plan is activated no earlier than its first day where it cites a rule [R5c]; a history load aside, only with both its plan law and its plan tariff row [R5b]; not on rules cited during setup once setup is over [R5e]; and what it cites, load or not, is in force on its first day or the day they were cited if later [R5a], the tariff no looser than the law [R5d].';
 CREATE TRIGGER d_require_payment_plan_rules BEFORE INSERT ON public.customer_program_enrollment_events
     FOR EACH ROW EXECUTE FUNCTION public.require_payment_plan_rules();
 ALTER TABLE public.customer_program_enrollment_events ENABLE ALWAYS TRIGGER d_require_payment_plan_rules;
@@ -2796,16 +2823,16 @@ DECLARE
     c_funcs CONSTANT text[] := ARRAY[
         -- @@FUNCS@@
         'assert_rule_read_committed(text) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | bbe697c1556aa47d7af712bb3f7a1d0c',
-        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 760aa6662a616c86cb0f396d4579b366',
+        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | d759d282df96ebdcee0b6176482d40ce',
         'enforce_append_only() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 70eaae82893a6a4a07b3801d57467534',
         'enforce_collections_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | efbcf1af725d232c5880344d5e529360',
         'enforce_collections_decision_rule() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 3bee5fa0d2521c4bf7001cdd56740e7f',
         'enforce_due_date_delay_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 7ae2de1630c95bffbc68e379d88802b2',
-        'enforce_due_date_delay_request() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 342ed2d6adc9575100f9dd826683ae94',
-        'enforce_late_fee_rules_cited() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 50dc53bda2a750b229f6caa42ba850ce',
+        'enforce_due_date_delay_request() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 789909e420c554125cb10ab1a7199b27',
+        'enforce_late_fee_rules_cited() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 49e495fb1829b7aed7fb639eecb5baee',
         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
         'enforce_payment_plan_row() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 94f57db4dc0452146fdbe8e41e1816b7',
-        'enforce_payment_plan_rules() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 06dccbb18e4c381267a1757d75d0cb8d',
+        'enforce_payment_plan_rules() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | f5775d1a9a60df58d55138034b9636dc',
         'enforce_utility_calendar_entry() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 94bb450ab7acd2170dd03a52db46ea10',
         'invoice_due_date_as_of(uuid,timestamp with time zone) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 4ba857ff1ff473a2ebc4cf828f3a66d2',
         'invoice_lineage_root(uuid) | false | s | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | b5aa3f3d537335c0f7180c81488cdf7e',
@@ -2824,7 +2851,7 @@ DECLARE
         'payment_plan_rule_close_floor(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally} | 919f09d68070d336cccf5db155f181d2',
         'payment_plan_tariff_close_floor(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | fb6df92969890b8a7b69b5299a5d4cb4',
         'payment_plan_tariff_compare(jsonb,jsonb) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 942d479f0420ee85d3ffb4fee4469d4f',
-        'require_payment_plan_rules() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | b81650f7943d8a55238fc8f256d947ed',
+        'require_payment_plan_rules() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 18ae4ddf84c368ab646c79101e60a2f2',
         'rule_law_row_as_of(regclass,uuid,text,text,text,jsonb,date) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | ad13b28249e9193bcada04283b362943',
         'rule_row_cite(regclass,uuid,date) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 2275e986ae8318c8c0ada095dd6c23db',
         'stamp_lateness_recorder() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 30a9f6a87fd828ec91683e7c3d01b529',
@@ -2843,70 +2870,70 @@ DECLARE
     ]::text[];
     c_columns CONSTANT text[] := ARRAY[
         -- @@COLUMNS@@
-        'collections_customer_classes.class_code | true | -',
-        'collections_customer_classes.description | true | -',
-        'collections_customer_classes.service_type | true | -',
-        'collections_customer_classes.source_note | true | -',
-        'collections_customer_classes.state_code | true | -',
-        'collections_decision_rules.created_at | true | -',
-        'collections_decision_rules.customer_class | true | -',
-        'collections_decision_rules.decision_id | true | -',
-        'collections_decision_rules.governing_date | true | -',
-        'collections_decision_rules.id | true | -',
-        'collections_decision_rules.late_fee_rule_id | false | -',
-        'collections_decision_rules.late_fee_tariff_id | false | -',
-        'collections_decision_rules.service_type | true | -',
-        'collections_decision_rules.state_code | true | -',
-        'collections_decision_rules.system_kind | true | -',
-        'collections_decision_rules.tenant_id | true | -',
-        'due_date_delay_events.created_at | true | -',
-        'due_date_delay_events.created_by | false | -',
-        'due_date_delay_events.event_type | true | -',
-        'due_date_delay_events.evidence_ref | false | -',
-        'due_date_delay_events.id | true | -',
-        'due_date_delay_events.occurred_on | true | -',
-        'due_date_delay_events.reason | false | -',
-        'due_date_delay_events.request_id | true | -',
-        'due_date_delay_events.tenant_id | true | -',
-        'due_date_delay_requests.attests_entire_premises | true | -',
-        'due_date_delay_requests.attests_residential | true | -',
-        'due_date_delay_requests.created_at | true | -',
-        'due_date_delay_requests.created_by | false | -',
-        'due_date_delay_requests.customer_id | true | -',
-        'due_date_delay_requests.id | true | -',
-        'due_date_delay_requests.invoice_id | true | -',
-        'due_date_delay_requests.location_id | true | -',
-        'due_date_delay_requests.requested_on | true | -',
-        'due_date_delay_requests.scope | true | -',
-        'due_date_delay_requests.service_type | true | -',
-        'due_date_delay_requests.state_code | true | -',
-        'due_date_delay_requests.system_kind | true | -',
-        'due_date_delay_requests.tenant_id | true | -',
-        'payment_plan_terms.customer_class | false | -',
-        'payment_plan_terms.plan_rule_id | false | -',
-        'payment_plan_terms.plan_tariff_id | false | -',
-        'payment_plan_terms.rules_cited_on | false | -',
-        'payment_plan_terms.service_type | false | -',
-        'payment_plan_terms.state_code | false | -',
-        'payment_plan_terms.system_kind | false | -',
-        'utility_calendar_days.calendar_date | true | -',
-        'utility_calendar_days.created_at | true | -',
-        'utility_calendar_days.created_by | false | -',
-        'utility_calendar_days.id | true | -',
-        'utility_calendar_days.is_business_day | true | -',
-        'utility_calendar_days.is_staffed_day | true | -',
-        'utility_calendar_days.reason | true | -',
-        'utility_calendar_days.supersedes_id | false | -',
-        'utility_calendar_days.tenant_id | true | -',
-        'utility_calendar_weeks.business_days | true | -',
-        'utility_calendar_weeks.created_at | true | -',
-        'utility_calendar_weeks.created_by | false | -',
-        'utility_calendar_weeks.effective_from | true | -',
-        'utility_calendar_weeks.id | true | -',
-        'utility_calendar_weeks.reason | true | -',
-        'utility_calendar_weeks.staffed_days | true | -',
-        'utility_calendar_weeks.supersedes_id | false | -',
-        'utility_calendar_weeks.tenant_id | true | -'
+        'collections_customer_classes.class_code | text | true | -',
+        'collections_customer_classes.description | text | true | -',
+        'collections_customer_classes.service_type | text | true | -',
+        'collections_customer_classes.source_note | text | true | -',
+        'collections_customer_classes.state_code | text | true | -',
+        'collections_decision_rules.created_at | timestamp with time zone | true | -',
+        'collections_decision_rules.customer_class | text | true | -',
+        'collections_decision_rules.decision_id | uuid | true | -',
+        'collections_decision_rules.governing_date | date | true | -',
+        'collections_decision_rules.id | uuid | true | -',
+        'collections_decision_rules.late_fee_rule_id | uuid | false | -',
+        'collections_decision_rules.late_fee_tariff_id | uuid | false | -',
+        'collections_decision_rules.service_type | text | true | -',
+        'collections_decision_rules.state_code | text | true | -',
+        'collections_decision_rules.system_kind | text | true | -',
+        'collections_decision_rules.tenant_id | uuid | true | -',
+        'due_date_delay_events.created_at | timestamp with time zone | true | -',
+        'due_date_delay_events.created_by | uuid | false | -',
+        'due_date_delay_events.event_type | text | true | -',
+        'due_date_delay_events.evidence_ref | text | false | -',
+        'due_date_delay_events.id | uuid | true | -',
+        'due_date_delay_events.occurred_on | date | true | -',
+        'due_date_delay_events.reason | text | false | -',
+        'due_date_delay_events.request_id | uuid | true | -',
+        'due_date_delay_events.tenant_id | uuid | true | -',
+        'due_date_delay_requests.attests_entire_premises | boolean | true | -',
+        'due_date_delay_requests.attests_residential | boolean | true | -',
+        'due_date_delay_requests.created_at | timestamp with time zone | true | -',
+        'due_date_delay_requests.created_by | uuid | false | -',
+        'due_date_delay_requests.customer_id | uuid | true | -',
+        'due_date_delay_requests.id | uuid | true | -',
+        'due_date_delay_requests.invoice_id | uuid | true | -',
+        'due_date_delay_requests.location_id | uuid | true | -',
+        'due_date_delay_requests.requested_on | date | true | -',
+        'due_date_delay_requests.scope | text | true | -',
+        'due_date_delay_requests.service_type | text | true | -',
+        'due_date_delay_requests.state_code | text | true | -',
+        'due_date_delay_requests.system_kind | text | true | -',
+        'due_date_delay_requests.tenant_id | uuid | true | -',
+        'payment_plan_terms.customer_class | text | false | -',
+        'payment_plan_terms.plan_rule_id | uuid | false | -',
+        'payment_plan_terms.plan_tariff_id | uuid | false | -',
+        'payment_plan_terms.rules_cited_on | date | false | -',
+        'payment_plan_terms.service_type | text | false | -',
+        'payment_plan_terms.state_code | text | false | -',
+        'payment_plan_terms.system_kind | text | false | -',
+        'utility_calendar_days.calendar_date | date | true | -',
+        'utility_calendar_days.created_at | timestamp with time zone | true | -',
+        'utility_calendar_days.created_by | uuid | false | -',
+        'utility_calendar_days.id | uuid | true | -',
+        'utility_calendar_days.is_business_day | boolean | true | -',
+        'utility_calendar_days.is_staffed_day | boolean | true | -',
+        'utility_calendar_days.reason | text | true | -',
+        'utility_calendar_days.supersedes_id | uuid | false | -',
+        'utility_calendar_days.tenant_id | uuid | true | -',
+        'utility_calendar_weeks.business_days | integer[] | true | -',
+        'utility_calendar_weeks.created_at | timestamp with time zone | true | -',
+        'utility_calendar_weeks.created_by | uuid | false | -',
+        'utility_calendar_weeks.effective_from | date | true | -',
+        'utility_calendar_weeks.id | uuid | true | -',
+        'utility_calendar_weeks.reason | text | true | -',
+        'utility_calendar_weeks.staffed_days | integer[] | true | -',
+        'utility_calendar_weeks.supersedes_id | uuid | false | -',
+        'utility_calendar_weeks.tenant_id | uuid | true | -'
     ]::text[];
     c_tabset CONSTANT text[] := ARRAY['collections_customer_classes', 'utility_calendar_weeks', 'utility_calendar_days', 'due_date_delay_requests', 'due_date_delay_events', 'collections_decision_rules'];
     c_newtabs CONSTANT text[] := c_tabset;
@@ -2965,20 +2992,22 @@ BEGIN
         RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-35 table''s grants or row security have changed:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
     END IF;
     -- Every column of the six new tables, and -35's columns on an older
-    -- table, with its NOT NULL and column grants.
+    -- table, with its type, NOT NULL and column grants; and any column grant
+    -- on a rule table.
     SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
-        (SELECT c.relname || '.' || a.attname || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-') AS x
+        (SELECT c.relname || '.' || a.attname || ' | ' || pg_catalog.format_type(a.atttypid, a.atttypmod) || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-') AS x
            FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
           WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped
-            AND (c.relname = ANY (c_newtabs) OR c.relname || '.' || a.attname = ANY (c_oldcols))
+            AND (c.relname = ANY (c_newtabs) OR c.relname || '.' || a.attname = ANY (c_oldcols)
+                 OR (a.attacl IS NOT NULL AND c.relname IN ('payment_due_rules', 'payment_due_tariffs', 'late_fee_rules', 'late_fee_tariffs', 'payment_plan_rules', 'payment_plan_tariffs')))
          EXCEPT SELECT unnest(c_columns))
         UNION ALL
         (SELECT unnest(c_columns)
-         EXCEPT SELECT c.relname || '.' || a.attname || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-')
+         EXCEPT SELECT c.relname || '.' || a.attname || ' | ' || pg_catalog.format_type(a.atttypid, a.atttypmod) || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-')
                   FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
                  WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped)) w;
     IF v_bad IS NOT NULL THEN
-        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its nullability or column grants:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
+        RAISE EXCEPTION USING MESSAGE = format(E'a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its type, nullability or column grants:\n  %s', v_bad), ERRCODE = 'invalid_grant_operation';
     END IF;
     -- Every index of the six new tables, exactly, and -35's on an older one.
     SELECT string_agg(x, E'\n  ' ORDER BY x) INTO v_bad FROM (
