@@ -1,0 +1,56 @@
+--- /Users/ryanscomputer/code/tally-utility/tests/v5.4.2-35/review/patch-35-frozen-r5.sql	2026-12-24 10:15:47
++++ /Users/ryanscomputer/code/tally-utility/tests/v5.4.2-35/review/patch-35-frozen-r6.sql	2026-12-24 10:46:07
+@@ -1,6 +1,6 @@
+ -- ============================================================================
+ -- PATCH v5.4.2-35 — what lateness costs (collections rules, wave 7, first of two)
+--- Draft r5, 2026-12-24. Money stream.
++-- Draft r6, 2026-12-24. Money stream.
+ --
+ -- Authority: Ryan 2026-12-23 ("go with requiring the notice, start designing
+ -- the first patch"; "go with the issue day"; "refuse it, with the setup
+@@ -86,6 +86,10 @@
+ --       after the customer asked: one they already had is not, and they can ask
+ --       on it too. "First went out" is first_issued_at, so a bill loaded as
+ --       history without its true sending time counts from its loading (L10).
++--       A day asked is the clerk's and a sending day is UTC: a bill sent the UTC
++--       day after the day written counts as sent after, though the customer
++--       asked later that evening. A correction whose original first went out
++--       after the delay ended has none, whatever date it bears.
+ --   L7. How parent and child bills are built is not yet defined. A delay moves
+ --       the date of the bill it was asked on, never a consolidated parent's. A
+ --       parent's fee is judged on the child bills issued when it is decided:
+@@ -2006,17 +2010,20 @@
+       JOIN public.invoices qr ON qr.id = public.invoice_lineage_root(q.invoice_id)
+      -- One meaning of issued on both sides (r4); and a bill first sent after the
+      -- customer asked is a later bill whatever date it bears, from the day it
+-     -- went out (r5); one not yet sent, as if sent now. The original's days come before the correction's own.
+-     CROSS JOIN LATERAL (SELECT coalesce(ir.first_issued_at, now()) AS root_at, coalesce(i.first_issued_at, now()) AS own_at) s
+-     CROSS JOIN LATERAL (SELECT least(ir.invoice_date, (ir.first_issued_at AT TIME ZONE 'UTC')::date) AS root,
+-                                least(i.invoice_date, (i.first_issued_at AT TIME ZONE 'UTC')::date) AS own,
++     -- went out (r5). The original's days come before the correction's own.
++     -- A bill not yet sent is read as if sent now, in every comparison (r6); an
++     -- original behind a later bill that never went out never will, and has no such day.
++     CROSS JOIN LATERAL (SELECT CASE WHEN ir.id = i.id THEN coalesce(ir.first_issued_at, now()) ELSE ir.first_issued_at END AS root_at,
++                                coalesce(i.first_issued_at, now()) AS own_at) s
++     CROSS JOIN LATERAL (SELECT least(ir.invoice_date, (s.root_at AT TIME ZONE 'UTC')::date) AS root,
++                                least(i.invoice_date, (s.own_at AT TIME ZONE 'UTC')::date) AS own,
+                                 least(qr.invoice_date, (qr.first_issued_at AT TIME ZONE 'UTC')::date) AS named,
+                                 (s.root_at AT TIME ZONE 'UTC')::date AS root_sent,
+                                 (s.own_at AT TIME ZONE 'UTC')::date AS own_sent) d
+      WHERE q.id = p_request_id
+ $fn$;
+ COMMENT ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) IS
+-    'v5.4.2-35 (R3). The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s, or else the day its original first went out, where that was after the customer asked (after the day asked, or after the request was recorded); failing both, a correction''s own, by the same two tests. A bill not yet sent is read as if it went out now, so it is printed with the date that will count. Every issue day here, the named bill''s too, is the bill''s date, or the UTC day it first went out where it was dated ahead: a bill in the customer''s hands is issued. Says nothing of proof or of an end.';
++    'v5.4.2-35 (R3). The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s, or else the day its original first went out, where that was after the customer asked (after the day asked, or after the request was recorded); failing both, a correction''s own, by the same two tests. A bill not yet sent is read as if it went out now, so it is printed with the date that will count; an original that never went out has only its date. Every issue day here, the named bill''s too, is the bill''s date, or the UTC day it first went out where it was dated ahead: a bill in the customer''s hands is issued. Says nothing of proof or of an end.';
+ REVOKE ALL ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) FROM PUBLIC, tally_app, tally_core;
+ GRANT EXECUTE ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) TO tally_app, tally_core;
+ 
+@@ -2859,7 +2866,7 @@
+     c_funcs CONSTANT text[] := ARRAY[
+         -- @@FUNCS@@
+         'assert_rule_read_committed(text) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | bbe697c1556aa47d7af712bb3f7a1d0c',
+-        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | cb09f83bba706e021f62ce62e4ec59e5',
++        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 587840403db9e0c8a697574263a7bc40',
+         'enforce_append_only() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 70eaae82893a6a4a07b3801d57467534',
+         'enforce_collections_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | efbcf1af725d232c5880344d5e529360',
+         'enforce_collections_decision_rule() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 3bee5fa0d2521c4bf7001cdd56740e7f',
