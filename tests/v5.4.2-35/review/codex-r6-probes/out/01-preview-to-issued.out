@@ -1,0 +1,197 @@
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+NOTICE:  preview correction=f offset=-4 end(-1=yesterday,0=today,1=none)=-1 before=(2026-12-24,2027-01-04) after=(2026-12-24,2027-01-04) expected_due=2027-01-04
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=f offset=-4 end(-1=yesterday,0=today,1=none)=0 before=(2026-12-24,2027-01-14) after=(2026-12-24,2027-01-14) expected_due=2027-01-14
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=f offset=-4 end(-1=yesterday,0=today,1=none)=1 before=(2026-12-24,2027-01-14) after=(2026-12-24,2027-01-14) expected_due=2027-01-14
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=f offset=0 end(-1=yesterday,0=today,1=none)=-1 before=(2026-12-24,2027-01-08) after=(2026-12-24,2027-01-08) expected_due=2027-01-08
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=f offset=0 end(-1=yesterday,0=today,1=none)=0 before=(2026-12-24,2027-01-18) after=(2026-12-24,2027-01-18) expected_due=2027-01-18
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=f offset=0 end(-1=yesterday,0=today,1=none)=1 before=(2026-12-24,2027-01-18) after=(2026-12-24,2027-01-18) expected_due=2027-01-18
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=f offset=3 end(-1=yesterday,0=today,1=none)=-1 before=(2026-12-24,2027-01-11) after=(2026-12-24,2027-01-11) expected_due=2027-01-11
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=f offset=3 end(-1=yesterday,0=today,1=none)=0 before=(2026-12-24,2027-01-21) after=(2026-12-24,2027-01-21) expected_due=2027-01-21
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=f offset=3 end(-1=yesterday,0=today,1=none)=1 before=(2026-12-24,2027-01-21) after=(2026-12-24,2027-01-21) expected_due=2027-01-21
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=t offset=-4 end(-1=yesterday,0=today,1=none)=-1 before=(2026-12-24,2027-01-04) after=(2026-12-24,2027-01-04) expected_due=2027-01-04
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=t offset=-4 end(-1=yesterday,0=today,1=none)=0 before=(2026-12-24,2027-01-14) after=(2026-12-24,2027-01-14) expected_due=2027-01-14
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=t offset=-4 end(-1=yesterday,0=today,1=none)=1 before=(2026-12-24,2027-01-14) after=(2026-12-24,2027-01-14) expected_due=2027-01-14
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=t offset=0 end(-1=yesterday,0=today,1=none)=-1 before=(2026-12-24,2027-01-08) after=(2026-12-24,2027-01-08) expected_due=2027-01-08
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=t offset=0 end(-1=yesterday,0=today,1=none)=0 before=(2026-12-24,2027-01-18) after=(2026-12-24,2027-01-18) expected_due=2027-01-18
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=t offset=0 end(-1=yesterday,0=today,1=none)=1 before=(2026-12-24,2027-01-18) after=(2026-12-24,2027-01-18) expected_due=2027-01-18
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=t offset=3 end(-1=yesterday,0=today,1=none)=-1 before=(2026-12-24,2027-01-11) after=(2026-12-24,2027-01-11) expected_due=2027-01-11
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=t offset=3 end(-1=yesterday,0=today,1=none)=0 before=(2026-12-24,2027-01-21) after=(2026-12-24,2027-01-21) expected_due=2027-01-21
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  preview correction=t offset=3 end(-1=yesterday,0=today,1=none)=1 before=(2026-12-24,2027-01-21) after=(2026-12-24,2027-01-21) expected_due=2027-01-21
+NOTICE:  case caught SQLSTATE=P0098 message=case rollback
+NOTICE:  PASS all 18 preview pairs and sent-root r5 comparisons

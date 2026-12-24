@@ -2,9 +2,9 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 # Handoff: schema stream "money": collections rules, first patch (-35, what lateness costs)
 
-**Generated**: 2026-12-23, evening
-**Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-35 round 4 is built, tested (ci.sh 64 of 64), frozen and reviewed: all three "ready"; not mirrored.** Ryan has already said to start the reviewers: "yes, start all three reviewers on round 4" (2026-12-23). That covers the reviews, not the mirror.
+**Generated**: 2026-12-24
+**Branch**: `main`, pushed.
+**Status**: **-35 round 6 is built, tested (ci.sh 64 of 64), frozen and reviewed: Opus, Fable and Codex all "ready". Not mirrored: Ryan's approval of the mirror is asked for, not given.**
 
 ## Goal
 
@@ -13,12 +13,16 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **The deliberate breaks on r4.** Done: 195 of 195 caught (192 in the parallel run; M63 was relabelled, and M110 and M173 hit race timing under load; all three caught when rerun).
-3. The full suite: done, a clean second run on r4 (64 of 64). In the first, races -24 and -26 failed and passed alone: timing.
-4. Frozen: `tests/v5.4.2-35/review/*-frozen-r4.*`, `review-brief-35-r4.md`; strict apply twice and battery-35 pass from the frozen copies.
-5. **Reviewed: Opus, Fable and Codex all "ready"** (`opus-r4.md`, `fable-r4.md`, `codex-r4.md`; Codex's probes run, all as predicted, `codex-r4-probes/out/`).
-6. **With Ryan:** Opus S1 and Fable S1, the same item. A bill sent after a standing delay request, but printed with a date before the bill it names, gets no delay. Either one line in `due_date_delay_bill_day()` (a bill first sent after the request was recorded is later; Opus tried it) with a test and a short r5, or a sentence in L6 and the mirror of r4 as frozen. If r5: also the r4 plan's "in the customer's favour" bullet, L3's mention of plans, Opus N2 to N4 (messages), Fable's three breaks only the fingerprint catches, and `two()` in `lateness-35.sh`, which can report a false FAIL under load (Opus N1).
-7. All ready: ask Ryan to approve the mirror. Not ready: `v5.4.2-35-r5-plan.md`.
+2. **With Ryan:** mirror r6 as frozen and carry the items below to the next money patch (recommended), or a round 7 for them first.
+   - A copy (`duplicate`, `credit_memo`) of a bill that was held, voided and never sent, and dated ahead, can lose a senior's delay when the delay ends between the day the copy went out and that printed date (Fable r6 S1, Opus r6 N2). One line in `due_date_delay_bill_day()`: `coalesce(s.root_at, s.own_at)` for the `root` day; tried by Fable.
+   - Words: L6's last sentence is too broad (Opus r6 N1 has the replacement); the comment "never went out never will" (Opus N3); AC-70: do not work out a print date inside the transaction that records a request (Fable N2).
+3. On approval: pre-mirror check (`pg_stat_activity`, the ci lock), append `patch-35-frozen-r6.sql`'s bytes to `tu.sql`, take -35 out of `ci.sh`'s `PENDING`, `ci.sh --build`, DEPLOY-VERIFICATION, parity re-grade, DECISION-LOG, board notes, GBM manifest section and `wiki-ingestion-pending.md`, roadmap, CHANGELOG with archiving.
+
+## What r5 and r6 changed (`v5.4.2-35-r5-plan.md`, `v5.4.2-35-r6-plan.md`)
+
+- r5 (Ryan 2026-12-24, "fix it first"): a bill first sent after a senior asked for time on "this and every later bill" is a later bill, whatever date it bears, from the day it went out. Refusals of a payment plan say more. `lateness-35.sh` waits until the first session holds its locks.
+- r6 (Codex r5 B1, Opus r5 N1): a bill not yet sent is read as if sent now in every comparison, so the paper carries the date that will count; a copy of a never-sent bill counts from its own day.
+- battery-35 has 317 checks, `mutations-35.py` 215 breaks.
 
 ## What r4 changed (`application/collections-rules-build-2026-12-23/v5.4.2-35-r4-plan.md`)
 
@@ -30,7 +34,7 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 ## Not Yet Done
 
-- [ ] -35: steps 2 to 7, then the mirror on Ryan's approval, with the parity re-grade, DEPLOY-VERIFICATION, board notes, GBM manifest section.
+- [ ] -35: the mirror on Ryan's approval, with the parity re-grade, DEPLOY-VERIFICATION, board notes, GBM manifest section.
 - [ ] **A small patch for an earlier defect (found by Opus, reproduced):** voiding a bill fails with `permission denied for table billing_runs` when that table is analyzed and empty or nearly so, as a new utility's is. `void_invoice()` runs as `tally_void`, which may not read the table; the trigger function `enforce_dry_run_no_ledger` (`tu.sql:12006`, from v5.4.0-05) tests the type and reads the table in one condition. Fix: a nested IF, type first. Reproduce: battery-21 on a clone after `VACUUM ANALYZE public.billing_runs`. Told to Ryan as recommended after -35; Ryan has not answered.
 - [ ] The second collections patch: when service may be cut off. The notice sequence is never empty (Ryan 2026-12-23: at least one written notice saying how to dispute the bill).
 - [ ] `law/dispute/dispute_rules.yaml` (-25, mirrored) cites 16 TAC 7.45(1) for whom the section covers; it is the unnumbered opening paragraph. Fix in the next patch that touches it.
@@ -57,6 +61,8 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Failed Approaches (Don't Repeat These)
 
 - **Judging a setup-pending plan at activation:** -33 fixes a plan's terms before -35's trigger runs, so its citation cannot be dated there. Refused until the terms are written again [R5e].
+- **An old bill in battery-35 without a sending day of its own:** the battery sends every bill today, so it now counts as "sent after they asked"; give it one with `issued()`.
+- **A break of only one half of a paired test** (the original's and the correction's) is hidden by the other half: break both, or use a correction.
 - **The full suite beside four break runs:** load reached 25 on 10 cores; run them one after the other.
 - **Watching a break run's output file:** Python buffers it, so it stays empty until the part ends. Look for `m35mut0` to `m35mut3` in `pg_stat_activity`.
 - **`M35_DB` with capitals:** unquoted names are lowercased, then "database does not exist". Use lowercase.
@@ -81,9 +87,9 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Current State
 
 - `tally` through -34 (unchanged this session). tu.sql 61,734 lines, md5 `7e25cd99302607b0b2181772eccc4b6e`.
-- -35 is in `ci.sh`'s `PENDING`. ci.sh last passed (64 steps) on r4.
+- -35 is in `ci.sh`'s `PENDING`. ci.sh last passed (64 steps) on r6.
 - Scratch databases left in the container: `m35b`, `ci35x`, `law35`, and the last ci run's `ci_*`.
-- Helpers in `/private/tmp/claude-501/s/955566237746/scratchpad/` (a reboot clears it): `run.sh <db>` (clone, apply twice, battery-35), `mutpar.sh` (all breaks, four at a time), `mkmut.py` (generates `mutations-35.py`), `freeze4.py`.
+- Helpers in `/private/tmp/claude-501/s/955566237746/scratchpad/` (a reboot clears it): `run.sh <db>` (clone, apply twice, battery-35), `mutpar.sh` (all breaks, six parts, about three minutes), `mkmut.py` (generates `mutations-35.py`), `freeze6.py`.
 
 ## Warnings
 
