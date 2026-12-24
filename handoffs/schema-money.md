@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 **Generated**: 2026-12-24
 **Branch**: `main`, pushed.
-**Status**: **-35 is mirrored (2026-12-24). -36 (cancelling a bill under any query plan; the delay of a copy of a never-sent bill) is built, tested and frozen as r1; its reviews have not started.** Parity 100 of 135.
+**Status**: **-35 is mirrored (2026-12-24). -36 (cancelling a bill under any query plan; the delay of a copy of a never-sent bill) is built, tested and frozen as r1; reviewed 2026-12-24: Opus and Codex "not yet", Fable "ready". Round 2 waits on one answer from Ryan (below).** Parity 100 of 135.
 
 ## Goal
 
@@ -13,7 +13,10 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **-36 r1:** on Ryan's word, start the reviews (Opus, Fable, Codex) of `tests/v5.4.2-36/review/patch-36-frozen-r1.sql`; brief `review/brief-r1.md`. Then the mirror, on his approval.
+2. **-36 round 2.** Part 1 (the guards) stands: all three found no other refusal path, and the author ran Codex's probes (`review/codex-r1-probes/out/`; the `02a`/`03a` files add grants the originals lacked). Part 2 changes, all reproduced by the author:
+   - a second copy counts from its own sending day, not the first copy's (Opus S1, Fable S2); the bill the request names is not given the new rule (Opus S2, Fable S3). Fix: the earliest `first_issued_at` in the chain, on both sides; tried in `tests/v5.4.2-36/r2-trial/`.
+   - **Ryan's question:** a copy sent before the bill named, of a never-sent bill dated later, had the delay under -35 and loses it (Codex B1, Opus N1, Fable S1). `same-rule-as-ordinary-bills.sql` leaves it without (as battery-35 S4n does for an ordinary bill; recommended); `keep-the-copy-reached.sql` keeps it.
+   - Also: a check and a break for each case; header: the lost case, the NULL-label row (Fable N1), "not with none" (Opus N2: an empty table can be refused once vacuumed or analysed; correct DECISION-LOG and PATCH-LESSONS too); battery 23 in ci.sh's generic-plan list, or say why not (Opus N3). Then the mirror, on his approval.
 3. Then the second collections patch (when service may be cut off), claimed as -37 or later on the board. Its source inventory is done: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
 
 **-36's tests:** battery-36 16; `mutations-36.py` 10 of 10; every plain battery (23) passes with `plan_cache_mode = force_generic_plan`, where 8 of 21 failed before; ci.sh is 75 steps (10 new "generic plans" steps). Its run of 2026-12-24 passed 74; races -34 failed under load (a race leg inconclusive, no damage seen in the reruns) and passed alone, 36 of 36, with and without -36. The next full run should be clean in one go before the mirror.
