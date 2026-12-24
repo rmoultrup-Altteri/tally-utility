@@ -19,6 +19,7 @@ Lessons from writing, testing and reviewing the `sql/v5.4.x-NN-*.sql` patches, e
 - [seal-pattern-owner-roles](#seal-pattern-owner-roles) — How a "must go through this function" rule is sealed in tally — a dedicated NOLOGIN non-BYPASSRLS owner role, guards keyed on current_user, exact invariants
 - [correct-by-status-not-delete](#correct-by-status-not-delete) — A mistyped row on a retained table is corrected by a stamped status (e.g. withdrawn), never an app DELETE; -21's retention invariant refuses any tally_app DELETE outside its fixed list
 - [triggers-run-as-every-writer](#triggers-run-as-every-writer) — a new trigger on a mirrored table runs as every role that writes it (tally_void writes ledger rows and may not read payments); a patch's own battery that never takes that path stays green
+- [permission-depends-on-the-plan](#permission-depends-on-the-plan) — `label AND EXISTS (SELECT … other_table)` in one PL/pgSQL condition is refused (42501) only when the planner picks a generic plan; nest the read, and test with plan_cache_mode = force_generic_plan
 
 **Guard predicates**
 - [guard-the-act-not-the-label](#guard-the-act-not-the-label) — key a guard on what happened, not on the type/status name the caller chose
@@ -529,6 +530,15 @@ Found by -25 r2's first full mutation run (2026-11-07): 121 of 125 caught.
 - Before adding a trigger to a table another patch owns, list the roles that may write it (`has_table_privilege(rolname, table, 'INSERT')`) and what each may read.
 - Read the row's own table first and return unless the row concerns the trigger; only then read another table. Permissions are checked for the whole query, whatever its join would find.
 - A reviewer's trigger run only against the patch's own battery is not evidence for other writers: run ci.sh before trusting it.
+
+<a id="permission-depends-on-the-plan"></a>
+## permission-depends-on-the-plan
+
+-36 (2026-12-24). `enforce_dry_run_no_ledger` tested `NEW.reference_type = 'billing_run' AND … AND EXISTS (SELECT 1 FROM billing_runs …)` in one IF. PL/pgSQL runs the whole condition as one query. Under a custom plan the label is a constant false and the read of billing_runs is planned away, so tally_void, which may not read that table, passed; under a generic plan the read stays and the void was refused. PostgreSQL chooses the generic plan from the sixth use in a session where it looks cheaper: with 3 billing runs it did, with none or 100 it did not. Every suite run since v5.4.2-20 passed; it failed by chance when autovacuum had visited a small table. A sweep then found the same fault in `enforce_dry_run_no_read_locks`.
+
+- AND does not order a permission check. Put the read of another table in a statement of its own, inside the IF that decides the row concerns the trigger.
+- Test a path that runs as a narrow role with `SET LOCAL plan_cache_mode = force_generic_plan`; the result then does not depend on statistics. ci.sh runs the batteries that act as those roles that way.
+- When one such trigger is found, force the generic plan across every battery before writing the fix: the second one shows only once the first is out of the way.
 
 <a id="a-row-is-not-its-subtree"></a>
 ## a-row-is-not-its-subtree

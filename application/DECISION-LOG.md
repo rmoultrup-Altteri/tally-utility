@@ -6,6 +6,12 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-24 (money, -36) — the bill-cancelling fix comes before the cut-off patch
+
+- **A small patch, v5.4.2-36, fixes "permission denied for table billing_runs" when a bill is cancelled, before the second collections patch starts (Ryan, 2026-12-24: "fix the bill-cancelling bug first, and start the patch"; option 1 of 2).** *Why:* a new utility has few billing runs, which is when it fails, and it can fail our own tests at random. *Not chosen:* carrying it in the cut-off patch, which would leave it in place for the length of that work.
+- **The guards read billing_runs in a statement of their own; the void's role is not given the right to read it (settled by rule).** *Why:* the void never writes a row that names a run, so it needs nothing from that table, and its role holds exactly what it uses (-20). *Not chosen:* a grant of SELECT to tally_void.
+- **-36 also carries the never-sent copy's delay** (the entry below): it is the next money patch.
+
 ## 2026-12-24 (money) — Ryan: mirror -35 as frozen at r6; the cancelled-bill copy goes to the next money patch
 
 - **v5.4.2-35 is mirrored into tu.sql exactly as frozen at r6 (Ryan, 2026-12-24: "I approve adding round 6 to the main schema file"; option 1 of 2), and one rare gap is carried to the next money patch, the second collections patch.** The gap (Fable r6 S1, Opus r6 N2): a bill dated ahead is cancelled before it goes out and a copy of it is sent; if a senior's extra time ends after the copy went out but before the date printed on the cancelled bill, the copy loses its extra time. Example: a $100 bill dated December 27 is cancelled, a copy goes out December 23, the extra time ends December 24: the copy reads January 11 instead of January 21. *Why:* no utility is live, so no customer can be affected if the fix goes in first; the case needs an unusual chain; all three reviewers said ready, and Fable, who rated it highest, said it can wait for that patch. *Not chosen:* a round 7 for one line, with another full test run and review.

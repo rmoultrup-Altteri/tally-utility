@@ -42,6 +42,8 @@ trap 'exit 130' INT TERM HUP
 # close a county; review r3, Opus S1).
 P29_PENDING="(SELECT count(*) FROM public.places WHERE kind_code = 'county' AND state_code = 'TX' AND daterange(effective_from, effective_to, '[)') @> DATE '1900-01-01') < 254"
 PENDING=(
+  # -36 creates nothing: pending while the ledger guard is not yet its body.
+  "sql/v5.4.2-36-void-under-any-plan.sql:?(SELECT prosrc NOT LIKE '%v5.4.2-36%' FROM pg_proc WHERE proname = 'enforce_dry_run_no_ledger')"
 )
 BASE=ci_base
 # A pending patch with a migration test gets the base as it stood just before it applied.
@@ -134,8 +136,20 @@ battery() {  # $1 file
   q "$BASE" -qc "VACUUM public.account_ledger, public.payments, public.customer_credits" &&
   docker cp "$1" tally-pg:/tmp/battery.sql && q "$BASE" -o /dev/null -f /tmp/battery.sql
 }
-for n in 09 10 11 12 13 14 16 19 20 21 22 23 24 25 26 27 28 29 30 33 34 35; do
+for n in 09 10 11 12 13 14 16 19 20 21 22 23 24 25 26 27 28 29 30 33 34 35 36; do
   step "battery v5.4.2-$n" battery "tests/v5.4.2-$n/battery-$n.sql"
+done
+# The batteries that act as tally_void, tally_seal, tally_close or tally_dispute,
+# again with every plan generic: a trigger that names a table its caller may not
+# read is refused under a generic plan and passes under a custom one, so without
+# this it fails only when the planner happens to choose it (v5.4.2-36).
+battery_generic() {  # $1 file
+  q "$BASE" -qc "VACUUM public.account_ledger, public.payments, public.customer_credits" &&
+  docker cp "$1" tally-pg:/tmp/battery.sql &&
+  docker exec -i -e PGOPTIONS="-c plan_cache_mode=force_generic_plan" tally-pg psql -U tally -d "$BASE" -v ON_ERROR_STOP=1 -q -At -o /dev/null -f /tmp/battery.sql
+}
+for n in 10 11 19 20 21 22 25 26 34 35; do
+  step "battery v5.4.2-$n, generic plans" battery_generic "tests/v5.4.2-$n/battery-$n.sql"
 done
 step "battery v5.4.2-17" tests/v5.4.2-17/run-battery-17.sh "$BASE"
 step "battery v5.4.2-18" tests/v5.4.2-18/run-battery-18.sh "$BASE"

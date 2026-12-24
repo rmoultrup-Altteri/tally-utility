@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 **Generated**: 2026-12-24
 **Branch**: `main`, pushed.
-**Status**: **-35 is mirrored (2026-12-24, Ryan's approval), verified on the build (ci.sh 62 of 62). Parity 100 of 135. Nothing is pending in `ci.sh` or with reviewers.**
+**Status**: **-35 is mirrored (2026-12-24). -36 (cancelling a bill under any query plan; the delay of a copy of a never-sent bill) is built, tested and frozen as r1; its reviews have not started.** Parity 100 of 135.
 
 ## Goal
 
@@ -13,9 +13,10 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **Ask Ryan which comes first:** the small patch for the `billing_runs` permission defect (below; recommended, since it can fail any battery that voids a bill) or the second collections patch (when service may be cut off).
-3. Claim the number on the board (-36 is next free) before creating a file. The source inventory for the cut-off patch is done: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
-4. **The next money patch must carry** (DECISION-LOG 2026-12-24): `coalesce(s.root_at, s.own_at)` for the `root` day in `due_date_delay_bill_day()`, with a check and a break (steps: `tests/v5.4.2-35/review/fable-r6.md` S1); L6's last sentence narrowed (`opus-r6.md` N1); the comment that an unsent original "never will" go out (N3). It refills -35's list (`tests/v5.4.2-35/fill-manifest.py`'s method).
+2. **-36 r1:** on Ryan's word, start the reviews (Opus, Fable, Codex) of `tests/v5.4.2-36/review/patch-36-frozen-r1.sql`; brief `review/brief-r1.md`. Then the mirror, on his approval.
+3. Then the second collections patch (when service may be cut off), claimed as -37 or later on the board. Its source inventory is done: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
+
+**-36's tests:** battery-36 16; `mutations-36.py` 10 of 10; every plain battery (23) passes with `plan_cache_mode = force_generic_plan`, where 8 of 21 failed before; ci.sh is 75 steps (10 new "generic plans" steps). Its run of 2026-12-24 passed 74; races -34 failed under load (a race leg inconclusive, no damage seen in the reruns) and passed alone, 36 of 36, with and without -36. The next full run should be clean in one go before the mirror.
 
 ## What r5 and r6 changed (`v5.4.2-35-r5-plan.md`, `v5.4.2-35-r6-plan.md`)
 
@@ -33,7 +34,6 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 ## Not Yet Done
 
-- [ ] **A small patch for an earlier defect (found by Opus, reproduced):** voiding a bill fails with `permission denied for table billing_runs` when that table is analyzed and empty or nearly so, as a new utility's is. `void_invoice()` runs as `tally_void`, which may not read the table; the trigger function `enforce_dry_run_no_ledger` (`tu.sql:12006`, from v5.4.0-05) tests the type and reads the table in one condition. Fix: a nested IF, type first. Reproduce: battery-21 on a clone after `VACUUM ANALYZE public.billing_runs`. Told to Ryan as recommended after -35; Ryan has not answered.
 - [ ] The second collections patch: when service may be cut off. The notice sequence is never empty (Ryan 2026-12-23: at least one written notice saying how to dispute the bill).
 - [ ] `law/dispute/dispute_rules.yaml` (-25, mirrored) cites 16 TAC 7.45(1) for whom the section covers; it is the unnumbered opening paragraph. Fix in the next patch that touches it.
 - [ ] Wave 7 leftovers from the last handoff: §7.45's medical-hold law row (CI-081), notice sequences and minimum days (CI-068), the Spanish-notice duty (CI-088).
@@ -85,7 +85,7 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Current State
 
 - `tally` through -35, rebuilt 2026-12-24. tu.sql 65,384 lines, md5 `d54644b1c4a3c12fdf7db259e4b9be28`.
-- `ci.sh`'s `PENDING` is empty; the suite is 62 steps. The container is new: only the suite's `ci_*` databases are in it.
+- `ci.sh`'s `PENDING` holds -36; the suite is 75 steps. The container is new: only the suite's `ci_*` databases are in it.
 - Helpers in `/private/tmp/claude-501/s/955566237746/scratchpad/` (a reboot clears it): `run.sh <db>` (clone, apply twice, battery-35), `mutpar.sh` (all breaks, six parts, about three minutes), `mkmut.py` (generates `mutations-35.py`), `freeze6.py`.
 
 ## Warnings
