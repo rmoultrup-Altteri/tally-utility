@@ -6,6 +6,23 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-24 (money) — v5.4.2-36 (cancelling a bill under any query plan) built, frozen and reviewed once; round 2 waits on Ryan
+
+**What was done:**
+- Claimed -36 (Ryan: "fix the bill-cancelling bug first, and start the patch"). `void_invoice()` runs as `tally_void`, which may not read `billing_runs`; two dry-run guards named that table in one condition with the label, so PostgreSQL refused the void whenever it chose a generic plan. Forcing that plan found the second guard (`enforce_dry_run_no_read_locks`), which the original report did not name. Both now read it in a nested statement; no grant changed.
+- The gap carried from -35: a copy of a never-sent bill counts no later than the day the copy went out, so it keeps a senior's extra time.
+- `ci.sh` gains 10 steps that run batteries with generic plans forced (75 steps); lesson `permission-depends-on-the-plan`.
+- Frozen as r1 and reviewed (Ryan approved all three). Fable "ready"; Opus and Codex "not yet". All three found no other path where a void can be refused. Codex's probes run by the author (two needed EXECUTE grants, kept as separate `a` files).
+- Findings on the second part, all reproduced by the author: a second copy still loses the extra time; so does a later bill when the request names such a copy; and one kind of copy loses extra time it had under -35. One trial change fixes the first two (`tests/v5.4.2-36/r2-trial/`).
+
+**Open (Ryan):** whether a standing request reaches a copy sent before the bill it names, of a never-sent bill dated after it. Recommended: no, as for an ordinary bill.
+
+**Failed approaches:** measuring the never-sent original against the asked-about bill's own sending day (one link short); applying the rule to one side of the comparison only.
+
+**Tests:** battery-36 16, breaks 10 of 10, 23 plain batteries under generic plans (8 of 21 failed before). `ci.sh` 74 of 75: "races v5.4.2-34" failed under load; alone it had three inconclusive legs once, then passed 36 of 36 twice, with and without -36. A clean run is still owed before the mirror.
+
+**Next:** Ryan's answer, then -36 r2 and its reviews; after the mirror, the second collections patch (when service may be cut off).
+
 ## 2026-12-23 to 12-24 (money) — v5.4.2-35 (what lateness costs) rounds 4 to 6 reviewed, r5 and r6 built; -35 mirrored
 
 **What was done:**

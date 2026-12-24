@@ -1,42 +1,58 @@
 Folder: `~/code/tally-utility`. If your working directory is not this folder, stop: this is not your stream's file (see the board, `HANDOFF.md`).
 
-# Handoff: schema stream "money": collections rules; -35 (what lateness costs) mirrored, the cut-off patch next
+# Handoff: schema stream "money": -36 (cancelling a bill) reviewed once, round 2 waits on Ryan's answer
 
-**Generated**: 2026-12-24
+**Generated**: 2026-12-24, afternoon
 **Branch**: `main`, pushed.
-**Status**: **-35 is mirrored (2026-12-24). -36 (cancelling a bill under any query plan; the delay of a copy of a never-sent bill) is built, tested and frozen as r1; reviewed 2026-12-24: Opus and Codex "not yet", Fable "ready". Round 2 waits on one answer from Ryan (below).** Parity 100 of 135.
+**Status**: **In progress. -35 is mirrored. -36 r1 is reviewed (Opus and Codex "not yet", Fable "ready"); round 2 is not built and waits on one answer from Ryan.** Parity 100 of 135.
 
 ## Goal
 
-Close this stream's half of the open invariants. Wave 7 (new rule types) is two patches: **-35** (what lateness costs), then a second one (when service may be cut off). -35 is in; parity is 100 of 135.
+Close this stream's half of the open invariants. Wave 7 (new rule types) is two collections patches: -35 (what lateness costs, in) and a second (when service may be cut off). Between them comes -36, a small fix Ryan put first ("fix the bill-cancelling bug first", 2026-12-24).
+
+## The question Ryan has not answered
+
+Does a request for extra time on "this and every later bill" reach a copy sent BEFORE the bill it names, when the cancelled, never-sent bill that copy replaced was dated after it? Put to Ryan 2026-12-24 with this example:
+
+- December 10: a copy goes out, due December 25; it replaces a bill dated December 19 that was cancelled and never sent. December 14: the next bill goes out. December 15: the customer asks, naming the December 14 bill.
+- **No (recommended): go by when the copy went out.** Due December 25, as printed, like an ordinary bill sent that day (battery-35 S4n). Ten days less than `tally` gives today.
+- **Yes: go by the date on the cancelled bill.** Due January 4, as in `tally` today; an exception to keep, resting on a date the customer never saw.
+
+I first told Ryan I leaned to "yes", then reversed. It moves a due date, so do not settle it by rule.
+
+## Completed (2026-12-24)
+
+- [x] -35 rounds 5 and 6, then mirrored (`e376546`).
+- [x] -36 r1 built, tested and frozen (`0408de5`): `sql/v5.4.2-36-void-under-any-plan.sql`, `tests/v5.4.2-36/`.
+- [x] All three reviews of r1, Codex's probes run by the author, two trial fixes (`2cce640`).
 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **-36 round 2.** Part 1 (the guards) stands: all three found no other refusal path, and the author ran Codex's probes (`review/codex-r1-probes/out/`; the `02a`/`03a` files add grants the originals lacked). Part 2 changes, all reproduced by the author:
-   - a second copy counts from its own sending day, not the first copy's (Opus S1, Fable S2); the bill the request names is not given the new rule (Opus S2, Fable S3). Fix: the earliest `first_issued_at` in the chain, on both sides; tried in `tests/v5.4.2-36/r2-trial/`.
-   - **Ryan's question:** a copy sent before the bill named, of a never-sent bill dated later, had the delay under -35 and loses it (Codex B1, Opus N1, Fable S1). `same-rule-as-ordinary-bills.sql` leaves it without (as battery-35 S4n does for an ordinary bill; recommended); `keep-the-copy-reached.sql` keeps it.
-   - Also: a check and a break for each case; header: the lost case, the NULL-label row (Fable N1), "not with none" (Opus N2: an empty table can be refused once vacuumed or analysed; correct DECISION-LOG and PATCH-LESSONS too); battery 23 in ci.sh's generic-plan list, or say why not (Opus N3). Then the mirror, on his approval.
-3. Then the second collections patch (when service may be cut off), claimed as -37 or later on the board. Its source inventory is done: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
+2. If Ryan has not answered the question above, ask it again (one decision, with the example). Record the answer and its why in `application/DECISION-LOG.md`.
+3. Build -36 r2, tests first. **Part 1 (the two guards) stands: do not change it.** Part 2, `due_date_delay_bill_day()`:
+   - A second copy counts from its own sending day instead of the first copy's (Opus S1, Fable S2). The bill the request names is not given the new rule (Opus S2, Fable S3). Both are wrong in `tally` too. Fix: where the original never went out, the earliest `first_issued_at` in the chain, on both sides.
+   - Start from the trial for Ryan's answer in `tests/v5.4.2-36/r2-trial/`: `same-rule-as-ordinary-bills.sql` (no) or `keep-the-copy-reached.sql` (yes). Each is battery fixtures, the function, then the three cases. Run one on a clone with r1 applied. Expect: 2b due January 21 and 2c due January 12 when run on 2026-12-24 (dates move with the day). For the last case, 2a has no bill day under "no", and one under "yes".
+   - Not run by the author on the trials: batteries 35 and 36. Opus ran both on its own version of the fix and they passed.
+4. Also in r2:
+   - A check and a break for each of the three cases; update the function's comments and COMMENT; refill the fingerprint with `build-invariant.py`.
+   - Header: say what the patch takes away (if "no"); the ledger row with no label, refused before under a custom plan too (Fable N1).
+   - "Refused with 3 billing runs, not with none" is not generally true: an empty table is refused too once vacuumed or analysed (Opus N2). Correct the header, DECISION-LOG and `sql/PATCH-LESSONS.md` (`permission-depends-on-the-plan`).
+   - Battery 23 cancels a bill and is not in `ci.sh`'s generic-plan steps (Opus N3): add it, or say why not (250 s on a loaded machine).
+5. Run battery-36, battery-35, `mutations-36.py`, strict apply twice. Then freeze r2 and ask Ryan about the reviews. Ryan approved the reviews of r1 only.
+6. Before asking to mirror: one full `ci.sh` run, clean in one go. The only run so far passed 74 of 75.
+7. Then the second collections patch, claimed as -37 or later on the board. Inventory: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
 
-**-36's tests:** battery-36 16; `mutations-36.py` 10 of 10; every plain battery (23) passes with `plan_cache_mode = force_generic_plan`, where 8 of 21 failed before; ci.sh is 75 steps (10 new "generic plans" steps). Its run of 2026-12-24 passed 74; races -34 failed under load (a race leg inconclusive, no damage seen in the reruns) and passed alone, 36 of 36, with and without -36. The next full run should be clean in one go before the mirror.
+## Current State
 
-## What r5 and r6 changed (`v5.4.2-35-r5-plan.md`, `v5.4.2-35-r6-plan.md`)
-
-- r5 (Ryan 2026-12-24, "fix it first"): a bill first sent after a senior asked for time on "this and every later bill" is a later bill, whatever date it bears, from the day it went out. Refusals of a payment plan say more. `lateness-35.sh` waits until the first session holds its locks.
-- r6 (Codex r5 B1, Opus r5 N1): a bill not yet sent is read as if sent now in every comparison, so the paper carries the date that will count; a copy of a never-sent bill counts from its own day.
-- battery-35 has 317 checks, `mutations-35.py` 215 breaks.
-
-## What r4 changed (`application/collections-rules-build-2026-12-23/v5.4.2-35-r4-plan.md`)
-
-- `due_date_delay_bill_day()`: a bill's issue day is the earlier of its printed date and the UTC day it first went out, now on both sides of every comparison. All three r3 reviewers found the gap; Codex called it blocking (a senior's next bill lost its 10 extra days). Changed on purpose the other way: a bill already sent when the named one went out is not "later", whatever date it bears (S4n, L6).
-- `require_payment_plan_rules()`: a history load cites both the plan's law and its tariff, or neither.
-- `enforce_payment_plan_rules()`: the first edit after setup that is refused says which plan and why.
-- The invariant pins every column of the six rule tables. AC-70 says to use the original bill's sending time (`invoice_lineage_root`).
-- Run on r4: battery-35 (298 checks), the -35 race legs, `terms-35.py`, batteries -26 and -33, strict apply twice.
+- **Working:** `tally` holds tu.sql through -35 (65,384 lines, md5 `d54644b1c4a3c12fdf7db259e4b9be28`). `ci.sh`'s `PENDING` holds -36; 75 steps.
+- **-36 r1 tests:** battery-36 16 of 16; breaks 10 of 10; 23 plain batteries pass with `plan_cache_mode = force_generic_plan` (Opus repeated this; battery 22's one-second check failed once under load and passed on rerun).
+- **Not clean:** the `ci.sh` run of 2026-12-24 failed "races v5.4.2-34". Which leg is not known (the step's output was cut). Three reruns alone: one with three legs inconclusive (with -36), then 36 of 36 without and with it. Load is the likely cause, not proven.
+- **Uncommitted changes:** none. No scratch databases left; only `tally` and the suite's `ci_*`.
 
 ## Not Yet Done
 
+- [ ] -36 round 2, its reviews, a clean `ci.sh` run and the mirror (above).
 - [ ] The second collections patch: when service may be cut off. The notice sequence is never empty (Ryan 2026-12-23: at least one written notice saying how to dispute the bill).
 - [ ] `law/dispute/dispute_rules.yaml` (-25, mirrored) cites 16 TAC 7.45(1) for whom the section covers; it is the unnumbered opening paragraph. Fix in the next patch that touches it.
 - [ ] Wave 7 leftovers from the last handoff: §7.45's medical-hold law row (CI-081), notice sequences and minimum days (CI-068), the Spanish-notice duty (CI-088).
@@ -44,13 +60,14 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 ## Waiting on others
 
+- **Ryan:** the question above.
 - **Kyle, sent by Slack 2026-12-23 at Ryan's word:** does 16 TAC 7.45(4)(B)'s 5% prompt-payment discount cap an investor-owned or cooperative system's late price, and a plain penalty too? Until answered, those late-fee rows stay out. Not sent: a senior's delay request after a late fee posted; whether a broken installment agreement ends a medical hold before 20 days; forecast high or low.
 - **Kyle, older:** K-22, K-14, K-19, K-17, K-25; the 3G-3H brief's notice questions.
 - **Counsel:** *Memphis Light v. Craft* for Texas cities; Gov't Code ch. 2251's "vendor"; CI-135's breach clock.
 - **Ryan, told but not answered:** the GitHub repository is public (`gh repo view` says so).
 - **Whoever owns `tenant_configuration_history`** (board note 2026-12-19).
 
-## Key Decisions (this session; all Ryan's, DECISION-LOG 2026-12-23)
+## Key Decisions (all Ryan's; DECISION-LOG 2026-12-23 and 12-24)
 
 | Decision | Why |
 |---|---|
@@ -58,9 +75,15 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 | A bill's late fee follows the rule in force on its issue day | A late fee is a term of the bill |
 | A late fee entered after a bill went out does not reach it, unless entered during the utility's setup | The database cannot tell a forgotten ordinance from a backdated one |
 | Where a law lowers the fee and the utility enters its own late, bills sent in between take none | Keeps the rule above simple; entering the fee in time avoids it |
+| A senior's standing request covers every bill first sent after they asked, whatever its date | They could not have named it when they asked |
+| -36, the bill-cancelling fix, goes before the cut-off patch | A small live fault first |
 
 ## Failed Approaches (Don't Repeat These)
 
+- **-36 r1's day for a copy of a never-sent bill** used the asked-about bill's own sending day: right for the first copy, wrong for a second one. Use the first sending in the chain.
+- **Changing one side of the comparison only** (the bill asked about, not the bill named): the two sides then mean different things.
+- **Codex's probes as other roles** failed with "permission denied for function": new functions are not executable by PUBLIC here. Grant EXECUTE in the probe before `SET LOCAL ROLE`.
+- **Looking for a plan-dependent refusal by ordinary runs:** it comes and goes with table statistics. Force it with `SET plan_cache_mode = force_generic_plan`.
 - **Judging a setup-pending plan at activation:** -33 fixes a plan's terms before -35's trigger runs, so its citation cannot be dated there. Refused until the terms are written again [R5e].
 - **An old bill in battery-35 without a sending day of its own:** the battery sends every bill today, so it now counts as "sent after they asked"; give it one with `issued()`.
 - **A break of only one half of a paired test** (the original's and the correction's) is hidden by the other half: break both, or use a correction.
@@ -85,12 +108,6 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 - Don't leave a patch in `ci.sh` PENDING while it breaks other patches' batteries (other streams run ci.sh).
 - A BEFORE trigger that runs ahead of another patch's guard must refuse nothing and read nothing without a session user: row security's `get_user_tenant_id()` casts an empty `app.user_id` and raises 22P02 ahead of the guard's own refusal.
 
-## Current State
-
-- `tally` through -35, rebuilt 2026-12-24. tu.sql 65,384 lines, md5 `d54644b1c4a3c12fdf7db259e4b9be28`.
-- `ci.sh`'s `PENDING` holds -36; the suite is 75 steps. The container is new: only the suite's `ci_*` databases are in it.
-- Helpers in `/private/tmp/claude-501/s/955566237746/scratchpad/` (a reboot clears it): `run.sh <db>` (clone, apply twice, battery-35), `mutpar.sh` (all breaks, six parts, about three minutes), `mkmut.py` (generates `mutations-35.py`), `freeze6.py`.
-
 ## Warnings
 
 - After any change to -35's functions, triggers, constraints or columns: `python3 tests/v5.4.2-35/fill-manifest.py`, then re-test. It also refills the -26 and -33 lists -35 carries.
@@ -100,3 +117,4 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 - The -16 race R17 (rates') missed its lock wait once on 2026-12-21; re-run before treating it as real.
 - Before a mirror or `ci.sh --build`, check that no other stream is mid-run (`pg_stat_activity`, the ci lock).
 - Revoke TEMP after every TEMPLATE clone. Never edit frozen review copies or bodies mirrored into `tu.sql`.
+- A race script failing under load: rerun it alone, with and without the pending patch, before treating it as real.
