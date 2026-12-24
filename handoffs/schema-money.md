@@ -1,22 +1,21 @@
 Folder: `~/code/tally-utility`. If your working directory is not this folder, stop: this is not your stream's file (see the board, `HANDOFF.md`).
 
-# Handoff: schema stream "money": collections rules, first patch (-35, what lateness costs)
+# Handoff: schema stream "money": collections rules; -35 (what lateness costs) mirrored, the cut-off patch next
 
 **Generated**: 2026-12-24
 **Branch**: `main`, pushed.
-**Status**: **-35 round 6 is built, tested (ci.sh 64 of 64), frozen and reviewed: Opus, Fable and Codex all "ready". Not mirrored: Ryan's approval of the mirror is asked for, not given.**
+**Status**: **-35 is mirrored (2026-12-24, Ryan's approval), verified on the build (ci.sh 62 of 62). Parity 100 of 135. Nothing is pending in `ci.sh` or with reviewers.**
 
 ## Goal
 
-Close this stream's half of the open invariants. Wave 7 (new rule types) is two patches: **-35** (what lateness costs), then a second one (when service may be cut off). Parity stays 98 of 135 until -35 is mirrored.
+Close this stream's half of the open invariants. Wave 7 (new rule types) is two patches: **-35** (what lateness costs), then a second one (when service may be cut off). -35 is in; parity is 100 of 135.
 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **With Ryan:** mirror r6 as frozen and carry the items below to the next money patch (recommended), or a round 7 for them first.
-   - A copy (`duplicate`, `credit_memo`) of a bill that was held, voided and never sent, and dated ahead, can lose a senior's delay when the delay ends between the day the copy went out and that printed date (Fable r6 S1, Opus r6 N2). One line in `due_date_delay_bill_day()`: `coalesce(s.root_at, s.own_at)` for the `root` day; tried by Fable.
-   - Words: L6's last sentence is too broad (Opus r6 N1 has the replacement); the comment "never went out never will" (Opus N3); AC-70: do not work out a print date inside the transaction that records a request (Fable N2).
-3. On approval: pre-mirror check (`pg_stat_activity`, the ci lock), append `patch-35-frozen-r6.sql`'s bytes to `tu.sql`, take -35 out of `ci.sh`'s `PENDING`, `ci.sh --build`, DEPLOY-VERIFICATION, parity re-grade, DECISION-LOG, board notes, GBM manifest section and `wiki-ingestion-pending.md`, roadmap, CHANGELOG with archiving.
+2. **Ask Ryan which comes first:** the small patch for the `billing_runs` permission defect (below; recommended, since it can fail any battery that voids a bill) or the second collections patch (when service may be cut off).
+3. Claim the number on the board (-36 is next free) before creating a file. The source inventory for the cut-off patch is done: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
+4. **The next money patch must carry** (DECISION-LOG 2026-12-24): `coalesce(s.root_at, s.own_at)` for the `root` day in `due_date_delay_bill_day()`, with a check and a break (steps: `tests/v5.4.2-35/review/fable-r6.md` S1); L6's last sentence narrowed (`opus-r6.md` N1); the comment that an unsent original "never will" go out (N3). It refills -35's list (`tests/v5.4.2-35/fill-manifest.py`'s method).
 
 ## What r5 and r6 changed (`v5.4.2-35-r5-plan.md`, `v5.4.2-35-r6-plan.md`)
 
@@ -34,7 +33,6 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 ## Not Yet Done
 
-- [ ] -35: the mirror on Ryan's approval, with the parity re-grade, DEPLOY-VERIFICATION, board notes, GBM manifest section.
 - [ ] **A small patch for an earlier defect (found by Opus, reproduced):** voiding a bill fails with `permission denied for table billing_runs` when that table is analyzed and empty or nearly so, as a new utility's is. `void_invoice()` runs as `tally_void`, which may not read the table; the trigger function `enforce_dry_run_no_ledger` (`tu.sql:12006`, from v5.4.0-05) tests the type and reads the table in one condition. Fix: a nested IF, type first. Reproduce: battery-21 on a clone after `VACUUM ANALYZE public.billing_runs`. Told to Ryan as recommended after -35; Ryan has not answered.
 - [ ] The second collections patch: when service may be cut off. The notice sequence is never empty (Ryan 2026-12-23: at least one written notice saying how to dispute the bill).
 - [ ] `law/dispute/dispute_rules.yaml` (-25, mirrored) cites 16 TAC 7.45(1) for whom the section covers; it is the unnumbered opening paragraph. Fix in the next patch that touches it.
@@ -86,9 +84,8 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 ## Current State
 
-- `tally` through -34 (unchanged this session). tu.sql 61,734 lines, md5 `7e25cd99302607b0b2181772eccc4b6e`.
-- -35 is in `ci.sh`'s `PENDING`. ci.sh last passed (64 steps) on r6.
-- Scratch databases left in the container: `m35b`, `ci35x`, `law35`, and the last ci run's `ci_*`.
+- `tally` through -35, rebuilt 2026-12-24. tu.sql 65,384 lines, md5 `d54644b1c4a3c12fdf7db259e4b9be28`.
+- `ci.sh`'s `PENDING` is empty; the suite is 62 steps. The container is new: only the suite's `ci_*` databases are in it.
 - Helpers in `/private/tmp/claude-501/s/955566237746/scratchpad/` (a reboot clears it): `run.sh <db>` (clone, apply twice, battery-35), `mutpar.sh` (all breaks, six parts, about three minutes), `mkmut.py` (generates `mutations-35.py`), `freeze6.py`.
 
 ## Warnings

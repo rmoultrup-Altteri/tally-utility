@@ -6,6 +6,22 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-23 to 12-24 (money) — v5.4.2-35 (what lateness costs) rounds 4 to 6 reviewed, r5 and r6 built; -35 mirrored
+
+**What was done:**
+- r4: 195 of 195 breaks caught, a clean `ci.sh` (64 of 64), frozen; Opus, Fable and Codex all ready. Opus and Fable both found that a bill sent after a senior's standing request, but dated before the bill it names, had no delay.
+- r5 (Ryan: "fix it first"): a bill first sent after the customer asked is a later bill, whatever date it bears, from the day it went out; the refusals of a payment plan say more; the race script waits until the first session holds its locks. The author added that a bill not yet sent reads as if sent now, so the paper matches. Opus and Fable ready; Codex not yet: that addition missed a bill dated ahead.
+- r6: an unsent bill is read as sent now in every comparison; a copy of a never-sent bill counts from its own day. All three ready. Codex's probes of every round run by the author.
+- Mirrored -35 on Ryan's approval: a pure append of 3,650 lines (tu.sql 65,384, md5 `d54644b1…`), `ci.sh --build` 62 of 62, dumps and catalog identity equal to the patched clone's, TEMP off for every app role. DEPLOY-VERIFICATION, parity (100 of 135: CI-054 and CI-060 to REP+PROT), DECISION-LOG, board, GBM Section CG, roadmap.
+
+**Decisions (Ryan, DECISION-LOG 2026-12-24):** a senior's standing request covers every bill first sent after they asked; -35 mirrored as frozen, with one rare gap (a copy of a cancelled bill dated ahead) carried to the next money patch.
+
+**Failed approaches:** breaks that disabled one half of a paired test (the original's and the correction's) were hidden by the other half: break both, or use a correction. Two older checks (S3b, S4g) passed for another reason once "sent after they asked" existed, because the battery sends every bill today: give an old bill its own sending day with `issued()`. Fixing an unsent bill in the new comparisons only, not in the old ones (r5).
+
+**Tests:** battery-35 317, 15 race legs, 215 of 215 breaks, `terms-35.py` 0 failures; ci.sh 64 of 64 before and 62 of 62 on the build.
+
+**Next:** the second collections patch (when service may be cut off), carrying the items DECISION-LOG 2026-12-24 lists; the small `billing_runs` patch, if Ryan agrees.
+
 ## 2026-12-23 (money) — wave 7 started: v5.4.2-35 (what lateness costs) designed, built, reviewed three times; round 4 built
 
 **What was done:**
@@ -141,37 +157,3 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 **Failed approaches:** refusing every ledger row whose named entry is not yet written (Opus r6 S1's suggested fix): it also refuses shapes -22 admits for every ledger (battery-22 R9c, a recovery listed before its write-off) and fails R8 and R9 on the message. Making battery-22's loop test both-negative to dodge it only moved the failure to R9.
 
 **Next steps:** on Ryan's go-ahead, build r8 (one battery check and mutation; R10's wording), freeze, a short diff-only review by all three; then the mirror on Ryan's approval. K-22 still with Kyle.
-
----
-
-## 2026-12-01 (scenarios) — the account's-life family, SCN-0181 – 0192: the first state-machine family; Kyle batch 10 drafted
-
-**What was done:**
-- **Status inventories** of every record with a status (two background readers over `sql/tu.sql`; `scenarios/review/2026-12-01-account-lifecycle/sm-inventory-*.md`). Three ways to proceed put to Ryan; he chose the account's life first (DECISION-LOG 2026-12-01; roadmap R-33).
-- **`scenarios/account-lifecycle.md`, 12 scenarios**, written ahead of the schema for who holds a premise (Kyle R-10) and a death (R-08): a sale and move-out ($98.09 final bill, $51.91 refund); a final bill with the gas-off fee ($115.75) and a $25 charge found after the close; a Pecan Flat final balance to collections ($42.65, $4.27 a month); a Gulf Plains transfer (deposit stays, §7.45(5)(F)(i)); a landlord between tenants ($20 minimum shared $3.33 / $12.00 / $4.67); a departure without notice; a death (hold, review after a month, the spouse's new account, $3.02 interest netted, $36.74 left); a returning customer; a fire and a demolished premise ($30.65); a summer shut-off (refunds by the rules' words, $3.37 interest); a new customer after a holder who left owing (§7.45(3)(C)(i), (vi), (4)(E)(i)); one premise of two given up ($42.76, $257.24 of a $300 top-up returned).
-- **A proposed account status table** (common section): meanings and allowed moves; inactive unused; closed → final billed when a closed account owes or is owed again (refused today); a death a dated fact with a releasable hold.
-- **Review round 13** (Opus, Fable, Codex: not yet; every figure right), **round 14** (Opus nearly ready; Fable, Codex not yet) and a **Codex check** (ready, no blocking), all applied.
-- Other files: SCN-0073 (e) corrected (a draft cannot be voided: hold, then void); SCN-0009 pointer; SCN-0155's close sentence; cast additions. **Kyle batch 10** (`application/kyle-brief-2026-12-01-scenario-batch-10.md`, K-24, 12 questions), drafted, not sent. Board: an Unassigned item and a note to money and rates (six points). Roadmap R-33, R-34, K-24.
-
-**Decisions made:** Ryan chose the account's life first (why not every record one move at a time: mechanical, mostly admin records; why not the guarded records only: earlier families already cover most). Settled by rule (DECISION-LOG 2026-12-01, later): the status table, the final bill's wait, the day rule, search before a second account, a rebuilt house a new premise. Four utility settings marked for Ryan (R-34); the first (when a final balance goes to collections) asked at session end, unanswered.
-
-**Failed approaches:** reaching SCN-0009's given $41.37 at Bluebonnet's prices (no fitting usage and figure: wrote a new customer's bill instead); deposits dated over twelve bills back (the law would have refunded them); citing the dropped refund-due view (-15 removed it); "no forwarding address can be recorded" (the billing address exists); settling utility-setting defaults by rule (Ryan's); the evasion exception applied to disconnection; `json.dump(indent=…)` reformatting `decisions.json`.
-
-**Next steps:** Ryan's four settings, one per message; send batch 10; then the bills state machine, meters and readings, service orders; the SCN-0088 / SCN-0009 BB-01 conflict.
-
----
-
-## 2026-11-28 (scenarios) — the disputes family, SCN-0169 – 0180; three rulings by Ryan; Kyle batch 9 sent
-
-**What was done:**
-- **`scenarios/disputes.md`, 12 scenarios against -25 as mirrored** (Ryan: "start the disputes family"): Gulf Plains under 16 TAC §7.45 (the average-usage cap, a Commission complaint, a new customer, a reading and its bill disputed, a utility policy refused as looser than the law); Pecan Flat under the platform default (the undisputed part paid, the due date and the day after, the 60 days running out, a city adopting its own rule); Bluebonnet under Brenham's rule; Fremont with no rows; and a payment on a disputed bill (SCN-0180). Cast: Gulf Plains' two years of migrated usage history; customers GP-14 – 17, PF-11 – 14, BB-29, PL-04.
-- **Review round 11** (Opus, Fable, Codex) on SCN-0169 – 0179, applied; **round 12** on SCN-0180, applied: the protection rests on lines (-25 has the disputed amount's optional lines and a per-line reading spread in proportion), so a payment pays each line's unprotected part first and the per-line reading stays true; Kyle's tier test is the disconnection alone; SCN-0174 (d) and SCN-0176 (a) aligned.
-- **Three rulings by Ryan** (DECISION-LOG): (1) when a disputed amount falls due after a dispute ends against the customer is a utility setting, default the next regular bill's due date (SCN-0174); (2) the rule in force on the day a dispute is received governs it, and the app warns a city entering a stricter rule (SCN-0177 (d)); (3) the due-date question (SCN-0175) sent to Kyle, the due date counting as in time meanwhile.
-- **Kyle batch 9** (`application/kyle-brief-2026-11-28-scenario-batch-9.md`, K-23; first labelled K-22, which the money stream holds) drafted and sent by Ryan: 9 questions, a disclosure, a figures check.
-- Board notes to money (eleven points from the disputes scenarios); roadmap R-31, R-32, K-23; dashboard datasets decisions and phases.
-
-**Decisions made:** see the three rulings above; settled by rule: a protected amount is paid last (Kyle 11-05 answer 16), within a bill each line's unprotected part first.
-
-**Failed approaches:** writing "a dispute records an amount, not lines" without grepping -25 (it has optional disputed-amount lines and a per-line reader); wording Kyle's tier test as "a penalty or a cut-off" (his is the cut-off alone); taking the next K-number from this stream's handoff without checking the roadmap (K-22 was the money stream's).
-
-**Next steps:** fold in Kyle's batches 3 – 9 when answered; the reviewers' remaining dispute gaps (a revised disputed amount, a second dispute after the first is decided, overlapping disputes, a decision on day 60, a back-dated city rule, a regulator referral, Bluebonnet's payment figures); then weather normalization and state machines.

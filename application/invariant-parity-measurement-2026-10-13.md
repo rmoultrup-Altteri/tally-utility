@@ -8,6 +8,30 @@
 
 **This document is the live parity record** (Ryan, 2026-10-15). The grades in `gas-billing-memory/application/canonical-invariants.md` are frozen as of v5.4.2-12 (2026-09-23); GBM's ingestion manifest points here. Re-grade here, in a dated update section, after each mirrored patch.
 
+## Update — 2026-12-24 (after v5.4.2-35)
+
+**How this was graded.** Read against -35's header (requirements F and R1 to R5, limits L1–L11), its design and source inventory (`application/collections-rules-build-2026-12-23/`), six review rounds (Opus, Fable and Codex ready on r4 and r6), its battery (317 checks), races (15 legs), mutations (215), AC-70, and each invariant's statement in GBM. The inventory maps CI-054 and CI-060 to this patch and the open-day calendar of CI-079; the rest of wave 7 (CI-067, 068, 069, 080, 081, 088) is the second collections patch.
+
+| Class | After -34 | Now | Change |
+|---|---|---|---|
+| REP+PROT | 72 | **74** | +2 |
+| REP | 26 | **26** | 0 |
+| PARTIAL | 29 | **27** | −2 |
+| GAP | 7 | **7** | 0 |
+| BLOCKED | 0 | **0** | 0 |
+| N/A | 1 | **1** | 0 |
+| **Total** | 135 | 135 | |
+
+**Done for step 1** (REP+PROT + REP): **100 of 135**, plus CI-036 ruled out of platform scope. **Open: 34** (27 PARTIAL, 7 GAP).
+
+| CI | Was | Now | Conf | By | What closed it | What is left |
+|---|---|---|---|---|---|---|
+| CI-054 | PARTIAL | REP+PROT | med | -35 (F2, R3, R4; with -25, -26) | The late fee's grace (the day it attaches), rate, cap, base, repeat and exempt programs are law and tariff rows by customer class, a tariff looser than binding law refused; the date that counts is read from one place, the 60-and-over delay included (`invoice_due_date_as_of`); an eligible late-fee decision cites, at commit, one law and one tariff row for each service, in force on the day the bill was first issued and on record before it went out. Disputes are -25's, the gate and the single posting -26's. | The amount and the exemption checks are the core's (AC-46, AC-70). An investor-owned or cooperative system has no late-fee law row for residential or small commercial customers until Kyle answers on 16 TAC 7.45(4)(B); only Texas gas has law rows. |
+| CI-060 | PARTIAL | REP+PROT | med | -35 (F3, R5; with -33) | The breach triggers (installments missed, new arrears, late current bills), the grace, whether the full balance falls due and the one-time penalty are law and tariff rows; a plan is activated only with both cited, in force on its first day or the day they were written, and fixed from then on. The schedule and the breach event are -33's. | Finding the breach is the core's (AC-69). |
+| CI-079 | PARTIAL | PARTIAL | high | -35 (R1) | The utility's calendar of business and staffed days, dated, add-only, read as known at an instant; no week entered raises, never Monday to Friday by assumption (K-07). | The closed-day rule as a law row (second collections patch). |
+
+A copy of a bill that was cancelled before it went out, and was dated ahead, can lose a senior's delay when the delay ends in the days between (found in r6 by Fable and Opus; the next money patch fixes it). It does not change a grade: no other shape of bill is affected.
+
 ## Update — 2026-12-22 (after v5.4.2-34)
 
 **How this was graded.** Read against -34's header (the lock order, residuals R1–R20, notes), its design and source inventory (`application/notices-build-2026-12-21/`), six review rounds (Opus, Fable and Codex ready on r4, r5 and r6), its battery (273 checks), races (36), mutations (113), AC-66's second reason, and each invariant's statement in GBM. The inventory maps CI-094, CI-095, CI-068, CI-070 and CI-097 to build, CI-088 and CI-066 to record only, CI-093 to a re-grade once the record exists, and CI-096 and CI-135 to not this patch.
