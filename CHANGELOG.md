@@ -6,6 +6,26 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-23 (money) — wave 7 started: v5.4.2-35 (what lateness costs) designed, built, reviewed three times; round 4 built
+
+**What was done:**
+- Source inventory and triage for the collections rules (`application/collections-rules-build-2026-12-23/source-inventory.md`); two patches planned, what lateness costs first. Claimed -35.
+- Built `sql/v5.4.2-35-lateness.sql`, tests first: law and tariff rows for due dates, late fees and payment plans; the utility's calendar of business and staffed days; the 60-and-over due-date delay (Util. Code ch. 182) and the one reader of a bill's due date; an eligible late fee cites its law and tariff rows at commit; a payment plan cites the rules it was made under; -34's version-guard COMMENT reissued. 17 law documents under `law/`. In `ci.sh`'s `PENDING`; batteries -21, -26 and -33 and two race scripts ported.
+- Rounds 1 and 2: Opus, Fable and Codex all "not yet". Round 3: Opus and Fable "ready", Codex "not yet". Codex's r2 and r3 probes run by the author. Plans `v5.4.2-35-r2-plan.md` to `-r4-plan.md`.
+- Round 3's main fixes: a bill dated ahead is issued the day it goes out; what a history load cites is judged; a service whose fee was recorded late is set aside instead of refusing the whole bill's; a plan left pending from setup has its terms written again after go-live.
+- Round 4 (built, not reviewed): the same issue day decides which bill is later than the one a senior named (all three r3 reviewers found the gap); a history load cites both plan rows or neither; the rule tables' columns pinned; checks for Fable's six gaps.
+- The question on 16 TAC 7.45(4)(B) (does the 5% prompt-payment discount cap a late price) sent to Kyle by Slack at Ryan's word.
+
+**Decisions (Ryan, DECISION-LOG 2026-12-23):** a cut-off needs at least one written notice saying how to dispute the bill; a bill's late fee follows the rule in force on its issue day; a fee entered after a bill went out does not reach it, setup excepted; bills sent between a stricter law and the utility's own fee take none. All three reviewers approved for round 4.
+
+**Failed approaches:** dating a setup-pending plan's citation at activation (-33 has fixed its terms by then); breaks labelled with a later check than the first that sees them read as missed (5 on r3, relabelled and caught); the battery's correction helper dated the original's charge ahead, which -23 refuses; database names with capitals in the break runner.
+
+**Found, not -35's:** voiding a bill can fail with "permission denied for table billing_runs" while that table is analyzed and nearly empty (`enforce_dry_run_no_ledger`, v5.4.0-05; reproduced with battery-21). For its own patch.
+
+**Tests:** r3: battery-35 286, 15 race legs, 184 of 184 breaks caught, ci.sh 64 of 64. r4: battery-35 298, races, `terms-35.py`, batteries -26 and -33 pass; 195 of 195 breaks caught; ci.sh on r4: 62 of 64 steps passed; the -24 and -26 race scripts failed in it and pass alone (29 and 35 legs).
+
+**Next:** a clean ci.sh run, freeze r4, start all three reviewers (approved), then ask Ryan about the mirror.
+
 ## 2026-12-22 (money) — v5.4.2-34 (notices) rounds 3 to 6 reviewed, r4 to r6 built; -34 mirrored
 
 **What was done:**

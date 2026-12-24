@@ -302,7 +302,7 @@ BEGIN
   IF p_replaces IS NOT NULL THEN
     SELECT i.period_end + 1 INTO v_first FROM public.invoices i WHERE i.id = pg_temp.u(p_replaces);
     INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
-    VALUES (pg_temp.u(p_tenant), pg_temp.u(p_customer), p_date, 'charge', 'B35-' || p_replaces, 100.00, 'invoice', pg_temp.u(p_replaces));
+    VALUES (pg_temp.u(p_tenant), pg_temp.u(p_customer), least(p_date, pg_temp.today()), 'charge', 'B35-' || p_replaces, 100.00, 'invoice', pg_temp.u(p_replaces));
     PERFORM pg_temp.as_user('b1');
     PERFORM public.void_invoice(pg_temp.u(p_replaces), pg_temp.u('b1'), 'wrong_rate', 'bat35 correction', true);
     INSERT INTO public.billing_runs (id, tenant_id, run_number, billing_period, period_start, period_end, run_type, status, started_at, correction_rate_mode)
@@ -814,6 +814,26 @@ SELECT pg_temp.undone('S4h an end recorded today does not take the delay from a 
   pg_temp.req('QE', 'c5', 'd6', '14', 'this_and_later', DATE '2026-10-05') || '; ' || pg_temp.rev('QE', 'proof_accepted', DATE '2026-10-05') || '; '
   || pg_temp.newbill('28', 'c5', 'd6', pg_temp.today() + 3, pg_temp.today() + 18) || '; ' || pg_temp.rev('QE', 'ended', pg_temp.today()) || '; '
   || pg_temp.reads('28', pg_temp.today() + 28));
+-- "Issued" is one day on both sides of every comparison (r4).
+SELECT pg_temp.undone('S4i … nor from the bill named, asked about and ended on the day it went out',
+  pg_temp.newbill('28', 'c5', 'd6', pg_temp.today() + 3, pg_temp.today() + 18) || '; ' || pg_temp.req('QE', 'c5', 'd6', '28', 'one_bill', pg_temp.today()) || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today()) || '; ' || pg_temp.rev('QE', 'ended', pg_temp.today()) || '; '
+  || pg_temp.reads('28', pg_temp.today() + 28));
+SELECT pg_temp.undone('S4j a bill entered late counts from its own date: an end recorded since that date leaves its delay',
+  pg_temp.newbill('28', 'c5', 'd6', pg_temp.today() - 10, pg_temp.today() + 5) || '; ' || pg_temp.req('QE', 'c5', 'd6', '28', 'one_bill', pg_temp.today() - 9, now() - interval '9 days') || '; '
+  || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 9, now() - interval '9 days') || '; ' || pg_temp.rev('QE', 'ended', pg_temp.today() - 5, now() - interval '5 days') || '; '
+  || pg_temp.reads('28', pg_temp.today() + 15));
+SELECT pg_temp.undone('S4k a correction dated ahead, sent on the day an end is recorded, keeps the delay',
+  pg_temp.req('QE', 'c5', 'd6', '13', 'this_and_later', DATE '2026-12-17') || '; ' || pg_temp.rev('QE', 'proof_accepted', DATE '2026-12-17') || '; ' || pg_temp.newbill('28', 'c5', 'd6', pg_temp.today() + 3, pg_temp.today() + 18, '12') || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today()) || '; ' || pg_temp.reads('28', pg_temp.today() + 28));
+SELECT pg_temp.undone('S4l a standing delay asked for on a bill dated ahead reaches the next bill, though that one is dated earlier',
+  pg_temp.newbill('28', 'c5', 'd6', pg_temp.today() + 4, pg_temp.today() + 19) || '; ' || pg_temp.req('QE', 'c5', 'd6', '28', 'this_and_later', pg_temp.today()) || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today()) || '; '
+  || pg_temp.newbill('29', 'c5', 'd6', pg_temp.today() + 1, pg_temp.today() + 16) || '; ' || pg_temp.reads('29', pg_temp.today() + 26));
+SELECT pg_temp.undone('S4m … and a correction sent since, of a bill from before the one named',
+  pg_temp.newbill('28', 'c5', 'd6', pg_temp.today() + 4, pg_temp.today() + 19) || '; ' || pg_temp.req('QE', 'c5', 'd6', '28', 'this_and_later', pg_temp.today()) || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today()) || '; '
+  || pg_temp.newbill('29', 'c5', 'd6', pg_temp.today() + 1, pg_temp.today() + 16, '12') || '; ' || pg_temp.reads('29', pg_temp.today() + 26));
+SELECT pg_temp.undone('S4n … not a bill the customer already had before the one named went out, though it is dated later',
+  pg_temp.newbill('28', 'c5', 'd6', pg_temp.today(), pg_temp.today() + 15) || '; ' || pg_temp.newbill('29', 'c5', 'd6', pg_temp.today() + 3, pg_temp.today() + 18) || '; ' || pg_temp.issued('29', now() - interval '2 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '28', 'this_and_later', pg_temp.today()) || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today()) || '; ' || pg_temp.reads('29', pg_temp.today() + 18));
 SELECT pg_temp.admits('S5a c5 asks for one bill only, 12', pg_temp.req('Q2', 'c5', 'd6', '12', 'one_bill', DATE '2026-11-20') || '; ' || pg_temp.rev('Q2', 'proof_accepted', DATE '2026-11-20'));
 SELECT pg_temp.ok('S5b … that bill is delayed and the next is not', pg_temp.due_on('12') = DATE '2026-12-11' AND pg_temp.due_on('13') = DATE '2026-12-31');
 -- Bill 12 is then voided and corrected (after the request, as it would happen).
@@ -1215,17 +1235,25 @@ SELECT pg_temp.refuses_at('P6b … or one its own law forbids',
   || pg_temp.lawrow('LPN', 'payment_plan_rules', 'payment_plan', 'residential',
        '{"governs": "law", "citation": "battery", "one_time_penalty": {"kind": "not_allowed", "citation": "battery"}, "finance_charge": {"kind": "not_allowed", "citation": "battery"}}',
        pg_temp.today() - 3, 'municipal') || '; ' || pg_temp.a5(pg_temp.enr('E5', 'c1', pg_temp.today() - 1) || '; ' || pg_temp.terms('E5', pg_temp.id('LPN'), pg_temp.id('PL1')) || '; ' || pg_temp.inst('E5', pg_temp.today() + 40)) || '; ' || pg_temp.act('E5', true), '23514', '[R5d]');
+SELECT pg_temp.refuses_at('P6b2 … nor may it leave the law off and cite the tariff alone',
+  pg_temp.tar('PL1', 'payment_plan_tariffs', 'a5', 'residential', DATE '2026-12-10', pg_temp.plan()) || '; ' || pg_temp.a5(pg_temp.enr('E5', 'c1', pg_temp.today() - 1) || '; ' || pg_temp.terms('E5', NULL, pg_temp.id('PL1')) || '; ' || pg_temp.inst('E5', pg_temp.today() + 40)) || '; ' || pg_temp.act('E5', true), '23514', '[R5b]');
+SELECT pg_temp.refuses_at('P6b3 … or the law alone',
+  pg_temp.a5(pg_temp.enr('E5', 'c1', pg_temp.today() - 1) || '; ' || pg_temp.terms('E5', pg_temp.law('payment_plan_rules', 'municipal', 'residential'), NULL) || '; ' || pg_temp.inst('E5', pg_temp.today() + 40)) || '; ' || pg_temp.act('E5', true), '23514', '[R5b]');
+SELECT pg_temp.undone('P6b4 during setup, an edit of the amount leaves the citation unjudged, though its tariff has closed',
+  pg_temp.tar('PL1', 'payment_plan_tariffs', 'a5', 'residential', DATE '2026-12-10', pg_temp.plan()) || '; ' || pg_temp.a5(pg_temp.enr('E5', 'c1', DATE '2026-12-11') || '; ' || pg_temp.terms('E5', pg_temp.law('payment_plan_rules', 'municipal', 'residential'), pg_temp.id('PL1')) || '; ' || pg_temp.inst('E5', pg_temp.today() + 40)) || '; ' || pg_temp.close('payment_plan_tariffs', pg_temp.id('PL1'), DATE '2026-12-11') || '; ' || format('UPDATE public.payment_plan_terms SET covered_amount = 130 WHERE enrollment_id = %L', pg_temp.id('E5')));
 SELECT pg_temp.undone('P6c … one that cites nothing may start later than today', pg_temp.a5(pg_temp.enr('E5', 'c1', pg_temp.today() + 10) || '; ' || pg_temp.terms('E5', NULL, NULL) || '; ' || pg_temp.inst('E5', pg_temp.today() + 40)) || '; ' || pg_temp.act('E5', true));
 SELECT pg_temp.refuses_at('P6d … one that cites its rules may not: they would be held open to that day',
   pg_temp.tar('PL1', 'payment_plan_tariffs', 'a5', 'residential', DATE '2026-12-10', pg_temp.plan()) || '; ' || pg_temp.a5(pg_temp.enr('E5', 'c1', pg_temp.today() + 10) || '; ' || pg_temp.terms('E5', pg_temp.law('payment_plan_rules', 'municipal', 'residential'), pg_temp.id('PL1')) || '; ' || pg_temp.inst('E5', pg_temp.today() + 40)) || '; ' || pg_temp.act('E5', true), '23514', '[R5c]');
 SELECT pg_temp.refuses_at('P6e0 a plan left pending from setup is not activated after go-live on the terms written then',
   pg_temp.tar('PL1', 'payment_plan_tariffs', 'a5', 'residential', DATE '2026-12-10', pg_temp.plan()) || '; ' || pg_temp.a5(pg_temp.enr('E5', 'c1', DATE '2026-12-11') || '; ' || pg_temp.terms('E5', pg_temp.law('payment_plan_rules', 'municipal', 'residential'), pg_temp.id('PL1')) || '; ' || pg_temp.inst('E5', pg_temp.today() + 40)) || '; ' || format('UPDATE public.tenants SET cutover_date = %L WHERE id = %L; ', pg_temp.today() - 1, pg_temp.u('a5')) || pg_temp.act('E5'), '23514', '[R5e]');
-SELECT pg_temp.refuses_at('P6e … nor written again on a tariff since withdrawn',
-  pg_temp.tar('PL1', 'payment_plan_tariffs', 'a5', 'residential', DATE '2026-12-10', pg_temp.plan()) || '; ' || pg_temp.a5(pg_temp.enr('E5', 'c1', DATE '2026-12-11') || '; ' || pg_temp.terms('E5', pg_temp.law('payment_plan_rules', 'municipal', 'residential'), pg_temp.id('PL1')) || '; ' || pg_temp.inst('E5', pg_temp.today() + 40)) || '; ' || pg_temp.close('payment_plan_tariffs', pg_temp.id('PL1'), DATE '2026-12-13') || '; ' || format('UPDATE public.tenants SET cutover_date = %L WHERE id = %L; ', pg_temp.today() - 1, pg_temp.u('a5')) || format('UPDATE public.payment_plan_terms SET rules_cited_on = NULL WHERE enrollment_id = %L; ', pg_temp.id('E5')) || pg_temp.act('E5'), '23514', 'is not in force on');
+SELECT pg_temp.refuses_at('P6e … nor edited at all on a tariff since withdrawn, and the refusal says why',
+  pg_temp.tar('PL1', 'payment_plan_tariffs', 'a5', 'residential', DATE '2026-12-10', pg_temp.plan()) || '; ' || pg_temp.a5(pg_temp.enr('E5', 'c1', DATE '2026-12-11') || '; ' || pg_temp.terms('E5', pg_temp.law('payment_plan_rules', 'municipal', 'residential'), pg_temp.id('PL1')) || '; ' || pg_temp.inst('E5', pg_temp.today() + 40)) || '; ' || pg_temp.close('payment_plan_tariffs', pg_temp.id('PL1'), DATE '2026-12-13') || '; ' || format('UPDATE public.tenants SET cutover_date = %L WHERE id = %L; ', pg_temp.today() - 1, pg_temp.u('a5')) || format('UPDATE public.payment_plan_terms SET covered_amount = 130 WHERE enrollment_id = %L', pg_temp.id('E5')), '23514', 'judges them by today');
 SELECT pg_temp.undone('P6f … its terms written again are judged by today, and dated so',
   pg_temp.tar('PL1', 'payment_plan_tariffs', 'a5', 'residential', DATE '2026-12-10', pg_temp.plan()) || '; ' || pg_temp.a5(pg_temp.enr('E5', 'c1', DATE '2026-12-11') || '; ' || pg_temp.terms('E5', pg_temp.law('payment_plan_rules', 'municipal', 'residential'), pg_temp.id('PL1')) || '; ' || pg_temp.inst('E5', pg_temp.today() + 40)) || '; ' || format('UPDATE public.tenants SET cutover_date = %L WHERE id = %L; ', pg_temp.today() - 1, pg_temp.u('a5')) || format('UPDATE public.payment_plan_terms SET rules_cited_on = NULL WHERE enrollment_id = %L; ', pg_temp.id('E5')) || pg_temp.act('E5')
   || format($q$; DO $x$ BEGIN IF (SELECT rules_cited_on FROM public.payment_plan_terms WHERE enrollment_id = %L) IS DISTINCT FROM pg_temp.today() THEN RAISE EXCEPTION 'not dated today'; END IF; END $x$$q$, pg_temp.id('E5')));
 SELECT pg_temp.as_user('b1');
+SELECT pg_temp.undone('P6f2 once dated, an edit of the amount leaves the citation and its day, though its tariff has closed since',
+  pg_temp.enr('E5', 'c1', pg_temp.today() - 5) || '; ' || pg_temp.terms('E5', pg_temp.law('payment_plan_rules', 'municipal', 'residential'), pg_temp.id('PP1')) || '; ' || pg_temp.close('payment_plan_tariffs', pg_temp.id('PP1'), pg_temp.today()) || '; ' || format('UPDATE public.payment_plan_terms SET covered_amount = 130 WHERE enrollment_id = %L', pg_temp.id('E5')));
 SELECT pg_temp.refuses_at('P6g a plan dated back holds its tariff to the day it was cited, not only its first day',
   pg_temp.enr('E5', 'c1', pg_temp.today() - 5) || '; ' || pg_temp.terms('E5', pg_temp.law('payment_plan_rules', 'municipal', 'residential'), pg_temp.id('PP1')) || '; ' || pg_temp.inst('E5', pg_temp.today() + 40) || '; ' || pg_temp.act('E5') || '; ' || pg_temp.close('payment_plan_tariffs', pg_temp.id('PP1'), pg_temp.today() - 2), '23514', 'cannot close on');
 SELECT pg_temp.refuses_at('P6h … and its law',
@@ -1287,6 +1315,10 @@ SELECT pg_temp.refuses_at('H9e2 … a grant on one column of a rule table',
   $q$GRANT UPDATE (created_at) ON public.late_fee_tariffs TO tally_app; SELECT public.assert_lateness_guard_invariants()$q$, '0LP01', 'late_fee_tariffs.created_at');
 SELECT pg_temp.refuses_at('H9e3 … a column''s type changed',
   $q$ALTER TABLE public.payment_plan_terms ALTER COLUMN rules_cited_on TYPE text; SELECT public.assert_lateness_guard_invariants()$q$, '0LP01', 'rules_cited_on');
+SELECT pg_temp.refuses_at('H9e4 … a rule table''s column no longer required',
+  $q$ALTER TABLE public.late_fee_tariffs ALTER COLUMN created_at DROP NOT NULL; SELECT public.assert_lateness_guard_invariants()$q$, '0LP01', 'late_fee_tariffs.created_at');
+SELECT pg_temp.refuses_at('H9e5 … or of another type',
+  $q$ALTER TABLE public.late_fee_rules ALTER COLUMN source_note TYPE varchar(500); SELECT public.assert_lateness_guard_invariants()$q$, '0LP01', 'late_fee_rules.source_note');
 SELECT pg_temp.refuses_at('H9f … the reader''s body replaced',
   $q$CREATE OR REPLACE FUNCTION public.invoice_due_date_as_of(p_invoice_id uuid, p_recorded_at timestamptz) RETURNS date LANGUAGE sql STABLE SET search_path = public, pg_temp
        AS 'SELECT due_date FROM public.invoices WHERE id = p_invoice_id'; SELECT public.assert_lateness_guard_invariants()$q$, '0LP01', 'invoice_due_date_as_of');

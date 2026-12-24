@@ -135,7 +135,7 @@ def main() -> None:
         "COLUMNS": f"""SELECT c.relname || '.' || a.attname || ' | ' || format_type(a.atttypid, a.atttypmod) || ' | ' || a.attnotnull::text || ' | ' || coalesce(a.attacl::text, '-')
                          FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
                         WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped
-                          AND (c.relname = ANY ({arr(NEW_TABLES)}) OR c.relname || '.' || a.attname = ANY ({arr(OLD_COLS)}))
+                          AND (c.relname = ANY ({arr(NEW_TABLES)}) OR c.relname = ANY ({arr(RULE_TABLES)}) OR c.relname || '.' || a.attname = ANY ({arr(OLD_COLS)}))
                         ORDER BY 1""",
         "INDEXES": f"""SELECT indexdef FROM pg_indexes WHERE schemaname = 'public'
                        AND (tablename = ANY ({arr(NEW_TABLES)}) OR indexname IN ('payment_plan_terms_plan_rule_idx', 'payment_plan_terms_plan_tariff_idx'))
