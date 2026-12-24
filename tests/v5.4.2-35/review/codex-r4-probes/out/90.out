@@ -1,0 +1,2416 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+NOTICE:  PASS V1 the twelve tables exist
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS V2 a plan's terms gain their seven columns
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS V3 the six kinds are registered, three law and three tariff, each open to new rows
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS V4 the registered schemas carry the committed files' ids, and a hash (lawfiles W4 compares their text)
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS V5 the late-fee kinds have the one facet, the exempt programs, checked against the programs; the other four have none
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS V6 the six tables are on the template, keyed by class, each tariff measured against its own family's law
+NOTICE:  PASS V7 … the cited tariffs have a close floor too
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS V8 one vocabulary of four Texas gas classes for the three families
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS V9 each law table's class is a foreign key into it
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS V10 the law and the vocabulary are the platform's: the application reads them and writes none
+NOTICE:  PASS V11 the application adds the calendar, the requests, their events and the citations, and edits or deletes none of them
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS V12 the core reads all of it and writes none
+CREATE TABLE
+INSERT 0 5
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS K1 the rows that state law hold exactly these documents, for these owners, from these dates, open-ended
+NOTICE:  PASS K2 seven due-date rows, four late-fee rows and six plan rows, all Texas gas: no other state or service is claimed
+NOTICE:  PASS K3 the late fees left to the utility: a city's for every class (Util. Code 101.003(7)), an investor-owned or cooperative system's outside 16 TAC 7.45's classes only
+NOTICE:  PASS K4 the seven other delegations: due dates outside 16 TAC 7.45's classes, and plans outside its residential rule
+NOTICE:  PASS K5 a governmental customer has no row in any family until the ch. 2251 question is read at its source: unknown law is not permission
+NOTICE:  PASS K6 every owner type has the senior delay (Kyle, answer 18: the statute binds public and private utilities)
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS K7 the investor-owned row's note says when 182.005 lets such a utility out (no late fee, no cut-off before day 26, regulated)
+ ok 
+----
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0002 message=late_fee_tariffs: no law is known in late_fee_rules for this utility over {[2026-01-01,)} — a tariff is measured against the law, and unknown law is not permission (v5.4.2-17)
+NOTICE:  PASS K8 an investor-owned system's residential late fee waits for 16 TAC 7.45(4)(B) to be read: unknown law is not permission: refused by no law is known (late_fee_tariffs: no law is known in late_fee_rules for this utility over {[2026-01-01,)} — a tariff is measured against)
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_due_tariffs: looser than the law: minimum_days: law row c0195e1a-029c-44c1-a500-08645d770946 (residential, 16 TAC 7.45(4)(A); Tex. Util. Code 182.002) makes a bill due no sooner than 15 days after issue; the tariff allows 14 (v5.4.2-17)
+NOTICE:  PASS F1a an investor-owned system's bill due 14 days after issue, against the law's 15: refused by minimum_days (payment_due_tariffs: looser than the law: minimum_days: law row c0195e1a-029c-44c1-a500-08645d770946 (residential, 16 TA)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS F1b … 15 days is allowed
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_due_tariffs: looser than the law: minimum_days: law row c0195e1a-029c-44c1-a500-08645d770946 (residential, 16 TAC 7.45(4)(A); Tex. Util. Code 182.002) makes a bill due no sooner than 15 days after issue; the tariff allows 14 (v5.4.2-17)
+NOTICE:  PASS F1c a fixed day of the month at least 14 days after issue: refused by minimum_days (payment_due_tariffs: looser than the law: minimum_days: law row c0195e1a-029c-44c1-a500-08645d770946 (residential, 16 TA)
+NOTICE:  PASS F1c2 a due date in a form the comparison cannot read is refused, never waved through
+ refuses_at 
+------------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS F1d … at least 15 is allowed
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_due_tariffs: looser than the law: minimum_days: law row bd782af5-fb5d-4f2c-95d3-9b7c85131f91 (small_commercial, 16 TAC 7.45(4)(A)) makes a bill due no sooner than 15 days after issue; the tariff allows 14 (v5.4.2-17)
+NOTICE:  PASS F1e the same 14 days for a small shop (7.45 protects it too): refused by minimum_days (payment_due_tariffs: looser than the law: minimum_days: law row bd782af5-fb5d-4f2c-95d3-9b7c85131f91 (small_commercial, )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS F1f … but a large customer's terms are the utility's own: 5 days is allowed
+ undone 
+--------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS F1g a city sets its own: 5 days, no roll
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS F1h the city's own row: 15 days after issue, rolling to a business day
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0002 message=payment_due_tariffs: no law is known in payment_due_rules for this utility over {[2026-01-01,)} — a tariff is measured against the law, and unknown law is not permission (v5.4.2-17)
+NOTICE:  PASS F1i a governmental customer's terms: no law is known for them: refused by no law is known (payment_due_tariffs: no law is known in payment_due_rules for this utility over {[2026-01-01,)} — a tariff is measured a)
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_due_tariffs: looser than the law: minimum_days: unverified in law row a86c13b5-9437-4674-9e0c-7d59aa022712 (residential, Tex. Util. Code 182.002), so no due date can be measured against it: Whether 16 TAC 7.45 binds a district or county gas system has not been read. (v5.4.2-17)
+NOTICE:  PASS F1j a district's due date, whose minimum has not been read, even at 60 days: refused by unverified (payment_due_tariffs: looser than the law: minimum_days: unverified in law row a86c13b5-9437-4674-9e0c-7d59aa022712 (resi)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=42501 message=new row violates row-level security policy for table "payment_due_tariffs": a utility writes its own rows only (v5.4.2-35)
+NOTICE:  PASS F1k another utility writes a tariff for a1: refused by a utility writes its own rows only (new row violates row-level security policy for table "payment_due_tariffs": a utility writes its own rows only (v5.4.2-3)
+RESET
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS F2a law in the shapes of other states is admitted
+NOTICE:  PASS F2b its exempt programs are read from its document
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23503 message=late_fee_rules: exempt_program_codes names over_ninety, not in program_types for this row's scope — a misspelled code would silently reach no one (v5.4.2-17)
+NOTICE:  PASS F2c a law row exempting a program that does not exist: refused by over_ninety (late_fee_rules: exempt_program_codes names over_ninety, not in program_types for this row's scope — a misspelled code wo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23503 message=late_fee rule: customer class protected is not one of collections_customer_classes for TX gas (v5.4.2-35)
+NOTICE:  PASS F2d a law row for a class the vocabulary lacks: refused by collections_customer_classes (late_fee rule: customer class protected is not one of collections_customer_classes for TX gas (v5.4.2-35))
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs: looser than the law: cap: law row 59daef19-149a-08a9-b0db-a11b666b34d9 (small_commercial, 16 TAC 25.28(b)) caps the fee at 5 percent; the tariff charges 5.01 (v5.4.2-17)
+NOTICE:  PASS F2e 5.01% against a one-time 5%: refused by cap (late_fee_tariffs: looser than the law: cap: law row 59daef19-149a-08a9-b0db-a11b666b34d9 (small_commercial, 16 TAC 25.28)
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS F2f … 5% is allowed
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs: looser than the law: cap: law row 59daef19-149a-08a9-b0db-a11b666b34d9 (small_commercial, 16 TAC 25.28(b)) caps the fee at 5 percent, and a flat amount cannot be ranked against a percent (v5.4.2-17)
+NOTICE:  PASS F2g a flat $5, which cannot be ranked against a percent: refused by cap (late_fee_tariffs: looser than the law: cap: law row 59daef19-149a-08a9-b0db-a11b666b34d9 (small_commercial, 16 TAC 25.28)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs: looser than the law: cap: law row 59daef19-149a-08a9-b0db-a11b666b34d9 (small_commercial, 16 TAC 25.28(b)) caps the fee at 5 percent in all; the tariff charges again each month; once_per_balance: law row 59daef19-149a-08a9-b0db-a11b666b34d9 (small_commercial, 16 TAC 25.28(b)) allows one fee on a balance; the tariff charges again each month (v5.4.2-17)
+NOTICE:  PASS F2h 1% a month against a one-time cap: refused by cap (late_fee_tariffs: looser than the law: cap: law row 59daef19-149a-08a9-b0db-a11b666b34d9 (small_commercial, 16 TAC 25.28)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs: looser than the law: cap: law row 59daef19-149a-08a9-b0db-a11b666b34d9 (small_commercial, 16 TAC 25.28(b)) caps the fee at 5 percent in all; the tariff charges again each month; once_per_balance: law row 59daef19-149a-08a9-b0db-a11b666b34d9 (small_commercial, 16 TAC 25.28(b)) allows one fee on a balance; the tariff charges again each month (v5.4.2-17)
+NOTICE:  PASS F2i 1% of everything owed charged again each month, where the law allows one penalty on a balance: refused by once_per_balance (late_fee_tariffs: looser than the law: cap: law row 59daef19-149a-08a9-b0db-a11b666b34d9 (small_commercial, 16 TAC 25.28)
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS F2j … each balance once is allowed
+ undone 
+--------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS F2j2 a monthly rate is charged again each month too: looser than a one-fee rule that has no cap
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs: looser than the law: cap: law row 223973e4-63cf-24f9-3724-06eb051effaa (residential, 52 Pa. Code 56.22) caps the fee at 1.5 percent a month; the tariff charges 1.51; cap: percent_per_year: law row 223973e4-63cf-24f9-3724-06eb051effaa (residential, 52 Pa. Code 56.22) caps a year at 18 percent; the tariff comes to 18.12 (v5.4.2-17)
+NOTICE:  PASS F2k 1.51% a month against 1.5%: refused by percent a month; the tariff charges 1.51 (late_fee_tariffs: looser than the law: cap: law row 223973e4-63cf-24f9-3724-06eb051effaa (residential, 52 Pa. Code 56.22)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS F2l … 1.5% a month is allowed (18% a year exactly)
+NOTICE:  PASS F2l2 a fee in a form the comparison cannot read is refused under either cap
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS F2l3 … the monthly cap likewise
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs: looser than the law: cap: percent_per_year: law row b51f2ee2-c14c-0219-63b8-d1fda5ba702c (governmental, battery) caps a year at 12 percent; the tariff comes to 18.0 (v5.4.2-17)
+NOTICE:  PASS F2m the same 1.5% a month where the year is capped at 12%: refused by percent_per_year (late_fee_tariffs: looser than the law: cap: percent_per_year: law row b51f2ee2-c14c-0219-63b8-d1fda5ba702c (governmental)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS F2n … 1% a month is allowed there
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs: looser than the law: cap: law row 223973e4-63cf-24f9-3724-06eb051effaa (residential, 52 Pa. Code 56.22) caps the fee at 1.5 percent a month; the tariff charges 2 (v5.4.2-17)
+NOTICE:  PASS F2o a one-time 2% is over a 1.5% month: refused by cap (late_fee_tariffs: looser than the law: cap: law row 223973e4-63cf-24f9-3724-06eb051effaa (residential, 52 Pa. Code 56.22)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs: looser than the law: cap: percent_per_year: law row b51f2ee2-c14c-0219-63b8-d1fda5ba702c (governmental, battery) caps a year at 12 percent; the tariff comes to 18.0 (v5.4.2-17)
+NOTICE:  PASS F2p 1.5% of everything owed charged again each month, 18% a year, where the year is capped at 12%: refused by percent_per_year (late_fee_tariffs: looser than the law: cap: percent_per_year: law row b51f2ee2-c14c-0219-63b8-d1fda5ba702c (governmental)
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs: looser than the law: exempt_programs: law row 223973e4-63cf-24f9-3724-06eb051effaa (residential, 52 Pa. Code 56.22) exempts elderly_disabled; the tariff does not (v5.4.2-17)
+NOTICE:  PASS F2q a program the law exempts, not exempted: refused by elderly_disabled (late_fee_tariffs: looser than the law: exempt_programs: law row 223973e4-63cf-24f9-3724-06eb051effaa (residential, 52 Pa)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs: looser than the law: cap: not_allowed: law row 8f420529-4376-b25e-f78c-e8ada146270a (other, battery) allows no late fee; the tariff charges one (v5.4.2-17)
+NOTICE:  PASS F2r any fee where the law allows none: refused by not_allowed (late_fee_tariffs: looser than the law: cap: not_allowed: law row 8f420529-4376-b25e-f78c-e8ada146270a (other, battery) a)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS F2s … "we charge no late fee" is allowed there, and is written down
+NOTICE:  PASS F2t the district's small-commercial fee, 5% once
+ admits 
+--------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariff (TX gas, small_commercial): a rate per month on everything owed is charged each month, yet the document says once [F2a] (v5.4.2-35)
+NOTICE:  PASS F2u a tariff at odds with itself: a monthly rate on everything owed, charged once: refused by [F2a] (late_fee_tariff (TX gas, small_commercial): a rate per month on everything owed is charged each month, yet the document )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariff (TX gas, small_commercial): exempt_programs lists budget_billing more than once [F2b] (v5.4.2-35)
+NOTICE:  PASS F2v an exempt program named twice: refused by [F2b] (late_fee_tariff (TX gas, small_commercial): exempt_programs lists budget_billing more than once [F2b] (v5.4.2-35))
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23503 message=late_fee_tariffs: exempt_program_codes names over_ninety, not in program_types for this row's scope — a misspelled code would silently reach no one (v5.4.2-17)
+NOTICE:  PASS F2w an exempt program that does not exist: refused by over_ninety (late_fee_tariffs: exempt_program_codes names over_ninety, not in program_types for this row's scope — a misspelled code )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  PASS F2x the city's residential fee: 5% until July 1, then 10%; its shop fee, 5%
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "late_fee_tariffs_rule_no_overlap"
+NOTICE:  PASS F2y a second fee over the same dates: refused by late_fee_tariffs (conflicting key value violates exclusion constraint "late_fee_tariffs_rule_no_overlap")
+NOTICE:  codex-r4 caught SQLSTATE=23001 message=late_fee_tariffs rows are never edited: a change in the law is a close and a new row; the only edit is a stamped close (v5.4.2-17)
+NOTICE:  PASS F2z a fee is never edited: refused by late_fee_tariffs (late_fee_tariffs rows are never edited: a change in the law is a close and a new row; the only edit is a stamped close ()
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_plan_tariffs: looser than the law: one_time_penalty: law row 42297316-71ac-4057-a24a-b34102f0a735 (residential, 16 TAC 7.45(2)(D)(iv)) caps it at 5 percent; the tariff charges 5.01 (v5.4.2-17)
+NOTICE:  PASS F3a a 5.01% plan penalty against the law's 5%: refused by one_time_penalty (payment_plan_tariffs: looser than the law: one_time_penalty: law row 42297316-71ac-4057-a24a-b34102f0a735 (residential, )
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS F3b … 5% is allowed
+NOTICE:  PASS F3b2 a plan penalty in a form the comparison cannot read is refused
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS F3b3 any plan penalty where the law allows none
+ ok 
+----
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS F3c … a shop's plan is the utility's own: 8%
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_plan_tariffs: the document is not a valid payment_plan_tariff v1: /breach/missed_installments: must be at least 1 (v5.4.2-17)
+NOTICE:  PASS F3d a plan that nothing can break: refused by missed_installments (payment_plan_tariffs: the document is not a valid payment_plan_tariff v1: /breach/missed_installments: must be at least )
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS F3e the city's plan terms: two late current bills in twelve months, or new arrears over $25, five days' grace
+RESET
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS C1a the city's week, and Thanksgiving with the Friday after it, all entered in January
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS C1b a Saturday is staffed but not open for business: two flags, not one
+NOTICE:  PASS C1c a Monday is both; a Sunday is neither; the holiday overrides its weekday
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS C2a a due date on Thanksgiving rolls over the closed Friday and the weekend to Monday
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS C2b a day that is open stays where it is
+RESET
+NOTICE:  PASS C3a a storm closes Monday December 7, recorded on the 8th
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS C3b … a date worked out on the 6th still reads Monday; one worked out on the 9th reads Tuesday
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS C3c the closure is corrected on the 10th: the office did open
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS C3d … read on the 11th, Monday was open; read as known on the 9th, it is still closed
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS C4a a four-day week from January 4
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS C4b … Friday January 1 is still open under the old week, Friday January 8 is not
+ ok 
+----
+ 
+(1 row)
+
+SET
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=utility_calendar_days: the entry in force for 2026-11-26 is a49f1b4b-25b9-9502-78d0-64cb19e02e99; a new entry for it is a correction and names that one (this one names none) [R1c] (v5.4.2-35)
+NOTICE:  PASS C5a a second entry for a day already entered, naming nothing: refused by [R1c] (utility_calendar_days: the entry in force for 2026-11-26 is a49f1b4b-25b9-9502-78d0-64cb19e02e99; a new entry for it is )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=utility_calendar_days: the entry in force for 2026-12-07 is 87e6163a-0b85-3889-de69-bc8c07ad7cf6; a new entry for it is a correction and names that one (this one names 8784e271-86a0-5b07-8545-9c9a787c0f00) [R1c] (v5.4.2-35)
+NOTICE:  PASS C5b a correction naming an entry already corrected: refused by [R1c] (utility_calendar_days: the entry in force for 2026-12-07 is 87e6163a-0b85-3889-de69-bc8c07ad7cf6; a new entry for it is )
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=utility_calendar_days: the entry in force for 2026-11-27 is 7f9c7d10-2594-483c-5ba7-8b20e3fcd42f; a new entry for it is a correction and names that one (this one names a49f1b4b-25b9-9502-78d0-64cb19e02e99) [R1c] (v5.4.2-35)
+NOTICE:  PASS C5c a correction naming another day's entry: refused by [R1c] (utility_calendar_days: the entry in force for 2026-11-27 is 7f9c7d10-2594-483c-5ba7-8b20e3fcd42f; a new entry for it is )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=utility_calendar_weeks: the entry in force for 2026-01-01 is bbb39952-0010-b1bc-0b4a-ee2c74a9fd7b; a new entry for it is a correction and names that one (this one names none) [R1c] (v5.4.2-35)
+NOTICE:  PASS C5d a second week from the same day, naming nothing: refused by [R1c] (utility_calendar_weeks: the entry in force for 2026-01-01 is bbb39952-0010-b1bc-0b4a-ee2c74a9fd7b; a new entry for it is)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C5e … naming the one it corrects is allowed
+ undone 
+--------
+ 
+(1 row)
+
+RESET
+NOTICE:  PASS C5f an entry recorded an hour from now (a transaction that began later)
+ admits 
+--------
+ 
+(1 row)
+
+SET
+NOTICE:  codex-r4 caught SQLSTATE=40001 message=utility_calendar_days: entry fe2a33bd-abfb-ea75-5bc5-2ff124c83ab1 was recorded after this transaction began; retry the correction (v5.4.2-35)
+NOTICE:  PASS C5g … its correction by a transaction that began before it is a retry: refused by retry the correction (utility_calendar_days: entry fe2a33bd-abfb-ea75-5bc5-2ff124c83ab1 was recorded after this transaction began; retry the c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  PASS C5h an entry naming another user as its recorder
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS C5i … is stamped with the session's user and the present
+ ok 
+----
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=new row for relation "utility_calendar_weeks" violates check constraint "utility_calendar_weeks_days_check"
+NOTICE:  PASS C6a a week with a day 8: refused by utility_calendar_weeks_days_check (new row for relation "utility_calendar_weeks" violates check constraint "utility_calendar_weeks_days_check")
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=new row for relation "utility_calendar_weeks" violates check constraint "utility_calendar_weeks_days_check"
+NOTICE:  PASS C6b a week that names Monday twice: refused by utility_calendar_weeks_days_check (new row for relation "utility_calendar_weeks" violates check constraint "utility_calendar_weeks_days_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=new row for relation "utility_calendar_weeks" violates check constraint "utility_calendar_weeks_days_check"
+NOTICE:  PASS C6c a week with no business day (a due date could never roll): refused by utility_calendar_weeks_days_check (new row for relation "utility_calendar_weeks" violates check constraint "utility_calendar_weeks_days_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C6d … a week with no staffed day is a fact a utility may have
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=new row for relation "utility_calendar_days" violates check constraint "utility_calendar_days_reason_check"
+NOTICE:  PASS C6e a closure with no reason: refused by utility_calendar_days_reason_check (new row for relation "utility_calendar_days" violates check constraint "utility_calendar_days_reason_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0002 message=utility 00000000-0000-4000-8000-0000000035a1 has entered (or shows) no week covering 2025-12-31, as known at 2026-12-24 05:01:01.734744+00: its open days are not known and none are assumed [R1a] (v5.4.2-35, K-07)
+NOTICE:  PASS C7a a day before the first week entered: the reader stops, it does not guess: refused by [R1a] (utility 00000000-0000-4000-8000-0000000035a1 has entered (or shows) no week covering 2025-12-31, as known at 2026-12-24 )
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0002 message=utility 00000000-0000-4000-8000-0000000035a1 has entered (or shows) no week covering 2026-03-02, as known at 2026-01-01 00:00:00+00: its open days are not known and none are assumed [R1a] (v5.4.2-35, K-07)
+NOTICE:  PASS C7b a day read as known before the week was entered: refused by [R1a] (utility 00000000-0000-4000-8000-0000000035a1 has entered (or shows) no week covering 2026-03-02, as known at 2026-01-01 )
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0002 message=utility 00000000-0000-4000-8000-0000000035a3 has entered (or shows) no week covering 2026-11-30, as known at 2026-12-24 05:01:01.734744+00: its open days are not known and none are assumed [R1a] (v5.4.2-35, K-07)
+NOTICE:  PASS C7c a utility that has entered no week: never Monday to Friday by assumption (K-07): refused by [R1a] (utility 00000000-0000-4000-8000-0000000035a3 has entered (or shows) no week covering 2026-11-30, as known at 2026-12-24 )
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0002 message=utility 00000000-0000-4000-8000-0000000035a3 has no business day within a year of 2027-01-04 [R1d] (v5.4.2-35)
+NOTICE:  PASS C7d a utility open on Mondays only, every Monday of a year closed: the roll stops, it does not run on: refused by [R1d] (utility 00000000-0000-4000-8000-0000000035a3 has no business day within a year of 2027-01-04 [R1d] (v5.4.2-35))
+SET
+NOTICE:  codex-r4 caught SQLSTATE=42501 message=new row violates row-level security policy for table "utility_calendar_days": a utility writes its own rows only (v5.4.2-35)
+NOTICE:  PASS C8 another utility enters a day for a1: refused by a utility writes its own rows only (new row violates row-level security policy for table "utility_calendar_days": a utility writes its own rows only (v5.4.2)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+RESET
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C9a a day entered and corrected in one transaction
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C9b a closure of more than a month rolls to the day it ends
+NOTICE:  PASS S1 with no request, the date that counts is the printed one
+ ok 
+----
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS S2a c1 asks on November 20 for bill 0a and every later one
+NOTICE:  PASS S2b … with no proof of age accepted, nothing moves
+ ok 
+----
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS S2c proof is accepted on December 2, the day after the printed date
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS S2d … the bill is due December 11, the 25th day after issue
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS S2e … read as known before the proof, still December 1
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS S2f … the bill itself is untouched: December 1 is still what was printed
+NOTICE:  PASS S3a a later bill is covered
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS S3b a bill issued before the one named is not
+ ok 
+----
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S3b2 … though its own 25 days had not run when the customer asked
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS S3c a bill at the customer's other premise is not (the delay is for the premises asked about)
+NOTICE:  PASS S3c2 a later bill for another service alone (water) is not: the request was for gas
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS S3d a bill already due later than its 25th day keeps its printed date: a delay never shortens
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS S3e bill 11, issued December 18, is due January 12
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S3f a corrected bill issued while the delay stands is a later bill too, though its original came before the one named
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S3g a correction of the bill named keeps the delay when it moves to another premise
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS S4a the delay ends on December 17, recorded on the 19th
+NOTICE:  PASS S4b … an end never reaches back: bill 11, issued before it was recorded, keeps the delay; bill 19, issued after, has none
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS S4c … read as known before the end was recorded, bill 19 is delayed too
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S4d … a correction issued after the end, of a bill the delay never covered, has none
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S4e … of a bill it did cover, keeps it, from its own issue day
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S4f a bill issued on the very day the end is recorded keeps the delay; the next one has none
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S4g a standing delay covers another bill of the same day as the one named
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S4h an end recorded today does not take the delay from a bill already sent, though it is dated ahead
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S4i … nor from the bill named, asked about and ended on the day it went out
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S4j a bill entered late counts from its own date: an end recorded since that date leaves its delay
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S4k a correction dated ahead, sent on the day an end is recorded, keeps the delay
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S4l a standing delay asked for on a bill dated ahead reaches the next bill, though that one is dated earlier
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S4m … and a correction sent since, of a bill from before the one named
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S4n … not a bill the customer already had before the one named went out, though it is dated later
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS S5a c5 asks for one bill only, 12
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS S5b … that bill is delayed and the next is not
+ ok 
+----
+ 
+(1 row)
+
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+NOTICE:  PASS S5c … its correction (16, issued November 25) is delayed too, from its own issue day
+ ok 
+----
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS S6a c5 asks for bill 14 on its 25th day, and for bill 15 the day after its 25th
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS S6b … on the 25th day it counts; the day after, there is nothing left to delay
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS S6c … but bill 15's correction, issued October 5, has 25 days of its own, and the request was in time for those (limit L6)
+NOTICE:  PASS S7a a customer of an investor-owned system
+ admits 
+--------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS S7b … has the same delay: the statute binds every owner type
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: the customer attests to being residential and to occupying the entire premises (Tex. Util. Code 182.002(b)) [R2a] (v5.4.2-35)
+NOTICE:  PASS S8a a request from a customer who is not residential: refused by [R2a] (due-date delay request: the customer attests to being residential and to occupying the entire premises (Tex. Util. Code )
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: the customer attests to being residential and to occupying the entire premises (Tex. Util. Code 182.002(b)) [R2a] (v5.4.2-35)
+NOTICE:  PASS S8b a request from one who does not occupy the entire premises: refused by [R2a] (due-date delay request: the customer attests to being residential and to occupying the entire premises (Tex. Util. Code )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: 00000000-0000-4000-8000-00000000350c is not an issued gas bill of this customer at this premise in TX [R2b] (v5.4.2-35)
+NOTICE:  PASS S8c a request naming another premise's bill: refused by [R2b] (due-date delay request: 00000000-0000-4000-8000-00000000350c is not an issued gas bill of this customer at this premise )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: 00000000-0000-4000-8000-000000003517 is not an issued gas bill of this customer at this premise in TX [R2b] (v5.4.2-35)
+NOTICE:  PASS S8d a request naming a bill not issued: refused by [R2b] (due-date delay request: 00000000-0000-4000-8000-000000003517 is not an issued gas bill of this customer at this premise )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: 00000000-0000-4000-8000-00000000351f is not an issued gas bill of this customer at this premise in TX [R2b] (v5.4.2-35)
+NOTICE:  PASS S8d2 a request for a service the bill does not carry: refused by [R2b] (due-date delay request: 00000000-0000-4000-8000-00000000351f is not an issued gas bill of this customer at this premise )
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: 00000000-0000-4000-8000-00000000350c is not an issued gas bill of this customer at this premise in OK [R2b] (v5.4.2-35)
+NOTICE:  PASS S8d3 a request in a state the premise is not in: refused by [R2b] (due-date delay request: 00000000-0000-4000-8000-00000000350c is not an issued gas bill of this customer at this premise )
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: dated 2026-12-25, which has not come [R2g] (v5.4.2-35)
+NOTICE:  PASS S8e a request dated tomorrow: refused by [R2g] (due-date delay request: dated 2026-12-25, which has not come [R2g] (v5.4.2-35))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: dated 2026-12-15, before the bill it names was issued (2026-12-16) [R2g] (v5.4.2-35)
+NOTICE:  PASS S8f a request dated before the bill it names was issued: refused by before the bill it names was issued (due-date delay request: dated 2026-12-15, before the bill it names was issued (2026-12-16) [R2g] (v5.4.2-35))
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S8h … on the bill's own day it is taken
+RESET
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S8i a bill sent today and dated ahead: the customer asks today, or this evening by a clock a day behind
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: dated 2026-12-22, before the bill it names was issued (2026-12-24) [R2g] (v5.4.2-35)
+NOTICE:  PASS S8j … not a day before that: refused by [R2g] (due-date delay request: dated 2026-12-22, before the bill it names was issued (2026-12-24) [R2g] (v5.4.2-35))
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: no law is known for the day the bill it names was issued, 2026-12-01 (no utility profile is recorded (or visible) for tenant 00000000-0000-4000-8000-0000000035a5, gas (distribution) in TX on 2026-12-01: who owns it and whose jurisdiction it is under decide which law applies (v5.4.2-16)) [R2c] (v5.4.2-35)
+NOTICE:  PASS S8g a request for a bill issued before the utility's ownership record begins: no law can be read for that bill: refused by on 2026-12-01 (due-date delay request: no law is known for the day the bill it names was issued, 2026-12-01 (no utility profile is reco)
+NOTICE:  PASS S9a a request, waiting for proof
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay event: accepted proof says what was seen (at least one letter or digit) [R2e] (v5.4.2-35)
+NOTICE:  PASS S9b proof accepted with nothing said of what was seen: refused by [R2e] (due-date delay event: accepted proof says what was seen (at least one letter or digit) [R2e] (v5.4.2-35))
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay event: an end says why (at least one letter or digit) [R2e] (v5.4.2-35)
+NOTICE:  PASS S9c an end with no reason: refused by [R2e] (due-date delay event: an end says why (at least one letter or digit) [R2e] (v5.4.2-35))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay event: proof_accepted on 2026-12-17: a request (made 2026-12-18) has its proof accepted once, ends once, and nothing follows the end or comes before the request [R2d] (v5.4.2-35)
+NOTICE:  PASS S9c2 proof accepted the day before the request was made: refused by [R2d] (due-date delay event: proof_accepted on 2026-12-17: a request (made 2026-12-18) has its proof accepted once, ends once, )
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay event: dated 2026-12-25, which has not come [R2g] (v5.4.2-35)
+NOTICE:  PASS S9c3 an event dated tomorrow: refused by [R2g] (due-date delay event: dated 2026-12-25, which has not come [R2g] (v5.4.2-35))
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay event: 8919a6eb-deb6-527d-da81-ac879886e423 is not a delay request of this utility [R2f] (v5.4.2-35)
+NOTICE:  PASS S9c4 an event on another utility's request: refused by [R2f] (due-date delay event: 8919a6eb-deb6-527d-da81-ac879886e423 is not a delay request of this utility [R2f] (v5.4.2-35))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS S9d proof accepted
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay event: proof_accepted on 2026-12-18: a request (made 2026-12-18) has its proof accepted once, ends once, and nothing follows the end or comes before the request [R2d] (v5.4.2-35)
+NOTICE:  PASS S9e proof accepted twice: refused by [R2d] (due-date delay event: proof_accepted on 2026-12-18: a request (made 2026-12-18) has its proof accepted once, ends once, )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay event: proof_accepted on 2026-12-20: a request (made 2026-11-20) has its proof accepted once, ends once, and nothing follows the end or comes before the request [R2d] (v5.4.2-35)
+NOTICE:  PASS S9f anything after the end: refused by [R2d] (due-date delay event: proof_accepted on 2026-12-20: a request (made 2026-11-20) has its proof accepted once, ends once, )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay event: proof_accepted on 2026-12-19: a request (made 2026-12-18) has its proof accepted once, ends once, and nothing follows the end or comes before the request [R2d] (v5.4.2-35)
+NOTICE:  PASS S9f2 … on a request that never had its proof: refused by [R2d] (due-date delay event: proof_accepted on 2026-12-19: a request (made 2026-12-18) has its proof accepted once, ends once, )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=42501 message=permission denied for table due_date_delay_requests
+NOTICE:  PASS S9g a request is never edited: refused by due_date_delay_requests (permission denied for table due_date_delay_requests)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23001 message=due_date_delay_requests is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record a correcting event
+NOTICE:  PASS S9h … not by the owner either: refused by due_date_delay_requests (due_date_delay_requests is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record )
+NOTICE:  codex-r4 caught SQLSTATE=23001 message=due_date_delay_events is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record a correcting event
+NOTICE:  PASS S9i nor an event deleted: refused by due_date_delay_events (due_date_delay_events is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record a )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_due_rules row 63e128e3-15ce-42f3-8780-d8daf83236f1 cannot close on 2026-12-18: a citing record needs it in force on 2026-12-18 (v5.4.2-17)
+NOTICE:  PASS S10a the city's law row, read for bills up to December 18, cannot close on the 18th: refused by cannot close on (payment_due_rules row 63e128e3-15ce-42f3-8780-d8daf83236f1 cannot close on 2026-12-18: a citing record needs it in force)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S10b … the 19th is fine (bill 19, issued on the 20th, came after the delay ended)
+ undone 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_due_rules row 63e128e3-15ce-42f3-8780-d8daf83236f1 cannot close on 2026-12-22: a citing record needs it in force on 2026-12-22 (v5.4.2-17)
+NOTICE:  PASS S10b2 … but a bill issued on the day an end was recorded holds it to that day: refused by cannot close on (payment_due_rules row 63e128e3-15ce-42f3-8780-d8daf83236f1 cannot close on 2026-12-22: a citing record needs it in force)
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S10c a later bill for another service holds nothing open
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S10d nor does a voided bill with a mistyped date
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S10e nor a bill not yet issued
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S10f a correction is delayed by the law of its own issue day, not its original's
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: no law gives a delay on 2026-12-20 (no law in payment_due_rules binds a municipal gas utility (distribution, outside the commission's jurisdiction) in TX for {"customer_class": "residential"} on 2026-12-20 — unknown law is not permission (v5.4.2-17)) [R2c] (v5.4.2-35)
+NOTICE:  PASS S11 a request where the law gives no delay (the law closed and nothing in its place): refused by [R2c] (due-date delay request: no law gives a delay on 2026-12-20 (no law in payment_due_rules binds a municipal gas utility (d)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: the law in force on 2026-12-20 (row ab4d35b9-588b-e966-660e-e3fc9d1473da) gives no delay of the scope one_bill [R2c] (v5.4.2-35)
+NOTICE:  PASS S11b … or where the law then in force states that there is none: refused by gives no delay of the scope one_bill (due-date delay request: the law in force on 2026-12-20 (row ab4d35b9-588b-e966-660e-e3fc9d1473da) gives no delay of the )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=due-date delay request: the law in force on 2026-12-20 (row ab4d35b9-588b-e966-660e-e3fc9d1473da) gives no delay of the scope this_and_later [R2c] (v5.4.2-35)
+NOTICE:  PASS S11c … or gives it for one bill only, and a standing one is asked for: refused by gives no delay of the scope this_and_later (due-date delay request: the law in force on 2026-12-20 (row ab4d35b9-588b-e966-660e-e3fc9d1473da) gives no delay of the )
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS S12 a request recorded after its proof (the proof's transaction began first) counts from its own recording
+ undone 
+--------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no law row is cited for its gas charges; a fee names the law it was decided under [R4a] (v5.4.2-35)
+NOTICE:  PASS D1a an eligible late fee citing no rule at all: refused by [R4a] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no law row is cited for its gas charges; a fee names the law it )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no tariff row is cited for its gas charges; where the utility has no late-fee rule there is no fee [R4b] (v5.4.2-35)
+NOTICE:  PASS D1b … citing the law only: refused by [R4b] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no tariff row is cited for its gas charges; where the utility ha)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no law row is cited for its gas charges; a fee names the law it was decided under [R4a] (v5.4.2-35)
+NOTICE:  PASS D1c … citing the city's tariff only: refused by [R4a] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no law row is cited for its gas charges; a fee names the law it )
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not in force on 2026-06-16 (v5.4.2-17)
+NOTICE:  PASS D2a a bill issued June 16 charged under July's 10%: refused by is not in force on 2026-06-16 (late_fee_tariffs row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not in force on 2026-06-16 (v5.4.2-17))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS D2b … under the 5% in force when it was issued
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS D2c a bill issued June 30, the last day of 5%, takes 5%
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs row 22b9bfe1-6549-52c1-a410-1530d4478a54 is not in force on 2026-07-01 (v5.4.2-17)
+NOTICE:  PASS D2d a bill issued July 1, the first day of 10%, does not take 5%: refused by is not in force on 2026-07-01 (late_fee_tariffs row 22b9bfe1-6549-52c1-a410-1530d4478a54 is not in force on 2026-07-01 (v5.4.2-17))
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS D2e … it takes 10%
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not in force on 2026-06-20 (v5.4.2-17)
+NOTICE:  PASS D2f a second correction, issued July 20, of a bill first issued June 20: not 10%: refused by is not in force on 2026-06-20 (late_fee_tariffs row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not in force on 2026-06-20 (v5.4.2-17))
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS D2g … the original's 5%, found through both corrections
+NOTICE:  PASS D2h the database records the day it judged each citation by
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS D2i a decision taken again in September cites the same 5%
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: law row 90d1c0b5-d82d-4840-9ee6-f677e5e877f7 is not the one that binds this utility for residential customers on 2026-08-01 (that is 3280a624-5aa4-4fd1-b1f5-19230e24a606) [R4d] (v5.4.2-35)
+NOTICE:  PASS D3a the investor-owned systems' law row cited by a city: refused by [R4d] (collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: law row 90d1c0b5-d82d-4840-9ee6-f677e5e877f7 is not the one t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: law row 3280a624-5aa4-4fd1-b1f5-19230e24a606 is not the one that binds this utility for small_commercial customers on 2026-07-05 (that is 646204e6-83b1-4607-b983-c64bec51461f) [R4d] (v5.4.2-35)
+NOTICE:  PASS D3b a shop's bill under the residential law row: refused by [R4d] (collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: law row 3280a624-5aa4-4fd1-b1f5-19230e24a606 is not the one t)
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not this utility's for small_commercial customers (gas, distribution, TX) [R4d] (v5.4.2-35)
+NOTICE:  PASS D3c a shop's bill under the residential tariff: refused by [R4d] (collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not this u)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its gas law is cited for small_commercial customers (distribution) and its tariff for residential (distribution) [R4c] (v5.4.2-35)
+NOTICE:  PASS D3d the law cited for one class and the tariff for another: refused by [R4c] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its gas law is cited for small_commercial customers (distributio)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its gas law is cited for residential customers (distribution) and its tariff for residential (master_meter) [R4c] (v5.4.2-35)
+NOTICE:  PASS D3d2 … or for another kind of system: refused by [R4c] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its gas law is cited for residential customers (distribution) an)
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS D3e … its own rows
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: tariff row 71c3fafc-a212-9a5a-9614-c9813fc573b8 is not this utility's for residential customers (gas, distribution, TX) [R4d] (v5.4.2-35)
+NOTICE:  PASS D3f another utility's tariff: refused by [R4d] (collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: tariff row 71c3fafc-a212-9a5a-9614-c9813fc573b8 is not this u)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its bill carries no water charge at a premise in TX [R4i] (v5.4.2-35)
+NOTICE:  PASS D3g a citation for a service the bill does not carry: refused by [R4i] (collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its bill carries no water charge at a premise in TX [R4i] (v5)
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its bill carries no gas charge at a premise in PA [R4i] (v5.4.2-35)
+NOTICE:  PASS D3h a citation for a state the bill's premise is not in: refused by [R4i] (collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its bill carries no gas charge at a premise in PA [R4i] (v5.4)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=new row for relation "collections_decision_rules" violates check constraint "collections_decision_rules_one_rule_check"
+NOTICE:  PASS D4a a citation naming neither a law nor a tariff: refused by collections_decision_rules_one_rule_check (new row for relation "collections_decision_rules" violates check constraint "collections_decision_rules_one_rule_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=new row for relation "collections_decision_rules" violates check constraint "collections_decision_rules_one_rule_check"
+NOTICE:  PASS D4b a citation naming both: refused by collections_decision_rules_one_rule_check (new row for relation "collections_decision_rules" violates check constraint "collections_decision_rules_one_rule_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23505 message=duplicate key value violates unique constraint "collections_decision_rules_law_once"
+NOTICE:  PASS D4c the law cited twice: refused by collections_decision_rules_law_once (duplicate key value violates unique constraint "collections_decision_rules_law_once")
+NOTICE:  codex-r4 caught SQLSTATE=23505 message=duplicate key value violates unique constraint "collections_decision_rules_tariff_once"
+NOTICE:  PASS D4d the tariff cited twice: refused by collections_decision_rules_tariff_once (duplicate key value violates unique constraint "collections_decision_rules_tariff_once")
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0 is about a collections_referral, not a late fee: it cites no late-fee rule [R4g] (v5.4.2-35)
+NOTICE:  PASS D4e a late-fee rule cited by a decision that is not about a late fee: refused by [R4g] (collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0 is about a collections_referral, not a late fee: it cites no l)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=42501 message=permission denied for table collections_decision_rules
+NOTICE:  PASS D4f a citation is never edited: refused by collections_decision_rules (permission denied for table collections_decision_rules)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no tariff row is cited for its gas charges; where the utility has no late-fee rule there is no fee [R4b] (v5.4.2-35)
+NOTICE:  PASS D5a a city with no late-fee row charges none: refused by [R4b] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no tariff row is cited for its gas charges; where the utility ha)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  PASS D5b … its decision says so, and may cite the law it did find
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS D5c the city then states that it charges none, from 2026 on
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: the tariff it cites charges no late fee [R4e] (v5.4.2-35)
+NOTICE:  PASS D5d … and no fee can rest on that: refused by [R4e] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: the tariff it cites charges no late fee [R4e] (v5.4.2-35))
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+ admits 
+--------
+ 
+(1 row)
+
+SET
+NOTICE:  PASS D6a the district's small-commercial law becomes "none allowed" on September 1; its 5% tariff stands
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: the law cited does not allow the fee its tariff charges: cap: not_allowed: law row 3e9aff8f-b5ef-3ee8-7f2c-5125746e8c3d (small_commercial, battery) allows no late fee; the tariff charges one [R4f] (v5.4.2-35)
+NOTICE:  PASS D6b … a bill issued September 5 takes no fee, whatever the tariff says: refused by [R4f] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: the law cited doe)
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: the law cited does not allow the fee its tariff charges: cap: law row 035fe8e5-9ea2-45ec-15f9-a1d79e578d96 (small_commercial, battery) caps the fee at 3 percent; the tariff charges 5 [R4f] (v5.4.2-35)
+NOTICE:  PASS D6c a cap lowered to 3% after the 5% tariff was written: the fee cannot rest on the old tariff: refused by caps the fee at 3 percent (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: the law cited doe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: tariff row ef6a8682-1e13-15e2-e657-a859457711ae was recorded 2026-12-24 05:01:01.734744+00, after the bill first went out (2026-11-05 12:00:00+00) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+NOTICE:  PASS D6d … nor on the 3% the utility recorded after the bill went out: that bill takes no fee: refused by [R4j] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: tariff row ef6a86)
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 was recorded 2026-12-24 05:01:01.734744+00, after the bill first went out (2026-08-01 12:00:00+00) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+NOTICE:  PASS D9a a fee recorded after the bill went out, though dated from before it: refused by [R4j] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: tariff row 4b01bb)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 was recorded 2026-12-24 05:01:01.734744+00, after the bill first went out (2026-08-01 12:00:00+00) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+NOTICE:  PASS D9a2 … nor does correcting the bill since bring it under the fee: the original's sending counts: refused by [R4j] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: tariff row 4b01bb)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 was recorded 2026-12-24 05:01:01.734744+00, after the bill first went out (2026-08-01 12:00:00+00) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+NOTICE:  PASS D9b … moving a go-live that has passed does not reopen the setup: refused by [R4j] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: tariff row 4b01bb)
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS D9b2 a bill with no record of when it went out takes no fee recorded after setup
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D9b3 a bill dated today may be decided today
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D9c a fee recorded while the utility is being set up covers the bills it brings over
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D9d … or has no go-live day yet
+ undone 
+--------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its bill is dated 2072-12-16, which has not come; it cites no rule [R4k] (v5.4.2-35)
+NOTICE:  PASS D9e no decision rests on a rule for a day that has not come (a bill with a mistyped date): refused by [R4k] (collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its bill is dated 2072-12-16, which has not come; it cites no)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+INSERT 0 1
+NOTICE:  PASS D7a a water law row and the city's water fee
+ admits 
+--------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no tariff row is cited for its water charges; where the utility has no late-fee rule there is no fee [R4b] (v5.4.2-35)
+NOTICE:  PASS D7b a gas-and-water bill whose decision cites the water law but no water tariff: refused by [R4b] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no tariff row is cited for its water charges; where the utility )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D7b2 … where the water tariff charges no fee, the gas fee still stands on the one decision (limit L4)
+ undone 
+--------
+ 
+(1 row)
+
+RESET
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D7b2a … where the water fee was recorded after the bill went out, the gas fee stands
+ undone 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 was recorded 2026-12-24 05:01:01.734744+00, after the bill first went out (2026-07-12 12:00:00+00) and after the utility's setup; a fee does not reach a bill already sent [R4j]; water: tariff row 4faabc4a-5308-41cd-60f8-39fe5398d273 was recorded 2026-12-24 05:01:01.734744+00, after the bill first went out (2026-07-12 12:00:00+00) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+NOTICE:  PASS D7b2b … where both were, there is no fee: refused by [R4j] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no service on its bill can carry the fee. gas: tariff row 4b01bb)
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D7b2c … where the water fee breaks the water law, the gas fee stands
+ undone 
+--------
+ 
+(1 row)
+
+SET
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D7b3 a general charge beside the gas needs no rule of its own
+ undone 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no law row is cited for its general charges; a fee names the law it was decided under [R4a] (v5.4.2-35)
+NOTICE:  PASS D7b4 a bill of a general charge only: no service, no rule, no fee: refused by [R4a] (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no law row is cited for its general charges; a fee names the law)
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+ snap | snap | snap 
+------+------+------
+      |      | 
+(1 row)
+
+UPDATE 1
+UPDATE 2
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D7b5 a consolidated bill takes its service and premise from its child bill
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no law row is cited for its gas charges; a fee names the law it was decided under [R4a] (v5.4.2-35)
+NOTICE:  PASS D7b6 … and cites the rules of the child's service: refused by gas charges (late-fee decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: no law row is cited for its gas charges; a fee names the law it )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its bill carries no water charge at a premise in TX [R4i] (v5.4.2-35)
+NOTICE:  PASS D7b7 … not of a service neither it nor its child carries: refused by [R4i] (collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its bill carries no water charge at a premise in TX [R4i] (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its bill carries no gas charge at a premise in OK [R4i] (v5.4.2-35)
+NOTICE:  PASS D7b8 … nor of a state its child's premise is not in: refused by [R4i] (collections decision f8ac74eb-a3c5-3bec-453d-8a2ec0a0e0a0: its bill carries no gas charge at a premise in OK [R4i] (v5.4)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+RESET
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D7b9 a consolidated bill that names no premise at all: the state the utility serves under
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D7b10 a child bill not yet issued is no part of the consolidated bill
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D7b11 nor is one issued and since voided
+ undone 
+--------
+ 
+(1 row)
+
+SET
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS D7c … both services' rows, on the one decision
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=x: tariff row 4faabc4a-5308-41cd-60f8-39fe5398d273 is not this utility's for residential customers (gas, distribution, TX) [R4d] (v5.4.2-35)
+NOTICE:  PASS D3i the utility's tariff of another service: refused by [R4d] (x: tariff row 4faabc4a-5308-41cd-60f8-39fe5398d273 is not this utility's for residential customers (gas, distribution, T)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=x: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not this utility's for residential customers (gas, distribution, OK) [R4d] (v5.4.2-35)
+NOTICE:  PASS D3j … of another state: refused by [R4d] (x: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not this utility's for residential customers (gas, distribution, O)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=x: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not this utility's for residential customers (gas, transmission, TX) [R4d] (v5.4.2-35)
+NOTICE:  PASS D3k … of another kind of system: refused by [R4d] (x: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not this utility's for residential customers (gas, transmission, T)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_tariffs row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 cannot close on 2026-07-12: a citing record needs it in force on 2026-07-12 (v5.4.2-17)
+NOTICE:  PASS D8a the 10% row, cited for a bill issued July 12, cannot close on July 12: refused by cannot close on (late_fee_tariffs row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 cannot close on 2026-07-12: a citing record needs it in force )
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D8b … July 13 is fine, though the decision was made in August
+ undone 
+--------
+ 
+(1 row)
+
+RESET
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=late_fee_rules row 3280a624-5aa4-4fd1-b1f5-19230e24a606 cannot close on 2026-07-12: a citing record needs it in force on 2026-07-12 (v5.4.2-17)
+NOTICE:  PASS D8c the city law row, cited for the same bill, cannot close on July 12: refused by cannot close on (late_fee_rules row 3280a624-5aa4-4fd1-b1f5-19230e24a606 cannot close on 2026-07-12: a citing record needs it in force on)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D8d … July 13 is fine
+ undone 
+--------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS P1a a plan starting today, its terms citing nothing
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=enrollment 6f991dfd-78a4-d4f1-d083-b72b3964f223: a payment plan is activated with the plan law and the plan tariff it was made under, so that what breaks it is known [R5b] (v5.4.2-35)
+NOTICE:  PASS P1b … is not activated: what would break it is not known: refused by [R5b] (enrollment 6f991dfd-78a4-d4f1-d083-b72b3964f223: a payment plan is activated with the plan law and the plan tariff it wa)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=enrollment 6f991dfd-78a4-d4f1-d083-b72b3964f223: a payment plan is activated with the plan law and the plan tariff it was made under, so that what breaks it is known [R5b] (v5.4.2-35)
+NOTICE:  PASS P1c … nor with the law alone: refused by [R5b] (enrollment 6f991dfd-78a4-d4f1-d083-b72b3964f223: a payment plan is activated with the plan law and the plan tariff it wa)
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment plan 6f991dfd-78a4-d4f1-d083-b72b3964f223: law row 42297316-71ac-4057-a24a-b34102f0a735 is not the one that binds this utility for residential customers on 2026-12-24 (that is cd8f464f-0098-4e6c-bf97-ad2a2b07fa59) [R5a] (v5.4.2-35)
+NOTICE:  PASS P2a another owner type's law row: refused by [R5a] (payment plan 6f991dfd-78a4-d4f1-d083-b72b3964f223: law row 42297316-71ac-4057-a24a-b34102f0a735 is not the one that bind)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment plan 6f991dfd-78a4-d4f1-d083-b72b3964f223: law row 7312c9c4-8957-40a8-b247-75fea8ae823d is not the one that binds this utility for residential customers on 2026-12-24 (that is cd8f464f-0098-4e6c-bf97-ad2a2b07fa59) [R5a] (v5.4.2-35)
+NOTICE:  PASS P2b another class's law row: refused by [R5a] (payment plan 6f991dfd-78a4-d4f1-d083-b72b3964f223: law row 7312c9c4-8957-40a8-b247-75fea8ae823d is not the one that bind)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_plan_tariffs row 0d62709a-0b18-402c-ec86-7e6358e3549d is not in force on 2026-12-24 (v5.4.2-17)
+NOTICE:  PASS P2c a tariff not yet in force on the plan's first day: refused by is not in force on (payment_plan_tariffs row 0d62709a-0b18-402c-ec86-7e6358e3549d is not in force on 2026-12-24 (v5.4.2-17))
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_plan_tariffs row e46cbb30-5868-fc54-bb29-03b867acf51d is not in force on 2026-12-24 (v5.4.2-17)
+NOTICE:  PASS P5a a plan whose cited tariff was closed while it waited is not activated: refused by is not in force on (payment_plan_tariffs row e46cbb30-5868-fc54-bb29-03b867acf51d is not in force on 2026-12-24 (v5.4.2-17))
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_plan_tariffs row e46cbb30-5868-fc54-bb29-03b867acf51d is not in force on 2026-12-24 (v5.4.2-17)
+NOTICE:  PASS P5b a plan recorded today and dated back does not take a tariff since replaced: refused by is not in force on (payment_plan_tariffs row e46cbb30-5868-fc54-bb29-03b867acf51d is not in force on 2026-12-24 (v5.4.2-17))
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS P5c … it takes the one in force today
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS P5d the day its rules were cited is the database's, and stays when other terms are edited
+ undone 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=enrollment d881e664-7a39-41a0-af5e-700cec3a869e: a payment plan is activated no earlier than its first day, 2026-12-25; a pending plan protects nobody from a cut-off, so its first day is the day it is signed, and its installments may start later [R5c] (v5.4.2-35)
+NOTICE:  PASS P5e a plan is activated no earlier than its first day: refused by the day it is signed (enrollment d881e664-7a39-41a0-af5e-700cec3a869e: a payment plan is activated no earlier than its first day, 2026-12-25; )
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=enrollment d881e664-7a39-41a0-af5e-700cec3a869e: its plan tariff is looser than the plan law it cites: one_time_penalty: law row 0ce0a1bb-ac2d-5fe1-859a-29add4419e11 (residential, battery) allows none; the tariff charges 5 percent [R5d] (v5.4.2-35)
+NOTICE:  PASS P5f a penalty the law has since forbidden: the plan cannot rest on the old tariff: refused by [R5d] (enrollment d881e664-7a39-41a0-af5e-700cec3a869e: its plan tariff is looser than the plan law it cites: one_time_penalty:)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS P5g a plan mistyped for 2099 and cancelled holds neither the tariff nor the law open
+ undone 
+--------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS P5h while the utility is being set up, a plan brought over keeps the tariff it was signed under
+ undone 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_plan_tariffs row 36d8dd4d-e6f2-8682-7115-a150375a24fc is not in force on 2026-12-20 (v5.4.2-17)
+NOTICE:  PASS P6a a plan brought over citing a tariff closed before its first day: refused by is not in force on (payment_plan_tariffs row 36d8dd4d-e6f2-8682-7115-a150375a24fc is not in force on 2026-12-20 (v5.4.2-17))
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=enrollment d881e664-7a39-41a0-af5e-700cec3a869e: its plan tariff is looser than the plan law it cites: one_time_penalty: law row 0ce0a1bb-ac2d-5fe1-859a-29add4419e11 (residential, battery) allows none; the tariff charges 5 percent [R5d] (v5.4.2-35)
+NOTICE:  PASS P6b … or one its own law forbids: refused by [R5d] (enrollment d881e664-7a39-41a0-af5e-700cec3a869e: its plan tariff is looser than the plan law it cites: one_time_penalty:)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=enrollment d881e664-7a39-41a0-af5e-700cec3a869e: a payment plan is activated with the plan law and the plan tariff it was made under, so that what breaks it is known [R5b] (v5.4.2-35)
+NOTICE:  PASS P6b2 … nor may it leave the law off and cite the tariff alone: refused by [R5b] (enrollment d881e664-7a39-41a0-af5e-700cec3a869e: a payment plan is activated with the plan law and the plan tariff it wa)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=enrollment d881e664-7a39-41a0-af5e-700cec3a869e: a payment plan is activated with the plan law and the plan tariff it was made under, so that what breaks it is known [R5b] (v5.4.2-35)
+NOTICE:  PASS P6b3 … or the law alone: refused by [R5b] (enrollment d881e664-7a39-41a0-af5e-700cec3a869e: a payment plan is activated with the plan law and the plan tariff it wa)
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS P6b4 during setup, an edit of the amount leaves the citation unjudged, though its tariff has closed
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS P6c … one that cites nothing may start later than today
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=enrollment d881e664-7a39-41a0-af5e-700cec3a869e: a payment plan is activated no earlier than its first day, 2027-01-03; a pending plan protects nobody from a cut-off, so its first day is the day it is signed, and its installments may start later [R5c] (v5.4.2-35)
+NOTICE:  PASS P6d … one that cites its rules may not: they would be held open to that day: refused by [R5c] (enrollment d881e664-7a39-41a0-af5e-700cec3a869e: a payment plan is activated no earlier than its first day, 2027-01-03; )
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=enrollment d881e664-7a39-41a0-af5e-700cec3a869e: its rules were cited while the utility was being set up, and setup is over; write its terms again, which judges them by today, then activate it [R5e] (v5.4.2-35)
+NOTICE:  PASS P6e0 a plan left pending from setup is not activated after go-live on the terms written then: refused by [R5e] (enrollment d881e664-7a39-41a0-af5e-700cec3a869e: its rules were cited while the utility was being set up, and setup is o)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment plan d881e664-7a39-41a0-af5e-700cec3a869e: its rules were cited while the utility was being set up, and the first edit after that judges them by today: payment_plan_tariffs row 36d8dd4d-e6f2-8682-7115-a150375a24fc is not in force on 2026-12-24 (v5.4.2-17) [R5a] (v5.4.2-35)
+NOTICE:  PASS P6e … nor edited at all on a tariff since withdrawn, and the refusal says why: refused by judges them by today (payment plan d881e664-7a39-41a0-af5e-700cec3a869e: its rules were cited while the utility was being set up, and the firs)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS P6f … its terms written again are judged by today, and dated so
+ undone 
+--------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS P6f2 once dated, an edit of the amount leaves the citation and its day, though its tariff has closed since
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_plan_tariffs row e46cbb30-5868-fc54-bb29-03b867acf51d cannot close on 2026-12-22: a citing record needs it in force on 2026-12-24 (v5.4.2-17)
+NOTICE:  PASS P6g a plan dated back holds its tariff to the day it was cited, not only its first day: refused by cannot close on (payment_plan_tariffs row e46cbb30-5868-fc54-bb29-03b867acf51d cannot close on 2026-12-22: a citing record needs it in fo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_plan_rules row cd8f464f-0098-4e6c-bf97-ad2a2b07fa59 cannot close on 2026-12-22: a citing record needs it in force on 2026-12-24 (v5.4.2-17)
+NOTICE:  PASS P6h … and its law: refused by cannot close on (payment_plan_rules row cd8f464f-0098-4e6c-bf97-ad2a2b07fa59 cannot close on 2026-12-22: a citing record needs it in forc)
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  PASS P3a both rows written while the plan is pending, and the plan activated
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_plan_terms: plan 6f991dfd-78a4-d4f1-d083-b72b3964f223 is active — its terms and installments are fixed from activation; a changed schedule is a renewal [P3c] (v5.4.2-33)
+NOTICE:  PASS P3b the terms are fixed from activation: refused by [P3c] (payment_plan_terms: plan 6f991dfd-78a4-d4f1-d083-b72b3964f223 is active — its terms and installments are fixed from acti)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_plan_tariffs row e46cbb30-5868-fc54-bb29-03b867acf51d cannot close on 2026-12-24: a citing record needs it in force on 2026-12-24 (v5.4.2-17)
+NOTICE:  PASS P3c the cited tariff cannot close on the plan's first day: refused by cannot close on (payment_plan_tariffs row e46cbb30-5868-fc54-bb29-03b867acf51d cannot close on 2026-12-24: a citing record needs it in fo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=payment_plan_rules row cd8f464f-0098-4e6c-bf97-ad2a2b07fa59 cannot close on 2026-12-24: a citing record needs it in force on 2026-12-24 (v5.4.2-17)
+NOTICE:  PASS P3f nor the cited plan law: refused by cannot close on (payment_plan_rules row cd8f464f-0098-4e6c-bf97-ad2a2b07fa59 cannot close on 2026-12-24: a citing record needs it in forc)
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+NOTICE:  PASS P3d … it may close the day after, and a harsher one follow it
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS P3e … the signed plan keeps its own
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS P4a a second plan, starting today, citing the city's rows
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23514 message=new row for relation "payment_plan_terms" violates check constraint "payment_plan_terms_rules_check"
+NOTICE:  PASS P4b … does not lose its class while it cites them: refused by payment_plan_terms_rules_check (new row for relation "payment_plan_terms" violates check constraint "payment_plan_terms_rules_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  PASS H1 a utility sees none of another's rows
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=P0002 message=invoice_due_date_as_of: no bill 00000000-0000-4000-8000-00000000350a (or it is not visible) [R3a] (v5.4.2-35)
+NOTICE:  PASS H2 nor reads the date that counts on another's bill: refused by [R3a] (invoice_due_date_as_of: no bill 00000000-0000-4000-8000-00000000350a (or it is not visible) [R3a] (v5.4.2-35))
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=42501 message=new row violates row-level security policy for table "due_date_delay_requests": a utility writes its own rows only (v5.4.2-35)
+NOTICE:  PASS H3 nor asks for a delay in another's name: refused by a utility writes its own rows only (new row violates row-level security policy for table "due_date_delay_requests": a utility writes its own rows only (v5.4)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+NOTICE:  codex-r4 caught SQLSTATE=23001 message=late_fee_rules rows are never edited: a change in the law is a close and a new row; the only edit is a stamped close (v5.4.2-17)
+NOTICE:  PASS H4 a law row is never edited: refused by late_fee_rules (late_fee_rules rows are never edited: a change in the law is a close and a new row; the only edit is a stamped close (v5)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23001 message=utility_calendar_days is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record a correcting event
+NOTICE:  PASS H5 a calendar entry is never edited, by the owner either: refused by utility_calendar_days (utility_calendar_days is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record a )
+NOTICE:  codex-r4 caught SQLSTATE=23001 message=collections_decision_rules is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record a correcting event
+NOTICE:  PASS H5b nor a citation: refused by collections_decision_rules (collections_decision_rules is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — reco)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=23001 message=collections_decision_rules rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+NOTICE:  PASS H6 a citation is never truncated, even with CASCADE: refused by collections_decision_rules (collections_decision_rules rows are never hard-deleted (CI-014): retire the record through its status/voided/closed mark)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  PASS H7 the comments say the core works out amounts and dates, and that a bill's due date is read through its reader
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS H8 the comment carried from -34 stands on its version guard
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS H9 -35's guard invariant holds as built
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=0LP01 message=a v5.4.2-35 trigger is missing, changed, unlisted or not ENABLE ALWAYS:
+  CREATE CONSTRAINT TRIGGER z_enforce_late_fee_rules_cited AFTER INSERT ON public.collections_decisions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (((new.act = 'late_fee'::text) AND (new.outcome = 'eligible'::text))) EXECUTE FUNCTION enforce_late_fee_rules_cited() | A
+NOTICE:  PASS H9a … and catches the commit-time check switched off: refused by z_enforce_late_fee_rules_cited (a v5.4.2-35 trigger is missing, changed, unlisted or not ENABLE ALWAYS:
+  CREATE CONSTRAINT TRIGGER z_enforce_late_fee_r)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=0LP01 message=a v5.4.2-35 table's grants or row security have changed:
+  collections_decision_rules | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true
+NOTICE:  PASS H9b … an UPDATE granted on a citation: refused by collections_decision_rules (a v5.4.2-35 table's grants or row security have changed:
+  collections_decision_rules | {tally=arwdDxt/tally,tally_app=a)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=0LP01 message=a v5.4.2-35 table's row-security policy is missing, changed or unlisted:
+  due_date_delay_requests | wide | ALL | PERMISSIVE | {public} | true | -
+NOTICE:  PASS H9c … a second policy on the requests: refused by unlisted (a v5.4.2-35 table's row-security policy is missing, changed or unlisted:
+  due_date_delay_requests | wide | ALL | PERMIS)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=0LP01 message=a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its type, nullability or column grants:
+  utility_calendar_days.is_staffed_day | boolean | false | -
+  utility_calendar_days.is_staffed_day | boolean | true | -
+NOTICE:  PASS H9d … a NOT NULL dropped: refused by lost NOT NULL (a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its type, nullability or column grants:
+  utility_c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=0LP01 message=a v5.4.2-35 constraint is missing, changed or not validated:
+  collections_decision_rules collections_decision_rules_one_rule_check CHECK ((num_nonnulls(late_fee_rule_id, late_fee_tariff_id) = 1))
+NOTICE:  PASS H9e … a constraint dropped: refused by collections_decision_rules_one_rule_check (a v5.4.2-35 constraint is missing, changed or not validated:
+  collections_decision_rules collections_decision_rules_one)
+NOTICE:  codex-r4 caught SQLSTATE=0LP01 message=a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its type, nullability or column grants:
+  late_fee_tariffs.created_at | timestamp with time zone | true | -
+  late_fee_tariffs.created_at | timestamp with time zone | true | {tally_app=w/tally}
+NOTICE:  PASS H9e2 … a grant on one column of a rule table: refused by late_fee_tariffs.created_at (a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its type, nullability or column grants:
+  late_fee_)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=0LP01 message=a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its type, nullability or column grants:
+  payment_plan_terms.rules_cited_on | date | false | -
+  payment_plan_terms.rules_cited_on | text | false | -
+NOTICE:  PASS H9e3 … a column's type changed: refused by rules_cited_on (a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its type, nullability or column grants:
+  payment_p)
+NOTICE:  codex-r4 caught SQLSTATE=0LP01 message=a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its type, nullability or column grants:
+  late_fee_tariffs.created_at | timestamp with time zone | false | -
+  late_fee_tariffs.created_at | timestamp with time zone | true | -
+NOTICE:  PASS H9e4 … a rule table's column no longer required: refused by late_fee_tariffs.created_at (a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its type, nullability or column grants:
+  late_fee_)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=0LP01 message=a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its type, nullability or column grants:
+  late_fee_rules.source_note | character varying(500) | true | -
+  late_fee_rules.source_note | text | true | -
+NOTICE:  PASS H9e5 … or of another type: refused by late_fee_rules.source_note (a v5.4.2-35 column is missing or unlisted, lost NOT NULL, or changed its type, nullability or column grants:
+  late_fee_)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  codex-r4 caught SQLSTATE=0LP01 message=a v5.4.2-35 function is missing, or its body, security, volatility, strictness, settings or grants have changed:
+  invoice_due_date_as_of(uuid,timestamp with time zone) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 4ba857ff1ff473a2ebc4cf828f3a66d2
+NOTICE:  PASS H9f … the reader's body replaced: refused by invoice_due_date_as_of (a v5.4.2-35 function is missing, or its body, security, volatility, strictness, settings or grants have changed:
+  invoi)
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS H10 the decisions' invariant holds with the new trigger listed
+NOTICE:  PASS H11 the plans' invariant holds with the new columns listed
+ admits 
+--------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS H12 the rule template, tenancy, retention, core-role and seal invariants hold
+            result             
+-------------------------------
+ battery-35: all checks passed
+(1 row)
+
+ROLLBACK

@@ -1,0 +1,251 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+DO
+UPDATE 1
+ as_user 
+---------
+ 
+(1 row)
+
+SET
+SET CONSTRAINTS
+SAVEPOINT
+DO
+RELEASE
+SAVEPOINT
+DO
+RELEASE
+SET CONSTRAINTS
+              label              | same_tx 
+---------------------------------+---------
+ savepoints: same top-level txid | t
+(1 row)
+
+RESET
+SAVEPOINT
+SET
+ERROR:  23514: late-fee decision 00000000-0000-4000-8000-0000000035f1: no law row is cited for its gas charges; a fee names the law it was decided under [R4a] (v5.4.2-35)
+CONTEXT:  PL/pgSQL function enforce_late_fee_rules_cited() line 28 at RAISE
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ERROR:  23514: late-fee decision 00000000-0000-4000-8000-0000000035f1: no law row is cited for its gas charges; a fee names the law it was decided under [R4a] (v5.4.2-35)
+CONTEXT:  PL/pgSQL function enforce_late_fee_rules_cited() line 28 at RAISE
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+ROLLBACK
+RESET
+NOTICE:  00000: history load SQLSTATE=23514 message=enrollment b92232da-cd97-2380-7b62-1cdf006f42e1: loads from the old system close when go-live (2025-01-01 now) has passed, and stay closed though it is later moved or cleared; record the move the ordinary way, through its gates [M2] (v5.4.2-33)
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+SET
+NOTICE:  00000: core INSERT SQLSTATE=42501 message=permission denied for table utility_calendar_days
+LOCATION:  exec_stmt_raise, pl_exec.c:3897
+DO
+RESET
+SET CONSTRAINTS
+ROLLBACK

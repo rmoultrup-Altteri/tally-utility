@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility`. If your working directory is not this folder, st
 
 **Generated**: 2026-12-23, evening
 **Branch**: `main`, pushed (this wrap-up's commit).
-**Status**: **-35 round 4 is built, tested (ci.sh 64 of 64), frozen and out for review; not mirrored.** Ryan has already said to start the reviewers: "yes, start all three reviewers on round 4" (2026-12-23). That covers the reviews, not the mirror.
+**Status**: **-35 round 4 is built, tested (ci.sh 64 of 64), frozen and reviewed: all three "ready"; not mirrored.** Ryan has already said to start the reviewers: "yes, start all three reviewers on round 4" (2026-12-23). That covers the reviews, not the mirror.
 
 ## Goal
 
@@ -16,8 +16,8 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 2. **The deliberate breaks on r4.** Done: 195 of 195 caught (192 in the parallel run; M63 was relabelled, and M110 and M173 hit race timing under load; all three caught when rerun).
 3. The full suite: done, a clean second run on r4 (64 of 64). In the first, races -24 and -26 failed and passed alone: timing.
 4. Frozen: `tests/v5.4.2-35/review/*-frozen-r4.*`, `review-brief-35-r4.md`; strict apply twice and battery-35 pass from the frozen copies.
-5. Opus, Fable and Codex were started on r4 (2026-12-23; Ryan's approval above). Look for `tests/v5.4.2-35/review/<name>-r4.md`; if one is missing and no reviewer is running, start that one again with r3's prompt, the round changed.
-6. Run Codex's probes (`codex-r4-probes/`) yourself, one clone each. Leave the live files alone until all three finish: they check them against the frozen hashes.
+5. **Reviewed: Opus, Fable and Codex all "ready"** (`opus-r4.md`, `fable-r4.md`, `codex-r4.md`; Codex's probes run, all as predicted, `codex-r4-probes/out/`).
+6. **With Ryan:** Opus S1 and Fable S1, the same item. A bill sent after a standing delay request, but printed with a date before the bill it names, gets no delay. Either one line in `due_date_delay_bill_day()` (a bill first sent after the request was recorded is later; Opus tried it) with a test and a short r5, or a sentence in L6 and the mirror of r4 as frozen. If r5: also the r4 plan's "in the customer's favour" bullet, L3's mention of plans, Opus N2 to N4 (messages), Fable's three breaks only the fingerprint catches, and `two()` in `lateness-35.sh`, which can report a false FAIL under load (Opus N1).
 7. All ready: ask Ryan to approve the mirror. Not ready: `v5.4.2-35-r5-plan.md`.
 
 ## What r4 changed (`application/collections-rules-build-2026-12-23/v5.4.2-35-r4-plan.md`)
