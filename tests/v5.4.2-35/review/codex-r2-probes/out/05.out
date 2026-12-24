@@ -1,0 +1,41 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+NOTICE:  old bill under old law admitted despite later tighter law; date=2026-06-16
+NOTICE:  pending plan tariff floor=<NULL>
+NOTICE:  active plan tariff floor=2026-12-24
+NOTICE:  activated date change SQLSTATE=23514 message=enrollment caf734d1-44e8-2423-b6e4-672f1d38c0e4: once an enrollment has left pending its type, dates, expiry type and renewal link are fixed, and its utility and customer always are; to correct one, end it with a reason and enroll anew [F1] (v5.4.2-33)
+NOTICE:  reactivation SQLSTATE=23514 message=enrollment caf734d1-44e8-2423-b6e4-672f1d38c0e4: no move from active to active (pending becomes active or canceled; active becomes expired, breached, completed, canceled or superseded; the rest are final) [S3] (v5.4.2-33)
+NOTICE:  pause SQLSTATE=23514 message=enrollment caf734d1-44e8-2423-b6e4-672f1d38c0e4: no move from active to paused (pending becomes active or canceled; active becomes expired, breached, completed, canceled or superseded; the rest are final) [S3] (v5.4.2-33)
+
+NOTICE:  future cited history load SQLSTATE=23514 message=enrollment aad7a7d4-7725-7246-bc75-f701a328da93: a payment plan is activated no earlier than its first day, 2026-12-25 [R5c] (v5.4.2-35)

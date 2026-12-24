@@ -1,0 +1,2 @@
+NOTICE:  REPEATABLE READ: SQLSTATE=25000 message=an entry of utility_calendar_weeks runs only under READ COMMITTED — under repeatable read it would read a rule row or schema from a snapshot taken before a close or freeze it waited for (v5.4.2-17)
+NOTICE:  SERIALIZABLE: SQLSTATE=25000 message=an entry of utility_calendar_weeks runs only under READ COMMITTED — under serializable it would read a rule row or schema from a snapshot taken before a close or freeze it waited for (v5.4.2-17)

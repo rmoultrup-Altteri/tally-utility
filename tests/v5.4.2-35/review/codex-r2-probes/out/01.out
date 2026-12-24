@@ -1,0 +1,39 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+NOTICE:  load-window-open=f; tariff stamp=2026-12-24 01:21:30.19884+00; issue stamp=2026-06-16 12:00:00+00
+
+NOTICE:  codex-r2 caught SQLSTATE=23514 message=late-fee decision 8e770be3-9f10-ff4e-887b-d3cf56232799: its gas tariff row ea93c84b-00cf-2f28-0fda-83369f1fe270 was recorded 2026-12-24 01:21:30.19884+00, after the bill first went out (2026-06-16 12:00:00+00) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+NOTICE:  PASS control: a tariff recorded after the old bill is rejected: refused by [R4j] (late-fee decision 8e770be3-9f10-ff4e-887b-d3cf56232799: its gas tariff row ea93c84b-00cf-2f28-0fda-83369f1fe270 was reco)
+NOTICE:  app restamp SQLSTATE=23001 message=invoice B35-01: first_issued_at is written by the database on the first issuance and is write-once (v5.4.2-10)
+NOTICE:  ADMITTED after owner restamp: eligible decisions=1, citations=2, governing date=2026-06-16

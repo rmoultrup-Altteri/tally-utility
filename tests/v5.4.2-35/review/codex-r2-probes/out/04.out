@@ -1,0 +1,38 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+B2 before|t|t
+NOTICE:  B2 backdated first entry accepted on live utility
+B2 after, identical arguments|f|f
+
+NOTICE:  L5 law gap SQLSTATE=P0002 message=no law in payment_due_rules binds a municipal gas utility (distribution, outside the commission's jurisdiction) in TX for {"customer_class": "residential"} on 2026-12-22 — unknown law is not permission (v5.4.2-17)
+NOTICE:  L5 successor without delay returned 2027-01-06 (printed Jan 6)

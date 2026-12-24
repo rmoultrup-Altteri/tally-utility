@@ -1,0 +1,45 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+savepoints: same top-level txid|t
+ERROR:  0A000: COPY FROM not supported with row-level security
+HINT:  Use INSERT statements instead.
+LOCATION:  DoCopy, copy.c:231
+invalid command \.
+ERROR:  0A000: COPY FROM not supported with row-level security
+HINT:  Use INSERT statements instead.
+LOCATION:  DoCopy, copy.c:231
+ERROR:  42601: syntax error at or near "00000000"
+LINE 1: 00000000-0000-4000-8000-0000000035f1,00000000-0000-4000-8000...
+        ^
+LOCATION:  scanner_yyerror, scan.l:1244
