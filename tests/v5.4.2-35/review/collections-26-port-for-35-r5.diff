@@ -1,0 +1,28 @@
+diff --git a/tests/v5.4.2-26/races/collections-26.sh b/tests/v5.4.2-26/races/collections-26.sh
+index b35c1b7..a6f08f6 100644
+--- a/tests/v5.4.2-26/races/collections-26.sh
++++ b/tests/v5.4.2-26/races/collections-26.sh
+@@ -187,6 +187,9 @@ local id="DEFAULT" inv="NULL" loc="NULL" sup="NULL"
+ [ "$4" != NULL ] && loc="'$4'"
+ [ "$7" != NULL ] && sup="'$7'"
+ echo "INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, location_id, evaluation_date, outcome, valid_until, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ($id, '$T', '$C', '$2', $inv, $loc, $5, 'eligible', $6, $sup, '{}', '$8', 'race-26');"
++# v5.4.2-35 (R4): an eligible late fee cites its law and tariff rows in its own transaction.
++[ "$2" = late_fee ] && echo "INSERT INTO public.collections_decision_rules (tenant_id, decision_id, state_code, service_type, system_kind, customer_class, late_fee_rule_id, late_fee_tariff_id) SELECT d.tenant_id, d.id, 'TX', 'gas', 'distribution', 'residential', v.rule_id, v.tariff_id FROM public.collections_decisions d, (VALUES ((SELECT r.id FROM public.late_fee_rules r WHERE r.state_code = 'TX' AND r.service_type = 'gas' AND r.customer_class = 'residential' AND 'municipal' = ANY (r.owner_types) AND r.effective_to IS NULL), NULL::uuid), (NULL, md5('tariff/R26')::uuid)) v(rule_id, tariff_id) WHERE d.tenant_id = '$T' AND d.inputs_fingerprint = '$8';"
++return 0
+ }
+ latefee() {  # $1 invoice, $2 decision, $3 number
+ echo "INSERT INTO public.adhoc_charges (tenant_id, charge_number, customer_id, charge_type, description, amount, regulatory_class, effective_date, triggered_by_invoice_id, collections_decision_id) VALUES ('$T', 'R26-$3', '$C', 'late_fee', 'late fee', 5.00, 'regulated', DATE '2026-04-06', '$1', '$2');"
+@@ -244,6 +247,13 @@ INSERT INTO public.users (id, tenant_id, display_name, email, role) VALUES ('$OP
+ INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES ('$C', '$T', 'R26-C', 'residential');
+ INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip) VALUES ('$LOC', '$T', '$C', 'L', '1 Main', 'Brenham', 'TX', '77833');
+ INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_id, service_type, start_date) VALUES ('$MTR', '$T', 'R26-M', 'SN-R', '$LOC', 'gas', DATE '2020-01-01');
++INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
++SELECT md5('place/R26')::uuid, 'municipality', 'TX', 'TX-R26', 'Fixture city R26', s.id, DATE '2000-01-01', 'test fixture'
++  FROM public.places s WHERE s.kind_code = 'state' AND s.state_code = 'TX';
++INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)
++VALUES ('$T', 'gas', 'distribution', 'TX', 'municipal', false, md5('place/R26')::uuid, DATE '2000-01-01', 'Fixture charter', DATE '2000-01-01');
++INSERT INTO public.late_fee_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
++VALUES (md5('tariff/R26')::uuid, '$T', 'TX', 'gas', 'distribution', 'residential', DATE '2020-01-01', 'Fixture tariff', 'late_fee_tariff', 1, '{"citation": "Fixture tariff, late charge", "charged": "yes", "type": "penalty", "amount": {"kind": "percent", "percent": 5}, "base": {"kind": "current_bill"}, "attaches": {"kind": "days_after_due", "days": 1}, "exempt_programs": {"codes": []}}');
+ $(for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do bill $n; done)
+ $(draft $DRA R26-DA)
+ $(draft $DRB R26-DB)

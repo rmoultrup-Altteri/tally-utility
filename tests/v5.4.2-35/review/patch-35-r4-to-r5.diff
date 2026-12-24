@@ -1,0 +1,136 @@
+--- /Users/ryanscomputer/code/tally-utility/tests/v5.4.2-35/review/patch-35-frozen-r4.sql	2026-12-23 22:54:26
++++ /Users/ryanscomputer/code/tally-utility/tests/v5.4.2-35/review/patch-35-frozen-r5.sql	2026-12-24 10:15:47
+@@ -1,10 +1,11 @@
+ -- ============================================================================
+ -- PATCH v5.4.2-35 — what lateness costs (collections rules, wave 7, first of two)
+--- Draft r4, 2026-12-23. Money stream.
++-- Draft r5, 2026-12-24. Money stream.
+ --
+ -- Authority: Ryan 2026-12-23 ("go with requiring the notice, start designing
+ -- the first patch"; "go with the issue day"; "refuse it, with the setup
+--- exception"; "go with no late fee"), 2026-11-22 (a full-amount fee
++-- exception"; "go with no late fee"), 2026-12-24 ("fix it first": a bill first sent after a
++-- senior asked is a later bill), 2026-11-22 (a full-amount fee
+ -- says once or monthly), 2026-11-25 (stated before go-live). Kyle R-11, K-07,
+ -- 2026-11-03 answer 3, 2026-11-05 answers 1-5, 18, 19; D8-1.
+ -- Spec: application/collections-rules-build-2026-12-23/source-inventory.md;
+@@ -58,7 +59,9 @@
+ --   L2. A fee's sum is never checked, only which rule it cites.
+ --   L3. Every service with its own lines on a bill needs its law and tariff
+ --       row before the bill can carry a late fee. Only Texas gas has law rows
+---       today: a gas-and-water bill waits for the water rows.
++--       today: a gas-and-water bill waits for the water rows. So does a payment
++--       plan for any other service: one brought over cites no rule, and a new
++--       one is not activated.
+ --   L4. On a bill of several services, a fee needs one service that can carry
+ --       it. A service whose tariff charges nothing, breaks its law or was
+ --       recorded too late is set aside, not refused, and the database does not
+@@ -76,8 +79,13 @@
+ --       that names a correction counts from the original's day, so it reaches
+ --       bills issued between the two. A second correction issued after the end
+ --       of a delay, of an original older than the bill named, has none. A bill
+---       already sent when the one named went out is not a later bill, whatever
+---       date it bears.
++--       already sent when the one named went out is not a later bill, though it
++--       be dated later (where the one named was entered late, its own date
++--       stands for the day it went out). A bill
++--       dated before the one named is a later bill only if it first went out
++--       after the customer asked: one they already had is not, and they can ask
++--       on it too. "First went out" is first_issued_at, so a bill loaded as
++--       history without its true sending time counts from its loading (L10).
+ --   L7. How parent and child bills are built is not yet defined. A delay moves
+ --       the date of the bill it was asked on, never a consolidated parent's. A
+ --       parent's fee is judged on the child bills issued when it is decided:
+@@ -1988,20 +1996,27 @@
+                WHEN q.scope = 'this_and_later' AND i.location_id = q.location_id
+                     AND EXISTS (SELECT 1 FROM public.invoice_line_items l WHERE l.invoice_id = i.id AND l.service_type = q.service_type)
+                THEN CASE WHEN d.root >= d.named THEN d.root
+-                         WHEN d.own >= d.named THEN d.own END
++                         WHEN s.root_at > q.created_at OR d.root_sent > q.requested_on THEN d.root_sent
++                         WHEN d.own >= d.named THEN d.own
++                         WHEN s.own_at > q.created_at OR d.own_sent > q.requested_on THEN d.own_sent END
+            END
+       FROM public.due_date_delay_requests q
+       JOIN public.invoices i ON i.id = p_invoice_id AND i.tenant_id = q.tenant_id AND i.customer_id = q.customer_id
+       JOIN public.invoices ir ON ir.id = public.invoice_lineage_root(i.id)
+       JOIN public.invoices qr ON qr.id = public.invoice_lineage_root(q.invoice_id)
+-     -- One meaning of issued on both sides (r4).
++     -- One meaning of issued on both sides (r4); and a bill first sent after the
++     -- customer asked is a later bill whatever date it bears, from the day it
++     -- went out (r5); one not yet sent, as if sent now. The original's days come before the correction's own.
++     CROSS JOIN LATERAL (SELECT coalesce(ir.first_issued_at, now()) AS root_at, coalesce(i.first_issued_at, now()) AS own_at) s
+      CROSS JOIN LATERAL (SELECT least(ir.invoice_date, (ir.first_issued_at AT TIME ZONE 'UTC')::date) AS root,
+                                 least(i.invoice_date, (i.first_issued_at AT TIME ZONE 'UTC')::date) AS own,
+-                                least(qr.invoice_date, (qr.first_issued_at AT TIME ZONE 'UTC')::date) AS named) d
++                                least(qr.invoice_date, (qr.first_issued_at AT TIME ZONE 'UTC')::date) AS named,
++                                (s.root_at AT TIME ZONE 'UTC')::date AS root_sent,
++                                (s.own_at AT TIME ZONE 'UTC')::date AS own_sent) d
+      WHERE q.id = p_request_id
+ $fn$;
+ COMMENT ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) IS
+-    'v5.4.2-35 (R3). The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s; else, for a correction issued since, its own. Every issue day here, the named bill''s too, is the bill''s date, or the UTC day it first went out where it was dated ahead: a bill in the customer''s hands is issued. Says nothing of proof or of an end.';
++    'v5.4.2-35 (R3). The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s, or else the day its original first went out, where that was after the customer asked (after the day asked, or after the request was recorded); failing both, a correction''s own, by the same two tests. A bill not yet sent is read as if it went out now, so it is printed with the date that will count. Every issue day here, the named bill''s too, is the bill''s date, or the UTC day it first went out where it was dated ahead: a bill in the customer''s hands is issued. Says nothing of proof or of an end.';
+ REVOKE ALL ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) FROM PUBLIC, tally_app, tally_core;
+ GRANT EXECUTE ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) TO tally_app, tally_core;
+ 
+@@ -2608,12 +2623,12 @@
+     BEGIN
+         PERFORM public.lateness_rules_cite(format('payment plan %s', NEW.enrollment_id), 'R5a', 'public.payment_plan_rules', NEW.plan_rule_id, 'public.payment_plan_tariffs', NEW.plan_tariff_id,
+                                            NEW.tenant_id, NEW.service_type, NEW.system_kind, NEW.state_code, NEW.customer_class, greatest(v_on, NEW.rules_cited_on));
+-    EXCEPTION WHEN check_violation THEN
++    EXCEPTION WHEN check_violation OR no_data_found THEN
+         -- An edit of the amount alone lands here once: say why.
+         IF v_same THEN
+             RAISE EXCEPTION USING
+-                MESSAGE = format('payment plan %s: its rules were cited while the utility was being set up, and the first edit after that judges them by today: %s [R5a] (v5.4.2-35)', NEW.enrollment_id, SQLERRM),
+-                ERRCODE = 'check_violation';
++                MESSAGE = format('payment plan %s: its rules were cited while the utility was being set up, and the first edit after that judges them by its first day or today, whichever is later: %s [R5a] (v5.4.2-35)', NEW.enrollment_id, SQLERRM),
++                ERRCODE = SQLSTATE;
+         END IF;
+         RAISE;
+     END;
+@@ -2658,7 +2673,7 @@
+     END IF;
+     IF num_nonnulls(t.plan_rule_id, t.plan_tariff_id) < 2 THEN
+         RAISE EXCEPTION USING
+-            MESSAGE = format('enrollment %s: a payment plan is activated with the plan law and the plan tariff it was made under, so that what breaks it is known [R5b] (v5.4.2-35)', NEW.enrollment_id),
++            MESSAGE = format('enrollment %s: a payment plan is activated with the plan law and the plan tariff it was made under, so that what breaks it is known; one brought over cites both or neither [R5b] (v5.4.2-35)', NEW.enrollment_id),
+             ERRCODE = 'check_violation';
+     END IF;
+     -- Written during setup and still pending after it: judged on its first day
+@@ -2666,7 +2681,7 @@
+     -- judges and dates them (they are fixed by now, -33 P3c, so not here).
+     IF t.rules_cited_on IS NULL AND NOT public.tenant_load_window_open(NEW.tenant_id) THEN
+         RAISE EXCEPTION USING
+-            MESSAGE = format('enrollment %s: its rules were cited while the utility was being set up, and setup is over; write its terms again, which judges them by today, then activate it [R5e] (v5.4.2-35)', NEW.enrollment_id),
++            MESSAGE = format('enrollment %s: its rules were cited while the utility was being set up, and setup is over; write its terms again, which judges them by its first day or today, whichever is later, then activate it [R5e] (v5.4.2-35)', NEW.enrollment_id),
+             ERRCODE = 'check_violation';
+     END IF;
+     -- Judged again: while the plan was pending its first day may have moved,
+@@ -2844,7 +2859,7 @@
+     c_funcs CONSTANT text[] := ARRAY[
+         -- @@FUNCS@@
+         'assert_rule_read_committed(text) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | bbe697c1556aa47d7af712bb3f7a1d0c',
+-        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 17659227f1e8d4ed66906a65e626c69a',
++        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | cb09f83bba706e021f62ce62e4ec59e5',
+         'enforce_append_only() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 70eaae82893a6a4a07b3801d57467534',
+         'enforce_collections_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | efbcf1af725d232c5880344d5e529360',
+         'enforce_collections_decision_rule() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 3bee5fa0d2521c4bf7001cdd56740e7f',
+@@ -2853,7 +2868,7 @@
+         'enforce_late_fee_rules_cited() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 49e495fb1829b7aed7fb639eecb5baee',
+         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
+         'enforce_payment_plan_row() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 94f57db4dc0452146fdbe8e41e1816b7',
+-        'enforce_payment_plan_rules() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | a4477301cfd1d457bba71495eb7f771b',
++        'enforce_payment_plan_rules() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 6528b4f0983e322db6b331bad72c9a24',
+         'enforce_utility_calendar_entry() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 94bb450ab7acd2170dd03a52db46ea10',
+         'invoice_due_date_as_of(uuid,timestamp with time zone) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 4ba857ff1ff473a2ebc4cf828f3a66d2',
+         'invoice_lineage_root(uuid) | false | s | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | b5aa3f3d537335c0f7180c81488cdf7e',
+@@ -2872,7 +2887,7 @@
+         'payment_plan_rule_close_floor(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally} | 919f09d68070d336cccf5db155f181d2',
+         'payment_plan_tariff_close_floor(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | fb6df92969890b8a7b69b5299a5d4cb4',
+         'payment_plan_tariff_compare(jsonb,jsonb) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 942d479f0420ee85d3ffb4fee4469d4f',
+-        'require_payment_plan_rules() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | fd98a83be5f848ffb350d1e676b1e256',
++        'require_payment_plan_rules() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 06dedab2eaf7d74aa6273bc1eae4860f',
+         'rule_law_row_as_of(regclass,uuid,text,text,text,jsonb,date) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | ad13b28249e9193bcada04283b362943',
+         'rule_row_cite(regclass,uuid,date) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 2275e986ae8318c8c0ada095dd6c23db',
+         'stamp_lateness_recorder() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 30a9f6a87fd828ec91683e7c3d01b529',
