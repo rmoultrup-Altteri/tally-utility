@@ -1,0 +1,375 @@
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 36200000-0000-4000-8000-000000000002
+(1 row)
+
+INSERT 0 2
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+INSERT 0 1
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+NOTICE:  role=tally billing_runs any SELECT=t
+NOTICE:  ledger old type= id= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000099 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000099 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=billing_run id= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); ledger entries may not reference it (D3C-6 guard)
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); ledger entries may not reference it (D3C-6 guard)
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old= new= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new= role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0098 message=probe rollback after success
+ matrix 
+--------
+ 
+(1 row)
+
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally SQLSTATE=P0098 message=probe rollback after success
+SET
+NOTICE:  role=tally_app billing_runs any SELECT=t
+NOTICE:  ledger old type= id= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000099 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000099 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=billing_run id= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); ledger entries may not reference it (D3C-6 guard)
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); ledger entries may not reference it (D3C-6 guard)
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old= new= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new= role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_app SQLSTATE=P0098 message=probe rollback after success
+ matrix 
+--------
+ 
+(1 row)
+
+RESET
+SET
+NOTICE:  role=tally_core billing_runs any SELECT=t
+NOTICE:  ledger old type= id= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000099 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000099 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=billing_run id= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); ledger entries may not reference it (D3C-6 guard)
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); ledger entries may not reference it (D3C-6 guard)
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old= new= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0001 message=billing run 36200000-0000-4000-8000-000000000004 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new= role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+ matrix 
+--------
+ 
+(1 row)
+
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_core SQLSTATE=P0098 message=probe rollback after success
+RESET
+SET
+NOTICE:  role=tally_void billing_runs any SELECT=f
+NOTICE:  ledger old type= id= role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id= role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000099 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000099 role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id= role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id= role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id= role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id= role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old= new= role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new= role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new= role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new= role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new= role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new= role=tally_void SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=42501 message=permission denied for table billing_runs
+ matrix 
+--------
+ 
+(1 row)
+
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_void SQLSTATE=P0098 message=probe rollback after success
+RESET
+SET
+NOTICE:  role=tally_seal billing_runs any SELECT=f
+NOTICE:  ledger old type= id= role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id= role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000099 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000099 role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id= role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id= role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id= role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id= role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old= new= role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new= role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new= role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new= role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new= role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new= role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_seal SQLSTATE=P0098 message=probe rollback after success
+ matrix 
+--------
+ 
+(1 row)
+
+RESET
+SET
+NOTICE:  role=tally_close billing_runs any SELECT=f
+NOTICE:  ledger old type= id= role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id= role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000099 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000099 role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id= role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id= role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id= role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id= role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old= new= role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new= role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new= role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new= role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new= role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new= role=tally_close SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_close SQLSTATE=P0098 message=probe rollback after success
+ matrix 
+--------
+ 
+(1 row)
+
+RESET
+SET
+NOTICE:  role=tally_dispute billing_runs any SELECT=f
+NOTICE:  ledger old type= id= role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id= role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type= id=36200000-0000-4000-8000-000000000099 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type= id=36200000-0000-4000-8000-000000000099 role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id= role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id= role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=invoice_void id=36200000-0000-4000-8000-000000000099 role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id= role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id= role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger old type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  ledger new type=billing_run id=36200000-0000-4000-8000-000000000099 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old= new= role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new= role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old= new=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old= new=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new= role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new= role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+ matrix 
+--------
+ 
+(1 row)
+
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000003 new=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new= role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new= role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000003 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read old old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=42501 message=permission denied for table billing_runs
+NOTICE:  read new old=36200000-0000-4000-8000-000000000004 new=36200000-0000-4000-8000-000000000004 role=tally_dispute SQLSTATE=P0098 message=probe rollback after success
+RESET
+ROLLBACK

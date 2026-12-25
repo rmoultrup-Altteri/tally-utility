@@ -1,10 +1,10 @@
 Folder: `~/code/tally-utility`. If your working directory is not this folder, stop: this is not your stream's file (see the board, `HANDOFF.md`).
 
-# Handoff: schema stream "money": -36 (cancelling a bill) round 2 frozen for review
+# Handoff: schema stream "money": -36 (cancelling a bill) round 2 reviewed, round 3 waits on Ryan
 
 **Generated**: 2026-12-24, night
 **Branch**: `main`, pushed.
-**Status**: **In progress. -35 is mirrored. -36 r2 is built, tested and frozen; its reviews wait on Ryan's word.** Parity 100 of 135.
+**Status**: **In progress. -35 is mirrored. -36 r2 is reviewed; round 3 waits on one answer from Ryan (below).** Parity 100 of 135.
 
 ## Goal
 
@@ -21,10 +21,13 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **-36 r2:** on Ryan's word, start the reviews (Opus, Fable, Codex) of `tests/v5.4.2-36/review/patch-36-frozen-r2.sql`; brief `review/brief-r2.md`. Make Codex's prompt from `codex-prompt-r1.md`, and tell it to grant EXECUTE on its own functions before `SET LOCAL ROLE`.
-3. Run Codex's probes and reproduce each finding before acting on it.
-4. When ready, ask Ryan about the mirror. `ci.sh` was clean on these bytes (76 of 76); run it again only if they change.
-5. Then the second collections patch, claimed as -37 or later on the board. Inventory: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
+2. **-36 round 3.** r2 reviewed 2026-12-24: Opus and Codex "ready", Fable "not yet"; nothing blocking; part 1 stands. The author reproduced the cases below and ran Codex's probes (its T4 failed: r2's "better in one way" is wrong; cases in `review/codex-r2-probes/02a-author-t4-cases.sql`).
+   - **Ryan's question (asked, not answered):** does the date on a never-sent bill count at all? r2 keeps it where it helps the customer, in three ways (Fable S2, Opus S1, Codex T4). Example put to Ryan: a bill dated December 19 is cancelled unsent; the extra time ends December 22; a copy dated and sent December 24, due January 8. Counting the never-sent date: January 18, as today. Recommended: do not count it (January 8, as an ordinary bill).
+   - To fix either way: two copies that both name the never-sent original (Fable S1): the second loses the delay. Take the first bill sent of the whole lineage, not of the path upward.
+   - `tests/v5.4.2-36/r3-trial/first-sent-of-the-lineage.sql` does both; it matched the ordinary control in every case of `cases.sql`, passed battery-35 up to the fingerprint and battery-36 up to C11 (which pins the old answer). It takes the earliest sending of the lineage even where the original was sent later (meant for Opus N1; that case not run).
+   - Also: a check and break for each case; header (losses: Fable S3, N3); widen chains-36 (named chains, longer, unsent, due date: Codex S1, Fable N1); breaks caught only by the fingerprint (Fable N2).
+3. Then `ci.sh`, freeze r3, ask Ryan about the reviews, then the mirror.
+4. Then the second collections patch, claimed as -37 or later on the board. Inventory: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
 
 ## Current State
 
@@ -34,7 +37,7 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 ## Not Yet Done
 
-- [ ] -36 r2's reviews and the mirror (above).
+- [ ] -36 round 3 and the mirror (above).
 - [ ] The second collections patch: when service may be cut off. The notice sequence is never empty (Ryan 2026-12-23: at least one written notice saying how to dispute the bill).
 - [ ] `law/dispute/dispute_rules.yaml` (-25, mirrored) cites 16 TAC 7.45(1) for whom the section covers; it is the unnumbered opening paragraph. Fix in the next patch that touches it.
 - [ ] Wave 7 leftovers from the last handoff: §7.45's medical-hold law row (CI-081), notice sequences and minimum days (CI-068), the Spanish-notice duty (CI-088).
@@ -42,7 +45,7 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 ## Waiting on others
 
-- **Ryan:** the word to start -36 r2's reviews.
+- **Ryan:** whether a never-sent bill's date counts (above).
 - **Kyle, sent by Slack 2026-12-23 at Ryan's word:** does 16 TAC 7.45(4)(B)'s 5% prompt-payment discount cap an investor-owned or cooperative system's late price, and a plain penalty too? Until answered, those late-fee rows stay out. Not sent: a senior's delay request after a late fee posted; whether a broken installment agreement ends a medical hold before 20 days; forecast high or low.
 - **Kyle, older:** K-22, K-14, K-19, K-17, K-25; the 3G-3H brief's notice questions.
 - **Counsel:** *Memphis Light v. Craft* for Texas cities; Gov't Code ch. 2251's "vendor"; CI-135's breach clock.

@@ -1,0 +1,510 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+INSERT 0 2
+UPDATE 2
+UPDATE 2
+UPDATE 1
+INSERT 0 2
+CREATE FUNCTION
+CREATE FUNCTION
+NOTICE:  caught SQLSTATE=P0001 message=billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); ledger entries may not reference it (D3C-6 guard)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  PASS A1 a ledger row naming a dry run: refused by ledger entries may not reference it (billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); ledger entries may not reference it (D3)
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS A2 … one naming a real run is written
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS A3 … and one naming no run
+NOTICE:  caught SQLSTATE=P0001 message=billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  PASS A4 a dry run locks no reading: refused by it may not lock readings (billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard))
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS A5 … a real run does
+ undone 
+--------
+ 
+(1 row)
+
+SET
+NOTICE:  caught SQLSTATE=P0001 message=billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); ledger entries may not reference it (D3C-6 guard)
+NOTICE:  PASS A6 the same under a generic plan: a ledger row naming a dry run: refused by ledger entries may not reference it (billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); ledger entries may not reference it (D3)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0001 message=billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  PASS A7 … and a dry run's lock: refused by it may not lock readings (billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard))
+ refuses_at 
+------------
+ 
+(1 row)
+
+GRANT
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  PASS B1 a bill with no locked reading is cancelled (its ledger entry is reversed)
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS B2 a bill that locks a reading is cancelled
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+NOTICE:  PASS B3 … both are void, the reading is released and still names its run, and each charge is reversed
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS B4 the void's role still may not read billing runs: the guards changed, not its grants
+ ok 
+----
+ 
+(1 row)
+
+SET
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C1 a copy sent before the delay ended keeps it, though the bill that never went out was dated after the end
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C2 … as does such a copy asked about by name
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C3 … and one dated and sent before the end, of a bill dated after it
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C4 a copy sent after the delay ended has none
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C5 a second copy, sent after the delay ended, keeps the delay of the first, sent before
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C6 … also where the first copy is dated before the bill named and is later only by the day it went out
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C7 a second copy sent while the delay stands has it, though the first came before the bill named
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C8 a standing delay asked for on a copy reaches a bill sent after that copy, though the bill that never went out was dated later
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C9 … and asked for on a second copy, a bill sent since the first
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C10 a copy the customer had before the bill named went out has no delay, though the bill that never went out was dated after it
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C11 a copy sent after the delay ended, of a bill never sent and dated before the end, still has it (as in -35)
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS H1 the lateness, seal, core, tenant and rule-table invariants hold
+CREATE FUNCTION
+CREATE FUNCTION
+SAVEPOINT
+DO
+NOTICE:  PASS D1 fifth link retains first sending day
+ ok 
+----
+ 
+(1 row)
+
+ must_read 
+-----------
+ 
+(1 row)
+
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+NOTICE:  PASS D2 draft sixth link retains first sending day
+ ok 
+----
+ 
+(1 row)
+
+ must_read 
+-----------
+ 
+(1 row)
+
+DO
+SELECT 4
+GRANT
+CREATE FUNCTION
+DO
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ compare_role 
+--------------
+ 
+(1 row)
+
+NOTICE:  PASS role=tally_app hidden=f
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  foreign tenant role=tally_app SQLSTATE=P0002 message=invoice_due_date_as_of: no bill 00000000-0000-4000-8000-00000000352d (or it is not visible) [R3a] (v5.4.2-35)
+NOTICE:  foreign tenant role=tally_app SQLSTATE=P0002 message=invoice_due_date_as_of: no bill 00000000-0000-4000-8000-00000000352e (or it is not visible) [R3a] (v5.4.2-35)
+NOTICE:  foreign tenant role=tally_app SQLSTATE=P0002 message=invoice_due_date_as_of: no bill 00000000-0000-4000-8000-00000000352d (or it is not visible) [R3a] (v5.4.2-35)
+NOTICE:  foreign tenant role=tally_app SQLSTATE=P0002 message=invoice_due_date_as_of: no bill 00000000-0000-4000-8000-00000000352e (or it is not visible) [R3a] (v5.4.2-35)
+NOTICE:  PASS role=tally_app hidden=t
+ compare_role 
+--------------
+ 
+(1 row)
+
+RESET
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  PASS role=tally_core hidden=f
+ compare_role 
+--------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  foreign tenant role=tally_core SQLSTATE=P0002 message=invoice_due_date_as_of: no bill 00000000-0000-4000-8000-00000000352d (or it is not visible) [R3a] (v5.4.2-35)
+NOTICE:  foreign tenant role=tally_core SQLSTATE=P0002 message=invoice_due_date_as_of: no bill 00000000-0000-4000-8000-00000000352e (or it is not visible) [R3a] (v5.4.2-35)
+NOTICE:  foreign tenant role=tally_core SQLSTATE=P0002 message=invoice_due_date_as_of: no bill 00000000-0000-4000-8000-00000000352d (or it is not visible) [R3a] (v5.4.2-35)
+NOTICE:  foreign tenant role=tally_core SQLSTATE=P0002 message=invoice_due_date_as_of: no bill 00000000-0000-4000-8000-00000000352e (or it is not visible) [R3a] (v5.4.2-35)
+NOTICE:  PASS role=tally_core hidden=t
+ compare_role 
+--------------
+ 
+(1 row)
+
+RESET
+ROLLBACK
+RELEASE
+SAVEPOINT
+DO
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS E1 old ordinary target was not reached
+NOTICE:  PASS E2 new ordinary target reached by named-side fix
+ ok 
+----
+ 
+(1 row)
+
+NOTICE:  PASS E3 old due = T+9
+ ok 
+----
+ 
+(1 row)
+
+ must_read 
+-----------
+ 
+(1 row)
+
+ROLLBACK
+RELEASE
+ROLLBACK
