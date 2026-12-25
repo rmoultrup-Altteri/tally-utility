@@ -1,0 +1,58 @@
+--- tests/v5.4.2-36/review/battery-36-frozen-r1.sql	2026-12-24 12:12:43
++++ tests/v5.4.2-36/review/battery-36-frozen-r2.sql	2026-12-24 22:53:42
+@@ -11,11 +11,13 @@
+ --      failed only sometimes. plan_cache_mode fixes the plan, and the check
+ --      does not depend on the table's statistics.
+ --   C  a copy (duplicate) of a bill cancelled before it went out (-35 r6, Fable
+---      S1): it counts from the day it was itself sent, where the bill that
+---      never went out was dated later than that.
++--      S1): the bill that never went out counts no later than the first bill
++--      after it that did, for every bill of the chain and for the bill a
++--      request names (r2).
+ --   H  the invariants
+ --
+ -- Written before the patch: on tu.sql with -35, B1, B2, C1, C2 and C3 fail.
++-- C5 to C11 were written before r2: on r1, C5, C6, C8 and C9 fail.
+ -- From BEGIN to the end of the fixtures the text is battery-35's own.
+ -- ============================================================================
+ BEGIN;
+@@ -465,6 +467,39 @@
+   pg_temp.standing() || '; ' || pg_temp.copyof('2a', '29', pg_temp.today() + 3, pg_temp.today() + 18, pg_temp.today() + 3, pg_temp.today() + 18, now() - interval '1 day') || '; '
+   || pg_temp.rev('QE', 'ended', pg_temp.today() - 2, now() - interval '2 days') || '; ' || pg_temp.reads('2a', pg_temp.today() + 18));
+ 
++-- Round 2: the first bill of a chain that went out stands for an original that never did, on both sides.
++SELECT pg_temp.undone('C5 a second copy, sent after the delay ended, keeps the delay of the first, sent before',
++  pg_temp.standing() || '; ' || pg_temp.copyof('2a', '29', pg_temp.today() + 3, pg_temp.today() + 18, pg_temp.today() + 3, pg_temp.today() + 18, now() - interval '3 days') || '; '
++  || pg_temp.rev('QE', 'ended', pg_temp.today() - 2, now() - interval '2 days') || '; ' || pg_temp.newbill('2b', 'c5', 'd6', pg_temp.today() - 1, pg_temp.today() + 14, '2a') || '; ' || pg_temp.issued('2b', now() - interval '1 day') || '; '
++  || pg_temp.reads('2a', pg_temp.today() + 28) || '; ' || pg_temp.reads('2b', pg_temp.today() + 24));
++SELECT pg_temp.undone('C6 … also where the first copy is dated before the bill named and is later only by the day it went out',
++  pg_temp.standing() || '; ' || pg_temp.copyof('2a', '29', pg_temp.today() - 12, pg_temp.today() + 3, pg_temp.today() - 12, pg_temp.today() + 3, now() - interval '5 days') || '; '
++  || pg_temp.rev('QE', 'ended', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.newbill('2b', 'c5', 'd6', pg_temp.today() - 1, pg_temp.today() + 14, '2a') || '; ' || pg_temp.issued('2b', now() - interval '1 day') || '; '
++  || pg_temp.reads('2b', pg_temp.today() + 24));
++SELECT pg_temp.undone('C7 a second copy sent while the delay stands has it, though the first came before the bill named',
++  pg_temp.standing() || '; ' || pg_temp.copyof('2a', '29', pg_temp.today() - 12, pg_temp.today() + 3, pg_temp.today() - 12, pg_temp.today() + 3, now() - interval '12 days') || '; '
++  || pg_temp.newbill('2b', 'c5', 'd6', pg_temp.today() - 1, pg_temp.today() + 14, '2a') || '; ' || pg_temp.issued('2b', now() - interval '1 day') || '; '
++  || pg_temp.reads('2a', pg_temp.today() + 3) || '; ' || pg_temp.reads('2b', pg_temp.today() + 24));
++SELECT pg_temp.undone('C8 a standing delay asked for on a copy reaches a bill sent after that copy, though the bill that never went out was dated later',
++  pg_temp.copyof('2a', '29', pg_temp.today() - 10, pg_temp.today() + 5, pg_temp.today() - 2, pg_temp.today() + 13, now() - interval '10 days') || '; '
++  || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 6, pg_temp.today() + 9) || '; ' || pg_temp.issued('2c', now() - interval '6 days') || '; '
++  || pg_temp.req('QE', 'c5', 'd6', '2a', 'this_and_later', pg_temp.today() - 4, now() - interval '4 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 4, now() - interval '4 days') || '; '
++  || pg_temp.reads('2c', pg_temp.today() + 19));
++SELECT pg_temp.undone('C9 … and asked for on a second copy, a bill sent since the first',
++  pg_temp.copyof('2a', '29', pg_temp.today() - 10, pg_temp.today() + 5, pg_temp.today() - 2, pg_temp.today() + 13, now() - interval '10 days') || '; '
++  || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 6, pg_temp.today() + 9) || '; ' || pg_temp.issued('2c', now() - interval '6 days') || '; '
++  || pg_temp.newbill('2b', 'c5', 'd6', pg_temp.today() - 5, pg_temp.today() + 10, '2a') || '; ' || pg_temp.issued('2b', now() - interval '5 days') || '; '
++  || pg_temp.req('QE', 'c5', 'd6', '2b', 'this_and_later', pg_temp.today() - 4, now() - interval '4 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 4, now() - interval '4 days') || '; '
++  || pg_temp.reads('2c', pg_temp.today() + 19));
++-- Ryan 2026-12-24: such a copy is treated like any other bill sent that day (battery-35 S4n, S4p).
++SELECT pg_temp.undone('C10 a copy the customer had before the bill named went out has no delay, though the bill that never went out was dated after it',
++  pg_temp.standing() || '; ' || pg_temp.copyof('2a', '29', pg_temp.today() - 14, pg_temp.today() + 1, pg_temp.today() - 5, pg_temp.today() + 10, now() - interval '14 days') || '; '
++  || pg_temp.reads('2a', pg_temp.today() + 1));
++
++SELECT pg_temp.undone('C11 a copy sent after the delay ended, of a bill never sent and dated before the end, still has it (as in -35)',
++  pg_temp.standing() || '; ' || pg_temp.copyof('2a', '29', pg_temp.today() - 1, pg_temp.today() + 14, pg_temp.today() - 6, pg_temp.today() + 9, now() - interval '1 day') || '; '
++  || pg_temp.rev('QE', 'ended', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.reads('2a', pg_temp.today() + 24));
++
+ -- ============================================================== H the invariants
+ SELECT pg_temp.admits('H1 the lateness, seal, core, tenant and rule-table invariants hold',
+   'SELECT public.assert_lateness_guard_invariants(), public.assert_seal_role_invariants(), public.assert_core_role_invariants(), public.assert_tenant_isolation_invariants(), public.assert_rule_table_invariants()');

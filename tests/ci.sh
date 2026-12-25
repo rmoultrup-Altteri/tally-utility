@@ -94,7 +94,8 @@ step() {  # $1 label, rest: the command
     results+=("PASS  $label")
   else
     results+=("FAIL  $label"); fail=1
-    echo "---- $label"; echo "$out" | tail -25
+    # The failing lines first: a race script prints them well above its last 25.
+    echo "---- $label"; echo "$out" | grep -E "FAIL|BROKEN|ERROR|FATAL" | head -20; echo "  ..."; echo "$out" | tail -25
   fi
 }
 
@@ -148,7 +149,7 @@ battery_generic() {  # $1 file
   docker cp "$1" tally-pg:/tmp/battery.sql &&
   docker exec -i -e PGOPTIONS="-c plan_cache_mode=force_generic_plan" tally-pg psql -U tally -d "$BASE" -v ON_ERROR_STOP=1 -q -At -o /dev/null -f /tmp/battery.sql
 }
-for n in 10 11 19 20 21 22 25 26 34 35; do
+for n in 10 11 19 20 21 22 23 25 26 34 35; do
   step "battery v5.4.2-$n, generic plans" battery_generic "tests/v5.4.2-$n/battery-$n.sql"
 done
 step "battery v5.4.2-17" tests/v5.4.2-17/run-battery-17.sh "$BASE"

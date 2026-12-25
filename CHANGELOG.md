@@ -6,7 +6,7 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
-## 2026-12-24 (money) — v5.4.2-36 (cancelling a bill under any query plan) built, frozen and reviewed once; round 2 waits on Ryan
+## 2026-12-24 (money) — v5.4.2-36 (cancelling a bill under any query plan) built and reviewed once; round 2 built and frozen
 
 **What was done:**
 - Claimed -36 (Ryan: "fix the bill-cancelling bug first, and start the patch"). `void_invoice()` runs as `tally_void`, which may not read `billing_runs`; two dry-run guards named that table in one condition with the label, so PostgreSQL refused the void whenever it chose a generic plan. Forcing that plan found the second guard (`enforce_dry_run_no_read_locks`), which the original report did not name. Both now read it in a nested statement; no grant changed.
@@ -15,13 +15,15 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 - Frozen as r1 and reviewed (Ryan approved all three). Fable "ready"; Opus and Codex "not yet". All three found no other path where a void can be refused. Codex's probes run by the author (two needed EXECUTE grants, kept as separate `a` files).
 - Findings on the second part, all reproduced by the author: a second copy still loses the extra time; so does a later bill when the request names such a copy; and one kind of copy loses extra time it had under -35. One trial change fixes the first two (`tests/v5.4.2-36/r2-trial/`).
 
-**Open (Ryan):** whether a standing request reaches a copy sent before the bill it names, of a never-sent bill dated after it. Recommended: no, as for an ordinary bill.
+- Round 2: the first bill of a chain that went out stands for an original that never did, for the bill asked about and the bill named. The trial fix from the reviews still missed a second copy whose first was dated before the bill named; this does not. `chains-36.sql` compares random chains with the same chain without its never-sent bills: never worse, and unchanged where the original went out.
+
+**Decision (Ryan, DECISION-LOG 2026-12-24):** a standing request does not reach a copy the customer already had before the bill named went out ("go with no").
 
 **Failed approaches:** measuring the never-sent original against the asked-about bill's own sending day (one link short); applying the rule to one side of the comparison only.
 
-**Tests:** battery-36 16, breaks 10 of 10, 23 plain batteries under generic plans (8 of 21 failed before). `ci.sh` 74 of 75: "races v5.4.2-34" failed under load; alone it had three inconclusive legs once, then passed 36 of 36 twice, with and without -36. A clean run is still owed before the mirror.
+**Tests:** r2: battery-36 23, breaks 17 of 17, battery-35 317, `ci.sh` 76 of 76 in one run. r1: `ci.sh` 74 of 75; "races v5.4.2-34" failed under load, then passed 36 of 36 twice alone. Nine plain batteries fail under generic plans without the patch, none with it.
 
-**Next:** Ryan's answer, then -36 r2 and its reviews; after the mirror, the second collections patch (when service may be cut off).
+**Next:** r2's reviews, then the mirror on Ryan's approval; after it, the second collections patch (when service may be cut off).
 
 ## 2026-12-23 to 12-24 (money) — v5.4.2-35 (what lateness costs) rounds 4 to 6 reviewed, r5 and r6 built; -35 mirrored
 
