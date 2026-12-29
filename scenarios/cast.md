@@ -246,11 +246,18 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | BB-49 | Bluebonnet | renter inside the city, west of Main; withdraws a turn-on, Jun 2027 | R-U | `service-orders.md` SCN-0208 |
 | BB-50 | Bluebonnet | homeowner inside the city, west of Main; a re-read blocked by a locked gate, Jun 2027 | R-U | `service-orders.md` SCN-0209 |
 | BB-51 | Bluebonnet | homeowner inside the city, west of Main; meter M-5106; a re-read replaced by a meter test, Jun 2027 | R-U | `service-orders.md` SCN-0210 |
+| BB-52 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a sale that falls through, Jun 2027 | R-U | `account-lifecycle.md` SCN-0214 |
+| BB-53 | Bluebonnet | renter inside the city, west of Main, read on the 15th; $250 deposit; cut off for non-payment Jun 14, 2027, then moves out | R-U | `account-lifecycle.md` SCN-0217 |
+| BB-54 | Bluebonnet | renter inside the city, west of Main, read on the 15th; $250 deposit; moves out with its May bill in dispute | R-U | `account-lifecycle.md` SCN-0218 |
 | PF-19 | Pecan Flat | residential | — | `meters-and-readings.md` SCN-0201 (c) |
 | PF-20 | Pecan Flat | residential, a four-dial Ccf meter; two re-reads in 2027 | — | `service-orders.md` SCN-0213 |
+| PF-21 | Pecan Flat | residential; $100 deposit; moves out Jun 8, 2027; its last check comes back | — | `account-lifecycle.md` SCN-0215 |
 | GP-24 – GP-26 | Gulf Plains | residential, unincorporated area, on a short May 2027 route; GP-26 behind a locked gate | — | `meters-and-readings.md` SCN-0205 |
 | GP-27 | Gulf Plains | residential, unincorporated area; two estimates in a row and a third waiting | — | `meters-and-readings.md` SCN-0202 (e) |
 | GP-28 | Gulf Plains | residential, unincorporated area; a gas leak found and shut off Jun 1, 2027 | — | `service-orders.md` SCN-0211 |
+| GP-29 | Gulf Plains | residential, unincorporated area; $200 cash deposit; moves out Jun 11, 2027, keyed in the evening | — | `account-lifecycle.md` SCN-0216 |
+| GP-30 | Gulf Plains | residential; closed in the old system Sep 30, 2025; loaded closed | — | `account-lifecycle.md` SCN-0219 |
+| GP-31 | Gulf Plains | a customer who left in 2024, found in a paper file | — | `account-lifecycle.md` SCN-0219 |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
 | PL-03 | Prairie Line (Fremont) | homeowner in the City of Lakeview (invented) | — | `tax.md` SCN-0112 |
 | PL-04 | Prairie Line (Fremont) | residential | — | `disputes.md` SCN-0179 |

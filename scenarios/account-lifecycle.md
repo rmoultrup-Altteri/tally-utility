@@ -249,6 +249,100 @@ How an account starts, moves, ends and comes back, and who holds a premise on ea
 
 ---
 
+## Moves that come undone, and records that arrive late
+
+*Added 2026-12-29.* Built facts these six rest on, checked against `sql/tu.sql`'s last definitions: the account's status guard is still -06's (a reason on every change; closed reopens only to active; no close while a deposit is held, applied unsettled or awaiting its refund; every other move free, an account may be created in any status); a deposit's posting checks nothing about the account's status; the deposits' return evidence reads a status change by its UTC date (v5.4.2-15); a returned payment is reversed and reopens the bills it paid (v5.4.2-23, `cash.md` SCN-0084); disputes shelter an amount from notices, disconnection, late fees and referral to collections (v5.4.2-25); a disconnection for non-payment is a decision, an order and an executed field visit with its turn-off reading (v5.4.2-26, -34), and changes nothing on the account.
+
+### SCN-0214 — A sale falls through after the final bill: the move-out is cancelled, the account goes back to active, the final bill is voided
+
+*Status:* draft (2026-12-29). **Built:** final billed → active is a free move (with a reason); a bill can be voided with a reason (`bills.md`). **Not built:** who holds the premise (R-10). **Core:** voiding the final bill and billing the period on the regular cycle.
+*Rule (settled by rule, 2026-12-29):* a move-out cancelled before the account closes takes the account back to active, with a reason; the holding never ended, so its recorded end is withdrawn with a reason; the final bill, which states an ending that did not happen, is voided, and the whole period is billed on the regular cycle from the regular reading. The final reading stays a reading of record, not billed. A payment made on the voided bill stays the customer's and pays the regular bill. Sources: the status proposal above (final billed → active, "a move-out cancelled"); `bills.md` (a void with a reason, a rebill); R-10; a customer's credits are one balance (Kyle 10-30).
+
+**Given** Bluebonnet. BB-52 (R-U, homeowner inside the city, west of Main, read on the 15th, **invented**; no deposit held: returned after twelve good months, `deposits.md` SCN-0007) sells its house, closing Thu Jun 10, 2027. The final reading that day shows **4.0 Mcf** since May 15; the gas stays on for the buyer. The final bill is issued Fri Jun 11 and the account goes final billed. On Mon Jun 14 the buyer's financing falls through; BB-52 stays. The Jun 15 route reading shows **5.1 Mcf** since May 15.
+
+**When** (a) on Jun 14 the operator cancels the move-out; (b) as (a), but BB-52 paid the final bill on Sat Jun 12; (c) the move-out is not cancelled, and the account closes on Jun 14 (nothing owed after payment); on Jun 15 the sale falls through.
+
+**Then**
+- The final bill (for reference): May 16 – Jun 10 is 26 of the period's 31 days: customer charge 12.80 × 26 ÷ 31 = 10.7355, $10.74; distribution 4.0 × $2.96 = $11.84; commodity 4.0 × $5.35 = $21.40; gas cost (June's figure, $0.40) 4.0 × $0.40 = $1.60; city 1% on $45.58 = 0.4558, $0.46; district 0.25% = 0.1140, $0.11: **$46.15**, due Sat Jun 26, moved to Mon Jun 28.
+- **(a)** The account goes **final billed → active** (reason: move-out cancelled, the sale fell through); BB-52's holding is unbroken. The final bill is **voided** (reason: move-out cancelled). On Wed Jun 16 the regular bill for May 16 – Jun 15: customer charge $12.80; distribution 5.1 × $2.96 = 15.0960, $15.10; commodity 5.1 × $5.35 = 27.2850, $27.29; gas cost 5.1 × $0.40 = $2.04; city 1% on $57.23 = 0.5723, $0.57; district 0.25% = 0.1431, $0.14: **$57.94**, due Thu Jul 1. **Today** the status move is accepted, and nothing voids the final bill or records that the holding never ended: the period is billed twice unless the core voids it.
+- **(b)** The $46.15 paid on the voided bill is unapplied by the void and pays the regular bill: **$11.79** owed.
+- **(c)** **Today** closed → active is accepted (built: closed reopens only to active), but the history shows a close and a reopening, as if BB-52 had left and come back. **Proposed:** the same; the closed spell is truthful (the account was closed for a day), the reason names the cancelled sale, and the voided final bill and the regular bill are as (a) – (b). The deposit question does not arise (none held).
+
+### SCN-0215 — Pecan Flat: the check that paid the final balance comes back after the account closed
+
+*Status:* draft (2026-12-29). **Built:** the returned check reverses its payment and reopens the final bill at its own age (`cash.md` SCN-0084); nothing stops a charge on a closed account. **Refused today:** closed → final billed. **Open (Kyle, as SCN-0084):** whether the 10% penalty also posts when a check paid before the 1st comes back after it.
+*Rule:* a closed account that owes again moves back to final billed, with a reason naming the returned payment, and from there follows the ordinary path (collections on the utility's day, or closed when paid). Sources: the status proposal above (closed → final billed); `cash.md` SCN-0084 (the reversal and Pecan Flat's fees); Pecan Flat's settings (`cast.md` §1: collections 30 days after the final bill's due date, **invented**).
+
+**Given** Pecan Flat. PF-21 (residential, **invented**; a $100 deposit) moves out Tue Jun 8, 2027. Its final bill, issued that day and due Thu Jul 1, is **$156.20** (**invented** as a given; a worked Pecan Flat final bill is SCN-0183). The deposit pays $100.00 of it on Jun 8 and its $0.00 refund is recorded (SCN-0044); the account goes final billed. PF-21 pays the **$56.20** left by check on Mon Jun 14; nothing is outstanding and the account **closes** that day.
+
+**When** (a) the bank returns the check for insufficient funds on Fri Jul 2, and Pecan Flat sends the certified letter that day to PF-21's billing address (its forwarding address); (b) PF-21 pays nothing more.
+
+**Then**
+- **(a)** The payment's application is undone and the payment reversed (built): the final bill's **$56.20** is owed again, ageing from Jun 8. Pecan Flat's returned-check charge **$25.00** and certified mail **$7.00** (SCN-0084; before the 10th, so no $20.00 late fee): **$88.20** owed. **Today** all of this posts to an account that stays **closed** while it owes (closed → final billed refused; closed → active would say it holds a premise again). **Proposed:** **closed → final billed** (reason: final payment returned), in the same step as the reversal.
+- **(b)** Sent to collections on **Sat Jul 31**, 30 days after the final bill's due date (Pecan Flat's setting), and the account moves to collections (SCN-0183's path). Today the two built summary views drop it, as SCN-0183 found, and it would sit closed.
+- The deposit's $0.00 refund stands: the deposit was used up on Jun 8, before the check.
+
+### SCN-0216 — Gulf Plains: a move-out keyed in the evening, and the deposit's return dated the next day
+
+*Status:* draft (2026-12-29). **Built:** a status change is stamped with the server's clock at keying; the deposits' return evidence accepts a change only by its UTC date between the deposit's posting and the return's due date (v5.4.2-15). **Gap:** the business date of a move-out is not kept (board item 4); this scenario shows what it costs.
+*Rule:* a deposit's return falls due on the business day the account's service ended, in the utility's local time, whatever the clock says at keying. Sources: 16 TAC §7.45(5)(F)(i) ("after disconnection of service, the utility shall promptly and automatically refund the customer's deposit"; a move-out is such a disconnection, a transfer between premises is not; SCN-0182); the deposits' return reasons (an account final billed or closed); the common section (keying time versus business date).
+
+**Given** Gulf Plains. GP-29 (residential, unincorporated area, **invented**; a $200.00 cash deposit posted Mon Aug 2, 2026, earning interest) moves out Fri Jun 11, 2027; its final reading is taken that day. The clerk issues the final bill and moves the account to final billed at **7:30 p.m.** Central Daylight Time (00:30 on Sat Jun 12 in UTC).
+
+**When** (a) the core records that the deposit's return fell due on **Fri Jun 11**, citing the move to final billed; (b) as (a), but the clerk keyed it at 4:30 p.m.; (c) as (a), and the core records the return as due on Sat Jun 12 instead.
+
+**Then**
+- **(a)** **Today** refused: the status change's UTC date is Jun 12, after the due date Jun 11, so the evidence does not fit. The deposit's figures (the final bill, the interest to the day of application) are SCN-0184's pattern and not tested here: only the dates.
+- **(b)** Accepted: 4:30 p.m. CDT is 21:30 UTC, still Jun 11.
+- **(c)** **Today** accepted, but the record says the deposit fell due a day after Gulf Plains' service ended, and the promptness of the refund is measured from a day late. Every change keyed after 7:00 p.m. in summer (6:00 p.m. in winter) is dated the next day this way.
+- **Proposed:** the status change records its business date in the utility's local time (Jun 11), apart from the keying time; the evidence reads the business date. Then (a) is accepted and (c) refused.
+
+### SCN-0217 — Bluebonnet: disconnected for non-payment, then a move-out: the holding goes on through the cut-off, the deposit is applied at the final bill
+
+*Status:* draft (2026-12-29). **Built:** the disconnection (a decision, an order, an executed field visit with its door hanger and turn-off reading, -26 and -34) changes nothing on the account; the deposit's application at the final bill (`deposits.md` SCN-0009). **Not built:** who holds the premise (R-10). **Open (Kyle):** whether Bluebonnet's "applied to the final bill at disconnection" applies the deposit at a cut-off for non-payment while the customer keeps the house.
+*Rule:* a shut-off never ends a holding (common section); the holding ends at the move-out. Until Kyle answers, the deposit is applied when the final bill is issued, not at the cut-off (*this stream's reading* of the tariff's "final bill"). A move-out the utility learns of a day late, at a meter already off, ends on the day the customer gives, since no gas can have passed. Sources: Bluebonnet's tariff (`cast.md` §2: the second deposit route, Kyle 11-03, answer 13); the common section; SCN-0186 (a holding with no notice).
+
+**Given** Bluebonnet. BB-53 (R-U, renter, inside the city, west of Main, read on the 15th, **invented**; a $250 deposit posted Sep 15, 2026) has not paid its April or May bills: **$88.40** and **$73.15**, penalties included (**invented** as given). The collections path runs (the collections family's, not yet written), and on **Mon Jun 14, 2027** the gas is shut off by an executed disconnect order; its turn-off reading shows **3.2 Mcf** since May 15. On Wed Jun 16 BB-53 phones: it moved out on Tue Jun 15.
+
+**When** (a) the core ends the holding and issues the final bill on Jun 16; (b) instead, on Jun 14 the core applies the deposit at the cut-off.
+
+**Then**
+- From Jun 14 to Jun 16 the account stays **active** and holds the house (built: a disconnection changes nothing on the account; proposed: a shut-off never ends a holding).
+- **(a)** The holding ends Jun 15 (BB-53's word; the meter has been off since Jun 14). The final bill, May 16 – Jun 15, the whole period: customer charge $12.80; distribution 3.2 × $2.96 = 9.4720, $9.47; commodity 3.2 × $5.35 = $17.12; gas cost 3.2 × $0.40 = $1.28; city 1% on $40.67 = 0.4067, $0.41; district 0.25% = 0.1017, $0.10: **$41.18**, due Thu Jul 1. The deposit pays the three bills, **$202.73**, and **$47.27** is refunded; the account goes final billed on Jun 16 and closes once the refund is recorded as paid. No gas-off charge: the cut-off was not at the customer's request.
+- **(b)** *This stream's reading* (provisional): not on the cut-off: the deposit is applied "to the final bill", and there is none until the move-out. **Open (Kyle):** a city customer was cut off owing $161.55 while the city held its $250.00. Does "at disconnection" mean a cut-off for non-payment too (apply the deposit, and the customer may be reconnected), or only the end of service? The same words govern Gulf Plains: §7.45(5)(F)(i) refunds "after disconnection of service", excepting only a transfer between premises.
+- The disconnect order stays completed; the premise is vacant from Jun 16 (R-10, not built), the meter still off.
+
+### SCN-0218 — A move-out while a bill is in dispute: what the deposit pays, and when the account can close
+
+*Status:* draft (2026-12-29). **Built:** a dispute shelters its amount from notices, disconnection, late fees and referral to collections (v5.4.2-25); nothing stops a deposit being applied to a disputed bill, or an account closing with a dispute open (the close checks only the deposit). **Open (Kyle):** what the deposit pays at a move-out while a bill is in dispute.
+*Rule (provisional, until Kyle answers):* at a move-out the deposit pays the undisputed amounts; the disputed amount is not taken from it, and the remainder is refunded (a refund is never held back); the disputed amount stays owed and sheltered, and the account stays final billed until the dispute is resolved. Sources: Bluebonnet's tariff (`cast.md` §2: a written dispute; "the disputed bill should still be paid"; no disconnection and no harm to credit during the investigation); the status proposal (closed only with no open dispute); standing rules (a refund is never held back; fail toward protecting the customer).
+
+**Given** Bluebonnet. BB-54 (R-U, renter, inside the city, west of Main, read on the 15th, **invented**; a $250 deposit posted Oct 15, 2026) disputes its May bill, **$96.20** (**invented** as given), in writing on Tue May 25, 2027 (the meter, it says, runs fast) and has not paid it. It moves out Thu Jun 10; the final reading shows **4.0 Mcf** since May 15 (BB-52's figures: final bill **$46.15**, SCN-0214), issued Fri Jun 11.
+
+**When** (a) the final bill is issued and the deposit settled; (b) the dispute is resolved against BB-54 on Mon Jul 12 (the meter tested accurate); (c) instead, an operator closes the account on Jun 14.
+
+**Then**
+- **(a)** **Provisional:** the deposit pays the final bill, **$46.15**, and **$203.85** is refunded; the **$96.20** stays owed and sheltered. The account goes final billed and stays so. **Today** the core may apply the deposit to both bills ($142.35, refunding $107.65) and nothing stops it: the database checks neither.
+- **(b)** The $96.20 is due, no longer sheltered; it follows the final-balance path (collections on Bluebonnet's stated day: not yet stated in the cast; each utility states it before go-live).
+- **(c)** **Today** accepted once the deposit is settled. **Proposed:** refused while the dispute is open (closed means no open dispute).
+- **Open (Kyle):** at a move-out with a bill in dispute, does the deposit (1) pay only the undisputed amounts, refunding the rest (above); (2) pay everything, the disputed share refunded if the customer wins; or (3) hold back enough to cover the disputed amount until it is resolved? (3) holds a refund back; (2) takes the customer's money for a bill it contests.
+
+### SCN-0219 — Gulf Plains' go-live load: accounts already closed, and one keyed closed after go-live
+
+*Status:* draft (2026-12-29). **Built:** an account may be created in any status, its first history entry dated at the server's clock; a deposit may be posted to a closed account. **Proposed:** creating an account in any status but active only in a load before the utility's go-live; a deposit never posted held to a closed account; the old system's dates kept.
+*Rule:* an account the utility closed before it came to the platform may be loaded closed, keeping the old system's date; after go-live a new account starts active, and a past customer found later is loaded through the history load with its dates, not keyed closed. Sources: the status proposal above (creation in any status but active only for a load before go-live); Gulf Plains' go-live (`cast.md` §3: Jan 15, 2026, **invented**); the common section (the business date).
+
+**Given** Gulf Plains, going live Thu Jan 15, 2026. GP-30 (residential, **invented**) closed in the old system on Tue Sep 30, 2025, its deposit refunded there. On Sat Jan 10, 2026 the load creates GP-30's account closed. On Mon Mar 2, 2026 a clerk finds GP-31 (**invented**), a customer who left in 2024, in a paper file and keys it as a new account, already closed.
+
+**When** (a) the Jan 10 load; (b) the load also posts GP-30's deposit as **held** ($150.00), from an old-system extract that missed the refund; (c) the Mar 2 keying.
+
+**Then**
+- **(a)** Accepted, today and proposed. **Today** its history's first entry is *closed* on Jan 10, 2026 (the load's clock); Sep 30, 2025 is lost. **Proposed:** the load records the old system's close date as the change's business date.
+- **(b)** **Today** accepted: a closed account now holds a deposit, which the close guard exists to prevent; nothing will ever move it, since the account will not close again. **Proposed:** refused: a deposit posted to a closed account must arrive settled (its refund recorded), or the account is loaded final billed until it is.
+- **(c)** **Today** accepted. **Proposed:** refused for a clerk after go-live; GP-31 is entered through the history load, with its old dates and a reason.
+
+---
+
 ## What this family found
 
 For the board (the streams that build these records):
@@ -263,5 +357,10 @@ For the board (the streams that build these records):
 9. **A returned deposit refund** cannot be recorded: the deposit's refunded state is final (SCN-0186; the money stream's inventory found the same).
 10. **A route cannot record a meter as off** for a season (SCN-0190).
 11. **No built reason fits a deposit returned at a turn-off the customer asked for** while the account keeps its premise, and the Texas law row returns a cash deposit only after twelve good bills or at an account's close (SCN-0190).
+12. **A cancelled move-out** leaves its final bill standing and the period billed twice unless the core voids it; nothing records that the holding never ended (SCN-0214).
+13. **A closed account that owes again** (a returned final payment) stays closed: closed → final billed is refused (SCN-0215; also SCN-0182, 0183, 0186).
+14. **The deposits' return evidence reads a status change by its UTC date**, so a move-out keyed after 7:00 p.m. in summer (6:00 p.m. in winter) cannot support a return due that day (SCN-0216; item 4).
+15. **A deposit can be posted held to a closed account**, which then can never close it out; an account can be created closed after go-live (SCN-0219).
+16. **Nothing stops a deposit paying a disputed bill, or an account closing with a dispute open** (SCN-0218; the rule is with Kyle).
 
-Not yet written here (later): a move-out cancelled before the account closes (final billed → active); a final payment that bounces after the close; a change keyed in the evening that the deposits' evidence dates to the next day; a disconnection for non-payment followed by a move-out (after the collections patch); a landlord's own deposit across short held periods; two applicants or roommates; a customer asking to start before the last one leaves; an account loaded at go-live already closed; a move-out while a dispute or a protection is open.
+Not yet written here (later): a landlord's own deposit across short held periods; two applicants or roommates; a customer asking to start before the last one leaves; a move-out while a protection (a medical certificate, a deferred payment plan) is open; a reconnection after a disconnection for non-payment (the collections family).
