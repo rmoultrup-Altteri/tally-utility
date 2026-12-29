@@ -1,0 +1,29 @@
+**Round 25 — not ready.** Reviewed `f530a15` against both round-24 reports, the affected scenarios, and the last applicable SQL definition. Static review; no files changed. Settled findings from earlier rounds were not reopened.
+
+References below use current line numbers in [service-orders.md](/Users/ryanscomputer/code/tally-utility-scenarios/scenarios/service-orders.md) (“SO”).
+
+**Round-24 blocking and should-fix findings**
+
+| Report / finding | Disposition | Evidence |
+|---|---|---|
+| **Codex B1 — cancellation requires an exception on a consumed reading** | **Fixed** | SO 29, 154 and 177 distinguish unconsumed readings from consumed ones. The former receive a new exception; the latter enter a supervisor’s review, with correction by replacement. SCN-0212(d) explicitly uses the billed-and-locked branch. This respects the refusal in `enforce_read_validation_exception`, SQL 17149–17151, and the stronger proposed consumption rule in `meters-and-readings.md` 74. A qualification of the **built** claim remains below. |
+| **Codex S1 — one completed child clears several outstanding needs** | **Fixed** | SO 24 explicitly restricts each finding to **one named follow-up**, follows its replacements, and tests that follow-up’s completion or recorded closure. Further work discovered by the follow-up becomes its own finding. Item 7, SO 180, carries the single-follow-up rule. An unrelated completed child no longer satisfies the predicate. |
+| **Codex S2 — ordinary move-out requires a restore** | **Fixed** | SO 24 and 180 restrict the mandatory restore to a safety interruption of continuing service and explicitly exclude customer-requested service-ending turn-offs. The [decision-log amendment](/Users/ryanscomputer/code/tally-utility-scenarios/application/DECISION-LOG.md:12) agrees. SCN-0207 and SCN-0208(c) no longer acquire an unwanted restore requirement. |
+| **Codex S3 — later reading does not prove the original correct** | **Fixed** | SO 162–168 supply independent evidence: the May 17 photograph shows **4,512**. Branch (b)’s fee now rests on that confirmation, rather than merely on May 19’s higher index. March’s confirmed-right request explicitly consumed the free request; inconclusive results are deferred to K-20. |
+| **Fable B1 — mandatory restore catches requested turn-offs; final-reading order appears to require two readings** | **Partial** | The restore portion is fixed as above. The second part remains: SO 25 separately requires “a final reading, its reading” and “work that shut the service off, its turn-off reading.” It still does not say that the same reading satisfies both requirements. SCN-0207(b), SO 69, supplies only the final reading and says completion waits for the missing surcharge. Fable explicitly requested the clarification that a final reading taken at turn-off **is** the required turn-off reading; that clarification is missing. |
+| **Fable S1 — exception protection stops at the first replacement** | **Fixed** | SO 29 now says the qualifying successor “inherits the same protection, down the chain”; item 6, SO 179, repeats inheritance. This carries both the qualifying-successor requirement and supervisor-only cancellation protection forward. The requested extra refusal example was not added to SCN-0212(e), but the governing rule closes the hole. |
+| **Fable S2 — billed-reading exception refused by the built guard** | **Fixed** | Same substantive fix as Codex B1: SO 29, 154 and 177 provide the supervisor-review route for consumed readings, without inserting an exception on the locked original. |
+
+**Contradictions introduced by the edits**
+
+1. **The new correction exceptions conflict with the unchanged board-note requirements.**  
+   [SO 25](/Users/ryanscomputer/code/tally-utility-scenarios/scenarios/service-orders.md:25) now expressly permits a replacement reading with **no order** when a clerk corrects a typo, and limits duplicate prevention to **live** consequences, excluding voided charges and replaced readings. But board-note items 2–3 still require “at most one of each required kind” and say unconditionally that “a replacing reading names its own order” ([SO 175–176](/Users/ryanscomputer/code/tally-utility-scenarios/scenarios/service-orders.md:175)).
+
+   The newly allowed clerk correction and void-and-rekey example therefore have different contracts in the common rules and implementation handoff. Carry both qualifications into items 2–3. This also preserves the correction path in [SCN-0200(f)](/Users/ryanscomputer/code/tally-utility-scenarios/scenarios/meters-and-readings.md:91).
+
+2. **The new blanket “built” claim for consumed readings overstates the SQL protection.**  
+   [SO 29](/Users/ryanscomputer/code/tally-utility-scenarios/scenarios/service-orders.md:29) says of a consumed reading: “no exception can be raised on it, built.” The last [SQL definition](/Users/ryanscomputer/code/tally-utility-scenarios/sql/tu.sql:17135) checks only whether its **current** status is `locked` or `void_released` (17149). It does not check prior consumption.
+
+   [SCN-0199(f)](/Users/ryanscomputer/code/tally-utility-scenarios/scenarios/meters-and-readings.md:74) explicitly documents the counterexample: a previously consumed reading released again after a void accepts an exception **today**; refusing it is **proposed**. The new cancellation policy is consistent with that proposal, but its built attribution is not. State that the built guard covers `locked`/`void_released`, while the reading-family proposal extends protection to every previously consumed reading.
+
+**Verdict: not ready.** Clarify that the move-out reading satisfies both reading requirements, align board-note items 2–3 with the new exceptions, and correct the built-versus-proposed attribution.
