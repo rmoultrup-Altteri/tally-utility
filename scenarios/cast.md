@@ -150,6 +150,8 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 
 **High usage (Bluebonnet).** The core raises a delivery-blocking exception on a bill whose read is more than twice the customer's average of its last three months (**invented**: Bluebonnet's setting; `bills.md` SCN-0195, 0196).
 
+**Readings and meters** (`meters-and-readings.md`, **invented** as each utility's choices). Bluebonnet: approves clean readings automatically; a run skips readings not yet approved, their bills waiting; redeployment policy "either"; its reading checks include a reading lower than the last and a tamper sign (its high-usage check is the bill's, above). Pecan Flat: approves no reading automatically. Meters M-5101 – M-5104: Bluebonnet, each in service since Jun 1, 2024.
+
 **Meters.** Pecan Flat's residential meters normally have a four-dial index in hundreds of cubic feet (Ccf), which rolls over after 9,999; PF-01's reads in Mcf to a tenth. Bluebonnet's and Gulf Plains' residential meters read in Mcf to a tenth. BB-19's and BB-21's meters have an index multiplier of 10 (BB-21's reads to hundredths).
 
 ---
@@ -239,6 +241,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | BB-46 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; meter M-5102 | R-U | `meters-and-readings.md` SCN-0201, 0203 |
 | PF-19 | Pecan Flat | residential | — | `meters-and-readings.md` SCN-0201 (c) |
 | GP-24 – GP-26 | Gulf Plains | residential, unincorporated area, on a short May 2027 route; GP-26 behind a locked gate | — | `meters-and-readings.md` SCN-0205 |
+| GP-27 | Gulf Plains | residential, unincorporated area; two estimates in a row and a third waiting | — | `meters-and-readings.md` SCN-0202 (e) |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
 | PL-03 | Prairie Line (Fremont) | homeowner in the City of Lakeview (invented) | — | `tax.md` SCN-0112 |
 | PL-04 | Prairie Line (Fremont) | residential | — | `disputes.md` SCN-0179 |

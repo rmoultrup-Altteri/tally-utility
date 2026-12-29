@@ -240,7 +240,7 @@ What the gas costs on a bill, the factors that turn a meter's raw reading into b
 **When** (a) the reader keys 1,222.0 on Dec 15 (18.0 Mcf); the read is flagged, and the re-read on Dec 16 finds 1,212.0; (b) instead, the reader keys 1,221.2 and the meter photo shows 1,212.2, caught at review on Dec 15 before billing.
 
 **Then**
-- **(a)** The 1,222.0 reading is held and marked replaced. The Dec 16 reading names it, with the reason "re-read for high or low usage" and the purpose "re-read", not "dispute recheck". It closes the period in place of the Dec 15 reading. The bill uses 8.0 Mcf: $72.00 + $54.80 = **$126.80** (on the keyed read it would have been $285.30). There is no re-read fee: the city asked for it. The next bill starts from 1,212.0.
+- **(a)** The 1,222.0 reading is held, and replaced by the re-read (today a label the core sets; under `meters-and-readings.md`'s proposal, 2026-12-29, marked by the database because the re-read names it, and taken out of billing). The Dec 16 reading names it, with the reason "re-read for high or low usage" and the purpose "re-read", not "dispute recheck". It closes the period in place of the Dec 15 reading. The bill uses 8.0 Mcf: $72.00 + $54.80 = **$126.80** (on the keyed read it would have been $285.30). There is no re-read fee: the city asked for it. The next bill starts from 1,212.0.
 - **(b)** The reading is corrected in place to 1,212.2, because it has not been billed. The change history keeps 1,221.2, who changed it, why ("typo correction", with the photo) and when. The bill uses 8.2 Mcf: $73.80 + $56.17 = **$129.97**.
 - After the bill is issued, editing the reading is refused. A later correction is a replacement reading and a rebill or catch-up (SCN-0027).
 
