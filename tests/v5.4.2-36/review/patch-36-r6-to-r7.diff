@@ -1,0 +1,56 @@
+--- tests/v5.4.2-36/review/patch-36-frozen-r6.sql	2026-12-29 14:18:50
++++ tests/v5.4.2-36/review/patch-36-frozen-r7.sql	2026-12-29 14:40:51
+@@ -1,6 +1,6 @@
+ -- ============================================================================
+ -- PATCH v5.4.2-36 — cancelling a bill under any query plan; a copy of a bill
+---                   that never went out: its delay and its late fee (r6, 2026-12-29)
++--                   that never went out: its delay and its late fee (r7, 2026-12-29)
+ -- ============================================================================
+ -- Authority. Ryan 2026-12-24: "fix the bill-cancelling bug first". The defect was
+ --   found by Opus in -35's review; the second part is carried from -35 r6 (Fable
+@@ -52,10 +52,12 @@
+ --   never went out. Where the original went out before any copy of it, and so did the
+ --   original of the bill named, nothing changes from -35.
+ --   A credit memo is no bill: neither it nor any copy of it is the first bill, whether
+---   or not it names a bill (r4, Opus B1; r5, Codex B1). Where a request names one, the
+---   request counts from the memo, or from the first bill of its family where that went
+---   out before the memo did; a bill of the family that goes out later moves nothing
+---   (r5, Opus S1).
++--   or not it names a bill (r4, Opus B1; r5, Codex B1). Where a request names a memo,
++--   or a copy of one, it counts from the row named, unless a bill of its family went
++--   out before that or at the same instant: a bill of the family that goes out later
++--   moves no other bill of the customer's (r5, Opus S1). The memo itself, and a copy of
++--   it, is then read by that bill, like all the family: its own date can move (C32),
++--   which in the family of a cancelled bill it did not under -35. No one pays a memo.
+ --   The family is read to its end, however deep. It cannot loop: it starts at a bill
+ --   that replaces nothing, and each bill replaces one. r4 stopped at 64 levels without
+ --   saying so, and r5 refused there, which let 65 unsent copies made by one utility
+@@ -117,8 +119,8 @@
+ --   A second copy takes the fee of the first, as a correction does.
+ --   Where the first bill was loaded as issued with no sending on record, only a fee
+ --   recorded during the utility's setup reaches any bill of the family, as in -35.
+---   A credit memo, or a copy of one, has no first bill: its own date, and only a fee
+---   recorded during the setup.
++--   Where no bill of the family went out (a memo that names none, and its copies): the
++--   bill's own date, and only a fee recorded during the setup.
+ --   The day is read by an id worked out beforehand: in one condition, the application's
+ --   role read every bill of the utility at each rule cited (3.4 seconds a decision with
+ --   18,000 bills, 8 ms now; r5, Fable S1).
+@@ -213,7 +215,7 @@
+ END;
+ $fn$;
+ COMMENT ON FUNCTION public.invoice_lineage_first_issued(uuid) IS
+-    'v5.4.2-36. The first bill that went out (first_issued_at) among a bill''s original and every bill that replaces it, directly or not: the original itself, unless it never went out or a copy went out before it. A credit memo, or a copy of one, is none of them. A bill in an issued status with no sending on record is taken to have gone out as soon as the nearest bill above it that did, or before every other where none did. NULL where none has gone out. Of bills first issued at one instant: the nearest to the original, then the one dated first, then the lowest id. The family is read however deep; for a bill more than 64 levels down invoice_lineage_root() raises. Call it first and read the bill by the id it returns: under row security a condition that calls it reads every bill. What a rule reads for "the day the bill was first issued": the date on a bill nobody received counts nowhere (Ryan 2026-12-29).';
++    'v5.4.2-36. The first bill that went out (first_issued_at) among a bill''s original and every bill that replaces it, directly or not: the original itself, unless it never went out or a copy went out before it. A credit memo, or a copy of one, is none of them. A bill in an issued status with no sending on record is taken to have gone out as soon as the nearest bill above it that did, or before every other where none did. NULL where none has gone out. Of bills first issued at one instant: the nearest to the original, then the one dated first, then the lowest id. The family is read however deep; for a bill more than 64 levels down invoice_lineage_root() raises. Call it first and read the bill by the id it returns: under row security a condition that wraps the call, in a coalesce() or with a column of the row, reads every bill. What a rule reads for "the day the bill was first issued": the date on a bill nobody received counts nowhere (Ryan 2026-12-29).';
+ REVOKE ALL ON FUNCTION public.invoice_lineage_first_issued(uuid) FROM PUBLIC, tally_app, tally_core;
+ GRANT EXECUTE ON FUNCTION public.invoice_lineage_first_issued(uuid) TO tally_app, tally_core;
+ 
+@@ -265,7 +267,7 @@
+                                 (s.own_at AT TIME ZONE 'UTC')::date AS own_sent) d
+ $fn$;
+ COMMENT ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) IS
+-    'v5.4.2-35 (R3), v5.4.2-36. The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s, or else the day its original first went out, where that was after the customer asked (after the day asked, or after the request was recorded); failing both, a correction''s own, by the same two tests. The original is the first bill of the family that went out (invoice_lineage_first_issued), for the bill asked about and for the bill named: the date on a bill that never went out counts nowhere. A bill not yet sent is read as if it went out now, so it is printed with the date that will count. An issue day is the bill''s date, or the UTC day it first went out where it was dated ahead: a bill in the customer''s hands is issued. Says nothing of proof or of an end.';
++    'v5.4.2-35 (R3), v5.4.2-36. The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s, or else the day its original first went out, where that was after the customer asked (after the day asked, or after the request was recorded); failing both, a correction''s own, by the same two tests. The original is the first bill of the family that went out (invoice_lineage_first_issued), for the bill asked about and for the bill named: the date on a bill that never went out counts nowhere. A credit memo named, or a copy of one, counts by itself where it went out before that first bill; at the same instant the bill counts. A bill not yet sent is read as if it went out now, so it is printed with the date that will count. An issue day is the bill''s date, or the UTC day it first went out where it was dated ahead: a bill in the customer''s hands is issued. Says nothing of proof or of an end.';
+ 
+ -- 3. A late fee on such a copy: -35's two guards, one statement changed in each
+ CREATE OR REPLACE FUNCTION public.enforce_collections_decision_rule() RETURNS trigger

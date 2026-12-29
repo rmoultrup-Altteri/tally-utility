@@ -184,6 +184,10 @@ MUTATIONS = [
     ("M54", "a held copy is read as loaded: the random families see it", "X1", infn(WALK, "public.is_invoice_issued(x.status)", "x.status <> 'draft'")),
     ("M55", "a bill that went out and was then cancelled never went out: the random families see it", "X1",
      both(infn(WALK, "coalesce(o.first_issued_at, ", "coalesce(CASE WHEN o.status <> 'void' THEN o.first_issued_at END, "), infn(WALK, "coalesce(x.first_issued_at, ", "coalesce(CASE WHEN x.status <> 'void' THEN x.first_issued_at END, "))),
+    # Round 7.
+    ("M56", "the walk stops 100 levels down without saying so", "C33", infn(WALK, WEND, WEND[:-1] + " WHERE f.n < 100)")),
+    ("M57", "the credit memo a request names keeps its own day", "C32", infn(DAY, "WHEN k.ir = k.qr THEN d.first", "WHEN k.ir = k.qr THEN CASE WHEN i.id = q.invoice_id THEN d.named ELSE d.first END")),
+    ("M58", "a copy of a credit memo, named, does not count from itself", "C34", infn(DAY, "CASE WHEN n.first_issued_at < fq.first_issued_at THEN", "CASE WHEN n.first_issued_at < fq.first_issued_at AND n.invoice_type = 'credit_memo' THEN")),
 ]
 
 def sh(cmd: list[str], inp: str | None = None) -> subprocess.CompletedProcess:

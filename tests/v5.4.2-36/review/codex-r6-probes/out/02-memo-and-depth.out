@@ -1,0 +1,271 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+INSERT 0 2
+UPDATE 2
+UPDATE 2
+UPDATE 1
+INSERT 0 2
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+CREATE FUNCTION
+GRANT
+ as_user 
+---------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS root memo excluded for all roles
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS linked memo-copy inherits ordinary first bill and post-setup 5 percent tariff
+NOTICE:  PASS unsent memo root excludes issued copy
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS 65-deep first found from root and shallow sibling in all roles
+NOTICE:  caught SQLSTATE=23514 message=invoice d195c771-e0dc-161d-8f64-d7324bd1d14b: replaces_invoice_id chain exceeds 64 hops or cycles
+NOTICE:  PASS 65 upward: refused by exceeds 64 hops (invoice d195c771-e0dc-161d-8f64-d7324bd1d14b: replaces_invoice_id chain exceeds 64 hops or cycles)
+NOTICE:  caught SQLSTATE=23514 message=invoice d195c771-e0dc-161d-8f64-d7324bd1d14b: replaces_invoice_id chain exceeds 64 hops or cycles
+NOTICE:  PASS 65 upward: refused by exceeds 64 hops (invoice d195c771-e0dc-161d-8f64-d7324bd1d14b: replaces_invoice_id chain exceeds 64 hops or cycles)
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=23514 message=invoice d195c771-e0dc-161d-8f64-d7324bd1d14b: replaces_invoice_id chain exceeds 64 hops or cycles
+NOTICE:  PASS 65 upward: refused by exceeds 64 hops (invoice d195c771-e0dc-161d-8f64-d7324bd1d14b: replaces_invoice_id chain exceeds 64 hops or cycles)
+NOTICE:  PASS 64 inclusive and 65 upward refusal for all roles
+ROLLBACK

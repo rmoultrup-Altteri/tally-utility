@@ -1,10 +1,10 @@
 Folder: `~/code/tally-utility`. If your working directory is not this folder, stop: this is not your stream's file (see the board, `HANDOFF.md`).
 
-# Handoff: schema stream "money": -36 (cancelling a bill) round 6 built and frozen, to be reviewed
+# Handoff: schema stream "money": -36 (cancelling a bill) reviewed, all three ready; waits on Ryan to mirror
 
 **Generated**: 2026-12-29
 **Branch**: `main`, pushed.
-**Status**: **In progress. -35 is mirrored. -36 r6 is built and frozen; reviews next.** Parity 100 of 135.
+**Status**: **In progress. -35 is mirrored. -36 is reviewed (all three ready on r6; r7 words and tests only) and waits on Ryan to mirror.** Parity 100 of 135.
 
 ## Goal
 
@@ -22,19 +22,19 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **-36 round 6** is frozen (`tests/v5.4.2-36/review/patch-36-frozen-r6.sql`, `brief-r6.md`). It answers round 5's reviews (Opus ready; Codex and Fable not yet): no limit of depth, credit memos that name no bill, a request naming a memo, the slow late-fee decision by the application's role. Next: all three reviews of r6 (`review/opus-r6.md`, `fable-r6.md`, `codex-r6.md`; `codex-prompt-r6.md`); one that is missing was not finished: start it again from the brief. The patch is not touched while a reviewer is working.
-3. Then the mirror, on Ryan's approval. Carried to a later patch: the application can re-point a held original after its copy went out, which moves the copy's day (Opus r4 N1; also in -35).
+2. **-36 is ready for the mirror and waits on Ryan's approval.** All three reviewers said "ready" on round 6 (`tests/v5.4.2-36/review/opus-r6.md`, `fable-r6.md`, `codex-r6.md`). Round 7 (`patch-36-frozen-r7.sql`) answers their wording findings and adds three checks; no function differs from r6 (schema dumps compared: only two COMMENTs), so it was not sent to them again.
+3. On approval: the board's pre-mirror check, then the mirror into `tu.sql`, the counts in `sql/DEPLOY-VERIFICATION.md`, `PENDING` in `ci.sh`, the board, the changelog archive. Carried to a later patch: the application can re-point a held original after its copy went out, which moves the copy's day (also in -35); a bill sent 65 levels below its original stops its state's due-date law row from being closed (`invoice_lineage_root()`, also in -35; Fable r6 N5).
 4. Then the second collections patch, claimed as -37 or later on the board. Inventory: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
 
 ## Current State
 
 - **Working:** `tally` holds tu.sql through -35 (65,384 lines, md5 `d54644b1c4a3c12fdf7db259e4b9be28`). `ci.sh`'s `PENDING` holds -36; 77 steps; a failed step now prints its failing lines first.
-- **-36 r6 tests:** battery-36 64 (also under generic plans), battery-35 317, breaks 55 of 55, `chains-36.sql` with N=12000: 45,183 bills equal; `ci.sh` all pass in one run (82 of 82). By the application with 18,000 bills: a late-fee decision 7 ms (-35 6 ms, r5 3.1 s), 20 due dates 17 ms (-35 0.9 s).
+- **-36 r7 tests:** battery-36 67 (also under generic plans), breaks 58 of 58, `ci.sh` all pass in one run (82 of 82). On r6, whose functions are the same: battery-35 317, `chains-36.sql` with N=12000 (45,183 bills equal), `ci.sh` 82 of 82. By the application with 18,000 bills: a late-fee decision 7 ms (-35 6 ms, r5 3.1 s), 20 due dates 17 ms (-35 0.9 s).
 - **Uncommitted changes:** none. No scratch databases left; only `tally` and the suite's `ci_*`.
 
 ## Not Yet Done
 
-- [ ] -36 round 6's reviews and the mirror (above).
+- [ ] -36's mirror (above).
 - [ ] The second collections patch: when service may be cut off. The notice sequence is never empty (Ryan 2026-12-23: at least one written notice saying how to dispute the bill).
 - [ ] `law/dispute/dispute_rules.yaml` (-25, mirrored) cites 16 TAC 7.45(1) for whom the section covers; it is the unnumbered opening paragraph. Fix in the next patch that touches it.
 - [ ] Wave 7 leftovers from the last handoff: §7.45's medical-hold law row (CI-081), notice sequences and minimum days (CI-068), the Spanish-notice duty (CI-088).
@@ -42,7 +42,7 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 ## Waiting on others
 
-- **Ryan:** nothing on -36 until round 6's reviews are in.
+- **Ryan:** approval to mirror -36.
 - **Kyle, sent by Slack 2026-12-23 at Ryan's word:** does 16 TAC 7.45(4)(B)'s 5% prompt-payment discount cap an investor-owned or cooperative system's late price, and a plain penalty too? Until answered, those late-fee rows stay out. Not sent: a senior's delay request after a late fee posted; whether a broken installment agreement ends a medical hold before 20 days; forecast high or low.
 - **Kyle, older:** K-22, K-14, K-19, K-17, K-25; the 3G-3H brief's notice questions.
 - **Counsel:** *Memphis Light v. Craft* for Texas cities; Gov't Code ch. 2251's "vendor"; CI-135's breach clock.

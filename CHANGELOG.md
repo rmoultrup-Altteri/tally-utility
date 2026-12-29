@@ -6,7 +6,7 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
-## 2026-12-29 (money) — v5.4.2-36 rounds 3 to 6 built and frozen: the date on a bill that was never sent never counts, for extra time or for a late fee
+## 2026-12-29 (money) — v5.4.2-36 rounds 3 to 7 built, reviewed and ready to mirror: the date on a bill that was never sent never counts, for extra time or for a late fee
 
 **What was done:**
 - Ryan answered the question left by round 2's reviews ("go with never counts"). `due_date_delay_bill_day()` now takes the first bill that went out among an original and every bill that replaces it, on both sides of a request. That removes three leniencies resting on a date nobody received, and gives the second of two copies that both name the never-sent original the extra time the first has.
@@ -25,7 +25,9 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 - r5 reviewed: Opus ready, Codex and Fable not yet. The brief's two checksums were swapped, so Opus and Codex first stopped; corrected, the files were right. r6: the family is read to its end instead of being refused past 64 levels (the refusal let one utility's 65 unsent copies block a state's law row); a credit memo that names no bill is no bill; a request naming a memo keeps its day when a bill of its family goes out later; a late-fee decision no longer reads every bill for the application's role (3.1 s to 7 ms).
 - r6 tests: C29, C30, C31, D17 and D18 fail on r5; battery-36 64, breaks 55 of 55, random families 45,183 bills equal, now with cancelled and held bills; `ci.sh` all pass in one run (82 of 82).
 
-**Next:** r6's reviews, then the mirror.
+- r6 reviewed: all three ready. r7: words and three more checks (C32 to C34), no function changed; battery-36 67, breaks 58 of 58, `ci.sh` all pass in one run (82 of 82).
+
+**Next:** the mirror, on Ryan's approval.
 
 ## 2026-12-24 (money) — v5.4.2-36 (cancelling a bill under any query plan) built and reviewed once; round 2 built and frozen
 

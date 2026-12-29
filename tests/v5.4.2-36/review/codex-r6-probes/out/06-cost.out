@@ -1,0 +1,294 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+INSERT 0 2
+UPDATE 2
+UPDATE 2
+UPDATE 1
+INSERT 0 2
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+ as_user 
+---------
+ 
+(1 row)
+
+DO
+ALTER TABLE
+SET
+INSERT 0 18000
+SET
+ALTER TABLE
+DO
+ANALYZE
+CREATE FUNCTION
+GRANT
+SET
+ measure 
+---------
+ 
+(1 row)
+
+NOTICE:  20 bill-day reads role=tally_app elapsed_ms=18.054000 invoice_seq_scans=0 invoice_seq_tuples=0
+ measure 
+---------
+ 
+(1 row)
+
+NOTICE:  20 due-date reads role=tally_app elapsed_ms=16.557000 invoice_seq_scans=0 invoice_seq_tuples=0
+NOTICE:  PASS fee
+NOTICE:  real immediate and deferred fee guards role=tally_app elapsed_ms=5.808000 invoice_seq_scans=0 invoice_seq_tuples=0
+ measure 
+---------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=42501 message=permission denied for function payment_due_rule_close_floor
+NOTICE:  PASS app has no direct close-floor execute: refused (permission denied for function payment_due_rule_close_floor)
+ refuses_state 
+---------------
+ 
+(1 row)
+
+RESET
+ measure 
+---------
+ 
+(1 row)
+
+NOTICE:  owner law close floor role=tally elapsed_ms=4.670000 invoice_seq_scans=1 invoice_seq_tuples=18034
+DISCARD PLANS
+SET
+SET
+NOTICE:  indexed bill day role=tally_app elapsed_ms=1.972000 invoice_seq_scans=0 invoice_seq_tuples=0
+ measure 
+---------
+ 
+(1 row)
+
+NOTICE:  PASS fee
+NOTICE:  indexed real fee guards role=tally_app elapsed_ms=4.347000 invoice_seq_scans=0 invoice_seq_tuples=0
+ measure 
+---------
+ 
+(1 row)
+
+RESET
+ROLLBACK

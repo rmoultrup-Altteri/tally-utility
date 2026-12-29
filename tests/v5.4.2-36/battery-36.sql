@@ -660,6 +660,21 @@ SELECT pg_temp.undone('C30 a request that names a credit memo counts from the me
 SELECT pg_temp.undone('C31 sixty-five unsent copies of one customer''s bill do not stop a state''s law row from being closed',
   pg_temp.standing() || '; ' || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 6, pg_temp.today() + 9) || '; ' || pg_temp.issued('2c', now() - interval '6 days') || '; SELECT pg_temp.deep(''2c'', 65, NULL); '
   || pg_temp.close('payment_due_rules', pg_temp.law('payment_due_rules', 'municipal', 'residential'), pg_temp.today() + 40));
+-- Round 7: behaviour the r6 reviews found right and unpinned.
+SELECT pg_temp.undone('C32 the credit memo a request names is read by the first bill of its family once one goes out: the memo''s own date moves, and nobody pays a memo',
+  pg_temp.unsent('29', pg_temp.today() - 1, pg_temp.today() + 14, false) || '; ' || pg_temp.memo('2a', '29', pg_temp.today() - 10, pg_temp.today() + 5, now() - interval '10 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '2a', 'this_and_later', pg_temp.today() - 6, now() - interval '6 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 6, now() - interval '6 days') || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.reads('2a', pg_temp.today() + 15) || '; ' || pg_temp.send('29', now() - interval '1 day') || '; ' || pg_temp.reads('2a', pg_temp.today() + 5));
+SELECT pg_temp.undone('C33 a first bill sent 140 levels below the original is found',
+  pg_temp.unsent('29', pg_temp.today() - 5, pg_temp.today() + 10, false) || '; SELECT pg_temp.deep(''29'', 140, now() - interval ''5 days''); '
+  || format('SELECT pg_temp.firstis(%L, %L)', pg_temp.u('29'), pg_temp.id('deep/140')));
+SELECT pg_temp.undone('C34 a request that names a copy of a credit memo counts from that copy: a bill sent before it is not reached, one sent since is',
+  pg_temp.unsent('29', pg_temp.today() - 10, pg_temp.today() + 5, true) || '; ' || pg_temp.memo('2a', '29', pg_temp.today() - 10, pg_temp.today() + 5, now() - interval '10 days') || '; '
+  || pg_temp.dup('2d', '2a', pg_temp.today() - 7, pg_temp.today() + 8, now() - interval '7 days') || '; '
+  || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 8, pg_temp.today() + 7) || '; ' || pg_temp.issued('2c', now() - interval '8 days') || '; '
+  || pg_temp.newbill('2e', 'c5', 'd6', pg_temp.today() - 6, pg_temp.today() + 9) || '; ' || pg_temp.issued('2e', now() - interval '6 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '2d', 'this_and_later', pg_temp.today() - 4, now() - interval '4 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 4, now() - interval '4 days') || '; '
+  || pg_temp.dup('2b', '29', pg_temp.today() - 1, pg_temp.today() + 14, now() - interval '1 day') || '; ' || pg_temp.reads('2c', pg_temp.today() + 7) || '; ' || pg_temp.reads('2e', pg_temp.today() + 19));
 
 -- ============================================================== D a late fee on such a copy (round 4)
 -- a1's fee is 5% on bills issued until 36 days ago and 10% since; both recorded then.
