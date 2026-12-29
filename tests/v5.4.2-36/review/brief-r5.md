@@ -1,6 +1,6 @@
 # Review brief — v5.4.2-36 r5 (2026-12-29)
 
-Frozen: `patch-36-frozen-r5.sql` (md5 c30ad4ffc16a53cae6ac3bf753270798), `battery-36-frozen-r5.sql` (md5 ec2b52f958f10a3097b2273a715f8be2). Do not edit them. Diffs from r4 beside them. Base: `tally` (tu.sql through -35).
+Frozen: `patch-36-frozen-r5.sql` (md5 ec2b52f958f10a3097b2273a715f8be2), `battery-36-frozen-r5.sql` (md5 c30ad4ffc16a53cae6ac3bf753270798). Do not edit them. Diffs from r4 beside them. Base: `tally` (tu.sql through -35).
 Work on your own clone (CREATE DATABASE … TEMPLATE tally, then REVOKE TEMP from PUBLIC, tally_app and tally_core). Never write `tally`, tu.sql or the patch. All reviews of r1 to r4 may be read; not this round's.
 
 **What changed since r4.** Part 1 (the dry-run guards) and `enforce_late_fee_rules_cited()` are unchanged.
