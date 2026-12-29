@@ -1,0 +1,7 @@
+Verdict: **not yet**.
+
+- **B1 — predicted:** the citation guard rejects source rows valid at an accepted correction rate-date election outside the invoice window.
+
+All six frozen MD5s matched. Source-only review completed; two rollback-only probes await author execution.
+
+[Full review](/Users/ryanscomputer/code/tally-utility-rates/tests/v5.4.2-31/review/codex-r1.md)

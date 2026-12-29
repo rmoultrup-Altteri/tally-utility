@@ -1,0 +1,50 @@
+=== 01-rules-and-citations (author's run on a fresh clone of tally + frozen r1)
+NOTICE:  PASS N1 dropped old API
+NOTICE:  PASS N1 forced RLS and core read only
+NOTICE:  PASS N1 both deferred ALWAYS place checks
+NOTICE:  PASS N1 missing municipal status
+NOTICE:  PASS N3 report excludes a premise with no currently active meter even for a past date
+NOTICE:  PASS N1 missing row
+NOTICE:  PASS N1 valid percent SQLSTATE=00000 message=accepted
+NOTICE:  PASS N1 overlap SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "franchise_fee_tariffs_rule_no_overlap"
+NOTICE:  PASS N1 precision SQLSTATE=23514 message=franchise fee: a rate carries at most four decimals, in percent (AC-45); got 1.99999 (v5.4.2-31)
+NOTICE:  PASS N1 missing city SQLSTATE=23514 message=franchise fee: no city MISSING31 in TX is in force over the whole of [2026-01-01,) (its rows: none; v5.4.2-31)
+NOTICE:  PASS N1 vocabulary SQLSTATE=23503 message=franchise_fee_tariffs: exempt_program_codes names codex_missing, not in program_types for this row's scope — a misspelled code would silently reach no one (v5.4.2-17)
+NOTICE:  PASS N1 none and size tier SQLSTATE=00000 message=accepted
+NOTICE:  PASS N1 immutable SQLSTATE=23001 message=franchise_fee_tariffs rows are never edited: a change in the law is a close and a new row; the only edit is a stamped close (v5.4.2-17)
+NOTICE:  PASS N1 same-day close L2 SQLSTATE=23514 message=new row for relation "franchise_fee_tariffs" violates check constraint "franchise_fee_tariffs_rule_range_check"
+NOTICE:  PASS N1 setup clear
+NOTICE:  PASS N1 wrong tenant SQLSTATE=42501 message=new row violates row-level security policy for table "franchise_fee_tariffs": a utility writes its own franchise fees only (v5.4.2-31)
+NOTICE:  PASS N1 RLS read
+NOTICE:  PASS N1 admin sees all but item must belong to target SQLSTATE=23503 message=franchise fee: excluded_rate_items names FOREIGN, not a rate item of this utility (v5.4.2-31)
+NOTICE:  PASS N1 admin exemption in canonical policy SQLSTATE=00000 message=accepted
+NOTICE:  PASS N1 owner explicit item scope SQLSTATE=23503 message=franchise fee: excluded_rate_items names FOREIGN, not a rate item of this utility (v5.4.2-31)
+NOTICE:  PASS N1 owner delete SQLSTATE=23001 message=franchise_fee_tariffs rows are never deleted: records cite them, and the law in force on a past date must stay answerable (v5.4.2-17)
+NOTICE:  PASS N1 end as formerly known
+NOTICE:  PASS N1 successor at boundary
+NOTICE:  PASS N2 ambiguous historical instant refuses SQLSTATE=21000 message=franchise_fee_as_of: 2 rows of CODEX31 for residential in force on 2026-08-01 as known at 2026-12-29 17:57:15.909572+00 (v5.4.2-31)
+NOTICE:  PASS N1 NULL date SQLSTATE=22004 message=franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31)
+NOTICE:  PASS N1 uncovered close SQLSTATE=23001 message=place 00000000-0000-4000-8000-000000cc00e2: closed at 2027-01-01, a franchise fee row 00000000-0000-4000-8000-000000cc0005 of CODEX31-S runs past what the city's rows cover; add the successor row in the same transaction, or have the utility close its row first (v5.4.2-31)
+NOTICE:  PASS N1 fee and levy survive succession; drain queue before ALTER SQLSTATE=00000 message=accepted
+NOTICE:  PASS N1 closed fee still citable in its period SQLSTATE=00000 message=accepted
+NOTICE:  PASS N1 levy citable SQLSTATE=00000 message=accepted
+NOTICE:  PASS N1 future-effective row not citable SQLSTATE=23514 message=snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000cc0004 is not in force on any day of the bill, 2026-03-01 to 2026-04-02 (v5.4.2-31)
+NOTICE:  PASS N1 invoices require both period dates
+NOTICE:  PASS N1 seven older tables retain transaction-time predicate
+NOTICE:  PASS N1 standing invariants SQLSTATE=00000 message=accepted
+NOTICE:  PASS S1 invoice hidden while snapshot visible
+NOTICE:  PASS S1 predicted hole: same future row now accepted SQLSTATE=00000 message=accepted
+psql exit 
+=== 02-correction-rate-date (author's run on a fresh clone of tally + frozen r1)
+NOTICE:  PASS F0: superuser (migration) may write billing_runs.started_at directly
+NOTICE:  PASS F0b: original 2025 bill issued with a 2025 coordinate inside its (backdated) run window
+NOTICE:  PASS F0c: original voided through void_invoice(); its 2025 snapshot is sealed with it
+NOTICE:  PASS F29a: first_issued_at stamped by the database on the first issuance, kept through void
+NOTICE:  B1 setup: correction snapshot e30376d4-de31-4c1e-86c6-f0626c6225fd accepted, elected valid_at=2025-05-15
+NOTICE:  B1 lookup: franchise_fee_tariffs returned 00000000-0000-4000-8000-000000cc0001 at accepted valid_at=2025-05-15
+NOTICE:  B1 citation franchise_fee_tariffs SQLSTATE=23514 message=snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000cc0001 is not in force on any day of the bill, 2025-06-01 to 2025-07-01 (v5.4.2-31)
+NOTICE:  CONFIRMED B1: readable row at admitted correction coordinate cannot be cited
+NOTICE:  B1 lookup: tax_levies returned 00000000-0000-4000-8000-000000cc0061 at accepted valid_at=2025-05-15
+NOTICE:  B1 citation tax_levies SQLSTATE=23514 message=snapshot reference rejected: tax_levies row 00000000-0000-4000-8000-000000cc0061 is not in force on any day of the bill, 2025-06-01 to 2025-07-01 (v5.4.2-31)
+NOTICE:  CONFIRMED B1: readable row at admitted correction coordinate cannot be cited
+psql exit 
