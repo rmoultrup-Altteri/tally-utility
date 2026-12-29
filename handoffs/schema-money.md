@@ -23,7 +23,7 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **Next: the second collections patch, when service may be cut off.** Claim -37 or later on the board (-32 is rates'). Inventory: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
+2. **Next: -37, when service may be cut off** (claimed 2026-12-29). Design draft 1: `application/collections-rules-build-2026-12-23/v5.4.2-37-design.md`; its question Q waits on Ryan. Then the tests. Until rates says its -31 reviewers are done, do not replace `tally-pg` or run `ci.sh`; clones named `m37...` are fine. Inventory: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
 3. Carried from -36 to a later patch: the application can re-point a held original after its copy went out, which moves the copy's day (also in -35); a bill sent 65 levels below its original stops its state's due-date law row from being closed (`invoice_lineage_root()`, also in -35; Fable r6 N5).
 4. Check that `tally` carries -36 before testing on it: `to_regprocedure('public.invoice_lineage_first_issued(uuid)')` is not null. A `ci.sh --build` from a clone that has not pulled puts it back to -35.
 
