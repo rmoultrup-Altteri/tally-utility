@@ -10,7 +10,12 @@ Check the hashes first; if one differs, stop and report it.
 
 | File | md5 |
 |---|---|
-@HASHES@
+| `tests/v5.4.2-31/review/patch-31-frozen-r1.sql` | `66f76de5fae0a8863cbd6ab7f4fb5b7e` |
+| `tests/v5.4.2-31/review/battery-31-frozen-r1.sql` | `14c4f82cc36f4f8d63bae59d3c8241b8` |
+| `tests/v5.4.2-31/review/mutations-31-frozen-r1.py` | `87130001b6870bee4fa7ba6f4c02ded7` |
+| `tests/v5.4.2-31/review/preconditions-31-frozen-r1.sh` | `adbc7c11ee8c5134353f8cd921d34fcf` |
+| `tests/v5.4.2-31/review/franchise-31-frozen-r1.sh` | `f468cf7ccbdb673e6b8ec69ba50c08a8` |
+| `tests/v5.4.2-31/review/older-tests-31-frozen-r1.diff` | `ea9939ed5efbdcb8c66d5388b0368b70` |
 
 `older-tests-31-frozen-r1.diff` is the change to `tests/ci.sh` (the patch, its battery, races and preconditions registered) and to battery -30: it closes a place, then alters `places` in the same transaction, which -31's own deferred check on `places` makes PostgreSQL refuse; the battery now runs the queued checks first.
 
@@ -47,7 +52,12 @@ Texas cities are not loaded as places here (-32). CI-044 stays PARTIAL.
 
 ## Results so far (reproduce them)
 
-@RESULTS@
+- **Strict apply, twice:** clean. A dump of the patched clone restores with equal counts of relations, constraints, triggers and functions.
+- **`battery-31.sql`:** 111 PASS on `tally` + -31.
+- **`races/franchise-31.sh`:** 3 of 3 (a close behind a fee row; a fee row behind a close; a successor city row committed while a fee row waits).
+- **`preconditions-31.sh`:** 2 of 2.
+- **`mutations-31.py`:** 86 of 86 where named. On the first run 78 were; the other 8 were caught by an earlier check of the same rule or refused by the template at apply, and the runner's labels were corrected (no change to the patch or the battery).
+- **`tests/ci.sh`:** all pass (82 steps), with -36 r3 pending before -31; -36 r4 has landed on `main` since.
 
 ## What to answer
 

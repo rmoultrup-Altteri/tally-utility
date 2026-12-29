@@ -30,9 +30,9 @@ for k in ('rate_percent', 'base', 'excluded_rate_items', 'exempt_programs', 'ref
     block = head[:head.index('      ]')]
     new = block.replace(f'        "{k}",\n', '').replace(f',\n        "{k}"\n', '\n')
     m(f'{k} not required', 'F16', (block, new))
-m('a row charging none may state a rate', 'F18', ('    "fee_none": {\n      "type": "object",\n      "additionalProperties": false,', '    "fee_none": {\n      "type": "object",\n      "additionalProperties": true,'))
+m('a row charging none may state a rate', 'APPLY:an object schema must set "additionalProperties": false', ('    "fee_none": {\n      "type": "object",\n      "additionalProperties": false,', '    "fee_none": {\n      "type": "object",\n      "additionalProperties": true,'))
 m('none needs no citation', 'F19', ('        "charged",\n        "source_kind",\n        "citation"\n      ]', '        "charged",\n        "source_kind"\n      ]'))
-m('a blank citation', 'F20', ('    "citation": {\n      "type": "string",\n      "pattern": "[A-Za-z0-9]"', '    "citation": {\n      "type": "string",\n      "pattern": "."'))
+m('a blank citation', 'APPLY:pattern must be one of', ('    "citation": {\n      "type": "string",\n      "pattern": "[A-Za-z0-9]"', '    "citation": {\n      "type": "string",\n      "pattern": "."'))
 m('a third reference date', 'F21', ('            "period_start"\n', '            "period_start",\n            "bill_date"\n'))
 m('a fifth source kind', 'F22', ('        "agreement",\n', '        "agreement",\n        "custom",\n'))
 m('an excluded item twice', 'F25', ('is out without being named.",\n          "type": "array",\n          "uniqueItems": true,', 'is out without being named.",\n          "type": "array",'))
@@ -41,7 +41,7 @@ m('a program twice', 'F26b', ('customers are not charged. Empty: none.",\n      
 # --- the table and its insert check
 m('large commercial left out', 'F4', ("        'large_commercial'::text, 'industrial'", "        'industrial'"))
 m('an unknown customer type', 'F5', ("'wholesale'::text])))\n);", "'wholesale'::text, 'retail'::text])))\n);"))
-m('customer type not in the key', 'F2', ("ARRAY['place_kind', 'place_code', 'customer_type'],\n", "ARRAY['place_kind', 'place_code'],\n"))
+m('customer type not in the key', 'O2', ("ARRAY['place_kind', 'place_code', 'customer_type'],\n", "ARRAY['place_kind', 'place_code'],\n"))
 m("another utility's row", 'F30', ("IF NOT public.is_platform_admin() AND (p_row ->> 'tenant_id')", "IF false AND (p_row ->> 'tenant_id')"))
 m('any kind of place', 'F7', ("IF p_row ->> 'place_kind' <> 'municipality' THEN", 'IF false THEN'))
 m('five decimals', 'F14', ('round(v_rate, 4)', 'round(v_rate, 5)'))
@@ -62,10 +62,10 @@ m('a city closed from under a row', 'C1', ('IF v_fee IS NOT NULL THEN', 'IF fals
 m('covered on some of its dates is enough', 'C1', ("                        @> daterange(t.effective_from, t.effective_to, '[)'), false)", "                        && daterange(t.effective_from, t.effective_to, '[)'), false)"))
 m('the close check blind to other utilities', 'C4', ('IF v_sees_all IS NOT TRUE THEN', 'IF false THEN'))
 # --- the lookup
-for col, lab in (('state_code', 'Q7b'), ('place_kind', 'Q7b'), ('place_code', 'Q7b'), ('service_type', 'Q7b'), ('system_kind', 'Q7b'), ('customer_type', 'Q5'), ('tenant_id', 'Q1b')):
+for col, lab in (('state_code', 'Q7b'), ('place_kind', 'Q7b'), ('place_code', 'Q1'), ('service_type', 'Q5'), ('system_kind', 'Q7b'), ('customer_type', 'Q1'), ('tenant_id', 'Q1b')):
     old = 't.tenant_id = p_tenant_id AND t.state_code = p_state_code' if col == 'tenant_id' else f't.{col} = p_{col}'
     m(f'the lookup ignores {col}', lab, (old, old.replace(f't.{col} = p_{col}', 'true')))
-m('rows recorded later are seen', 'Q4', ('       AND t.created_at <= p_recorded_at\n', ''))
+m('rows recorded later are seen', 'Q3', ('       AND t.created_at <= p_recorded_at\n', ''))
 m('a close recorded later is seen', 'Q3', ('public.end_as_known(t.effective_to, t.closed_at, p_recorded_at)', 't.effective_to'))
 m('the end day included', 'Q2', ("public.end_as_known(t.effective_to, t.closed_at, p_recorded_at), '[)') @> p_on", "public.end_as_known(t.effective_to, t.closed_at, p_recorded_at), '[]') @> p_on"))
 m('two rows answered', 'Q10', ('IF v_n > 1 THEN', 'IF false THEN'))
@@ -89,7 +89,7 @@ m("another service's row answers", 'G1', (' AND t.service_type = x.service\n', '
 m("another type's row answers", 'G1', (' AND t.customer_type = x.ctype', ''))
 m("another utility's row answers", 'G1c', ('t.tenant_id = p_tenant_id AND t.state_code = x.state', 't.state_code = x.state'))
 m("another utility's premises reported", 'G1d', ('         WHERE l.tenant_id = p_tenant_id\n', ''))
-m('a row not in force answers', 'G2', ("                          AND daterange(t.effective_from, t.effective_to, '[)') @> p_on)\n", ')\n'))
+m('a row not in force answers', 'G1', ("                          AND daterange(t.effective_from, t.effective_to, '[)') @> p_on)\n", ')\n'))
 m('the report takes no date', 'G3', ('IF p_tenant_id IS NULL OR p_on IS NULL THEN', 'IF p_tenant_id IS NULL THEN'))
 # --- citations
 m('fee rows cannot be cited', 'S1', ("IF NEW.source_table = ANY (ARRAY['franchise_fee_tariffs', 'tax_levies'])", "IF NEW.source_table = ANY (ARRAY['tax_levies'])"))
