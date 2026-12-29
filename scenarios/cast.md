@@ -69,7 +69,7 @@ Modelled on **Brenham** (tariff section 500, effective 10/1/2026). About **5,000
 | Deposit | homeowner $150; renter $250; landlord $300; commercial twice the highest monthly bill, at least $300 | Brenham |
 | Deposit refund | two routes only (Kyle 11-03, answer 13): (a) after 12 months with no returned checks, no disconnect notice, no more than two late penalties in a rolling 12 months (answer 14) and no bill past due, credited to future bills, or by check if the customer asks; (b) at disconnection, applied to what is owed and the rest refunded, the customer owing any shortfall. The source's "It is also refunded if no bill is past due" is a condition of route (a), not a third route | Brenham |
 | Deposit interest | not stated in the source; **none (invented)** | — |
-| Turn on or off at the customer's request | $50, plus $25 after hours; office hours 8:00 a.m. – 5:00 p.m. on workdays (**invented**) | Brenham |
+| Turn on or off at the customer's request | $50, plus $25 after hours; office hours 8:00 a.m. – 5:00 p.m. on workdays (**invented**); the $25 is owed only when the customer asks for, and gets, a visit outside office hours, not when the utility runs late (**invented**: Bluebonnet's setting, stated before go-live; `service-orders.md`) | Brenham |
 | Service fees and tax | Bluebonnet flags its gas lines taxable, not its service fees (turn on or off, relight) (**invented**; whether a fee is taxable is open with the tax advisor before go-live, SCN-0182) | — |
 | Pilot relight | $15, or $30 after hours | Brenham |
 | Taxes | "all taxes applicable to the sale of natural gas, excluding gross receipts taxes" | Brenham |
