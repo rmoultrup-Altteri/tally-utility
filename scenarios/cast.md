@@ -23,9 +23,9 @@ Modelled on **Stinnett** (fee schedule A7.000, ordinance 339-26 of 2/11/2026). A
 | Due | the 1st of the month | Stinnett |
 | Late penalty | 10% of the amount due if not paid in full by the 1st: the full amount owed, not the current bill only, because the tariff says so, but never on an earlier penalty, which never compounds (Kyle 11-03, answer 3 and flag 2; Kyle 11-05, answer 4: the utility's full-amount setting; confirmed by Ryan 2026-11-22). Charged every month an amount stays unpaid, the utility's own setting (Ryan 2026-11-22; **invented** for Pecan Flat, the source says only "10% of the amount due") | Stinnett |
 | Cut-off | unpaid at 1:00 p.m. on the 10th: a $20 service charge is added and service is cut off | Stinnett |
-| A final balance left unpaid | **sent to collections 30 days after the final bill's due date (invented)**; **no write-off age set (invented)**, so the core proposes no write-off (SCN-0052). A due date on a holiday does not move (**invented**; as SCN-0164) | `account-lifecycle.md` SCN-0183 |
+| A final balance left unpaid | **sent to collections 30 days after the final bill's due date, or after the due date of the bill carrying the amount if that is later (invented)**; **no write-off age set (invented)**, so the core proposes no write-off (SCN-0052). A due date on a holiday does not move (**invented**; as SCN-0164) | `account-lifecycle.md` SCN-0183 |
 | Deposit | residential $100, commercial $200; an extra $125 after a second disconnection for nonpayment, as a top-up of the one deposit balance; the two disconnections are counted over a rolling 12 months; reconnection is not held for it, since the tariff doesn't say so (Kyle 11-03, answer 15) | Stinnett |
-| Deposit refund | not stated in the source. **(invented)** At move-out the deposit pays the final bill and whatever else is owed and due (`account-lifecycle.md` SCN-0220, 0224) and the rest is returned; no refund while service continues | — |
+| Deposit refund | not stated in the source. **(invented)** At move-out the deposit pays the final bill and whatever else is owed, oldest first (`account-lifecycle.md` SCN-0220, 0224) and the rest is returned; no refund while service continues | — |
 | Deposit interest | not stated in the source; **none (invented)**; no state floor binds a city system | — |
 | When a payment counts as made | **the day it is received (invented)**, by any channel; the source is silent | — |
 | Returned check | $25, plus $7 certified mail; a $20 late fee if after the 10th | Stinnett |
@@ -88,6 +88,8 @@ An investor-owned gas utility regulated by the Railroad Commission, serving the 
 **Late penalty (invented, until the tariff is drafted):** 5% of what is unpaid of a bill after its due date, charged once, the day after (first used in `disputes.md`; also `account-lifecycle.md` SCN-0187). A due date on a weekend does not move (**invented**; the tariff is not drafted).
 
 **Field work (invented, until the tariff is drafted):** no charge for a leak check or for restoring service after a safety shut-off (`service-orders.md` SCN-0211).
+
+**Payment plans (invented, until the tariff is drafted):** Gulf Plains' plan tariff: a plan breaks on one missed installment or on any new arrears (a current bill unpaid after its due date), once 10 days' grace have run; on a break the whole balance falls due; no one-time penalty (`account-lifecycle.md` SCN-0223).
 
 **A final balance left unpaid (invented, stated before go-live as Ryan ruled 2026-12-17):** sent to collections 60 days after the final bill's due date. Gulf Plains' write-off threshold, for any receivable, is 180 days from the receivable's own date (as SCN-0052), the core proposing and a supervisor approving (**invented**; `bills.md` SCN-0198).
 
@@ -251,12 +253,12 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | BB-53 | Bluebonnet | renter inside the city, west of Main, read on the 15th; cut off for non-payment Jun 14, 2027, then moves out | R-U | deposit $250 posted Sep 15, 2026; `account-lifecycle.md` SCN-0217 |
 | BB-54 | Bluebonnet | renter inside the city, west of Main, read on the 15th; moves out with its May bill in dispute | R-U | deposit $250 posted Oct 15, 2026; `account-lifecycle.md` SCN-0218 |
 | BB-55 | Bluebonnet | renter inside the city, west of Main, read on the 15th; shares the house with BB-56, moves out Jun 10, 2027 | R-U | deposit $250 posted Oct 1, 2026; `account-lifecycle.md` SCN-0221 |
-| BB-56 | Bluebonnet | BB-55's roommate, a contact on its account; takes the gas from Jun 11, 2027 | R-U | `account-lifecycle.md` SCN-0221 |
+| BB-56 | Bluebonnet | BB-55's roommate, an authorized-agent contact on its account; takes the gas from Jun 11, 2027 | R-U | `account-lifecycle.md` SCN-0221 |
 | PF-19 | Pecan Flat | residential | — | `meters-and-readings.md` SCN-0201 (c) |
 | PF-20 | Pecan Flat | residential, a four-dial Ccf meter; two re-reads in 2027 | — | `service-orders.md` SCN-0213 |
 | PF-21 | Pecan Flat | residential; $100 deposit; moves out Jun 8, 2027; its last check comes back | — | `account-lifecycle.md` SCN-0215 |
-| PF-22 | Pecan Flat | residential; moves out Jun 14, 2027 with $40.00 of its May bill in dispute | — | deposit $100; `account-lifecycle.md` SCN-0220 |
-| PF-23 | Pecan Flat | residential; gives notice to move out while a disconnect order is open | — | deposit $100; `account-lifecycle.md` SCN-0224 |
+| PF-22 | Pecan Flat | residential; moves out Jun 14, 2027 with a $45.00 reconnection charge on its May bill in dispute | — | deposit $100; `account-lifecycle.md` SCN-0220 |
+| PF-23 | Pecan Flat | residential; a disconnect order scheduled Jun 10, 2027; moves out Jun 9 | — | deposit $100; `account-lifecycle.md` SCN-0224 |
 | PF-24 | Pecan Flat | residential; its May check comes back after its deposit's refund was paid | — | deposit $100; `account-lifecycle.md` SCN-0225 |
 | GP-24 – GP-26 | Gulf Plains | residential, unincorporated area, on a short May 2027 route; GP-26 behind a locked gate | — | `meters-and-readings.md` SCN-0205 |
 | GP-27 | Gulf Plains | residential, unincorporated area; two estimates in a row and a third waiting | — | `meters-and-readings.md` SCN-0202 (e) |
