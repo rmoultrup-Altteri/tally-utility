@@ -561,6 +561,8 @@ UPDATE public.premise_place_memberships SET created_at = now() - interval '2 day
  WHERE id IN ('00000000-0000-4000-8000-0000000030a7', '00000000-0000-4000-8000-0000000030a8', '00000000-0000-4000-8000-0000000030aa',
               '00000000-0000-4000-8000-0000000030ab', '00000000-0000-4000-8000-0000000030ac');
 ALTER TABLE public.premise_place_memberships ENABLE ALWAYS TRIGGER a_enforce_premise_place_membership;
+SET CONSTRAINTS ALL IMMEDIATE;  -- L's closes leave every later patch's commit check on places queued (-31's); a table with checks queued cannot be altered
+SET CONSTRAINTS ALL DEFERRED;
 ALTER TABLE public.places DISABLE TRIGGER a_enforce_place;
 UPDATE public.places SET created_at = now() - interval '2 days'
  WHERE id IN ('00000000-0000-4000-8000-0000000030e1', '00000000-0000-4000-8000-0000000030e2', '00000000-0000-4000-8000-0000000030e3',

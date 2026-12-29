@@ -44,6 +44,7 @@ P29_PENDING="(SELECT count(*) FROM public.places WHERE kind_code = 'county' AND 
 PENDING=(
   # -36 creates nothing: pending while the ledger guard is not yet its body.
   "sql/v5.4.2-36-void-under-any-plan.sql:?(SELECT prosrc NOT LIKE '%v5.4.2-36%' FROM pg_proc WHERE proname = 'enforce_dry_run_no_ledger')"
+  "sql/v5.4.2-31-franchise-fees.sql:franchise_fee_tariffs"
 )
 BASE=ci_base
 # A pending patch with a migration test gets the base as it stood just before it applied.
@@ -137,7 +138,7 @@ battery() {  # $1 file
   q "$BASE" -qc "VACUUM public.account_ledger, public.payments, public.customer_credits" &&
   docker cp "$1" tally-pg:/tmp/battery.sql && q "$BASE" -o /dev/null -f /tmp/battery.sql
 }
-for n in 09 10 11 12 13 14 16 19 20 21 22 23 24 25 26 27 28 29 30 33 34 35 36; do
+for n in 09 10 11 12 13 14 16 19 20 21 22 23 24 25 26 27 28 29 30 31 33 34 35 36; do
   step "battery v5.4.2-$n" battery "tests/v5.4.2-$n/battery-$n.sql"
 done
 # The batteries that act as tally_void, tally_seal, tally_close or tally_dispute,
@@ -179,6 +180,8 @@ cstep ci_r20 "races and transactions v5.4.2-20" tests/v5.4.2-20/races/seal-20.sh
 cstep ci_r21 "races v5.4.2-21" tests/v5.4.2-21/races/labels-21.sh ci_r21
 cstep ci_r28 "races v5.4.2-28" tests/v5.4.2-28/races/past-cycle-28.sh ci_r28
 cstep ci_r30 "races v5.4.2-30" tests/v5.4.2-30/races/levy-30.sh ci_r30
+cstep ci_r31 "races v5.4.2-31" tests/v5.4.2-31/races/franchise-31.sh ci_r31
+step "preconditions v5.4.2-31" tests/v5.4.2-31/preconditions-31.sh
 step "source check v5.4.2-29" tests/v5.4.2-29/source-check-29.sh
 # The load's rules act when it applies, on a base without the counties: run
 # only while -29 is pending (after the mirror, restore a pre-29 base to run it).

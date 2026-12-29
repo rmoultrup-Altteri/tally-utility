@@ -104,7 +104,16 @@ SELECT v.id, 'municipality', 'TX', v.code, v.name, s.id, v.f, v.t, 'battery-31 f
                (pg_temp.id('e6'), 'TX-B31-G', 'Gap City', DATE '2026-07-01', NULL)) v(id, code, name, f, t);
 INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
 VALUES (pg_temp.id('e7'), 'limited_purpose_area', 'TX', 'TX-B31-L', 'Battery City A limited-purpose area', pg_temp.id('e1'), DATE '2000-01-01', 'battery-31 fixture');
-DO $$ BEGIN IF (SELECT count(*) FROM public.places WHERE place_code LIKE 'TX-B31-%') <> 7 THEN RAISE EXCEPTION 'SETUP: the cities are not planted (is Texas seeded?)'; END IF; END $$;
+INSERT INTO public.places (id, kind_code, state_code, place_code, name, effective_from, source_note)
+SELECT pg_temp.id('e9'), 'state', 'NM', 'NM', 'New Mexico (battery 31)', DATE '1900-01-01', 'battery-31 fixture'
+ WHERE NOT EXISTS (SELECT 1 FROM public.places WHERE kind_code = 'state' AND place_code = 'NM');
+INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+SELECT pg_temp.id('ea'), 'municipality', 'NM', 'TX-B31-B', 'A New Mexico city with Battery City B''s code', id, DATE '2000-01-01', 'battery-31 fixture'
+  FROM public.places WHERE kind_code = 'state' AND place_code = 'NM' AND effective_to IS NULL;
+INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+SELECT pg_temp.id('eb'), 'county', 'TX', '48992', 'Battery County 31', id, DATE '1900-01-01', 'battery-31 fixture'
+  FROM public.places WHERE kind_code = 'state' AND place_code = 'TX' AND effective_to IS NULL;
+DO $$ BEGIN IF (SELECT count(*) FROM public.places WHERE place_code LIKE 'TX-B31-%') <> 8 THEN RAISE EXCEPTION 'SETUP: the cities are not planted (is Texas seeded?)'; END IF; END $$;
 INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, effective_from, evidence_reference, evidence_date)
 VALUES (pg_temp.id('a1'), 'gas', 'distribution', 'TX', 'investor_owned', true, DATE '2000-01-01', 'Battery certificate', DATE '2000-01-01');
 INSERT INTO public.rate_items (id, tenant_id, item_code) VALUES
@@ -129,6 +138,14 @@ SELECT pg_temp.id('a1'), pg_temp.id('d' || v.n), CASE v.place WHEN 'A' THEN pg_t
        v.axis, CASE v.place WHEN 'U' THEN 'unincorporated_area' ELSE 'municipality' END, DATE '2020-01-01', 'address_lookup', 'City boundary map 31', DATE '2020-01-01'
   FROM (VALUES (1, 'A', 'regulatory'), (2, 'A', 'regulatory'), (3, 'A', 'regulatory'), (8, 'A', 'regulatory'), (4, 'U', 'regulatory'), (5, 'A', 'tax'),
                (6, 'A', 'regulatory'), (7, 'B', 'regulatory')) v(n, place, axis);
+-- Records that place nobody in a city in March 2026: d5's county; d5 in A until
+-- 2021; d5 in A, voided; d5 known to be outside B.
+INSERT INTO public.premise_place_memberships (id, tenant_id, service_location_id, place_id, axis, relation, place_kind, valid_from, valid_to, evidence_kind, evidence_reference, evidence_date) VALUES
+  (pg_temp.id('51'), pg_temp.id('a1'), pg_temp.id('d5'), pg_temp.id('eb'), 'regulatory', 'within', 'county', DATE '2020-01-01', NULL, 'address_lookup', 'Map 31', DATE '2020-01-01'),
+  (pg_temp.id('52'), pg_temp.id('a1'), pg_temp.id('d5'), pg_temp.id('e1'), 'regulatory', 'within', 'municipality', DATE '2020-01-01', DATE '2021-01-01', 'address_lookup', 'Map 31', DATE '2020-01-01'),
+  (pg_temp.id('53'), pg_temp.id('a1'), pg_temp.id('d5'), pg_temp.id('e1'), 'regulatory', 'within', 'municipality', DATE '2022-01-01', NULL, 'address_lookup', 'Map 31', DATE '2020-01-01'),
+  (pg_temp.id('54'), pg_temp.id('a1'), pg_temp.id('d5'), pg_temp.id('e2'), 'regulatory', 'outside', 'municipality', DATE '2020-01-01', NULL, 'address_lookup', 'Map 31', DATE '2020-01-01');
+UPDATE public.premise_place_memberships SET void_reason = 'keyed to the wrong premise' WHERE id = pg_temp.id('53');
 
 -- S's bill: March 2026, issued on April 2 (a draft here).
 INSERT INTO public.invoices (id, tenant_id, invoice_number, customer_id, location_id, invoice_type, invoice_date, billing_period, period_start, period_end, due_date)
@@ -188,7 +205,7 @@ SELECT pg_temp.admits('F4 ' || t || ' is a customer type a row may name',
   pg_temp.row_sql(NULL, t, DATE '2026-01-01', NULL, pg_temp.fee(), 'TX-B31-S'))
   FROM unnest(ARRAY['residential', 'commercial', 'small_commercial', 'large_commercial', 'industrial', 'government', 'wholesale']) t;
 SELECT pg_temp.refuses_at('F5 a customer type that does not exist',
-  pg_temp.row_sql(NULL, 'retail', DATE '2026-01-01', NULL, pg_temp.fee()), '23514', 'customer type');
+  pg_temp.row_sql(NULL, 'retail', DATE '2026-01-01', NULL, pg_temp.fee()), '23514', 'franchise_fee_tariffs_customer_type_check');
 SELECT pg_temp.refuses_at('F6 a second row for one city and type over the same dates',
   pg_temp.row_sql(NULL, 'residential', DATE '2026-06-01', NULL, pg_temp.fee('{"rate_percent": 3}')), '23P01', 'franchise_fee_tariffs_rule_no_overlap');
 
@@ -202,8 +219,8 @@ SELECT pg_temp.admits('F9b the first day the city exists',
   pg_temp.row_sql(NULL, 'residential', DATE '2000-01-01', DATE '2001-01-01', pg_temp.fee(), 'TX-B31-B'));
 SELECT pg_temp.refuses_at('F10 a row across a gap between a city''s two rows',
   pg_temp.row_sql(NULL, 'residential', DATE '2026-01-01', NULL, pg_temp.fee(), 'TX-B31-G'), '23514', 'in force over the whole');
-SELECT pg_temp.refuses_at('F11 the city''s code under another state',
-  pg_temp.row_sql(NULL, 'residential', DATE '2026-01-01', NULL, pg_temp.fee(), p_state => 'OK'), '23514', 'OK');
+SELECT pg_temp.refuses_at('F11 the city''s code under another state (New Mexico, planted)',
+  pg_temp.row_sql(NULL, 'residential', DATE '2026-01-01', NULL, pg_temp.fee(), p_state => 'NM'), '23514', 'in NM is in force over the whole');
 
 SELECT pg_temp.refuses_at('F12 a rate of zero (charging nothing is stated as none)',
   pg_temp.row_sql(NULL, 'industrial', DATE '2026-01-01', NULL, pg_temp.fee('{"rate_percent": 0}')), '23514', '/rate_percent: must be greater than 0');
@@ -238,10 +255,14 @@ SELECT pg_temp.refuses_at('F25 an excluded rate item named twice',
   pg_temp.row_sql(NULL, 'large_commercial', DATE '2026-01-01', NULL, pg_temp.fee('{"excluded_rate_items": ["WNA", "WNA"]}')), '23514', '/excluded_rate_items:');
 SELECT pg_temp.refuses_at('F26 an exempt program that does not exist',
   pg_temp.row_sql(NULL, 'large_commercial', DATE '2026-01-01', NULL, pg_temp.fee('{"exempt_programs": ["liheap_old"]}')), '23503', 'liheap_old');
+SELECT pg_temp.refuses_at('F26b an exempt program named twice',
+  pg_temp.row_sql(NULL, 'large_commercial', DATE '2026-01-01', NULL, pg_temp.fee('{"exempt_programs": ["agency_pledge", "agency_pledge"]}')), '23514', '/exempt_programs:');
 SELECT pg_temp.refuses_at('F27 "gas sales" on a water row',
   pg_temp.row_sql(NULL, 'residential', DATE '2026-01-01', NULL, pg_temp.fee(), p_service => 'water'), '23514', 'gas_sales');
 SELECT pg_temp.admits('F27b "all billed lines" on a water row',
-  pg_temp.row_sql(NULL, 'residential', DATE '2026-01-01', NULL, pg_temp.fee('{"base": "all_billed_lines"}'), p_service => 'water'));
+  pg_temp.row_sql(NULL, 'small_commercial', DATE '2026-01-01', NULL, pg_temp.fee('{"base": "all_billed_lines"}'), p_service => 'water'));
+SELECT pg_temp.admits('F27c a row for the New Mexico city that shares Battery City B''s code',
+  pg_temp.row_sql(NULL, 'residential', DATE '2026-01-01', NULL, pg_temp.fee(), 'TX-B31-B', p_state => 'NM'));
 
 SELECT pg_temp.refuses_at('F28 a row is never edited',
   $q$UPDATE public.franchise_fee_tariffs SET tariff_reference = 'x' WHERE id = pg_temp.id('01')$q$, '23001', 'rows are never edited');
@@ -320,6 +341,11 @@ SELECT pg_temp.ok_q('Q6 a type stated as not charged: its row, so "none" and "mi
   'SELECT ' || pg_temp.asof('wholesale', DATE '2026-06-30', now()) || $q$ = pg_temp.id('03')$q$);
 SELECT pg_temp.ok_q('Q7 the day before the first row: nothing', 'SELECT ' || pg_temp.asof('residential', DATE '2025-12-31', now()) || ' IS NULL');
 RESET ROLE;
+SELECT pg_temp.ok_q('Q1b the owner, who sees every utility''s rows, reads T1''s alone', 'SELECT ' || pg_temp.asof('residential', DATE '2026-03-01', now()) || $q$ = pg_temp.id('01')$q$);
+SELECT pg_temp.ok_q('Q7b another ' || label || ': nothing',
+  'SELECT NOT EXISTS (SELECT 1 FROM public.franchise_fee_as_of(' || (SELECT string_agg(quote_literal(CASE WHEN i = n THEN other ELSE a END), ', ' ORDER BY i)
+     FROM unnest(ARRAY[pg_temp.id('a1')::text, 'TX', 'municipality', 'TX-B31-A', 'residential', 'gas', 'distribution', '2026-06-30', now()::text]) WITH ORDINALITY u(a, i)) || '))')
+  FROM (VALUES (2, 'state', 'NM'), (3, 'kind of place', 'limited_purpose_area'), (4, 'city', 'TX-B31-G'), (6, 'service', 'sewer'), (7, 'system kind', 'master_meter')) k(n, label, other);
 -- Each argument in turn NULL.
 SELECT pg_temp.refuses_at('Q8 argument ' || n || ' missing',
   'SELECT * FROM public.franchise_fee_as_of(' || (SELECT string_agg(CASE WHEN i = n THEN 'NULL' ELSE quote_literal(a) END, ', ' ORDER BY i)
@@ -343,6 +369,13 @@ SELECT pg_temp.ok_q('G1 in March 2026: small commercial in A (two premises), res
   $q$SELECT array_agg(concat_ws('/', g.gap, g.service_type, g.state_code, coalesce(g.place_code, '-'), coalesce(g.customer_type, '-'), g.premises) ORDER BY g.gap, g.place_code)
           = ARRAY['no_city_status/gas/TX/-/-/1', 'no_fee_row/gas/TX/TX-B31-A/small_commercial/2', 'no_fee_row/gas/TX/TX-B31-B/residential/1']
        FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2026-03-01') g$q$);
+RESET ROLE;
+SELECT pg_temp.admits('G1b another utility''s row for small commercial in A',
+  pg_temp.row_sql(NULL, 'small_commercial', DATE '2026-01-01', NULL, pg_temp.fee(), p_tenant => pg_temp.id('a2')));
+SELECT pg_temp.ok_q('G1c read by the owner, that row does not answer for T1',
+  $q$SELECT EXISTS (SELECT 1 FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2026-03-01') g WHERE g.place_code = 'TX-B31-A' AND g.customer_type = 'small_commercial' AND g.premises = 2)$q$);
+SELECT pg_temp.ok_q('G1d read by the owner, T2 (no premise) has no gap', $q$SELECT count(*) = 0 FROM public.franchise_fee_setup_gaps(pg_temp.id('a2'), DATE '2026-03-01')$q$);
+SET ROLE tally_app;
 SELECT pg_temp.ok_q('G2 before any row was in force (2025), the charged and spared types in A are missing too',
   $q$SELECT count(*) = 3 FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2025-06-01') g WHERE g.gap = 'no_fee_row' AND g.place_code = 'TX-B31-A'$q$);
 SELECT pg_temp.refuses_at('G3 no date', $q$SELECT * FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), NULL)$q$, '22004', 'required');
@@ -376,6 +409,22 @@ ALTER TABLE public.franchise_fee_tariffs DISABLE TRIGGER rule_row_history;
 UPDATE public.franchise_fee_tariffs SET created_at = now() + interval '1 hour' WHERE id = pg_temp.id('02');
 ALTER TABLE public.franchise_fee_tariffs ENABLE ALWAYS TRIGGER rule_row_history;
 SELECT pg_temp.refuses_at('S9 a row recorded after the bill''s instant', pg_temp.cite_sql('franchise_fee_tariffs', pg_temp.id('02')), '23514', 'recorded');
+
+-- Plant: a row for Battery City B closed at February 1 by a close stamped an hour after the snapshot's instant.
+INSERT INTO public.franchise_fee_tariffs (id, tenant_id, state_code, service_type, system_kind, place_kind, place_code, customer_type, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
+VALUES (pg_temp.id('0a'), pg_temp.id('a1'), 'TX', 'gas', 'distribution', 'municipality', 'TX-B31-B', 'commercial', DATE '2026-01-01', 'Tariff 31', 'franchise_fee', 1, pg_temp.fee());
+UPDATE public.franchise_fee_tariffs SET effective_to = DATE '2026-02-01' WHERE id = pg_temp.id('0a');
+ALTER TABLE public.franchise_fee_tariffs DISABLE TRIGGER rule_row_history;
+UPDATE public.franchise_fee_tariffs SET closed_at = now() + interval '1 hour' WHERE id = pg_temp.id('0a');
+ALTER TABLE public.franchise_fee_tariffs ENABLE ALWAYS TRIGGER rule_row_history;
+SELECT pg_temp.admits('S10 a row the bill knew as open, closed back to February after its instant', pg_temp.cite_sql('franchise_fee_tariffs', pg_temp.id('0a')));
+INSERT INTO public.tax_levies (id, tenant_id, state_code, service_type, system_kind, place_kind, place_code, tax_kind, effective_from, effective_to, tariff_reference, terms_kind, terms_version, terms_source)
+SELECT pg_temp.id(v.n), pg_temp.id('a1'), 'TX', 'gas', 'distribution', 'municipality', 'TX-B31-B', 'sales_tax', v.f, v.t, 'Tariff 31', 'tax_levy', 1,
+       '{"rate_percent": 1, "stacking_position": 2, "computed_on": [], "source_kind": "ordinance", "citation": "Battery City Ord. 9", "reaches_residential": true}'
+  FROM (VALUES ('62', DATE '2026-02-01', DATE '2026-03-01'), ('63', DATE '2026-04-02', DATE '2026-04-03'), ('64', DATE '2026-04-03', DATE '2026-05-01')) v(n, f, t);
+SELECT pg_temp.refuses_at('S11 a levy whose last day is the day before the period', pg_temp.cite_sql('tax_levies', pg_temp.id('62')), '23514', 'not in force');
+SELECT pg_temp.admits('S12 a levy starting on the invoice date, after the period', pg_temp.cite_sql('tax_levies', pg_temp.id('63')));
+SELECT pg_temp.refuses_at('S13 a levy starting the day after the invoice date', pg_temp.cite_sql('tax_levies', pg_temp.id('64')), '23514', 'not in force');
 
 DO $$ BEGIN RAISE NOTICE 'battery-31: all checks passed'; END $$;
 ROLLBACK;
