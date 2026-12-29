@@ -239,9 +239,15 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | BB-44 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a misread in April 2027 | R-U | `meters-and-readings.md` SCN-0200 |
 | BB-45 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a cracked meter glass | R-U | `meters-and-readings.md` SCN-0200 (d) |
 | BB-46 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; meter M-5102 | R-U | `meters-and-readings.md` SCN-0201, 0203 |
+| BB-47 | Bluebonnet | renter inside the city, west of Main; a turn-on Jun 3, 2027 at a vacant house, meter M-5105 | R-U | `service-orders.md` SCN-0206 |
+| BB-48 | Bluebonnet | homeowner inside the city, west of Main; sells, final reading and gas off after hours Jun 4, 2027 | R-U | `service-orders.md` SCN-0207 |
+| BB-49 | Bluebonnet | renter inside the city, west of Main; withdraws a turn-on, Jun 2027 | R-U | `service-orders.md` SCN-0208 |
+| BB-50 | Bluebonnet | homeowner inside the city, west of Main; a re-read blocked by a locked gate, Jun 2027 | R-U | `service-orders.md` SCN-0209 |
+| BB-51 | Bluebonnet | homeowner moving between two Bluebonnet houses, Jun 2027 | R-U | `service-orders.md` SCN-0210 |
 | PF-19 | Pecan Flat | residential | — | `meters-and-readings.md` SCN-0201 (c) |
 | GP-24 – GP-26 | Gulf Plains | residential, unincorporated area, on a short May 2027 route; GP-26 behind a locked gate | — | `meters-and-readings.md` SCN-0205 |
 | GP-27 | Gulf Plains | residential, unincorporated area; two estimates in a row and a third waiting | — | `meters-and-readings.md` SCN-0202 (e) |
+| GP-28 | Gulf Plains | residential, unincorporated area; a gas leak found and shut off Jun 1, 2027 | — | `service-orders.md` SCN-0211 |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
 | PL-03 | Prairie Line (Fremont) | homeowner in the City of Lakeview (invented) | — | `tax.md` SCN-0112 |
 | PL-04 | Prairie Line (Fremont) | residential | — | `disputes.md` SCN-0179 |
