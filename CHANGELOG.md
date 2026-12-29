@@ -6,7 +6,7 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
-## 2026-12-29 (money) — v5.4.2-36 rounds 3 and 4 built and frozen: the date on a bill that was never sent never counts, for extra time or for a late fee
+## 2026-12-29 (money) — v5.4.2-36 rounds 3 to 5 built and frozen: the date on a bill that was never sent never counts, for extra time or for a late fee
 
 **What was done:**
 - Ryan answered the question left by round 2's reviews ("go with never counts"). `due_date_delay_bill_day()` now takes the first bill that went out among an original and every bill that replaces it, on both sides of a request. That removes three leniencies resting on a date nobody received, and gives the second of two copies that both name the never-sent original the extra time the first has.
@@ -17,9 +17,12 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 **Failed approaches:** the trial fix had no order for two copies sent at the same instant, so its answer could have depended on the query plan; now the nearest to the original, then the one dated first.
 
-**Tests:** written first: on r2, C11 to C15, C18 and C19 fail. r3: `ci.sh` 77 of 77 in one run. r4: on r3, D2 to D6 and D9 fail; battery-36 48, battery-35 317, breaks 37 of 37, random families 78,038 bills equal, `ci.sh` 75 of 77: "races v5.4.2-22" (CR14) and "races v5.4.2-26" (CR5) each missed a lock wait ("never seen waiting on a lock"); to be rerun alone, with and without the patch.
+**Tests:** written first: on r2, C11 to C15, C18 and C19 fail. r3: `ci.sh` 77 of 77 in one run. r4: on r3, D2 to D6 and D9 fail; battery-36 48, battery-35 317, breaks 37 of 37, random families 78,038 bills equal, `ci.sh` 75 of 77: "races v5.4.2-22" (CR14) and "races v5.4.2-26" (CR5) each missed a lock wait ("never seen waiting on a lock"); rerun alone, both pass with and without the patch (30 of 30, 35 of 35).
 
-**Next:** r4's reviews, then the mirror.
+- r4 reviewed by all three, all "not yet"; r5 answers them. The search for the first bill sent refuses past 64 levels (Codex; Ryan: "fix the 64-level problem once all three reviews are in"), never picks a credit memo (Opus), and counts a bill loaded as issued with no sending date as sent before its reprints (Opus, Fable). The due-date reader no longer reads every bill for the application's role (Fable): 20 reads at 18,000 bills take 27 ms, 5.9 s on r4, 1.5 s on -35.
+- r5 tests: C25, C27, C29, D8, D10 to D13 fail on r4; battery-36 60, breaks 48 of 48 (one escaped first: D16 added), random families 74,841 bills equal, now with credit memos and loaded bills; `ci.sh` all pass in one run (82 of 82).
+
+**Next:** r5's reviews, then the mirror.
 
 ## 2026-12-24 (money) — v5.4.2-36 (cancelling a bill under any query plan) built and reviewed once; round 2 built and frozen
 

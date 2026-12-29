@@ -612,6 +612,46 @@ SELECT pg_temp.undone('C24 of two copies sent at the same instant, the one dated
   || pg_temp.req('QE', 'c5', 'd6', '2a', 'this_and_later', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 3, now() - interval '3 days') || '; '
   || pg_temp.reads('2c', pg_temp.today() + 17));
 
+-- Round 5. send(): a bill that was held goes out, then.
+CREATE FUNCTION pg_temp.send(p_id text, p_at timestamptz) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT format('SET CONSTRAINTS ALL DEFERRED; SELECT pg_temp.snap(id, period_end, now()) FROM public.invoices WHERE id = %1$L; UPDATE public.invoices SET status = ''pending'' WHERE id = %1$L; SET CONSTRAINTS ALL IMMEDIATE; ', pg_temp.u(p_id)) || pg_temp.issued(p_id, p_at)
+$$;
+-- memo(): dup(), as a credit memo.
+CREATE FUNCTION pg_temp.memo(p_id text, p_orig text, p_date date, p_due date, p_sent timestamptz) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT replace(pg_temp.dup(p_id, p_orig, p_date, p_due, p_sent), '''duplicate''', '''credit_memo''')
+$$;
+-- deep(): p_n copies of bill p_orig, each of the one before, only the last of them sent.
+CREATE FUNCTION pg_temp.deep(p_orig text, p_n int, p_sent timestamptz) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE v_prev uuid := pg_temp.u(p_orig);
+BEGIN
+  FOR k IN 1..p_n LOOP
+    INSERT INTO public.invoices (id, tenant_id, invoice_number, customer_id, location_id, invoice_type, replaces_invoice_id, invoice_date, billing_period, period_start, period_end, due_date, amount_due)
+    SELECT pg_temp.id('deep/' || k), tenant_id, 'B36-deep-' || k, customer_id, location_id, 'duplicate', v_prev, invoice_date, billing_period, period_start, period_end, due_date, 100 FROM public.invoices WHERE id = v_prev;
+    v_prev := pg_temp.id('deep/' || k);
+  END LOOP;
+  UPDATE public.invoices SET first_issued_at = p_sent WHERE id = v_prev;
+END $$;
+CREATE FUNCTION pg_temp.firstis(p_id uuid, p_want uuid) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE v uuid := public.invoice_lineage_first_issued(p_id);
+BEGIN IF v IS DISTINCT FROM p_want THEN RAISE EXCEPTION 'first bill sent: %, expected %', v, p_want; END IF; END $$;
+SELECT pg_temp.undone('C25 a credit memo sent before its bill is not the first bill: the bill, sent after the end, has no delay',
+  pg_temp.standing() || '; ' || pg_temp.unsent('29', pg_temp.today() - 1, pg_temp.today() + 14, false) || '; ' || pg_temp.memo('2a', '29', pg_temp.today() - 5, pg_temp.today() + 10, now() - interval '5 days') || '; '
+  || pg_temp.send('29', now() - interval '1 day') || '; ' || pg_temp.rev('QE', 'ended', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.reads('29', pg_temp.today() + 14));
+SELECT pg_temp.undone('C26 an original that was held goes out after its copy, and after the end: neither has the delay, whatever date the original bears (-35: both)',
+  pg_temp.standing() || '; ' || pg_temp.unsent('29', pg_temp.today() - 8, pg_temp.today() + 7, false) || '; ' || pg_temp.dup('2a', '29', pg_temp.today() - 3, pg_temp.today() + 12, now() - interval '3 days') || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today() - 5, now() - interval '5 days') || '; ' || pg_temp.send('29', now() - interval '1 day') || '; '
+  || pg_temp.reads('29', pg_temp.today() + 7) || '; ' || pg_temp.reads('2a', pg_temp.today() + 12));
+SELECT pg_temp.undone('C27 a bill loaded as issued with no sending on record keeps its due date when a reprint goes out, and the reprint counts from it',
+  pg_temp.standing() || '; ' || pg_temp.newbill('29', 'c5', 'd6', pg_temp.today() - 6, pg_temp.today() + 9) || '; ' || pg_temp.issued('29', NULL) || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.reads('29', pg_temp.today() + 19) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 1, pg_temp.today() + 14, now() - interval '1 day') || '; ' || pg_temp.reads('29', pg_temp.today() + 19) || '; ' || pg_temp.reads('2a', pg_temp.today() + 24));
+SELECT pg_temp.undone('C28 a first bill sent 64 levels below the original is found, from the original and from itself',
+  pg_temp.unsent('29', pg_temp.today() - 5, pg_temp.today() + 10, false) || '; SELECT pg_temp.deep(''29'', 64, now() - interval ''5 days''); '
+  || format('SELECT pg_temp.firstis(%1$L, %2$L), pg_temp.firstis(%2$L, %2$L)', pg_temp.u('29'), pg_temp.id('deep/64')));
+SELECT pg_temp.refuses_at('C29 … and 65 levels below, the question is refused, not answered from part of the family',
+  pg_temp.unsent('29', pg_temp.today() - 5, pg_temp.today() + 10, false) || '; SELECT pg_temp.deep(''29'', 65, now() - interval ''5 days''); '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 1, pg_temp.today() + 14, now() - interval '1 day') || format('; SELECT public.invoice_lineage_first_issued(%L)', pg_temp.u('2a')), '23514', 'more than 64 levels');
+
 -- ============================================================== D a late fee on such a copy (round 4)
 -- a1's fee is 5% on bills issued until 36 days ago and 10% since; both recorded then.
 CREATE FUNCTION pg_temp.feerows(p_at timestamptz) RETURNS text LANGUAGE sql STABLE AS $$
@@ -658,13 +698,36 @@ SELECT pg_temp.refuses_at('D7 … and none recorded after the first went out',
   || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; '
   || pg_temp.dup('2b', '29', pg_temp.today() - 10, pg_temp.today() + 5, now() - interval '10 days') || '; '
   || pg_temp.latefee('2b', 'LF10'), '23514', 'after the bill first went out');
--- No sending on record in the whole family (a superuser's load): the original's date, as in -35.
-SELECT pg_temp.undone('D8 where no bill of the family has a sending on record, the fee is the one in force on the original''s date',
+-- A bill in an issued status with no sending on record (a superuser's load) did go out: no one knows when.
+SELECT pg_temp.undone('D8 a copy loaded as issued with no sending on record, of a bill never sent: the fee is the one in force on the copy''s date',
   pg_temp.feerows(TIMESTAMPTZ '2024-06-01 15:00+00') || '; ' || pg_temp.unsent('29', pg_temp.today() - 40, pg_temp.today() - 25, true) || '; ' || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now())
-  || format('; UPDATE public.invoices SET first_issued_at = NULL WHERE id = %L; ', pg_temp.u('2a')) || pg_temp.latefee('2a', 'LF5'));
+  || '; ' || pg_temp.issued('2a', NULL) || '; ' || pg_temp.latefee('2a', 'LF10'));
 SELECT pg_temp.undone('D9 the app''s own role records the fee on a copy, under row security',
   pg_temp.feerows(now() - interval '60 days') || '; ' || pg_temp.unsent('29', pg_temp.today() + 3, pg_temp.today() + 18, true) || '; ' || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; '
   || 'SET LOCAL ROLE tally_app; ' || pg_temp.latefee('2a', 'LF10') || '; RESET ROLE');
+
+SELECT pg_temp.undone('D10 a credit memo sent before its bill does not set the bill''s fee',
+  pg_temp.feerows(now() - interval '60 days') || '; ' || pg_temp.unsent('29', pg_temp.today() - 30, pg_temp.today() - 15, false) || '; '
+  || pg_temp.memo('2a', '29', pg_temp.today() - 40, pg_temp.today() - 25, now() - interval '40 days') || '; ' || pg_temp.send('29', now() - interval '30 days') || '; ' || pg_temp.latefee('29', 'LF10'));
+SELECT pg_temp.undone('D11 … nor does a copy of that memo',
+  pg_temp.feerows(now() - interval '60 days') || '; ' || pg_temp.unsent('29', pg_temp.today() - 30, pg_temp.today() - 15, false) || '; '
+  || pg_temp.memo('2a', '29', pg_temp.today() - 40, pg_temp.today() - 25, now() - interval '40 days') || '; ' || pg_temp.dup('2b', '2a', pg_temp.today() - 38, pg_temp.today() - 23, now() - interval '38 days') || '; '
+  || pg_temp.send('29', now() - interval '30 days') || '; ' || pg_temp.latefee('29', 'LF10'));
+SELECT pg_temp.refuses_at('D12 a bill loaded as issued with no sending on record takes no fee recorded later, though a reprint has gone out since',
+  pg_temp.feerows(now() - interval '32 days') || '; ' || pg_temp.newbill('29', 'c5', 'd6', pg_temp.today() - 34, pg_temp.today() - 19) || '; ' || pg_temp.issued('29', NULL) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; ' || pg_temp.latefee('29', 'LF10'), '23514', 'after the bill first went out');
+SELECT pg_temp.refuses_at('D13 … nor does the reprint',
+  pg_temp.feerows(now() - interval '32 days') || '; ' || pg_temp.newbill('29', 'c5', 'd6', pg_temp.today() - 34, pg_temp.today() - 19) || '; ' || pg_temp.issued('29', NULL) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; ' || pg_temp.latefee('2a', 'LF10'), '23514', 'after the bill first went out');
+SELECT pg_temp.undone('D14 a reprint loaded with no sending on record, of a bill that has one, takes the fee of that bill',
+  pg_temp.feerows(now() - interval '60 days') || '; ' || pg_temp.newbill('29', 'c5', 'd6', pg_temp.today() - 40, pg_temp.today() - 25) || '; ' || pg_temp.issued('29', now() - interval '40 days') || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now()) || '; ' || pg_temp.issued('2a', NULL) || '; ' || pg_temp.latefee('2a', 'LF5'));
+SELECT pg_temp.undone('D15 an original that was held and goes out after its copy takes the fee of the copy, the first bill the customer had',
+  pg_temp.feerows(now() - interval '60 days') || '; ' || pg_temp.unsent('29', pg_temp.today() - 40, pg_temp.today() - 25, false) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; ' || pg_temp.send('29', now() - interval '20 days') || '; ' || pg_temp.latefee('29', 'LF10'));
+SELECT pg_temp.refuses_at('D16 a copy loaded with no sending on record, of a bill never sent, is the first bill: its reprint takes no fee recorded since',
+  pg_temp.feerows(now() - interval '32 days') || '; ' || pg_temp.unsent('29', pg_temp.today() - 34, pg_temp.today() - 19, true) || '; ' || pg_temp.dup('2a', '29', pg_temp.today() - 34, pg_temp.today() - 19, now()) || '; ' || pg_temp.issued('2a', NULL) || '; '
+  || pg_temp.dup('2b', '2a', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; ' || pg_temp.latefee('2b', 'LF10'), '23514', 'after the bill first went out');
 
 -- ============================================================== H the invariants
 SELECT pg_temp.admits('H1 the lateness, seal, core, tenant and rule-table invariants hold',

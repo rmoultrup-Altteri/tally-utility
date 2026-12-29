@@ -6,6 +6,9 @@
 -- out, each bill stands alone. A family is a tree of 1 to 7 bills (any earlier bill
 -- may be the one replaced), for the bill asked about and, half the time, a second one
 -- for the bill named. Bills of one instant, and instants at midnight UTC, are common.
+-- Some are credit memos, which are never the first bill, nor is what replaces one (r5);
+-- some were loaded as issued with no sending on record: such a bill went out as soon as
+-- the nearest bill above it that did (r5).
 -- Run on a clone with -36, rolled back; it stops at the first line that fails:
 --   psql -U tally -d <db> -v N=20000 -f chains-36.sql     (N defaults to 2000)
 \set ON_ERROR_STOP 1
@@ -42,22 +45,32 @@ SELECT s.n, f.fam, k AS pos, pg_temp.k(s.n || '/' || f.fam || '/' || k) AS id,
   FROM scn s CROSS JOIN LATERAL (SELECT 0 AS fam, s.len AS len UNION ALL SELECT 1, 1 + floor(random()*4 + s.n*0)::int WHERE s.other) f
   CROSS JOIN LATERAL (SELECT floor(random()*3.3 + f.fam*0 + s.n*0)::int AS lead) u   -- up to three in a row never sent
   CROSS JOIN LATERAL generate_series(1, f.len) k;
+ALTER TABLE bills ADD memo boolean, ADD loaded boolean;
+UPDATE bills SET memo = pos > 1 AND random() < 0.1;
+UPDATE bills SET loaded = sent IS NULL AND NOT memo AND random() < 0.2;
+-- path: the instants of the bills above, nearest last ('-infinity': loaded, or none)
 CREATE TEMP TABLE depth AS
-WITH RECURSIVE d AS (SELECT n, fam, pos, 0 AS d FROM bills WHERE parent IS NULL
-                     UNION ALL SELECT b.n, b.fam, b.pos, d.d + 1 FROM d JOIN bills b ON b.n = d.n AND b.fam = d.fam AND b.parent = d.pos)
-SELECT * FROM d;
+WITH RECURSIVE d AS (SELECT n, fam, pos, 0 AS d, false AS of_memo, ARRAY['-infinity'::timestamptz] || sent AS path FROM bills WHERE parent IS NULL
+                     UNION ALL SELECT b.n, b.fam, b.pos, d.d + 1, d.of_memo OR b.memo, d.path || b.sent
+                                 FROM d JOIN bills b ON b.n = d.n AND b.fam = d.fam AND b.parent = d.pos)
+SELECT n, fam, pos, d, of_memo, (SELECT p FROM unnest(path) WITH ORDINALITY u(p, o) WHERE p IS NOT NULL ORDER BY o DESC LIMIT 1) AS since FROM d;
 CREATE TEMP TABLE firsts AS SELECT DISTINCT ON (b.n, b.fam) b.n, b.fam, b.pos, b.id FROM bills b JOIN depth d USING (n, fam, pos)
- WHERE b.sent IS NOT NULL ORDER BY b.n, b.fam, b.sent, d.d, b.invoice_date;
--- the bill named: a bill that went out [R2b], of the second family where there is one
-CREATE TEMP TABLE named AS SELECT DISTINCT ON (s.n) s.n, b.id FROM scn s JOIN bills b ON b.n = s.n AND b.fam = s.other::int AND b.sent IS NOT NULL ORDER BY s.n, random();
+ WHERE (b.sent IS NOT NULL OR b.loaded) AND NOT d.of_memo ORDER BY b.n, b.fam, d.since, d.d, b.invoice_date, b.id;
+-- the bill named: a bill that went out [R2b], of the second family where there is one. Not
+-- a credit memo in a family of which no bill went out: that has no ordinary twin
+CREATE TEMP TABLE named AS SELECT DISTINCT ON (s.n) s.n, b.id FROM scn s JOIN bills b ON b.n = s.n AND b.fam = s.other::int AND b.sent IS NOT NULL
+  JOIN firsts f ON f.n = b.n AND f.fam = b.fam ORDER BY s.n, random();
 
+-- an issued bill's lines and links are immutable even in this mode (ENABLE ALWAYS)
+ALTER TABLE public.invoices DISABLE TRIGGER USER; ALTER TABLE public.invoice_line_items DISABLE TRIGGER USER;
 SET LOCAL session_replication_role = replica;
 INSERT INTO public.invoices (id, tenant_id, invoice_number, customer_id, location_id, invoice_type, replaces_invoice_id, invoice_date, billing_period, period_start, period_end, due_date, first_issued_at)
 SELECT b.id, pg_temp.k('t'), 'RV36-' || b.n || '-' || b.fam || '-' || b.pos, pg_temp.k('c' || b.n), pg_temp.k(CASE WHEN b.fam = 1 OR s.same_loc THEN 'l' ELSE 'l2' END),
-       CASE WHEN b.pos > 1 THEN 'duplicate' ELSE 'regular' END, pg_temp.k(b.n || '/' || b.fam || '/' || b.parent), b.invoice_date, '2026-11', DATE '2026-11-01', DATE '2026-11-30', b.invoice_date + 15, b.sent
+       CASE WHEN b.memo THEN 'credit_memo' WHEN b.pos > 1 THEN 'duplicate' ELSE 'regular' END, pg_temp.k(b.n || '/' || b.fam || '/' || b.parent), b.invoice_date, '2026-11', DATE '2026-11-01', DATE '2026-11-30', b.invoice_date + 15, b.sent
   FROM bills b JOIN scn s USING (n);
 INSERT INTO public.invoice_line_items (tenant_id, invoice_id, line_order, service_type, charge_type, description, amount, rate, regulatory_class)
 SELECT pg_temp.k('t'), b.id, 0, CASE WHEN s.has_line OR b.fam = 1 THEN 'gas' ELSE 'water' END, 'base_charge', 'x', 100, 100, 'regulated' FROM bills b JOIN scn s USING (n);
+UPDATE public.invoices i SET status = 'pending' FROM bills b WHERE i.id = b.id AND (b.sent IS NOT NULL OR b.loaded);
 -- a city's own gas system, so that the due-date law can be found
 ALTER TABLE public.utility_service_profiles DISABLE TRIGGER USER;
 INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)
@@ -73,11 +86,24 @@ SELECT pg_temp.k('t'), pg_temp.k('q' || s.n), 'proof_accepted', s.asked_at::date
 INSERT INTO public.due_date_delay_events (tenant_id, request_id, event_type, occurred_on, reason, created_at)
 SELECT pg_temp.k('t'), pg_temp.k('q' || s.n), 'ended', s.ended_at::date, 'x', s.ended_at FROM scn s JOIN named m USING (n) WHERE s.ended_at IS NOT NULL;
 ALTER TABLE public.due_date_delay_requests ENABLE TRIGGER USER; ALTER TABLE public.due_date_delay_events ENABLE TRIGGER USER;
+INSERT INTO public.users (id, tenant_id, display_name, email, role) VALUES (pg_temp.k('u'), pg_temp.k('t'), 'chains-36', 'chains-36@example.invalid', 'operator');
 SET LOCAL session_replication_role = origin;
 ANALYZE public.invoices; ANALYZE public.invoice_line_items; ANALYZE public.due_date_delay_requests; ANALYZE public.due_date_delay_events;
 
 -- every bill of both families, as -36 reads it
 CREATE TEMP TABLE new AS SELECT b.*, public.due_date_delay_bill_day(pg_temp.k('q' || b.n), b.id) AS day, public.invoice_due_date_as_of(b.id, 'infinity') AS due FROM bills b JOIN named USING (n);
+-- the same, for some bills, as the application's role reads them, and how many bills it read one after another to do so
+CREATE TEMP TABLE app AS SELECT id, n FROM new ORDER BY id LIMIT 200;
+ALTER TABLE app ADD day date;
+GRANT SELECT, UPDATE ON app TO tally_app;
+CREATE FUNCTION pg_temp.scanned() RETURNS bigint LANGUAGE sql VOLATILE AS $$ SELECT seq_tup_read FROM pg_stat_xact_all_tables WHERE relid = 'public.invoices'::regclass $$;
+SELECT pg_temp.scanned() AS before \gset
+SELECT set_config('app.user_id', pg_temp.k('u')::text, true);
+GRANT EXECUTE ON FUNCTION pg_temp.k(text) TO tally_app;
+SET LOCAL ROLE tally_app;
+UPDATE app SET day = public.due_date_delay_bill_day(pg_temp.k('q' || n), id);
+RESET ROLE;
+SELECT pg_temp.scanned() - :before AS scanned \gset
 -- from here on the due-date reader runs on -35's own body
 CREATE OR REPLACE FUNCTION public.due_date_delay_bill_day(p_request_id uuid, p_invoice_id uuid) RETURNS date LANGUAGE sql STABLE SET search_path TO 'public', 'pg_temp' AS $old$
     SELECT CASE
@@ -122,6 +148,8 @@ SELECT pg_temp.expect('X1 a bill''s day is its ordinary twin''s under -35', (SEL
 SELECT pg_temp.expect('X2 … and so is its due date', (SELECT count(*) FROM cmp WHERE new_due IS DISTINCT FROM twin_due));
 SELECT pg_temp.expect('X3 where each original went out first, or the bill is an original in a family not yet sent, nothing changes from -35',
   (SELECT count(*) FROM cmp WHERE ordinary AND (new_day IS DISTINCT FROM old_day OR new_due IS DISTINCT FROM old_due)));
+SELECT pg_temp.expect('X5 the application''s role, under row security, reads the same days as the owner', (SELECT count(*) FROM app a JOIN new w USING (id) WHERE a.day IS DISTINCT FROM w.day));
+SELECT pg_temp.expect('X6 … without reading the table of bills from end to end', :scanned);
 \echo == bills read; of these: ordinary, not yet sent, in a family not sent at all, of the second family
 SELECT count(*), count(*) FILTER (WHERE ordinary), count(*) FILTER (WHERE sent IS NULL), count(*) FILTER (WHERE first_pos IS NULL), count(*) FILTER (WHERE fam = 1) FROM cmp;
 \echo == due dates delayed; later than under -35 (gained); earlier (lost)

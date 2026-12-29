@@ -70,12 +70,15 @@ def infn(fn: str, old: str, new: str) -> Callable[[str], str]:
 
 
 DAY = "due_date_delay_bill_day"
-FIRST = "least(CASE WHEN fi.id IS NULL THEN i.invoice_date ELSE fi.invoice_date END, (s.first_at AT TIME ZONE 'UTC')::date)"
+FIRST = "least(fi.invoice_date, (s.first_at AT TIME ZONE 'UTC')::date) AS first"
 NAMED = "least(fq.invoice_date, (fq.first_issued_at AT TIME ZONE 'UTC')::date) AS named"
-FI = "ON fi.id = public.invoice_lineage_first_issued(i.id)"
-FQ = "ON fq.id = public.invoice_lineage_first_issued(q.invoice_id)"
+FI = "coalesce(public.invoice_lineage_first_issued(i.id), i.id) AS fi"
+FQ = "coalesce(public.invoice_lineage_first_issued(q.invoice_id), q.invoice_id) AS fq"
+FIRSTD = FIRST.removesuffix(" AS first")
+ORIG = "(SELECT o.invoice_date FROM public.invoices o WHERE o.id = k.ir)"
+QORIG = ORIG.replace("k.ir", "k.qr")
 WALK = "invoice_lineage_first_issued"
-ORDER = "ORDER BY f.sent, f.n, f.day, f.id LIMIT 1"
+ORDER = "ORDER BY f.sent, f.n, f.day, f.id)"
 CITE = "enforce_collections_decision_rule"
 SENT = "SELECT i.first_issued_at INTO v_sent FROM public.invoices i WHERE i.id = public.invoice_lineage_first_issued(NEW.invoice_id);"
 
@@ -103,40 +106,40 @@ MUTATIONS = [
     ("M07", "the void's role is let read billing runs instead", "B4",
      tail("GRANT SELECT ON public.billing_runs TO tally_void;")),
     ("M08", "a copy counts from the date on the bill that never went out", "C1",
-     infn(DAY, FIRST, "coalesce(CASE WHEN ir.first_issued_at IS NULL THEN ir.invoice_date END, " + FIRST + ")")),
+     infn(DAY, FIRST, "coalesce((SELECT o.invoice_date FROM public.invoices o WHERE o.id = k.ir AND o.first_issued_at IS NULL), " + FIRSTD + ") AS first")),
     ("M09", "the bill named counts from the date on its original that never went out", "C2",
-     infn(DAY, "WHEN ir.id = qr.id THEN d.first", "WHEN ir.id = qr.id THEN ir.invoice_date")),
+     infn(DAY, "WHEN k.ir = k.qr THEN d.first", "WHEN k.ir = k.qr THEN " + ORIG)),
     ("M10", "the invariant keeps -35's fingerprint of the delay's day", "APPLY:have changed",
      lambda s: re.sub(r"('due_date_delay_bill_day\(uuid,uuid\) \|[^\n]*\| )[0-9a-f]{32}", r"\g<1>587840403db9e0c8a697574263a7bc40", s)),
-    ("M11", "a second copy is measured by itself, not by the first bill that went out", "C5", infn(DAY, FI, "ON fi.id = i.id")),
+    ("M11", "a second copy is measured by itself, not by the first bill that went out", "C5", infn(DAY, FI, "i.id AS fi")),
     ("M12", "the first bill sent is not asked whether it is later by the day it went out", "C6",
      infn(DAY, "                         WHEN s.first_at > q.created_at OR d.first_sent > q.requested_on THEN d.first_sent\n", "")),
     ("M13", "a second copy's own days no longer count", "C7",
      both(infn(DAY, "                         WHEN d.own >= d.named THEN d.own\n", ""),
           infn(DAY, "                         WHEN s.own_at > q.created_at OR d.own_sent > q.requested_on THEN d.own_sent END", " END"))),
     ("M14", "the bill named counts from its never-sent original's date for later bills", "C8",
-     infn(DAY, NAMED, "least(qr.invoice_date, (qr.first_issued_at AT TIME ZONE 'UTC')::date) AS named")),
-    ("M15", "a second copy named counts from itself, not from the first bill that went out", "C9", infn(DAY, FQ, "ON fq.id = q.invoice_id")),
+     infn(DAY, NAMED, "(SELECT least(o.invoice_date, (o.first_issued_at AT TIME ZONE 'UTC')::date) FROM public.invoices o WHERE o.id = k.qr) AS named")),
+    ("M15", "a second copy named counts from itself, not from the first bill that went out", "C9", infn(DAY, FQ, "q.invoice_id AS fq")),
     ("M16", "a request reaches a copy by the date on the bill that never went out", "C10",
-     infn(DAY, "THEN CASE WHEN d.first >= d.named THEN", "THEN CASE WHEN ir.invoice_date >= d.named THEN")),
+     infn(DAY, "THEN CASE WHEN d.first >= d.named THEN", "THEN CASE WHEN " + ORIG + " >= d.named THEN")),
     ("M17", "the date on the bill that never went out counts where it is the earlier (r2)", "C11",
-     infn(DAY, FIRST, "least(ir.invoice_date, " + FIRST + ")")),
-    ("M18", "the first bill sent is looked for only among those the bill replaces (r2)", "C12", infn(DAY, FI, "ON fi.id = " + up("i.id"))),
-    ("M19", "… and so for the bill named (r2)", "C13", infn(DAY, FQ, "ON fq.id = " + up("q.invoice_id"))),
+     infn(DAY, FIRST, "least(" + ORIG + ", " + FIRSTD + ") AS first")),
+    ("M18", "the first bill sent is looked for only among those the bill replaces (r2)", "C12", infn(DAY, FI, "coalesce(" + up("i.id") + ", i.id) AS fi")),
+    ("M19", "… and so for the bill named (r2)", "C13", infn(DAY, FQ, "coalesce(" + up("q.invoice_id") + ", q.invoice_id) AS fq")),
     ("M20", "a copy is tested by the day it went out, not by its date, where the bill never sent was dated later (r2)", "C14",
-     infn(DAY, "THEN CASE WHEN d.first >= d.named THEN", "THEN CASE WHEN least(ir.invoice_date, d.first_sent) >= d.named THEN")),
+     infn(DAY, "THEN CASE WHEN d.first >= d.named THEN", "THEN CASE WHEN least(" + ORIG + ", d.first_sent) >= d.named THEN")),
     ("M21", "the bill named counts from the date on the bill never sent where that is the earlier (r2)", "C15",
-     infn(DAY, NAMED, "least(qr.invoice_date, fq.invoice_date, (fq.first_issued_at AT TIME ZONE 'UTC')::date) AS named")),
+     infn(DAY, NAMED, "least(" + QORIG + ", fq.invoice_date, (fq.first_issued_at AT TIME ZONE 'UTC')::date) AS named")),
     ("M22", "a later copy reached by its own date counts from the first", "C16", infn(DAY, "WHEN d.own >= d.named THEN d.own\n", "WHEN d.own >= d.named THEN d.first\n")),
-    ("M23", "the walk stops at the bills that replace the original directly", "C18", infn(WALK, "f.n < 64", "f.n < 1")),
-    ("M24", "an original that went out is the first, though a copy went out before it (-35)", "C19", infn(WALK, ORDER, "ORDER BY f.n > 0, f.sent, f.n, f.day, f.id LIMIT 1")),
-    ("M25", "a copy not yet sent is read by the date on the bill never sent", "C20", infn(DAY, "fi.id IS NULL THEN i.invoice_date", "fi.id IS NULL THEN ir.invoice_date")),
+    ("M23", "the walk stops at the bills that replace the original directly", "C18", infn(WALK, "f.n < 65", "f.n < 1")),
+    ("M24", "an original that went out is the first, though a copy went out before it (-35)", "C19", infn(WALK, ORDER, "ORDER BY f.n > 0, f.sent, f.n, f.day, f.id)")),
+    ("M25", "a copy not yet sent is read by the date on the bill never sent", "C20", infn(DAY, FI, FI.replace(", i.id)", ", public.invoice_lineage_root(i.id))"))),
     ("M26", "the bill named counts only from the day it went out", "C21", infn(DAY, NAMED, "(fq.first_issued_at AT TIME ZONE 'UTC')::date AS named")),
     ("M27", "the bill named counts only from its date", "C22", infn(DAY, NAMED, "fq.invoice_date AS named")),
-    ("M28", "of two copies sent at one instant, the one dated last is the first", "C23", infn(WALK, ORDER, "ORDER BY f.sent, f.n, f.day DESC, f.id LIMIT 1")),
-    ("M29", "the nearest to the original is the first, not the first in time: the random families see it", "X1", infn(WALK, ORDER, "ORDER BY f.n, f.sent, f.day, f.id LIMIT 1")),
+    ("M28", "of two copies sent at one instant, the one dated last is the first", "C23", infn(WALK, ORDER, "ORDER BY f.sent, f.n, f.day DESC, f.id)")),
+    ("M29", "the nearest to the original is the first, not the first in time: the random families see it", "X1", infn(WALK, ORDER, "ORDER BY f.n, f.sent, f.day, f.id)")),
     ("M30", "the bill named counts from itself where two were sent at one instant", "C24",
-     infn(DAY, FQ, "ON fq.id = (SELECT CASE WHEN a.first_issued_at = b.first_issued_at THEN b.id ELSE a.id END FROM public.invoices a, public.invoices b WHERE a.id = public.invoice_lineage_first_issued(q.invoice_id) AND b.id = q.invoice_id)")),
+     infn(DAY, FQ, "(SELECT CASE WHEN a.first_issued_at = b.first_issued_at THEN b.id ELSE a.id END FROM public.invoices a, public.invoices b WHERE a.id = public.invoice_lineage_first_issued(q.invoice_id) AND b.id = q.invoice_id) AS fq")),
     # A late fee on such a copy (r4).
     ("M31", "when a bill went out is read from an original that never did (-35)", "D2", infn("enforce_late_fee_rules_cited", SENT, SENT.replace("first_issued(", "root("))),
     ("M32", "the fee's day is refused while the date on a bill never sent is to come", "D3",
@@ -144,12 +147,29 @@ MUTATIONS = [
     ("M33", "the fee is the one in force on the date of a bill never sent", "D4",
      infn(CITE, "    PERFORM public.lateness_rules_cite(", "    NEW.governing_date := least(NEW.governing_date, (SELECT o.invoice_date FROM public.invoices o WHERE o.id = public.invoice_lineage_root(d.invoice_id)));\n    PERFORM public.lateness_rules_cite(")),
     ("M34", "a second copy takes the fee in force on its own date", "D6",
-     infn(CITE, "coalesce(public.invoice_lineage_first_issued(d.invoice_id), public.invoice_lineage_root(d.invoice_id))", "d.invoice_id")),
+     infn(CITE, "coalesce(public.invoice_lineage_first_issued(d.invoice_id), d.invoice_id)", "d.invoice_id")),
     ("M35", "a second copy may take a fee recorded after the first went out", "D7", infn("enforce_late_fee_rules_cited", SENT, SENT.replace("public.invoice_lineage_first_issued(NEW.invoice_id)", "NEW.invoice_id"))),
-    ("M36", "with no sending on record the bill's own date governs, not the original's", "D8",
-     infn(CITE, "public.invoice_lineage_root(d.invoice_id))", "d.invoice_id)")),
+    ("M36", "a bill loaded as issued with no sending on record is one that never went out (r4)", "C27",
+     both(infn(WALK, "THEN '-infinity'::timestamptz END", "THEN NULL::timestamptz END"), infn(WALK, "THEN f.floor END", "THEN NULL::timestamptz END"))),
     ("M37", "the application may not ask which bill went out first", "D9",
      rep("GRANT EXECUTE ON FUNCTION public.invoice_lineage_first_issued(uuid) TO tally_app, tally_core;", "GRANT EXECUTE ON FUNCTION public.invoice_lineage_first_issued(uuid) TO tally_core;")),
+    # Round 5.
+    ("M38", "a credit memo may be the first bill (r4)", "C25", infn(WALK, " AND x.invoice_type <> 'credit_memo'", "")),
+    ("M39", "… or a copy of one", "D11", both(infn(WALK, " AND x.invoice_type <> 'credit_memo'", ""),
+          infn(WALK, "FILTER (WHERE f.sent IS NOT NULL)", "FILTER (WHERE f.sent IS NOT NULL AND (SELECT y.invoice_type FROM public.invoices y WHERE y.id = f.id) <> 'credit_memo')"))),
+    ("M40", "a family more than 64 levels deep is answered from its top (r4)", "C29", infn(WALK, "IF v_depth > 64 THEN", "IF false THEN")),
+    ("M41", "a family 64 levels deep is refused", "C28", infn(WALK, "IF v_depth > 64 THEN", "IF v_depth > 63 THEN")),
+    ("M42", "the walk stops at 64 levels, so that a deeper family is never seen", "C29", infn(WALK, "f.n < 65", "f.n < 64")),
+    ("M43", "a copy loaded with no sending on record, of a bill never sent, is one that never went out", "D16", infn(WALK, "THEN f.floor END", "THEN NULL::timestamptz END")),
+    ("M44", "a reprint loaded with no sending on record comes before the bill it reprints", "D14", infn(WALK, "THEN f.floor END", "THEN '-infinity'::timestamptz END")),
+    ("M45", "a loaded bill's fee is judged by the reprint's sending", "D12",
+     infn("enforce_late_fee_rules_cited", SENT, SENT.replace("SELECT i.first_issued_at", "SELECT coalesce(i.first_issued_at, (SELECT min(x.first_issued_at) FROM public.invoices x WHERE x.replaces_invoice_id = i.id))"))),
+    ("M46", "a reprint of a loaded bill is read as if the loaded bill went out now: the random families see it", "X1",
+     infn(DAY, "CASE WHEN fi.id = i.id THEN coalesce(fi.first_issued_at, now()) ELSE fi.first_issued_at END", "coalesce(fi.first_issued_at, now())")),
+    ("M47", "the first bill is joined on as a function of the bill asked about (r4): the application reads every bill", "X6",
+     infn(DAY, "ON fi.id = k.fi", "ON fi.id = coalesce(public.invoice_lineage_first_issued(i.id), i.id)")),
+    ("M48", "an original that was held takes its own fee, though its copy went out first", "D15",
+     infn(CITE, "WHERE i.id = coalesce(public.invoice_lineage_first_issued(d.invoice_id), d.invoice_id)", "WHERE i.id = CASE WHEN public.invoice_lineage_root(d.invoice_id) = d.invoice_id THEN d.invoice_id ELSE public.invoice_lineage_first_issued(d.invoice_id) END")),
 ]
 
 def sh(cmd: list[str], inp: str | None = None) -> subprocess.CompletedProcess:
