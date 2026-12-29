@@ -40,8 +40,9 @@ Claim the next free number here, commit and push, before creating the file. Numb
 | -34 | money | notices (wave 5): one record of everything sent, bills included (Ryan 2026-12-21); versioned wording; acts cite what was sent; format needs and consent; the notice left at a disconnect a utility setting, required by default (`application/notices-build-2026-12-21/`). **Mirrored 2026-12-22** (Ryan; Opus, Fable and Codex ready on r4, r5 and r6; r5 and r6 words and tests only; rounds 1–3 all three not yet). battery-13, battery-26, race -26 and battery-33 were ported with it and now run against `tally` |
 | -35 | money | what lateness costs: due-date, late-fee and payment-plan rule rows (law and tariff), the utility's calendar of business and staffed days, the 60-and-over due-date delay (Util. Code ch. 182), and decisions citing their rule row (`application/collections-rules-build-2026-12-23/`). Mirrored 2026-12-24 after six review rounds |
 | -36 | money | a small fix: cancelling a bill no longer fails with "permission denied for table billing_runs" (`enforce_dry_run_no_ledger`, `enforce_dry_run_no_read_locks`, from v5.4.0-05); and a copy of a cancelled, never-sent bill keeps a senior's delay (`due_date_delay_bill_day`, carried from -35). Claimed 2026-12-24; no table touched. r1 reviewed 2026-12-24 (Fable ready; Opus and Codex not yet); r2 built and frozen the same day |
+| -31 | rates | franchise fees: a rule keyed to the city as a place, a required base (gas sales or all billed lines), several rules a city by customer class with no overlap, rate in percent (Kyle 2026-11-06; `application/rates-build-2026-11-05/tax-design.md` section 3). Claimed 2026-12-29 |
 
-**Next free: -31** (rates plans -31 and -32), **then -37.**
+**Next free: -32** (rates plans it: Texas cities and districts), **then -37.**
 
 ## Mirror queue
 
