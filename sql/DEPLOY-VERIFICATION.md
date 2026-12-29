@@ -1,8 +1,30 @@
 # Deploy verification — tu.sql
 
-**Current: v5.2.1 + v5.4.0-00 through v5.4.0-06 + v5.4.1-01 + v5.4.1-02 + v5.4.2-01 through v5.4.2-30 + v5.4.2-33 + v5.4.2-34 + v5.4.2-35, verified 2026-12-24.** After v5.4.2-35: **190 tables** / **9 views** / **4 matviews** / **147 policies** / **146 FORCE-RLS** / **691 FKs** / **806 CHECKs** / **39 EXCLUDE** / **725 triggers** / **768 functions** / **930 indexes**; 254 Texas counties, each with one time_zone fact. tu.sql **65,384 lines**, md5 `d54644b1c4a3c12fdf7db259e4b9be28` (the container init file matches by hash).
+**Current: v5.2.1 + v5.4.0-00 through v5.4.0-06 + v5.4.1-01 + v5.4.1-02 + v5.4.2-01 through v5.4.2-30 + v5.4.2-33 through v5.4.2-36, verified 2026-12-29.** After v5.4.2-36: **190 tables** / **9 views** / **4 matviews** / **147 policies** / **146 FORCE-RLS** / **691 FKs** / **806 CHECKs** / **39 EXCLUDE** / **725 triggers** / **769 functions** / **930 indexes**; 254 Texas counties, each with one time_zone fact. tu.sql **66,121 lines**, md5 `1a58cc077c280b00c96cd1ef8432fa6b` (the container init file matches by hash).
 
-**Previous: v5.2.1 + v5.4.0-00 through v5.4.0-06 + v5.4.1-01 + v5.4.1-02 + v5.4.2-01 through v5.4.2-30 + v5.4.2-33 + v5.4.2-34, verified 2026-12-22.** After v5.4.2-34: **178 tables** / **9 views** / **4 matviews** / **139 policies** / **138 FORCE-RLS** / **651 FKs** / **765 CHECKs** / **33 EXCLUDE** / **678 triggers** / **741 functions** / **890 indexes**; 254 Texas counties, each with one time_zone fact. tu.sql **61,734 lines**, md5 `7e25cd99302607b0b2181772eccc4b6e` (the container init file matches by hash).
+**Previous: v5.2.1 + v5.4.0-00 through v5.4.0-06 + v5.4.1-01 + v5.4.1-02 + v5.4.2-01 through v5.4.2-30 + v5.4.2-33 + v5.4.2-34 + v5.4.2-35, verified 2026-12-24.** After v5.4.2-35: **190 tables** / **9 views** / **4 matviews** / **147 policies** / **146 FORCE-RLS** / **691 FKs** / **806 CHECKs** / **39 EXCLUDE** / **725 triggers** / **768 functions** / **930 indexes**; 254 Texas counties, each with one time_zone fact. tu.sql **65,384 lines**, md5 `d54644b1c4a3c12fdf7db259e4b9be28` (the container init file matches by hash).
+
+## v5.4.2-36 — cancelling a bill under any query plan; a copy of a bill that never went out: its delay and its late fee (mirror approved by Ryan 2026-12-29: "add the patch to the main schema as it is")
+`sql/v5.4.2-36-void-under-any-plan.sql` (873 lines, md5 `5293daaf7ced168bcbf492fcea12c42d`, byte-identical to the frozen r7), mirrored into tu.sql (65,384 → **66,121**: a pure append of a 4-line banner and the 733-line body; 737 insertions, 0 deletions). The header and BEGIN / COMMIT are omitted, as with every mirror. The body is byte-identical to the patch's lines 140–872. What it asks of the core is AC-70.
+
+**What changes** (no table, column or trigger):
+- **A void is no longer refused** with "permission denied for table billing_runs": `enforce_dry_run_no_ledger()` and `enforce_dry_run_no_read_locks()` read the run only for a row that names one.
+- **The date on a bill that was never sent never counts:** new `invoice_lineage_first_issued()` finds the first bill of a family that went out, at any depth; read by `due_date_delay_bill_day()`, `enforce_collections_decision_rule()` and `enforce_late_fee_rules_cited()`.
+- `assert_lateness_guard_invariants()` refilled.
+
+**Review** (`tests/v5.4.2-36/review/`), six rounds; Opus, Fable and Codex ready on r6. r7 is words and three checks: no function differs from r6, so it was not sent back.
+
+**Known, left for a later patch:** the application can re-point a held original after its copy went out, which moves the copy's day, and a bill sent 65 levels below its original stops its state's due-date law row from being closed (both also in -35); cost grows with a family's size (10,000 copies: 8.9 s to accept a proof).
+
+**Method.**
+1. Before the mirror, on r7: battery-36 67 (also under generic plans), breaks 58 of 58, `ci.sh` 82 of 82. On r6, whose functions are the same: battery-35 317, random families 45,183 bills equal.
+2. `pg_dump --schema-only` (with and without privileges) and `tests/v5.4.2-14/parity/catalog-identity.sql` taken of a clone of `tally` with the frozen patch strictly applied.
+3. Mirror. -36 taken out of `PENDING` in `tests/ci.sh` (-31, rates, stays). No other stream's database was in use and no run held the lock.
+4. **`tests/ci.sh --build` on the new tu.sql: every step passes (80:** two fewer than before, -36's two strict-apply steps as a pending patch), with -31 applied over the build. No ERROR during init.
+5. **Schema parity, full identity:** dumps of a build equal step 2's, with and without privileges (0 differing lines; pg_dump's random `\restrict` token excluded). Catalog identity: 15,238 lines, md5 `c62b32877bcf33fe245cf74d44e625a0`, equal to step 2's. This was read on a **second build of the same file**, in a container of its own (init file equal to tu.sql by md5, no ERROR): the rates stream's queued `ci.sh --build` replaced `tally-pg` with a build of its clone, still at -35, seconds after step 4 ended.
+6. Counts by catalog query, against -35: +1 function, nothing else. TEMP is false for `tally_app`, `tally_core`, `tally_seal`, `tally_close`, `tally_dispute` and `tally_void`.
+
+**Before applying, on a database that holds data** (the build has none): it applies after -35. A history load writes `first_issued_at` on every bill that went out, cancelled ones too (AC-70).
 
 ## v5.4.2-35 — what lateness costs (collections rules, wave 7, first of two): law and tariff rows for due dates, late fees and payment plans; the utility's calendar; the 60-and-over due-date delay and the one reader of the date that counts; late fees and payment plans cite the rules they rest on (mirror approved by Ryan 2026-12-24: "I approve adding round 6 to the main schema file")
 `sql/v5.4.2-35-lateness.sql` (3,776 lines, md5 `80ba7692b57c2f000c9c72c495199bba`, byte-identical to the frozen r6), mirrored into tu.sql (61,734 → **65,384**: a pure append of a 4-line banner and the 3,646-line body; 3,650 insertions, 0 deletions). The header, the psql re-run gate (`\gset` / `\if`) and BEGIN / COMMIT are omitted, as with every mirror. The body is byte-identical to the patch's lines 129–3774. The header's requirements and limits L1–L11 are read in the patch; what they ask of the core is AC-70; the design is `application/collections-rules-build-2026-12-23/v5.4.2-35-design.md`.

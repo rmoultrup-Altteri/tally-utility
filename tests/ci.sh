@@ -42,8 +42,6 @@ trap 'exit 130' INT TERM HUP
 # close a county; review r3, Opus S1).
 P29_PENDING="(SELECT count(*) FROM public.places WHERE kind_code = 'county' AND state_code = 'TX' AND daterange(effective_from, effective_to, '[)') @> DATE '1900-01-01') < 254"
 PENDING=(
-  # -36 creates nothing: pending while the ledger guard is not yet its body.
-  "sql/v5.4.2-36-void-under-any-plan.sql:?(SELECT prosrc NOT LIKE '%v5.4.2-36%' FROM pg_proc WHERE proname = 'enforce_dry_run_no_ledger')"
   "sql/v5.4.2-31-franchise-fees.sql:franchise_fee_tariffs"
 )
 BASE=ci_base

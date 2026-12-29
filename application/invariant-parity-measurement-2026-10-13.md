@@ -30,7 +30,7 @@
 | CI-060 | PARTIAL | REP+PROT | med | -35 (F3, R5; with -33) | The breach triggers (installments missed, new arrears, late current bills), the grace, whether the full balance falls due and the one-time penalty are law and tariff rows; a plan is activated only with both cited, in force on its first day or the day they were written, and fixed from then on. The schedule and the breach event are -33's. | Finding the breach is the core's (AC-69). |
 | CI-079 | PARTIAL | PARTIAL | high | -35 (R1) | The utility's calendar of business and staffed days, dated, add-only, read as known at an instant; no week entered raises, never Monday to Friday by assumption (K-07). | The closed-day rule as a law row (second collections patch). |
 
-A copy of a bill that was cancelled before it went out, and was dated ahead, can lose a senior's delay when the delay ends in the days between (found in r6 by Fable and Opus; the next money patch fixes it). It does not change a grade: no other shape of bill is affected.
+A copy of a bill that was cancelled before it went out, and was dated ahead, can lose a senior's delay when the delay ends in the days between (found in r6 by Fable and Opus; fixed by v5.4.2-36, mirrored 2026-12-29, which changes no grade). It does not change a grade: no other shape of bill is affected.
 
 ## Update — 2026-12-22 (after v5.4.2-34)
 
