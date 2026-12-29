@@ -25,7 +25,7 @@ Modelled on **Stinnett** (fee schedule A7.000, ordinance 339-26 of 2/11/2026). A
 | Cut-off | unpaid at 1:00 p.m. on the 10th: a $20 service charge is added and service is cut off | Stinnett |
 | A final balance left unpaid | **sent to collections 30 days after the final bill's due date, or after the due date of the bill carrying the amount if that is later (invented)**; **no write-off age set (invented)**, so the core proposes no write-off (SCN-0052). A due date on a holiday does not move (**invented**; as SCN-0164) | `account-lifecycle.md` SCN-0183 |
 | Deposit | residential $100, commercial $200; an extra $125 after a second disconnection for nonpayment, as a top-up of the one deposit balance; the two disconnections are counted over a rolling 12 months; reconnection is not held for it, since the tariff doesn't say so (Kyle 11-03, answer 15) | Stinnett |
-| Deposit refund | not stated in the source. **(invented)** At move-out the deposit pays the final bill and whatever else is owed, oldest first (`account-lifecycle.md` SCN-0220, 0224) and the rest is returned; no refund while service continues | — |
+| Deposit refund | not stated in the source. **(invented)** At move-out the deposit pays the final bill and whatever else is owed, oldest first (a disputed amount a rule shelters, provisionally: Kyle, SCN-0223) (`account-lifecycle.md` SCN-0220, 0224) and the rest is returned; no refund while service continues | — |
 | Deposit interest | not stated in the source; **none (invented)**; no state floor binds a city system | — |
 | When a payment counts as made | **the day it is received (invented)**, by any channel; the source is silent | — |
 | Returned check | $25, plus $7 certified mail; a $20 late fee if after the 10th | Stinnett |
@@ -89,7 +89,7 @@ An investor-owned gas utility regulated by the Railroad Commission, serving the 
 
 **Field work (invented, until the tariff is drafted):** no charge for a leak check or for restoring service after a safety shut-off (`service-orders.md` SCN-0211).
 
-**Payment plans (invented, until the tariff is drafted):** Gulf Plains' plan tariff: a plan breaks on one missed installment or on any new arrears (a current bill unpaid after its due date), once 10 days' grace have run; on a break the whole balance falls due; no one-time penalty (`account-lifecycle.md` SCN-0223).
+**Payment plans (invented, until the tariff is drafted):** Gulf Plains' plan tariff: a plan breaks on one missed installment or on any new arrears (a current bill unpaid after its due date), once 10 days' grace have run; a current bill paid late but within the grace is not a break of its own; on a break the whole balance falls due; no one-time penalty (`account-lifecycle.md` SCN-0223).
 
 **A final balance left unpaid (invented, stated before go-live as Ryan ruled 2026-12-17):** sent to collections 60 days after the final bill's due date. Gulf Plains' write-off threshold, for any receivable, is 180 days from the receivable's own date (as SCN-0052), the core proposing and a supervisor approving (**invented**; `bills.md` SCN-0198).
 
