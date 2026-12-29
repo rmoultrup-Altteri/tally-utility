@@ -1,0 +1,5 @@
+Verdict: **ready**. No blocking items; one nonblocking coverage item.
+
+All seven MD5s match. Source-only review; database probes remain unexecuted.
+
+[Full review](/Users/ryanscomputer/code/tally-utility-rates/tests/v5.4.2-31/review/codex-r2.md) · [Rollback-only probes](/Users/ryanscomputer/code/tally-utility-rates/tests/v5.4.2-31/review/codex-r2-probes/01-r2-regressions.sql)

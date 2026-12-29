@@ -1,0 +1,246 @@
+=== 01-r2-regressions (author's run on a fresh clone of tally + frozen r2)
+NOTICE:  SETUP: fixtures planted
+NOTICE:  PASS O1 franchise_fee_rules and its lookup by a typed city name are gone
+NOTICE:  PASS O2 franchise_fee_tariffs is a tariff table on the rule template, keyed by the city's kind and code and the customer type
+NOTICE:  PASS O3 the application reads, adds and closes rows, and deletes none; the core reads
+NOTICE:  PASS O3b the core runs the lookup and the report only; no function here is everyone's
+NOTICE:  PASS O3c no function comment sends a caller to the old table
+NOTICE:  PASS O4 row-level security is on and forced
+NOTICE:  PASS F1 residential in A: 2 percent of gas sales, weather normalization left out
+NOTICE:  PASS F1b the row names its operator, and its exempt programs are read from its document
+NOTICE:  PASS F2 commercial in the same city, its own base and no exclusion (class-split rules)
+NOTICE:  PASS F3 wholesale stated as not charged, with its source
+NOTICE:  PASS F3b a row that charges none names no exempt program
+NOTICE:  PASS F4 residential is a customer type a row may name
+NOTICE:  PASS F4 commercial is a customer type a row may name
+NOTICE:  PASS F4 small_commercial is a customer type a row may name
+NOTICE:  PASS F4 large_commercial is a customer type a row may name
+NOTICE:  PASS F4 industrial is a customer type a row may name
+NOTICE:  PASS F4 government is a customer type a row may name
+NOTICE:  PASS F4 wholesale is a customer type a row may name
+NOTICE:  caught SQLSTATE=23514 message=new row for relation "franchise_fee_tariffs" violates check constraint "franchise_fee_tariffs_customer_type_check"
+NOTICE:  PASS F5 a customer type that does not exist: refused by franchise_fee_tariffs_customer_type_check (new row for relation "franchise_fee_tariffs" violates check constraint "franchise_fee_tariffs_customer_type_check")
+NOTICE:  caught SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "franchise_fee_tariffs_rule_no_overlap"
+NOTICE:  PASS F6 a second row for one city and type over the same dates: refused by franchise_fee_tariffs_rule_no_overlap (conflicting key value violates exclusion constraint "franchise_fee_tariffs_rule_no_overlap")
+NOTICE:  caught SQLSTATE=23514 message=franchise fee: a franchise fee is a city's (place kind municipality), not a limited_purpose_area's (v5.4.2-31)
+NOTICE:  PASS F7 a limited-purpose area charges no franchise fee: refused by municipality (franchise fee: a franchise fee is a city's (place kind municipality), not a limited_purpose_area's (v5.4.2-31))
+NOTICE:  caught SQLSTATE=23514 message=franchise fee: no city TX-B31-AA in TX is in force over the whole of [2026-01-01,) (its rows: none; v5.4.2-31)
+NOTICE:  PASS F8 a misspelt city: refused by in force over the whole (franchise fee: no city TX-B31-AA in TX is in force over the whole of [2026-01-01,) (its rows: none; v5.4.2-31))
+NOTICE:  caught SQLSTATE=23514 message=franchise fee: no city TX-B31-B in TX is in force over the whole of [1999-12-31,2001-01-01) (its rows: {[2000-01-01,)}; v5.4.2-31)
+NOTICE:  PASS F9 a row dated before its city exists: refused by in force over the whole (franchise fee: no city TX-B31-B in TX is in force over the whole of [1999-12-31,2001-01-01) (its rows: {[2000-01-01,)}; v5.4.2-31))
+NOTICE:  PASS F9b the first day the city exists
+NOTICE:  caught SQLSTATE=23514 message=franchise fee: no city TX-B31-G in TX is in force over the whole of [2026-01-01,) (its rows: {[2000-01-01,2026-06-01),[2026-07-01,)}; v5.4.2-31)
+NOTICE:  PASS F10 a row across a gap between a city's two rows: refused by in force over the whole (franchise fee: no city TX-B31-G in TX is in force over the whole of [2026-01-01,) (its rows: {[2000-01-01,2026-06-01),[2026-07-01,)}; v5.4.2)
+NOTICE:  caught SQLSTATE=23514 message=franchise fee: no city TX-B31-A in NM is in force over the whole of [2026-01-01,) (its rows: none; v5.4.2-31)
+NOTICE:  PASS F11 the city's code under another state (New Mexico, planted): refused by in NM is in force over the whole (franchise fee: no city TX-B31-A in NM is in force over the whole of [2026-01-01,) (its rows: none; v5.4.2-31))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /rate_percent: must be greater than 0 (v5.4.2-17)
+NOTICE:  PASS F12 a rate of zero (charging nothing is stated as none): refused by /rate_percent: must be greater than 0 (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /rate_percent: must be greater than 0 (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /rate_percent: must be at most 100 (v5.4.2-17)
+NOTICE:  PASS F13 a rate over 100 percent: refused by /rate_percent: must be at most 100 (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /rate_percent: must be at most 100 (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise fee: a rate carries at most four decimals, in percent (AC-45); got 1.99999 (v5.4.2-31)
+NOTICE:  PASS F14 a rate of five decimals: refused by at most four decimals (franchise fee: a rate carries at most four decimals, in percent (AC-45); got 1.99999 (v5.4.2-31))
+NOTICE:  PASS F14b a rate of four decimals, above 2 percent (a contract may pay more; nothing caps it)
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /base: "total_bill" is not one of all_billed_lines, gas_sales (v5.4.2-17)
+NOTICE:  PASS F15 the old base "total_bill": refused by /base: (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /base: "total_bill" is not one of all_billed_lines, gas_sales (v5.4.2-1)
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /rate_percent: required (v5.4.2-17)
+NOTICE:  PASS F16 a charged row that does not state its rate_percent: refused by /rate_percent: required (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /rate_percent: required (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /base: required (v5.4.2-17)
+NOTICE:  PASS F16 a charged row that does not state its base: refused by /base: required (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /base: required (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /excluded_rate_items: required (v5.4.2-17)
+NOTICE:  PASS F16 a charged row that does not state its excluded_rate_items: refused by /excluded_rate_items: required (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /excluded_rate_items: required (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /exempt_programs: required (v5.4.2-17)
+NOTICE:  PASS F16 a charged row that does not state its exempt_programs: refused by /exempt_programs: required (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /exempt_programs: required (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /reference_date: required (v5.4.2-17)
+NOTICE:  PASS F16 a charged row that does not state its reference_date: refused by /reference_date: required (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /reference_date: required (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /source_kind: required (v5.4.2-17)
+NOTICE:  PASS F16 a charged row that does not state its source_kind: refused by /source_kind: required (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /source_kind: required (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /citation: required (v5.4.2-17)
+NOTICE:  PASS F16 a charged row that does not state its citation: refused by /citation: required (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /citation: required (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /charged: required (v5.4.2-17)
+NOTICE:  PASS F17 a row that does not say whether a fee is charged: refused by /charged: required (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /charged: required (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /rate_percent: unknown key (v5.4.2-17)
+NOTICE:  PASS F18 a row that charges none and states a rate: refused by /rate_percent: unknown key (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /rate_percent: unknown key (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /citation: required (v5.4.2-17)
+NOTICE:  PASS F19 a row that charges none with no source: refused by /citation: required (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /citation: required (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /citation: does not match [A-Za-z0-9]; : strings and keys hold no control characters (newline, tab, …): "\t" (v5.4.2-17)
+NOTICE:  PASS F20 a citation that is only a tab: refused by /citation: (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /citation: does not match [A-Za-z0-9]; : strings and keys hold no contr)
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /reference_date: "bill_date" is not one of period_end, period_start (v5.4.2-17)
+NOTICE:  PASS F21 a reference date outside the two: refused by /reference_date: (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /reference_date: "bill_date" is not one of period_end, period_start (v5)
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /source_kind: "custom" is not one of agreement, ordinance, statute, tariff (v5.4.2-17)
+NOTICE:  PASS F22 a source kind outside the four: refused by /source_kind: (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /source_kind: "custom" is not one of agreement, ordinance, statute, tar)
+NOTICE:  PASS F22b an agreement is a source (Kyle's note, 2026-11-06), with its remittance frequency
+NOTICE:  caught SQLSTATE=23503 message=franchise fee: excluded_rate_items names WNAA, not a rate item of this utility (v5.4.2-31)
+NOTICE:  PASS F23 an excluded rate item the utility does not have: refused by WNAA (franchise fee: excluded_rate_items names WNAA, not a rate item of this utility (v5.4.2-31))
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /excluded_rate_items: items must be unique (v5.4.2-17)
+NOTICE:  PASS F25 an excluded rate item named twice: refused by /excluded_rate_items: (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /excluded_rate_items: items must be unique (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23503 message=franchise_fee_tariffs: exempt_program_codes names liheap_old, not in program_types for this row's scope — a misspelled code would silently reach no one (v5.4.2-17)
+NOTICE:  PASS F26 an exempt program that does not exist: refused by liheap_old (franchise_fee_tariffs: exempt_program_codes names liheap_old, not in program_types for this row's scope — a misspelled code would silently r)
+NOTICE:  caught SQLSTATE=23514 message=franchise_fee_tariffs: the document is not a valid franchise_fee v1: /exempt_programs: items must be unique (v5.4.2-17)
+NOTICE:  PASS F26b an exempt program named twice: refused by /exempt_programs: (franchise_fee_tariffs: the document is not a valid franchise_fee v1: /exempt_programs: items must be unique (v5.4.2-17))
+NOTICE:  caught SQLSTATE=23514 message=franchise fee: base gas_sales is for gas service, not water (v5.4.2-31)
+NOTICE:  PASS F27 "gas sales" on a water row: refused by gas_sales (franchise fee: base gas_sales is for gas service, not water (v5.4.2-31))
+NOTICE:  PASS F27b "all billed lines" on a water row
+NOTICE:  PASS F27c a row for the New Mexico city that shares Battery City B's code
+NOTICE:  caught SQLSTATE=23001 message=franchise_fee_tariffs rows are never edited: a change in the law is a close and a new row; the only edit is a stamped close (v5.4.2-17)
+NOTICE:  PASS F28 a row is never edited: refused by rows are never edited (franchise_fee_tariffs rows are never edited: a change in the law is a close and a new row; the only edit is a stamped close (v5.4.2-17))
+NOTICE:  caught SQLSTATE=42501 message=permission denied for table franchise_fee_tariffs
+NOTICE:  PASS F29 a row is never deleted by the application: refused by franchise_fee_tariffs (permission denied for table franchise_fee_tariffs)
+NOTICE:  caught SQLSTATE=42501 message=new row violates row-level security policy for table "franchise_fee_tariffs": a utility writes its own franchise fees only (v5.4.2-31)
+NOTICE:  PASS F30 another utility writes no row for T1: refused by its own (new row violates row-level security policy for table "franchise_fee_tariffs": a utility writes its own franchise fees only (v5.4.2-31))
+NOTICE:  PASS F30b and sees none of T1's
+NOTICE:  PASS F31 two utilities each hold a row for one city and type
+NOTICE:  caught SQLSTATE=23503 message=franchise fee: excluded_rate_items names T2-ONLY, not a rate item of this utility (v5.4.2-31)
+NOTICE:  PASS F24 an excluded rate item that is another utility's: refused by T2-ONLY (franchise fee: excluded_rate_items names T2-ONLY, not a rate item of this utility (v5.4.2-31))
+NOTICE:  caught SQLSTATE=23001 message=franchise_fee_tariffs rows are never deleted: records cite them, and the law in force on a past date must stay answerable (v5.4.2-17)
+NOTICE:  PASS F29b nor by the owner: refused by never deleted (franchise_fee_tariffs rows are never deleted: records cite them, and the law in force on a past date must stay answerable (v5.4.2-17))
+NOTICE:  PASS F32 residential closed at 2026-07-01
+NOTICE:  PASS F33 and its successor at 3 percent
+NOTICE:  PASS F32b the close is stamped with its time and operator
+NOTICE:  PASS C0 the check fires always, at commit, beside the tax levies' own
+NOTICE:  caught SQLSTATE=23001 message=place 00000000-0000-4000-8000-0000003100e4: closed at 2026-12-01, a franchise fee row 0f304aa6-643e-4581-b51c-5d2bede88440 of TX-B31-S runs past what the city's rows cover; add the successor row in the same transaction, or have the utility close its row first (v5.4.2-31)
+NOTICE:  PASS C1 a city closed with no successor while fee rows run on: refused by a franchise fee row (place 00000000-0000-4000-8000-0000003100e4: closed at 2026-12-01, a franchise fee row 0f304aa6-643e-4581-b51c-5d2bede88440 of TX-B31-S runs )
+NOTICE:  PASS C2 closed and succeeded in one transaction
+NOTICE:  PASS C3 a city no open fee row names closes freely (Gap City)
+NOTICE:  caught SQLSTATE=42501 message=place 00000000-0000-4000-8000-0000003100e8: its close is checked against every tenant's franchise fees, which needs a role that sees them all (superuser or BYPASSRLS); tally_app does not (v5.4.2-31)
+NOTICE:  PASS C4 the check run by a role that cannot see every utility's rows: refused by sees them all (place 00000000-0000-4000-8000-0000003100e8: its close is checked against every tenant's franchise fees, which needs a role that sees them al)
+NOTICE:  PASS Q1 on June 30: the first rate
+NOTICE:  PASS Q2 on July 1: its successor
+NOTICE:  PASS Q3 on July 1 as known a day ago: the first rate, then still open
+NOTICE:  PASS Q4 as known three days ago: nothing
+NOTICE:  PASS Q5 a type with no row: nothing, never another type's row
+NOTICE:  PASS Q6 a type stated as not charged: its row, so "none" and "missing" differ
+NOTICE:  PASS Q7 the day before the first row: nothing
+NOTICE:  PASS Q1b the owner, who sees every utility's rows, reads T1's alone
+NOTICE:  PASS Q7b another state: nothing
+NOTICE:  PASS Q7b another kind of place: nothing
+NOTICE:  PASS Q7b another city: nothing
+NOTICE:  PASS Q7b another service: nothing
+NOTICE:  PASS Q7b another system kind: nothing
+NOTICE:  caught SQLSTATE=22004 message=franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31)
+NOTICE:  PASS Q8 argument 1 missing: refused by every argument is required (franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31))
+NOTICE:  caught SQLSTATE=22004 message=franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31)
+NOTICE:  PASS Q8 argument 2 missing: refused by every argument is required (franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31))
+NOTICE:  caught SQLSTATE=22004 message=franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31)
+NOTICE:  PASS Q8 argument 3 missing: refused by every argument is required (franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31))
+NOTICE:  caught SQLSTATE=22004 message=franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31)
+NOTICE:  PASS Q8 argument 4 missing: refused by every argument is required (franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31))
+NOTICE:  caught SQLSTATE=22004 message=franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31)
+NOTICE:  PASS Q8 argument 5 missing: refused by every argument is required (franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31))
+NOTICE:  caught SQLSTATE=22004 message=franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31)
+NOTICE:  PASS Q8 argument 6 missing: refused by every argument is required (franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31))
+NOTICE:  caught SQLSTATE=22004 message=franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31)
+NOTICE:  PASS Q8 argument 7 missing: refused by every argument is required (franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31))
+NOTICE:  caught SQLSTATE=22004 message=franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31)
+NOTICE:  PASS Q8 argument 8 missing: refused by every argument is required (franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31))
+NOTICE:  caught SQLSTATE=22004 message=franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31)
+NOTICE:  PASS Q8 argument 9 missing: refused by every argument is required (franchise_fee_as_of: every argument is required — never default to today or to now() (v5.4.2-31))
+NOTICE:  PASS Q9 no argument has a default
+NOTICE:  caught SQLSTATE=21000 message=franchise_fee_as_of: 2 rows of TX-B31-A for residential in force on 2026-08-01 as known at 2026-12-29 19:07:32.155106+00 (v5.4.2-31)
+NOTICE:  PASS Q10 two rows known at one instant refuse, never one picked: refused by franchise_fee_as_of: 2 rows (franchise_fee_as_of: 2 rows of TX-B31-A for residential in force on 2026-08-01 as known at 2026-12-29 19:07:32.155106+00 (v5.4.2-31))
+NOTICE:  PASS G1 in March 2026: small commercial in A (two premises), residential in B, and the premise with no city status on the regulatory axis — nothing else
+NOTICE:  PASS G1e rows for small commercial in A under two systems T1 does not run (a voided profile, one ended in 2020)
+NOTICE:  PASS G1f do not answer for the system it runs
+NOTICE:  PASS G1b another utility's row for small commercial in A
+NOTICE:  PASS G1c read by the owner, that row does not answer for T1
+NOTICE:  PASS G1d read by the owner, T2 (no premise) has no gap
+NOTICE:  PASS G2 before any row was in force (2025), the charged and spared types in A are missing too
+NOTICE:  caught SQLSTATE=22004 message=franchise_fee_setup_gaps: the utility and the date are required (v5.4.2-31)
+NOTICE:  PASS G3 no date: refused by required (franchise_fee_setup_gaps: the utility and the date are required (v5.4.2-31))
+NOTICE:  PASS G4 small commercial in A recorded as not charged
+NOTICE:  PASS G4b and no longer reported: a stated "none" is an answer
+NOTICE:  PASS G5 another utility reads none of T1's gaps
+NOTICE:  PASS F34 a platform administrator writes a row for T1, naming T1's rate item
+NOTICE:  caught SQLSTATE=23503 message=franchise fee: excluded_rate_items names T2-ONLY, not a rate item of this utility (v5.4.2-31)
+NOTICE:  PASS F34b but not another utility's rate item: refused by T2-ONLY (franchise fee: excluded_rate_items names T2-ONLY, not a rate item of this utility (v5.4.2-31))
+NOTICE:  PASS S1 March's bill cites the fee row in force then, though it has since been closed for July
+NOTICE:  PASS S2 and the city's tax levy
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310007 is not in force on any day of the bill, 2026-03-01 to 2026-04-02, nor on its rate date 2026-03-31 (v5.4.2-31)
+NOTICE:  PASS S3 July's row, not in force on any day of the bill: refused by not in force (snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310007 is not in force on any day of the bill, 2026-03-)
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310004 is not in force on any day of the bill, 2026-03-01 to 2026-04-02, nor on its rate date 2026-03-31 (v5.4.2-31)
+NOTICE:  PASS S4 a row that ended before the period began (February 1): refused by not in force (snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310004 is not in force on any day of the bill, 2026-03-)
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-0000003100ff was not recorded by 2026-12-29 20:07:32.155106+00 in this tenant — the run could not have read it (AC-15 / CI-003; v5.4.2-31)
+NOTICE:  PASS S5 a row that does not exist: refused by snapshot reference rejected (snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-0000003100ff was not recorded by 2026-12-29 20:07:32.155106+0)
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: 'franchise_fee_rules' is not one of the nine reference tables a snapshot cites (invoice_snapshot_references_source_table_check)
+NOTICE:  PASS S6 the old table's name: refused by franchise_fee_rules (snapshot reference rejected: 'franchise_fee_rules' is not one of the nine reference tables a snapshot cites (invoice_snapshot_references_sou)
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: 'late_fee_tariffs' is not one of the nine reference tables a snapshot cites (invoice_snapshot_references_source_table_check)
+NOTICE:  PASS S7 a rule table no bill cites yet: refused by late_fee_tariffs (snapshot reference rejected: 'late_fee_tariffs' is not one of the nine reference tables a snapshot cites (invoice_snapshot_references_source)
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310006 was not recorded by 2026-12-29 20:07:32.155106+00 in this tenant — the run could not have read it (AC-15 / CI-003; v5.4.2-31)
+NOTICE:  PASS S8 another utility's fee row, even by the owner: refused by snapshot reference rejected (snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310006 was not recorded by 2026-12-29 20:07:32.155106+0)
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310002 was not recorded by 2026-12-29 20:07:32.155106+00 in this tenant — the run could not have read it (AC-15 / CI-003; v5.4.2-31)
+NOTICE:  PASS S9 a row recorded after the bill's instant: refused by recorded (snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310002 was not recorded by 2026-12-29 20:07:32.155106+0)
+NOTICE:  PASS S10 a row the bill knew as open, closed back to February after its instant
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: tax_levies row 00000000-0000-4000-8000-000000310062 is not in force on any day of the bill, 2026-03-01 to 2026-04-02, nor on its rate date 2026-03-31 (v5.4.2-31)
+NOTICE:  PASS S11 a levy whose last day is the day before the period: refused by not in force (snapshot reference rejected: tax_levies row 00000000-0000-4000-8000-000000310062 is not in force on any day of the bill, 2026-03-01 to 2026-)
+NOTICE:  PASS S12 a levy starting on the invoice date, after the period
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: tax_levies row 00000000-0000-4000-8000-000000310064 is not in force on any day of the bill, 2026-03-01 to 2026-04-02, nor on its rate date 2026-03-31 (v5.4.2-31)
+NOTICE:  PASS S13 a levy starting the day after the invoice date: refused by not in force (snapshot reference rejected: tax_levies row 00000000-0000-4000-8000-000000310064 is not in force on any day of the bill, 2026-03-01 to 2026-)
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-00000031000b is not in force on any day of the bill, 2026-03-01 to 2026-04-02, nor on its rate date 2026-03-31 (v5.4.2-31)
+NOTICE:  PASS S14 a row whose close to February the bill's instant knew: refused by not in force (snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-00000031000b is not in force on any day of the bill, 2026-03-)
+NOTICE:  PASS S15 a rate item version open at the instant, as before
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: rate_item_versions row 00000000-0000-4000-8000-0000003100ff was not an open assertion at recorded_at 2026-12-29 20:07:32.155106+00 in this tenant — the run could not have read it at that coordinate (AC-15 / CI-003)
+NOTICE:  PASS S16 one that does not exist, as before: refused by was not an open assertion (snapshot reference rejected: rate_item_versions row 00000000-0000-4000-8000-0000003100ff was not an open assertion at recorded_at 2026-12-29)
+NOTICE:  caught SQLSTATE=23503 message=snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not visible to this tenant) (v5.4.2-31)
+NOTICE:  PASS S17 the bill is hidden and its snapshot is not: refused by not found (snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not)
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: invoice B31-INV-2 has a period that ends (2026-02-20) before it starts (2026-03-01) (v5.4.2-31)
+NOTICE:  PASS S18 a bill whose period ends before it starts: refused by name: refused by ends (2026-02-20) before it starts (snapshot reference rejected: invoice B31-INV-2 has a period that ends (2026-02-20) before it starts (2026-03-01) (v5.4.2-31))
+NOTICE:  PASS K0 the elected dates are the snapshots' own
+NOTICE:  PASS K1 elected before the bill's period: May's fee row, the one it read
+NOTICE:  PASS K2 and May's levy
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310043 is not in force on any day of the bill, 2025-06-01 to 2025-07-01, nor on its rate date 2025-05-15 (v5.4.2-31)
+NOTICE:  PASS K3 but not September's row: refused by nor on its rate date 2025-05-15 (snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310043 is not in force on any day of the bill, 2025-06-)
+NOTICE:  PASS K4 elected after it: September's row
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310042 is not in force on any day of the bill, 2025-06-01 to 2025-07-01, nor on its rate date 2025-09-15 (v5.4.2-31)
+NOTICE:  PASS K5 but not August's, between the bill and the elected date: refused by nor on its rate date 2025-09-15 (snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310042 is not in force on any day of the bill, 2025-06-)
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310041 is not in force on any day of the bill, 2025-06-01 to 2025-07-01, nor on its rate date 2025-09-15 (v5.4.2-31)
+NOTICE:  PASS K6 nor May's: refused by not in force (snapshot reference rejected: franchise_fee_tariffs row 00000000-0000-4000-8000-000000310041 is not in force on any day of the bill, 2025-06-)
+NOTICE:  battery-31: all checks passed
+NOTICE:  PASS X1 June fee fixture
+NOTICE:  PASS X2 May lookup selects May alone
+NOTICE:  PASS X3 additive June fee on May election
+NOTICE:  PASS X4 additive June fee on September election
+NOTICE:  PASS X5 additive June levy on May election
+NOTICE:  PASS X6 levy at election AFTER bill
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: tax_levies row 00000000-0000-4000-8000-00000031c003 is not in force on any day of the bill, 2025-06-01 to 2025-07-01, nor on its rate date 2025-09-15 (v5.4.2-31)
+NOTICE:  PASS X7 levy between bill and election refused: refused by not in force (snapshot reference rejected: tax_levies row 00000000-0000-4000-8000-00000031c003 is not in force on any day of the bill, 2025-06-01 to 2025-)
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: tax_levies row 00000000-0000-4000-8000-00000031c004 is not in force on any day of the bill, 2025-06-01 to 2025-07-01, nor on its rate date 2025-05-15 (v5.4.2-31)
+NOTICE:  PASS X8 September levy on May election refused: refused by not in force (snapshot reference rejected: tax_levies row 00000000-0000-4000-8000-00000031c004 is not in force on any day of the bill, 2025-06-01 to 2025-)
+NOTICE:  PASS X9 hidden bill but visible snapshot
+NOTICE:  caught SQLSTATE=23503 message=snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not visible to this tenant) (v5.4.2-31)
+NOTICE:  PASS X10 hidden parent: rate_schedule_versions: refused by invoice (snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not)
+NOTICE:  caught SQLSTATE=23503 message=snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not visible to this tenant) (v5.4.2-31)
+NOTICE:  PASS X10 hidden parent: wna_zone_versions: refused by invoice (snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not)
+NOTICE:  caught SQLSTATE=23503 message=snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not visible to this tenant) (v5.4.2-31)
+NOTICE:  PASS X10 hidden parent: rate_item_versions: refused by invoice (snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not)
+NOTICE:  caught SQLSTATE=23503 message=snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not visible to this tenant) (v5.4.2-31)
+NOTICE:  PASS X10 hidden parent: rate_schedule_items: refused by invoice (snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not)
+NOTICE:  caught SQLSTATE=23503 message=snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not visible to this tenant) (v5.4.2-31)
+NOTICE:  PASS X10 hidden parent: customer_tax_exemptions: refused by invoice (snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not)
+NOTICE:  caught SQLSTATE=23503 message=snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not visible to this tenant) (v5.4.2-31)
+NOTICE:  PASS X10 hidden parent: wna_monthly_adjustments: refused by invoice (snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not)
+NOTICE:  caught SQLSTATE=23503 message=snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not visible to this tenant) (v5.4.2-31)
+NOTICE:  PASS X10 hidden parent: regulatory_surcharge_rules: refused by invoice (snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not)
+NOTICE:  caught SQLSTATE=23503 message=snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not visible to this tenant) (v5.4.2-31)
+NOTICE:  PASS X10 hidden parent: tax_levies: refused by invoice (snapshot reference rejected: invoice 00000000-0000-4000-8000-000000310070 of snapshot 00000000-0000-4000-8000-000000310071 not found (or not)
+NOTICE:  caught SQLSTATE=23514 message=snapshot reference rejected: invoice B31-INV-2 has a period that ends (2026-02-20) before it starts (2026-03-01) (v5.4.2-31)
+NOTICE:  PASS X11 inverted period also named for levy: refused by ends (2026-02-20) before it starts (snapshot reference rejected: invoice B31-INV-2 has a period that ends (2026-02-20) before it starts (2026-03-01) (v5.4.2-31))
+NOTICE:  PASS X12 fee for a future system
+NOTICE:  PASS X13 future profile does not hide March gap
+NOTICE:  PASS X14 second active system answers for service on start day (L3)
+NOTICE:  PASS X15 voiding matching profile restores gap
+NOTICE:  PASS X16 closed profile answers before end
+NOTICE:  PASS X17 closed profile does not answer on end day
+NOTICE:  caught SQLSTATE=23514 message=premise place membership rejected: place 00000000-0000-4000-8000-0000003100e2 is in force 2000-01-01..open, not over the whole membership 1999-01-01..2000-01-01 (v5.4.2-16)
+NOTICE:  PASS X18 membership before city begins: refused by not over the whole membership (premise place membership rejected: place 00000000-0000-4000-8000-0000003100e2 is in force 2000-01-01..open, not over the whole membership 19)
+NOTICE:  caught SQLSTATE=23514 message=premise place membership rejected: place 00000000-0000-4000-8000-0000003100ea is in NM; the premise is in TX (v5.4.2-16)
+NOTICE:  PASS X19 membership of another state: refused by the premise is in TX (premise place membership rejected: place 00000000-0000-4000-8000-0000003100ea is in NM; the premise is in TX (v5.4.2-16))
+NOTICE:  caught SQLSTATE=23001 message=service location 00000000-0000-4000-8000-0000003100d7: it has memberships of places in TX; its state cannot become 'NM' under them (v5.4.2-16)
+NOTICE:  PASS X20 state cannot change under membership: refused by memberships (service location 00000000-0000-4000-8000-0000003100d7: it has memberships of places in TX; its state cannot become 'NM' under them (v5.4.2-1)
+NOTICE:  caught SQLSTATE=23001 message=place 00000000-0000-4000-8000-0000003100e2: a premise membership fde914bb-c2ac-48e1-b0d2-b5dd559cd9a3 is in force after 2027-01-01; close or repoint it first (v5.4.2-16)
+NOTICE:  PASS X21 city cannot close under membership: refused by a premise membership (place 00000000-0000-4000-8000-0000003100e2: a premise membership fde914bb-c2ac-48e1-b0d2-b5dd559cd9a3 is in force after 2027-01-01; close or)
+NOTICE:  PASS X22 first-day fixture
+NOTICE:  caught SQLSTATE=23514 message=new row for relation "franchise_fee_tariffs" violates check constraint "franchise_fee_tariffs_rule_range_check"
+NOTICE:  PASS X23 first day cannot be removed by close (L2): refused by franchise_fee_tariffs_rule_range_check (new row for relation "franchise_fee_tariffs" violates check constraint "franchise_fee_tariffs_rule_range_check")
+NOTICE:  PASS X24 draft invoice date can move after citation (L5)
+NOTICE:  PASS X25 April 2 citation remains after date move
+NOTICE:  PASS X26 standing invariants
+NOTICE:  Codex r2: completed baseline and X checks; rolling back
