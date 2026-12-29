@@ -121,9 +121,13 @@ VALUES (pg_temp.id('a1'), 'gas', 'distribution', 'TX', 'investor_owned', true, D
        (pg_temp.id('a1'), 'gas', 'piped_propane_distribution', 'TX', 'investor_owned', true, DATE '2000-01-01', 'Propane system sold in 2020', DATE '2000-01-01'),
        -- it also runs gas in New Mexico and water in Texas, so a row there is a real one
        (pg_temp.id('a1'), 'gas', 'distribution', 'NM', 'investor_owned', true, DATE '2000-01-01', 'Battery certificate', DATE '2000-01-01'),
-       (pg_temp.id('a1'), 'water', 'distribution', 'TX', 'investor_owned', true, DATE '2000-01-01', 'Battery certificate', DATE '2000-01-01');
-UPDATE public.utility_service_profiles SET void_reason = 'T1 runs no master meter' WHERE tenant_id = pg_temp.id('a1') AND system_kind = 'master_meter';
+       (pg_temp.id('a1'), 'water', 'distribution', 'TX', 'investor_owned', true, DATE '2000-01-01', 'Battery certificate', DATE '2000-01-01'),
+       -- and master meters, in New Mexico only
+       (pg_temp.id('a1'), 'gas', 'master_meter', 'NM', 'investor_owned', true, DATE '2000-01-01', 'Battery certificate', DATE '2000-01-01');
+UPDATE public.utility_service_profiles SET void_reason = 'T1 runs no master meter' WHERE tenant_id = pg_temp.id('a1') AND system_kind = 'master_meter' AND state_code = 'TX';
 UPDATE public.utility_service_profiles SET effective_to = DATE '2020-01-01' WHERE tenant_id = pg_temp.id('a1') AND system_kind = 'piped_propane_distribution';
+INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, effective_from, evidence_reference, evidence_date)
+VALUES (pg_temp.id('a1'), 'gas', 'piped_propane_distribution', 'TX', 'investor_owned', true, DATE '2026-05-01', 'Propane system bought back', DATE '2026-01-01');
 INSERT INTO public.rate_items (id, tenant_id, item_code) VALUES
   (pg_temp.id('f1'), pg_temp.id('a1'), 'WNA'), (pg_temp.id('f2'), pg_temp.id('a2'), 'T2-ONLY');
 
@@ -389,11 +393,20 @@ SELECT pg_temp.ok_q('G1 in March 2026: small commercial in A (two premises), res
           = ARRAY['no_city_status/gas/TX/-/-/1', 'no_fee_row/gas/TX/TX-B31-A/small_commercial/2', 'no_fee_row/gas/TX/TX-B31-B/residential/1']
        FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2026-03-01') g$q$);
 RESET ROLE;
-SELECT pg_temp.admits('G1e rows for small commercial in A under two systems T1 does not run (a voided profile, one ended in 2020)',
+SELECT pg_temp.admits('G1e rows for small commercial in A under two systems T1 does not run in Texas in March (one voided there and live in New Mexico, one ended in 2020 and back from May)',
   replace(pg_temp.row_sql(NULL, 'small_commercial', DATE '2026-01-01', NULL, pg_temp.fee()), '''distribution''', '''master_meter''') || ';'
   || replace(pg_temp.row_sql(NULL, 'small_commercial', DATE '2026-01-01', NULL, pg_temp.fee()), '''distribution''', '''piped_propane_distribution'''));
 SELECT pg_temp.ok_q('G1f do not answer for the system it runs',
   $q$SELECT EXISTS (SELECT 1 FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2026-03-01') g WHERE g.place_code = 'TX-B31-A' AND g.customer_type = 'small_commercial' AND g.premises = 2)$q$);
+SELECT pg_temp.ok_q('G1g from the day the second system is back its row answers for the service (limit L3)',
+  $q$SELECT EXISTS (SELECT 1 FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2026-04-30') g WHERE g.place_code = 'TX-B31-A' AND g.customer_type = 'small_commercial')
+        AND NOT EXISTS (SELECT 1 FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2026-05-01') g WHERE g.place_code = 'TX-B31-A' AND g.customer_type = 'small_commercial')$q$);
+INSERT INTO public.meters (id, tenant_id, meter_number, location_id, service_type, start_date, status)
+VALUES (pg_temp.id('9a'), pg_temp.id('a1'), 'B31-ME', pg_temp.id('d7'), 'electric', DATE '2020-01-01', 'active');
+SELECT pg_temp.admits('G1h a row for electric service in B, which T1 has no profile for (it has gas and water)',
+  pg_temp.row_sql(NULL, 'residential', DATE '2026-01-01', NULL, pg_temp.fee('{"base": "all_billed_lines"}'), 'TX-B31-B', p_service => 'electric'));
+SELECT pg_temp.ok_q('G1i does not answer: a profile of another service is not one',
+  $q$SELECT EXISTS (SELECT 1 FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2026-03-01') g WHERE g.gap = 'no_fee_row' AND g.service_type = 'electric' AND g.place_code = 'TX-B31-B' AND g.premises = 1)$q$);
 SELECT pg_temp.admits('G1b another utility''s row for small commercial in A',
   pg_temp.row_sql(NULL, 'small_commercial', DATE '2026-01-01', NULL, pg_temp.fee(), p_tenant => pg_temp.id('a2')));
 SELECT pg_temp.ok_q('G1c read by the owner, that row does not answer for T1',
@@ -469,7 +482,9 @@ SELECT pg_temp.refuses_at('S16 one that does not exist, as before', pg_temp.cite
 CREATE POLICY b31_hide ON public.invoices AS RESTRICTIVE FOR SELECT TO tally_app USING (false);
 SET ROLE tally_app;
 SELECT set_config('app.user_id', pg_temp.id('b1')::text, true);
-SELECT pg_temp.refuses_at('S17 the bill is hidden and its snapshot is not', pg_temp.cite_sql('franchise_fee_tariffs', pg_temp.id('07')), '23503', 'not found');
+SELECT pg_temp.refuses_at('S17 the bill is hidden and its snapshot is not', pg_temp.cite_sql('franchise_fee_tariffs', pg_temp.id('07')), '23503', 'invoice 00000000-0000-4000-8000-000000310070 of snapshot');
+SELECT pg_temp.refuses_at('S17b nor for a levy, nor for any older table: ' || t, pg_temp.cite_sql(t, pg_temp.id('31')), '23503', 'invoice 00000000-0000-4000-8000-000000310070 of snapshot')
+  FROM unnest(ARRAY['tax_levies', 'rate_schedule_versions', 'wna_zone_versions', 'rate_item_versions', 'rate_schedule_items', 'customer_tax_exemptions', 'wna_monthly_adjustments', 'regulatory_surcharge_rules']) t;
 RESET ROLE;
 DROP POLICY b31_hide ON public.invoices;
 -- A period that ends before it starts (nothing refuses one on invoices).
@@ -486,13 +501,16 @@ CREATE FUNCTION pg_temp.snap(p_id text, p_inv text, p_valid date, p_rec timestam
 SELECT pg_temp.snap('73', '72', DATE '2026-02-20', now());
 SELECT pg_temp.refuses_at('S18 a bill whose period ends before it starts: refused by name',
   replace(pg_temp.cite_sql('franchise_fee_tariffs', pg_temp.id('01')), pg_temp.id('71')::text, pg_temp.id('73')::text), '23514', 'ends (2026-02-20) before it starts');
+SELECT pg_temp.refuses_at('S18b and for a levy',
+  replace(pg_temp.cite_sql('tax_levies', pg_temp.id('61')), pg_temp.id('71')::text, pg_temp.id('73')::text), '23514', 'ends (2026-02-20) before it starts');
 
 -- ---------------------------------------------------------------------------
 -- K  a correction priced at a date its operator elected (AC-31)
 -- ---------------------------------------------------------------------------
 -- Two June 2025 bills, issued and voided. One is corrected at the rates of
--- 2025-05-15, the other at those of 2025-09-15. Battery City B's rows: May,
--- August, and September's, each its month only.
+-- 2025-05-15, the other at those of 2025-09-15. A correction is dated the day
+-- it is written (today), not the original's date. Battery City B's rows: May,
+-- June, July, August and September's, each its month only.
 INSERT INTO public.billing_runs (id, tenant_id, run_number, billing_period, period_start, period_end, run_type, status, started_at) VALUES
   (pg_temp.id('80'), pg_temp.id('a1'), 'B31-RUN-2025-06', '2025-06', DATE '2025-06-01', DATE '2025-06-30', 'regular', 'in_progress', '2025-07-01 09:00-05'),
   (pg_temp.id('81'), pg_temp.id('a1'), 'B31-RUN-COR', '2025-06', DATE '2025-06-01', DATE '2025-06-30', 'correction', 'in_progress', now());
@@ -500,7 +518,8 @@ CREATE FUNCTION pg_temp.june(p_id text, p_num text, p_run text, p_type text, p_r
 BEGIN
   INSERT INTO public.invoices (id, tenant_id, invoice_number, billing_run_id, customer_id, location_id, invoice_type, replaces_invoice_id, invoice_date, billing_period, period_start, period_end, due_date)
   VALUES (pg_temp.id(p_id), pg_temp.id('a1'), p_num, pg_temp.id(p_run), pg_temp.id('c7'), pg_temp.id('d7'), p_type, CASE WHEN p_replaces IS NOT NULL THEN pg_temp.id(p_replaces) END,
-          DATE '2025-07-01', '2025-06', DATE '2025-06-01', DATE '2025-06-30', DATE '2025-07-22');
+          CASE p_type WHEN 'correction' THEN CURRENT_DATE ELSE DATE '2025-07-01' END, '2025-06', DATE '2025-06-01', DATE '2025-06-30',
+          CASE p_type WHEN 'correction' THEN CURRENT_DATE ELSE DATE '2025-07-01' END + 21);
   INSERT INTO public.invoice_line_items (tenant_id, invoice_id, service_type, charge_type, description, amount, rate, regulatory_class)
   VALUES (pg_temp.id('a1'), pg_temp.id(p_id), 'gas', 'base_charge', 'Customer charge', 12.50, 12.50, 'regulated');
 END $$;
@@ -523,22 +542,28 @@ SELECT pg_temp.june('84', 'B31-COR-MAY', '81', 'correction', '82'), pg_temp.june
 SELECT pg_temp.snap('86', '84', DATE '2025-05-15', now()), pg_temp.snap('87', '85', DATE '2025-09-15', now());
 INSERT INTO public.franchise_fee_tariffs (id, tenant_id, state_code, service_type, system_kind, place_kind, place_code, customer_type, effective_from, effective_to, tariff_reference, terms_kind, terms_version, terms_source)
 SELECT pg_temp.id(v.n), pg_temp.id('a1'), 'TX', 'gas', 'distribution', 'municipality', 'TX-B31-B', 'residential', v.f, v.t, 'Tariff 31', 'franchise_fee', 1, pg_temp.fee()
-  FROM (VALUES ('41', DATE '2025-05-01', DATE '2025-06-01'), ('42', DATE '2025-08-01', DATE '2025-09-01'), ('43', DATE '2025-09-01', DATE '2025-10-01')) v(n, f, t);
+  FROM (VALUES ('41', DATE '2025-05-01', DATE '2025-06-01'), ('44', DATE '2025-06-01', DATE '2025-07-01'), ('45', DATE '2025-07-01', DATE '2025-08-01'), ('42', DATE '2025-08-01', DATE '2025-09-01'), ('43', DATE '2025-09-01', DATE '2025-10-01')) v(n, f, t);
 INSERT INTO public.tax_levies (id, tenant_id, state_code, service_type, system_kind, place_kind, place_code, tax_kind, effective_from, effective_to, tariff_reference, terms_kind, terms_version, terms_source)
-VALUES (pg_temp.id('65'), pg_temp.id('a1'), 'TX', 'gas', 'distribution', 'municipality', 'TX-B31-B', 'sales_tax', DATE '2025-05-01', DATE '2025-06-01', 'Tariff 31', 'tax_levy', 1,
-        '{"rate_percent": 1, "stacking_position": 2, "computed_on": [], "source_kind": "ordinance", "citation": "Battery City Ord. 9", "reaches_residential": true}');
+SELECT pg_temp.id(v.n), pg_temp.id('a1'), 'TX', 'gas', 'distribution', 'municipality', 'TX-B31-B', 'sales_tax', v.f, v.t, 'Tariff 31', 'tax_levy', 1,
+       '{"rate_percent": 1, "stacking_position": 2, "computed_on": [], "source_kind": "ordinance", "citation": "Battery City Ord. 9", "reaches_residential": true}'
+  FROM (VALUES ('65', DATE '2025-05-01', DATE '2025-06-01'), ('66', DATE '2025-06-01', DATE '2025-07-01'), ('67', DATE '2025-07-01', DATE '2025-09-01'), ('68', DATE '2025-09-01', DATE '2025-10-01')) v(n, f, t);
 CREATE FUNCTION pg_temp.cite2(p_snap text, p_table text, p_row text) RETURNS text LANGUAGE sql AS $$
   SELECT replace(pg_temp.cite_sql(p_table, pg_temp.id(p_row)), pg_temp.id('71')::text, pg_temp.id(p_snap)::text) $$;
 GRANT EXECUTE ON FUNCTION pg_temp.cite2(text, text, text) TO tally_app;
 SET ROLE tally_app;
-SELECT pg_temp.ok_q('K0 the elected dates are the snapshots'' own',
-  $q$SELECT public.get_correction_rate_date(pg_temp.id('81'), pg_temp.id('82')) = DATE '2025-05-15' AND public.get_correction_rate_date(pg_temp.id('81'), pg_temp.id('83')) = DATE '2025-09-15'$q$);
+SELECT pg_temp.ok_q('K0 the elected dates are the snapshots'' own, and the corrections are dated today',
+  $q$SELECT (SELECT bool_and(invoice_date = CURRENT_DATE) FROM public.invoices WHERE id IN (pg_temp.id('84'), pg_temp.id('85'))) AND public.get_correction_rate_date(pg_temp.id('81'), pg_temp.id('82')) = DATE '2025-05-15' AND public.get_correction_rate_date(pg_temp.id('81'), pg_temp.id('83')) = DATE '2025-09-15'$q$);
 SELECT pg_temp.admits('K1 elected before the bill''s period: May''s fee row, the one it read', pg_temp.cite2('86', 'franchise_fee_tariffs', '41'));
 SELECT pg_temp.admits('K2 and May''s levy', pg_temp.cite2('86', 'tax_levies', '65'));
 SELECT pg_temp.refuses_at('K3 but not September''s row', pg_temp.cite2('86', 'franchise_fee_tariffs', '43'), '23514', 'nor on its rate date 2025-05-15');
 SELECT pg_temp.admits('K4 elected after it: September''s row', pg_temp.cite2('87', 'franchise_fee_tariffs', '43'));
 SELECT pg_temp.refuses_at('K5 but not August''s, between the bill and the elected date', pg_temp.cite2('87', 'franchise_fee_tariffs', '42'), '23514', 'nor on its rate date 2025-09-15');
 SELECT pg_temp.refuses_at('K6 nor May''s', pg_temp.cite2('87', 'franchise_fee_tariffs', '41'), '23514', 'not in force');
+SELECT pg_temp.refuses_at('K7 nor July''s, in force on the original''s invoice date and from the day after the period', pg_temp.cite2('87', 'franchise_fee_tariffs', '45'), '23514', 'nor on its rate date 2025-09-15');
+SELECT pg_temp.refuses_at('K8 nor another city''s row of July 2026, begun since', pg_temp.cite2('86', 'franchise_fee_tariffs', '07'), '23514', 'not in force');
+SELECT pg_temp.admits('K9 a row of the bill''s own days stays citable, whatever the election (limit L5)', pg_temp.cite2('86', 'franchise_fee_tariffs', '44') || ';' || pg_temp.cite2('87', 'franchise_fee_tariffs', '44'));
+SELECT pg_temp.admits('K10 the same for levies: June''s, and September''s on the September election', pg_temp.cite2('86', 'tax_levies', '66') || ';' || pg_temp.cite2('87', 'tax_levies', '68'));
+SELECT pg_temp.refuses_at('K11 and a levy between the bill and the elected date refused', pg_temp.cite2('87', 'tax_levies', '67'), '23514', 'nor on its rate date 2025-09-15');
 RESET ROLE;
 
 DO $$ BEGIN RAISE NOTICE 'battery-31: all checks passed'; END $$;

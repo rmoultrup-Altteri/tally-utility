@@ -1,6 +1,6 @@
 -- ============================================================================
 -- PATCH v5.4.2-31 — franchise fees, keyed to the city as a place
---                    (r2, 2026-12-29; r1 frozen and reviewed the same day)
+--                    (r3, 2026-12-29; r1 and r2 frozen and reviewed the same day)
 -- ============================================================================
 -- Authority:   Kyle 2026-11-06 (GBM application/kyle-decisions-2026-11-06-
 --              franchise-fee-base.md: two bases, no default; several rules a
@@ -13,7 +13,7 @@
 --              row reads it); Ryan 2026-11-02 (AC-45: percent).
 --              Board claim -31 (rates stream).
 -- Design:      application/franchise-build-2026-12-29/v5.4.2-31-design.md;
---              round 2: v5.4.2-31-r2-plan.md (the round-1 findings); sources
+--              rounds 2 and 3: v5.4.2-31-r2-plan.md, -r3-plan.md; sources
 --              and triage: franchise-inventory.md; for the core:
 --              contract-draft.md. All beside it.
 -- Invariants:  CI-044 (the franchise fee traces to its city), the rule side.
@@ -50,11 +50,15 @@
 --       one system it runs answers for the service.
 --   L4. A row, or a close, recorded by a transaction still open at a bill's
 --       instant can be seen by a later replay and not by the bill (-30 limit
---       L7; AC-47). A citation of a row so closed is refused, not misread.
+--       L7; AC-47). A citation of a row so closed is refused where its end falls
+--       before the bill's days; otherwise it is accepted, and a replay differs.
 --   L5. A citation proves the row could be read for the bill, on the day it is
 --       written: not that the run read it, nor that its city, customer type or
---       service is the bill's (L1). A draft's invoice date can still move
---       after; the core settles it before citing.
+--       service is the bill's (L1). A correction may cite a row of its own
+--       period as well as one of its elected date. Any other bill's days run to
+--       its invoice date, so one dated long after its period (a credit memo, a
+--       late bill) may cite a row begun since. A draft's invoice date can still
+--       move after; the core settles it before citing.
 --
 -- Preconditions: franchise_fee_rules holds no row (each would need its city,
 -- base and classes decided, not guessed). On a re-apply it is already gone.
@@ -468,7 +472,7 @@ BEGIN
 END;
 $$;
 COMMENT ON FUNCTION public.franchise_fee_setup_gaps(uuid, date) IS
-    'v5.4.2-31 (Ryan 2026-12-29: a bill stops where a city has no row). What would stop a bill on p_on, counted in premises whose meter is active, failed or testing: no_fee_row, a city and customer type with no franchise fee row in force for a system the utility runs; no_city_status, premises with nothing recorded on the regulatory axis about being in a city or outside every city. The premise''s customer, that customer''s type and the meter''s status are as they stand now. It does not see a service with no meter. Run it as the utility (another''s id returns nothing), for the last day of the first billed period and, where a row says period_start, its first day.';
+    'v5.4.2-31 (Ryan 2026-12-29: a bill stops where a city has no row). What would stop a bill on p_on, counted in premises whose meter is active, failed or testing: no_fee_row, a city and customer type with no franchise fee row in force for a system the utility runs (a row that is there does not count where the utility has no service profile for its state, service and system in force on p_on: record the profile, not the row again); no_city_status, premises with nothing recorded on the regulatory axis about being in a city or outside every city. The premise''s customer, that customer''s type and the meter''s status are as they stand now. It does not see a service with no meter. Run it as the utility (another''s id returns nothing), for the last day of the first billed period and, where a row says period_start, its first day.';
 
 REVOKE ALL ON FUNCTION public.franchise_fee_as_of(uuid, text, text, text, text, text, text, date, timestamp with time zone),
                        public.franchise_fee_setup_gaps(uuid, date) FROM PUBLIC;
@@ -490,6 +494,7 @@ CREATE OR REPLACE FUNCTION public.validate_snapshot_reference() RETURNS trigger
 DECLARE
     v_snap    public.invoice_calculation_snapshots%ROWTYPE;
     v_inv     public.invoices%ROWTYPE;
+    v_to      date;
     v_visible boolean;
 BEGIN
     SELECT * INTO v_snap FROM public.invoice_calculation_snapshots s WHERE s.id = NEW.snapshot_id;
@@ -519,27 +524,29 @@ BEGIN
     -- hide it: the row was recorded by the snapshot's instant and, as known
     -- then, is in force on some day of the bill (its period, to its invoice
     -- date when later) or on the snapshot's valid_at: the period's end, or the
-    -- date a correction's operator elected (AC-31; r2). Which day decides is
-    -- the core's.
+    -- date a correction's operator elected (AC-31; r2). A correction is dated
+    -- when it is written, long after its period, so its days end with its
+    -- period (r3). Which day decides is the core's.
     IF NEW.source_table = ANY (ARRAY['franchise_fee_tariffs', 'tax_levies']) THEN
         IF v_inv.period_end < v_inv.period_start THEN
             RAISE EXCEPTION USING
                 MESSAGE = format('snapshot reference rejected: invoice %s has a period that ends (%s) before it starts (%s) (v5.4.2-31)', v_inv.invoice_number, v_inv.period_end, v_inv.period_start),
                 ERRCODE = 'check_violation';
         END IF;
+        v_to := CASE WHEN v_inv.invoice_type = 'correction' THEN v_inv.period_end ELSE greatest(v_inv.period_end, v_inv.invoice_date) END;
         EXECUTE format(
             'SELECT k.span && daterange($4, $5, ''[]'') OR k.span @> $6
                FROM public.%I r, LATERAL (SELECT daterange(r.effective_from, public.end_as_known(r.effective_to, r.closed_at, $3), ''[)'') AS span) k
               WHERE r.id = $1 AND r.tenant_id = $2 AND r.created_at <= $3', NEW.source_table)
         INTO v_visible
-        USING NEW.source_row_id, NEW.tenant_id, v_snap.recorded_at, v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date), v_snap.valid_at;
+        USING NEW.source_row_id, NEW.tenant_id, v_snap.recorded_at, v_inv.period_start, v_to, v_snap.valid_at;
         IF v_visible IS NULL THEN
             RAISE EXCEPTION USING
                 MESSAGE = format('snapshot reference rejected: %s row %s was not recorded by %s in this tenant — the run could not have read it (AC-15 / CI-003; v5.4.2-31)', NEW.source_table, NEW.source_row_id, v_snap.recorded_at),
                 ERRCODE = 'check_violation';
         ELSIF NOT v_visible THEN
             RAISE EXCEPTION USING
-                MESSAGE = format('snapshot reference rejected: %s row %s is not in force on any day of the bill, %s to %s, nor on its rate date %s (v5.4.2-31)', NEW.source_table, NEW.source_row_id, v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date), v_snap.valid_at),
+                MESSAGE = format('snapshot reference rejected: %s row %s is not in force on any day of the bill, %s to %s, nor on its rate date %s (v5.4.2-31)', NEW.source_table, NEW.source_row_id, v_inv.period_start, v_to, v_snap.valid_at),
                 ERRCODE = 'check_violation';
         END IF;
         RETURN NEW;
@@ -569,7 +576,7 @@ BEGIN
 END;
 $$;
 COMMENT ON FUNCTION public.validate_snapshot_reference() IS
-    'A-3 (v5.4.2-04; re-issued v5.4.2-07 for regulatory_surcharge_rules, v5.4.2-31 for the rule-template tables): BEFORE INSERT on invoice_snapshot_references — the snapshot and its invoice exist in this tenant and the invoice is not issued; source_table is one of nine. A row of the seven recorded_at tables was an open assertion at the snapshot''s recorded_at in the same tenant. A franchise_fee_tariffs or tax_levies row was recorded by that instant in the same tenant and, as known then, is in force on some day from the bill''s first day to the later of its last day and its invoice date, or on the snapshot''s valid_at (a correction''s elected date); a later close does not refuse it.';
+    'A-3 (v5.4.2-04; re-issued v5.4.2-07 for regulatory_surcharge_rules, v5.4.2-31 for the rule-template tables): BEFORE INSERT on invoice_snapshot_references — the snapshot and its invoice exist in this tenant and the invoice is not issued; source_table is one of nine. A row of the seven recorded_at tables was an open assertion at the snapshot''s recorded_at in the same tenant. A franchise_fee_tariffs or tax_levies row was recorded by that instant in the same tenant and, as known then, is in force on some day from the bill''s first day to the later of its last day and its invoice date (a correction''s: to its last day), or on the snapshot''s valid_at (a correction''s elected date); a later close does not refuse it.';
 COMMENT ON TABLE public.invoice_snapshot_references IS
     'Provenance for a calculation snapshot (v5.4.2-04, A-3 → A-1; -07 adds regulatory_surcharge_rules, -31 franchise_fee_tariffs in place of franchise_fee_rules, and tax_levies): each row cites one dated reference row the calculation read. The guard proves the citation was readable at the snapshot''s recorded_at in the same tenant (validate_snapshot_reference). "Which rows did this bill use, and were they really what we knew then?" is answerable from this table; the values themselves are in the snapshot sections. Optional per snapshot; same immutability as the snapshot.';
 
