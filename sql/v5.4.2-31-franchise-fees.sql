@@ -1,6 +1,6 @@
 -- ============================================================================
 -- PATCH v5.4.2-31 — franchise fees, keyed to the city as a place
---                    (r1, 2026-12-29)
+--                    (r2, 2026-12-29; r1 frozen and reviewed the same day)
 -- ============================================================================
 -- Authority:   Kyle 2026-11-06 (GBM application/kyle-decisions-2026-11-06-
 --              franchise-fee-base.md: two bases, no default; several rules a
@@ -9,10 +9,13 @@
 --              only); Kyle D6-1, 2026-07-10 (one reference date, no
 --              proration); Kyle 2026-09-02 (the size-tier defect); Ryan
 --              2026-12-29 (a security deposit is in neither base; a bill stops
---              where a city has no row); Ryan 2026-11-02 (AC-45: percent).
+--              where a city has no row, on the period's first day too when a
+--              row reads it); Ryan 2026-11-02 (AC-45: percent).
 --              Board claim -31 (rates stream).
 -- Design:      application/franchise-build-2026-12-29/v5.4.2-31-design.md;
---              sources and triage: franchise-inventory.md beside it.
+--              round 2: v5.4.2-31-r2-plan.md (the round-1 findings); sources
+--              and triage: franchise-inventory.md; for the core:
+--              contract-draft.md. All beside it.
 -- Invariants:  CI-044 (the franchise fee traces to its city), the rule side.
 --              It stays PARTIAL: the bill line's link to its row and the
 --              liability by city and period are the money stream's.
@@ -26,7 +29,8 @@
 --   2. A city is not closed from under a fee row (at commit, as -30's levies).
 --   3. franchise_fee_as_of(): the row in force on a date as known at an instant.
 --   4. franchise_fee_setup_gaps(): what would stop a bill.
---   5. A bill's snapshot may cite a fee row or a tax levy.
+--   5. A bill's snapshot may cite a fee row or a tax levy: one in force on a
+--      day of the bill or, for a correction, on the date the operator elected.
 --
 -- Known limits
 --   L1. The bases, the reference date, the exclusions and the programs are
@@ -34,13 +38,23 @@
 --       fee line against its row until a line can name one (money stream).
 --   L2. A template row's first day is never undone: a wrong row is closed no
 --       earlier than the day after it starts (the template's range rule; the
---       same for every rule table).
---   L3. The setup report reads the premise's customer and that customer's type
---       as they stand now, against rows and places on the date; and a meter
---       names no system kind, so a row for one of a utility's systems answers
---       for the service.
---   L4. A row recorded by a transaction still open at a bill's instant can be
---       seen by a later replay and not by the bill (-30 limit L7; AC-47).
+--       same for every rule table). Where a row says period_start, that day
+--       can decide a whole month's bill, and no later entry repairs it: hold
+--       the bill for a reviewed repair.
+--   L3. The setup report is a check before billing, never in place of the
+--       core's own stop. It reads the premise's customer, that customer's type
+--       and the meter's status as they stand now, against rows and places on
+--       the date. It does not see: a service with no meter (nothing else
+--       records that a premise takes a service); a meter inactive or removed;
+--       which of a utility's systems serves a premise (-16, R21), so a row for
+--       one system it runs answers for the service.
+--   L4. A row, or a close, recorded by a transaction still open at a bill's
+--       instant can be seen by a later replay and not by the bill (-30 limit
+--       L7; AC-47). A citation of a row so closed is refused, not misread.
+--   L5. A citation proves the row could be read for the bill, on the day it is
+--       written: not that the run read it, nor that its city, customer type or
+--       service is the bill's (L1). A draft's invoice date can still move
+--       after; the core settles it before citing.
 --
 -- Preconditions: franchise_fee_rules holds no row (each would need its city,
 -- base and classes decided, not guessed). On a re-apply it is already gone.
@@ -322,7 +336,7 @@ $reg31$;
 REVOKE ALL ON FUNCTION public.franchise_fee_insert_check(jsonb) FROM PUBLIC, tally_core;
 GRANT EXECUTE ON FUNCTION public.franchise_fee_insert_check(jsonb) TO tally_app;
 COMMENT ON TABLE public.franchise_fee_tariffs IS
-    'v5.4.2-31 (Kyle 2026-11-06; Ryan 2026-12-29), on the rule-terms convention; replaces franchise_fee_rules, which named its city by text. The utility''s own record of a city''s franchise fee, per (tenant, state, service, system, place kind and code, customer type, dates): one franchise_fee document, charged (rate in percent, base, excluded riders, exempt programs, reference date, source and citation) or stated as none. One row per customer type: an ordinance covering several types is a row for each. No row for a customer''s type in a city is a setup error that stops the bill, never a zero; a spared type, and a city-owned system''s own city (Tax Code 182.026(a)), are rows stating none. Never edited; closed once, stamped; a change is a close and a successor. Read through franchise_fee_as_of(); what is missing: franchise_fee_setup_gaps().';
+    'v5.4.2-31 (Kyle 2026-11-06; Ryan 2026-12-29), on the rule-terms convention; replaces franchise_fee_rules, which named its city by text. The utility''s own record of a city''s franchise fee, per (tenant, state, service, system, place kind and code, customer type, dates): one franchise_fee document, charged (rate in percent, base, excluded riders, exempt programs, reference date, source and citation) or stated as none. One row per customer type: an ordinance covering several types is a row for each. No row for a customer''s type in a city is a setup error that stops the bill, never a zero; a spared type, and a city-owned system''s own city (Tax Code 182.026(a)), are rows stating none, and so is the time before a fee began. Never edited; closed once, stamped; a change is a close and a successor. Read through franchise_fee_as_of(); what is missing: franchise_fee_setup_gaps().';
 
 -- ----------------------------------------------------------------------------
 -- 2. A city is not closed from under a fee row
@@ -401,7 +415,7 @@ BEGIN
 END;
 $$;
 COMMENT ON FUNCTION public.franchise_fee_as_of(uuid, text, text, text, text, text, text, date, timestamp with time zone) IS
-    'v5.4.2-31. The franchise fee row of a utility for a city (by kind and code) and customer type, in force on p_on as known at p_recorded_at: recorded by then, its end only if its close was recorded by then. Every argument required. No row means nobody recorded one: the core stops the bill (Ryan 2026-12-29), never bills zero; a row stating none is the zero. Two rows (overlapping writers, as known between them) refuse with 21000.';
+    'v5.4.2-31. The franchise fee row of a utility for a city (by kind and code) and customer type, in force on p_on as known at p_recorded_at: recorded by then, its end only if its close was recorded by then. Every argument required. No row means nobody recorded one: the core stops the bill (Ryan 2026-12-29), never bills zero, on the period''s first day as on its last; a row stating none is the zero. Two rows (overlapping writers, as known between them) refuse with 21000.';
 
 -- What would stop a bill. Read as the caller: a utility sees its own.
 CREATE OR REPLACE FUNCTION public.franchise_fee_setup_gaps(p_tenant_id uuid, p_on date)
@@ -416,11 +430,11 @@ BEGIN
             ERRCODE = 'null_value_not_allowed';
     END IF;
     RETURN QUERY
-    WITH served AS (      -- a premise and service with an active meter, and its customer's type
+    WITH served AS (      -- a premise and service with a meter that bills (a failed one, or one out for a test, still does), and its customer's type
         SELECT DISTINCT l.id AS premise, m.service_type AS service, upper(btrim(l.state)) AS state, c.customer_type AS ctype
           FROM public.service_locations l
           JOIN public.customers c ON c.id = l.customer_id
-          JOIN public.meters m ON m.location_id = l.id AND m.status = 'active'
+          JOIN public.meters m ON m.location_id = l.id AND m.status IN ('active', 'failed', 'testing')
          WHERE l.tenant_id = p_tenant_id
     ), status AS (        -- where the premise stands: in a city, or in ground outside every city
         SELECT s.premise, s.service, s.state, s.ctype, w.kind_code AS kind, w.place_code AS code, w.name AS pname
@@ -431,8 +445,7 @@ BEGIN
                 JOIN public.places p ON p.id = pm.place_id
                WHERE pm.service_location_id = s.premise AND pm.axis = 'regulatory' AND pm.relation = 'within' AND pm.voided_at IS NULL
                  AND pm.exclusivity_group = 'municipal_status'
-                 AND daterange(pm.valid_from, pm.valid_to, '[)') @> p_on
-                 AND p.state_code = s.state AND daterange(p.effective_from, p.effective_to, '[)') @> p_on) w ON true
+                 AND daterange(pm.valid_from, pm.valid_to, '[)') @> p_on) w ON true      -- its place is of the premise's state and in force throughout it (-16)
     )
     SELECT 'no_city_status'::text, x.service, x.state, NULL::text, NULL::text, NULL::text, count(*)::integer
       FROM status x WHERE x.kind IS NULL
@@ -444,13 +457,18 @@ BEGIN
        AND NOT EXISTS (SELECT 1 FROM public.franchise_fee_tariffs t
                         WHERE t.tenant_id = p_tenant_id AND t.state_code = x.state AND t.service_type = x.service
                           AND t.place_kind = 'municipality' AND t.place_code = x.code AND t.customer_type = x.ctype
-                          AND daterange(t.effective_from, t.effective_to, '[)') @> p_on)
+                          AND daterange(t.effective_from, t.effective_to, '[)') @> p_on
+                          -- a row for a system the utility does not run answers for nothing
+                          AND EXISTS (SELECT 1 FROM public.utility_service_profiles u
+                                       WHERE u.tenant_id = p_tenant_id AND u.state_code = t.state_code AND u.service_type = t.service_type
+                                         AND u.system_kind = t.system_kind AND u.voided_at IS NULL
+                                         AND daterange(u.effective_from, u.effective_to, '[)') @> p_on))
      GROUP BY x.service, x.state, x.code, x.pname, x.ctype
      ORDER BY 1, 2, 3, 4, 6;
 END;
 $$;
 COMMENT ON FUNCTION public.franchise_fee_setup_gaps(uuid, date) IS
-    'v5.4.2-31 (Ryan 2026-12-29: a bill stops where a city has no row). What would stop a bill on p_on, counted in premises with an active meter: no_fee_row, a city and customer type with no franchise fee row in force; no_city_status, premises with nothing recorded on the regulatory axis about being in a city or outside every city. The premise''s customer and that customer''s type are as they stand now.';
+    'v5.4.2-31 (Ryan 2026-12-29: a bill stops where a city has no row). What would stop a bill on p_on, counted in premises whose meter is active, failed or testing: no_fee_row, a city and customer type with no franchise fee row in force for a system the utility runs; no_city_status, premises with nothing recorded on the regulatory axis about being in a city or outside every city. The premise''s customer, that customer''s type and the meter''s status are as they stand now. It does not see a service with no meter. Run it as the utility (another''s id returns nothing), for the last day of the first billed period and, where a row says period_start, its first day.';
 
 REVOKE ALL ON FUNCTION public.franchise_fee_as_of(uuid, text, text, text, text, text, text, date, timestamp with time zone),
                        public.franchise_fee_setup_gaps(uuid, date) FROM PUBLIC;
@@ -486,7 +504,12 @@ BEGIN
             ERRCODE = 'check_violation';
     END IF;
     SELECT i.* INTO v_inv FROM public.invoices i WHERE i.id = v_snap.invoice_id FOR SHARE;
-    IF FOUND AND public.is_invoice_issued(v_inv.status) THEN
+    IF NOT FOUND THEN      -- r2: never read a bill that is not there as one without dates
+        RAISE EXCEPTION USING
+            MESSAGE = format('snapshot reference rejected: invoice %s of snapshot %s not found (or not visible to this tenant) (v5.4.2-31)', v_snap.invoice_id, NEW.snapshot_id),
+            ERRCODE = 'foreign_key_violation';
+    END IF;
+    IF public.is_invoice_issued(v_inv.status) THEN
         RAISE EXCEPTION USING
             MESSAGE = 'snapshot reference rejected: the invoice is issued and its snapshot is frozen (CI-015)',
             ERRCODE = 'check_violation';
@@ -495,20 +518,28 @@ BEGIN
     -- A closed row still governs the days before its end, so a close does not
     -- hide it: the row was recorded by the snapshot's instant and, as known
     -- then, is in force on some day of the bill (its period, to its invoice
-    -- date when later). Which day decides is the core's.
+    -- date when later) or on the snapshot's valid_at: the period's end, or the
+    -- date a correction's operator elected (AC-31; r2). Which day decides is
+    -- the core's.
     IF NEW.source_table = ANY (ARRAY['franchise_fee_tariffs', 'tax_levies']) THEN
+        IF v_inv.period_end < v_inv.period_start THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('snapshot reference rejected: invoice %s has a period that ends (%s) before it starts (%s) (v5.4.2-31)', v_inv.invoice_number, v_inv.period_end, v_inv.period_start),
+                ERRCODE = 'check_violation';
+        END IF;
         EXECUTE format(
-            'SELECT daterange(r.effective_from, public.end_as_known(r.effective_to, r.closed_at, $3), ''[)'') && daterange($4, $5, ''[]'')
-               FROM public.%I r WHERE r.id = $1 AND r.tenant_id = $2 AND r.created_at <= $3', NEW.source_table)
+            'SELECT k.span && daterange($4, $5, ''[]'') OR k.span @> $6
+               FROM public.%I r, LATERAL (SELECT daterange(r.effective_from, public.end_as_known(r.effective_to, r.closed_at, $3), ''[)'') AS span) k
+              WHERE r.id = $1 AND r.tenant_id = $2 AND r.created_at <= $3', NEW.source_table)
         INTO v_visible
-        USING NEW.source_row_id, NEW.tenant_id, v_snap.recorded_at, v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date);
+        USING NEW.source_row_id, NEW.tenant_id, v_snap.recorded_at, v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date), v_snap.valid_at;
         IF v_visible IS NULL THEN
             RAISE EXCEPTION USING
                 MESSAGE = format('snapshot reference rejected: %s row %s was not recorded by %s in this tenant — the run could not have read it (AC-15 / CI-003; v5.4.2-31)', NEW.source_table, NEW.source_row_id, v_snap.recorded_at),
                 ERRCODE = 'check_violation';
         ELSIF NOT v_visible THEN
             RAISE EXCEPTION USING
-                MESSAGE = format('snapshot reference rejected: %s row %s is not in force on any day of the bill, %s to %s (v5.4.2-31)', NEW.source_table, NEW.source_row_id, v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date)),
+                MESSAGE = format('snapshot reference rejected: %s row %s is not in force on any day of the bill, %s to %s, nor on its rate date %s (v5.4.2-31)', NEW.source_table, NEW.source_row_id, v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date), v_snap.valid_at),
                 ERRCODE = 'check_violation';
         END IF;
         RETURN NEW;
@@ -538,7 +569,7 @@ BEGIN
 END;
 $$;
 COMMENT ON FUNCTION public.validate_snapshot_reference() IS
-    'A-3 (v5.4.2-04; re-issued v5.4.2-07 for regulatory_surcharge_rules, v5.4.2-31 for the rule-template tables): BEFORE INSERT on invoice_snapshot_references — the snapshot exists in this tenant and its invoice is not issued; source_table is one of nine. A row of the seven recorded_at tables was an open assertion at the snapshot''s recorded_at in the same tenant. A franchise_fee_tariffs or tax_levies row was recorded by that instant in the same tenant and, as known then, is in force on some day from the bill''s first day to the later of its last day and its invoice date; a later close does not refuse it.';
+    'A-3 (v5.4.2-04; re-issued v5.4.2-07 for regulatory_surcharge_rules, v5.4.2-31 for the rule-template tables): BEFORE INSERT on invoice_snapshot_references — the snapshot and its invoice exist in this tenant and the invoice is not issued; source_table is one of nine. A row of the seven recorded_at tables was an open assertion at the snapshot''s recorded_at in the same tenant. A franchise_fee_tariffs or tax_levies row was recorded by that instant in the same tenant and, as known then, is in force on some day from the bill''s first day to the later of its last day and its invoice date, or on the snapshot''s valid_at (a correction''s elected date); a later close does not refuse it.';
 COMMENT ON TABLE public.invoice_snapshot_references IS
     'Provenance for a calculation snapshot (v5.4.2-04, A-3 → A-1; -07 adds regulatory_surcharge_rules, -31 franchise_fee_tariffs in place of franchise_fee_rules, and tax_levies): each row cites one dated reference row the calculation read. The guard proves the citation was readable at the snapshot''s recorded_at in the same tenant (validate_snapshot_reference). "Which rows did this bill use, and were they really what we knew then?" is answerable from this table; the values themselves are in the snapshot sections. Optional per snapshot; same immutability as the snapshot.';
 
@@ -555,6 +586,9 @@ COMMENT ON COLUMN public.rate_schedule_versions.franchise_city IS
     'As entered; no franchise fee reads it (v5.4.2-31): the premise''s own city decides the fee, never its schedule''s.';
 COMMENT ON COLUMN public.invoice_calculation_snapshots.tax_inputs IS
     'v1 keys: jurisdictions[] (each: jurisdiction_id, authority, rate, taxable_base), exemptions[] (each: customer_tax_exemption_id, exemption_type), franchise_fees[] (each: franchise_fee_tariff_id, rate, base; since v5.4.2-31 the id is a franchise_fee_tariffs row). Supersedes invoices.tax_breakdown as the input record (tax_breakdown remains the display record).';
+
+COMMENT ON FUNCTION public.get_correction_rate_date(uuid, uuid) IS
+    'Returns the rate effective date ceiling for Phase 5 of a correction billing run — the operator''s recorded valid-time election. Resolution: custom date > per-target historical/current > run-level default. Pass the returned date to all rate_item, rate_schedule_item and wna_monthly_adjustments queries as: WHERE effective_date <= get_correction_rate_date(...); and, since v5.4.2-31, to franchise_fee_as_of() and tax_levy_as_of() as their p_on (franchise_fee_rules is gone). SECURITY INVOKER since v5.4.2-11 (was DEFINER, which resolved ANY tenant''s election from a bare id pair): RLS now scopes it, and a target that is not visible returns NULL exactly as an absent one does. Returns NULL if the target is not found or not visible — the billing engine must substitute and log, never pass this NULL into a *_as_of helper (those RAISE on a NULL coordinate). The v5.4.2-10 caller, calculation_snapshot_coordinate_violation(), has already proved the run, the replaced invoice and the target row visible under the writer''s own rights before consulting this resolver.';
 
 -- ----------------------------------------------------------------------------
 -- 6. The standing invariants

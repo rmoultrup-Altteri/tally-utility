@@ -69,6 +69,7 @@ Lessons from writing, testing and reviewing the `sql/v5.4.x-NN-*.sql` patches, e
 **Review process**
 - [carried-invariant-shares-list-names](#carried-invariant-shares-list-names) — a patch that carries another invariant forward (the seal's, to add a role) now holds two `c_triggers`; a generator that fills "the first list of that name" overwrites the carried one. Anchor the generator inside its own function, and diff the carried body against its source
 - [freeze-hash-before-reviews](#freeze-hash-before-reviews) — Do not edit the patch file while the two reviewers are testing it — freeze the hash at launch, batch all fixes into the next round
+- [commit-checks-block-alter](#commit-checks-block-alter) — a table with deferred checks queued cannot be altered: a migration or battery that closes a place and then alters `places` runs `SET CONSTRAINTS ALL IMMEDIATE` first
 - [reviewer-fixes-need-measuring](#reviewer-fixes-need-measuring) — reviewers' findings are usually right and their proposed FIXES often are not — measure the fix before folding it; two independent reviewers converging is the strongest signal available
 
 ---
@@ -592,3 +593,10 @@ v5.4.2-25 r2 (2026-11-25) carried `assert_seal_role_invariants()` forward from -
 -33 r1 applied an enrollment's move the moment its event was recorded but checked only that a lift was not dated before today. A lapse dated months ahead, a notice "sent" in the future, a breach citing an installment due later were all believed, and the protection ended now (all three reviewers r1). The dates were checked against each other, never against the clock that actually applied them.
 
 **How to apply:** if the database applies a change now, its effective date is now (or, for a move toward protection, may be earlier); bound every date the gates compare (notice sent, installment due) by today as well. A future-dated change needs a scheduled row and a job, not an immediate path.
+
+<a id="commit-checks-block-alter"></a>
+## commit-checks-block-alter
+
+-31 added a second deferred check on `places`. Battery -30 closed a place, ran only -30's check by name, then ran `ALTER TABLE public.places DISABLE TRIGGER …`: PostgreSQL refused it ("pending trigger events"), because -31's check was still queued.
+
+**How to apply:** before altering a table in a transaction that has written to it, run `SET CONSTRAINTS ALL IMMEDIATE; SET CONSTRAINTS ALL DEFERRED;`, never one constraint by name: a later patch may add another. This runs the checks; it does not skip them. A data patch that closes places and alters the table (Texas cities, -32) needs the same.
