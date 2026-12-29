@@ -12,7 +12,13 @@ Check the hashes first; if one differs, stop and report it.
 
 | File | md5 |
 |---|---|
-@HASHES@
+| `tests/v5.4.2-31/review/patch-31-frozen-r3.sql` | `5c2a6efd39012ecf07e2d69281aeb17f` |
+| `tests/v5.4.2-31/review/battery-31-frozen-r3.sql` | `a9903bbb39d2ed78f6b67afcffa9f628` |
+| `tests/v5.4.2-31/review/mutations-31-frozen-r3.py` | `6455d4c4ddc0e842f52b490ad1a53e91` |
+| `tests/v5.4.2-31/review/preconditions-31-frozen-r3.sh` | `adbc7c11ee8c5134353f8cd921d34fcf` |
+| `tests/v5.4.2-31/review/franchise-31-frozen-r3.sh` | `f468cf7ccbdb673e6b8ec69ba50c08a8` |
+| `tests/v5.4.2-31/review/older-tests-31-frozen-r3.diff` | `69a95ffec3df697c8cae42826ca99892` |
+| `tests/v5.4.2-31/review/r2-to-r3.diff` | `22b54e31b1f3715b8165ebdcf0e9722b` |
 
 ## What changed since round 2
 
