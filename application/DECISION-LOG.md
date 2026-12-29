@@ -6,6 +6,13 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-29 (money, -36 r3) — Ryan: the date on a bill that was never sent never counts
+
+- **When a bill is cancelled before it goes out, its date counts nowhere in a senior's request for extra time; only bills that went out count (Ryan, 2026-12-29: "go with never counts"; of two).** Example: a $100 bill dated December 19 is cancelled unsent; the extra time ends December 22; a copy dated and sent December 24, due January 8, stays due January 8. *Why:* it follows the answer of 2026-12-24 ("go with no"); the customer never saw that date, and the copy they hold is printed January 8; one rule, with no exceptions to explain or test. *Not chosen:* counting it where it helps the customer (due January 18, as -35 and r2 read), three exceptions resting on a date nobody received; the argument for it was that the utility's own mistake may be why the bill went out late.
+- **This replaces the "Kept from -35" sentence in the entry below**, which described one such leniency; the r2 reviews found three (a copy sent after the end; a copy dated before the bill named but sent after it; a bill sent before the copy a request names).
+- **The first bill sent is looked for among the original and every bill that replaces it, directly or not (settled by rule).** *Why:* two copies can both name the never-sent original; the second then lost the extra time the first had (Fable, r2). First means first in time, so a copy's due date does not move if an original that was only held goes out later (Opus, r2). Of bills sent at one instant: the nearest to the original, then the one dated first, so the answer never depends on the query plan.
+- *Where it lives:* `due_date_delay_bill_day()`; the -36 header, which lists what a customer gains and loses against -35; battery-36 C11 to C24; `chains-36.sql`.
+
 ## 2026-12-29 (rates, -31) — Ryan: a security deposit is outside the franchise fee's base
 
 - **Where a city's fee is on "all billed lines", a security deposit billed on the invoice is not counted (Ryan, 2026-12-29: "leave deposits out").** Example: a 2% fee on $100 of gas charges, a $40 reconnection fee and a $150 deposit is $2.80, not $5.80. *Why:* a deposit is the customer's money held as security, not a sale; a fee on it would have to be unwound at every refund. It is Ryan's reading of Kyle's 2026-11-06 answer, whose "all billed lines" names only taxes and the fee itself as out; Kyle is told in the next batch. *Not chosen:* the literal reading. *Cost:* a city whose ordinance does reach deposits needs a third base value, a small addition. → `application/franchise-build-2026-12-29/v5.4.2-31-design.md` section 3.

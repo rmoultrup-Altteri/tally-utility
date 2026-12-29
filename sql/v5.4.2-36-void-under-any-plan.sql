@@ -1,6 +1,6 @@
 -- ============================================================================
 -- PATCH v5.4.2-36 — cancelling a bill under any query plan; the delay of a copy
---                   of a bill that never went out (r2, 2026-12-24)
+--                   of a bill that never went out (r3, 2026-12-29)
 -- ============================================================================
 -- Authority. Ryan 2026-12-24: "fix the bill-cancelling bug first". The defect was
 --   found by Opus in -35's review; the second part is carried from -35 r6 (Fable
@@ -38,28 +38,41 @@
 --   A bill dated ahead is held and voided before it goes out, and a copy of it is
 --   sent. -35 counted the copy from the date on the bill nobody received, even where
 --   that was later than the day the copy went out: a delay that ended in between was
---   lost, though the customer's bill had promised it. Now that date counts no later
---   than the day the copy went out, as for every other bill dated ahead.
---   Example: a $100 bill dated December 27 is cancelled, its copy goes out December
---   23, the delay ends December 24: the copy is due on its 25th day, not its 15th.
+--   lost, though the customer's bill had promised it.
+--   Now the date on a bill that never went out counts nowhere (Ryan 2026-12-29,
+--   "never counts"; and 2026-12-24, "go with no"). The first bill that went out, of
+--   an original and every bill that replaces it, directly or not, has the original's
+--   part, for the bill asked about and for the bill the request names. So a copy of
+--   a bill never sent is treated as an ordinary bill of its own dates, and a second
+--   copy as a correction of the first, whichever of the two bills it names.
+--   chains-36.sql: over random families the answer is the one -35 gives for the same
+--   bills without those that never went out: never better, never worse.
+--   Where the original went out before any copy of it, and so did the original of
+--   the bill named, nothing changes.
 --
---   r2: the first bill of a chain that went out has the part of an original that
---   never did, for the bill asked about and for the bill the request names. On r1
---   each bill was measured by its own sending, so a second copy sent after the end
---   lost what the first had (Opus S1, Fable S2), and a request made on such a copy
---   missed a bill sent since (Opus S2, Fable S3).
---   What it takes away (Ryan 2026-12-24, "go with no"): a copy the customer had
---   before the bill named went out, and before they asked, is not a later bill,
---   though the bill that never went out was dated after the one named. Example: a
---   copy sent December 10, due December 25, of a bill dated December 19 and never
---   sent; the customer asks on December 15 on the bill of December 14. The copy is
---   due December 25, as printed; -35 read January 4. Any other bill sent that day
---   was already read so (-35's S4n). And a second copy dated before the first counts
---   from the first, as a correction of any bill does.
---   Never worse than for the same chain without the bill that never went out
---   (chains-36.sql). Better in one way, kept from -35: the date on that bill still
---   counts where it is earlier than the day the first copy went out, so a copy sent
---   after the delay ended, of a bill dated before the end, has the delay.
+--   What a customer gains against -35. In each, a $100 bill is cancelled unsent:
+--   a. It is dated December 27; its copy goes out December 23; the delay ends December
+--      24. The copy is due on its 25th day, not as printed.
+--   b. A second copy goes out December 28, naming the first copy or the bill never
+--      sent: it too has the delay, from the first.
+--   c. The request names a copy: a bill sent since that copy is reached, though the
+--      bill never sent was dated later.
+--   What a customer loses against -35, each as for an ordinary bill of the same dates:
+--   d. A copy the customer had before they asked, and dated or sent before the bill
+--      named, is not a later bill, though the bill never sent was dated after the one
+--      named. A copy sent December 10, due December 25, of a bill dated December 19;
+--      they ask December 15 on the bill of December 14: due December 25, not January 4.
+--   e. A later copy of such a copy counts from its own day: sent after the end, it
+--      has no delay.
+--   f. A copy sent after the delay ended has none, though the bill never sent was
+--      dated before the end. Dated December 19, the end December 22, the copy dated
+--      and sent December 24, due January 8: due January 8, not January 18.
+--   g. The request names a copy: a bill the customer had before that copy went out is
+--      not reached, though the bill never sent was dated before it.
+--   h. A second copy dated before the first counts from the first, as a correction
+--      of any bill does.
+--
+--   Kept from -35: the family is read whole, whoever its bills are made out to.
 --   This narrows -35's limit L6, whose last sentence should read: a correction of a
 --   bill dated before the one named, whose original first went out after the delay
 --   ended, has none, whatever date the correction bears.
@@ -124,11 +137,10 @@ CREATE OR REPLACE FUNCTION public.due_date_delay_bill_day(p_request_id uuid, p_i
     SET search_path TO 'public', 'pg_temp'
     AS $fn$
     SELECT CASE
-               WHEN ir.id = qr.id THEN least(d.root, d.first)
+               WHEN ir.id = qr.id THEN d.first
                WHEN q.scope = 'this_and_later' AND i.location_id = q.location_id
                     AND EXISTS (SELECT 1 FROM public.invoice_line_items l WHERE l.invoice_id = i.id AND l.service_type = q.service_type)
-               THEN CASE WHEN d.root >= d.named THEN least(d.root, d.first)
-                         WHEN d.first >= d.named THEN d.first
+               THEN CASE WHEN d.first >= d.named THEN d.first
                          WHEN s.first_at > q.created_at OR d.first_sent > q.requested_on THEN d.first_sent
                          WHEN d.own >= d.named THEN d.own
                          WHEN s.own_at > q.created_at OR d.own_sent > q.requested_on THEN d.own_sent END
@@ -137,37 +149,37 @@ CREATE OR REPLACE FUNCTION public.due_date_delay_bill_day(p_request_id uuid, p_i
       JOIN public.invoices i ON i.id = p_invoice_id AND i.tenant_id = q.tenant_id AND i.customer_id = q.customer_id
       JOIN public.invoices ir ON ir.id = public.invoice_lineage_root(i.id)
       JOIN public.invoices qr ON qr.id = public.invoice_lineage_root(q.invoice_id)
-     -- The first bill of the chain that went out, from its original down to the
-     -- bill asked about, and to the bill named (-36): the original, where that
-     -- went out. A chain's length is bounded by invoice_lineage_root().
-      LEFT JOIN LATERAL (WITH RECURSIVE c AS (
-                             SELECT i.replaces_invoice_id AS up, i.invoice_date AS day, i.first_issued_at AS sent, 0 AS n
+     -- The first bill that went out of an original and everything that replaces
+     -- it, directly or not: for the bill asked about, and for the bill named
+     -- (-36). That is the original, where it went out before any copy of it. Of
+     -- bills sent at one instant, the nearest to the original, then the one dated
+     -- first. The depth is invoice_lineage_root()'s, which refuses a longer chain.
+      LEFT JOIN LATERAL (WITH RECURSIVE f AS (
+                             SELECT ir.id, ir.invoice_date AS day, ir.first_issued_at AS sent, 0 AS n
                               UNION ALL
-                             SELECT x.replaces_invoice_id, x.invoice_date, x.first_issued_at, c.n + 1 FROM c JOIN public.invoices x ON x.id = c.up WHERE c.n < 64)
-                         SELECT c.day, c.sent FROM c WHERE c.sent IS NOT NULL ORDER BY c.n DESC LIMIT 1) fi ON true
-      LEFT JOIN LATERAL (WITH RECURSIVE c AS (
-                             SELECT y.replaces_invoice_id AS up, y.invoice_date AS day, y.first_issued_at AS sent, 0 AS n FROM public.invoices y WHERE y.id = q.invoice_id
+                             SELECT x.id, x.invoice_date, x.first_issued_at, f.n + 1 FROM f JOIN public.invoices x ON x.replaces_invoice_id = f.id WHERE f.n < 64)
+                         SELECT f.day, f.sent FROM f WHERE f.sent IS NOT NULL ORDER BY f.sent, f.n, f.day LIMIT 1) fi ON true
+      LEFT JOIN LATERAL (WITH RECURSIVE f AS (
+                             SELECT qr.id, qr.invoice_date AS day, qr.first_issued_at AS sent, 0 AS n
                               UNION ALL
-                             SELECT x.replaces_invoice_id, x.invoice_date, x.first_issued_at, c.n + 1 FROM c JOIN public.invoices x ON x.id = c.up WHERE c.n < 64)
-                         SELECT c.day, c.sent FROM c WHERE c.sent IS NOT NULL ORDER BY c.n DESC LIMIT 1) fq ON true
+                             SELECT x.id, x.invoice_date, x.first_issued_at, f.n + 1 FROM f JOIN public.invoices x ON x.replaces_invoice_id = f.id WHERE f.n < 64)
+                         SELECT f.day, f.sent FROM f WHERE f.sent IS NOT NULL ORDER BY f.sent, f.n, f.day LIMIT 1) fq ON true
      -- One meaning of issued on both sides (r4); and a bill first sent after the
      -- customer asked is a later bill whatever date it bears, from the day it
-     -- went out (r5). The original's days come before the correction's own.
-     -- A bill not yet sent is read as if sent now, in every comparison (r6). Where
-     -- the original never went out, the first bill after it that did has the
-     -- original's part; the original's date counts too, but no later than the day
-     -- that first bill went out (-36).
+     -- went out (r5). The first bill's days come before the bill's own.
+     -- A bill not yet sent is read as if sent now, in every comparison (r6). The
+     -- date on a bill that never went out counts nowhere (-36): where no bill of
+     -- the family went out, the bill asked about is read by its own.
      CROSS JOIN LATERAL (SELECT coalesce(fi.sent, now()) AS first_at, coalesce(i.first_issued_at, now()) AS own_at) s
-     CROSS JOIN LATERAL (SELECT least(ir.invoice_date, (s.first_at AT TIME ZONE 'UTC')::date) AS root,
-                                least(CASE WHEN fi.sent IS NULL THEN i.invoice_date ELSE fi.day END, (s.first_at AT TIME ZONE 'UTC')::date) AS first,
+     CROSS JOIN LATERAL (SELECT least(CASE WHEN fi.sent IS NULL THEN i.invoice_date ELSE fi.day END, (s.first_at AT TIME ZONE 'UTC')::date) AS first,
                                 least(i.invoice_date, (s.own_at AT TIME ZONE 'UTC')::date) AS own,
-                                least(qr.invoice_date, fq.day, (fq.sent AT TIME ZONE 'UTC')::date) AS named,
+                                least(fq.day, (fq.sent AT TIME ZONE 'UTC')::date) AS named,
                                 (s.first_at AT TIME ZONE 'UTC')::date AS first_sent,
                                 (s.own_at AT TIME ZONE 'UTC')::date AS own_sent) d
      WHERE q.id = p_request_id
 $fn$;
 COMMENT ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) IS
-    'v5.4.2-35 (R3), v5.4.2-36. The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s, or else the day its original first went out, where that was after the customer asked (after the day asked, or after the request was recorded); failing both, a correction''s own, by the same two tests. Where an original never went out, the first bill after it that did has its part, for the bill asked about and for the bill named; the date on the original counts too, but no later than the day that first bill went out. A bill not yet sent is read as if it went out now, so it is printed with the date that will count. An issue day is the bill''s date, or the UTC day it first went out where it was dated ahead: a bill in the customer''s hands is issued. Says nothing of proof or of an end.';
+    'v5.4.2-35 (R3), v5.4.2-36. The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s, or else the day its original first went out, where that was after the customer asked (after the day asked, or after the request was recorded); failing both, a correction''s own, by the same two tests. The original is the first bill that went out of the original and every bill that replaces it, directly or not, for the bill asked about and for the bill named: the date on a bill that never went out counts nowhere. A bill not yet sent is read as if it went out now, so it is printed with the date that will count. An issue day is the bill''s date, or the UTC day it first went out where it was dated ahead: a bill in the customer''s hands is issued. Says nothing of proof or of an end.';
 
 -- 3. The invariant that pins it: -35's text, that one fingerprint changed ------
 -- @@CARRIED assert_lateness_guard_invariants@@
@@ -274,7 +286,7 @@ DECLARE
     c_funcs CONSTANT text[] := ARRAY[
         -- @@FUNCS@@
         'assert_rule_read_committed(text) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | bbe697c1556aa47d7af712bb3f7a1d0c',
-        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | f32f8786c4505ba3fc9c611047b9bc4a',
+        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 2e8f692bb66b58612874ecd00fa95f51',
         'enforce_append_only() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 70eaae82893a6a4a07b3801d57467534',
         'enforce_collections_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | efbcf1af725d232c5880344d5e529360',
         'enforce_collections_decision_rule() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 3bee5fa0d2521c4bf7001cdd56740e7f',

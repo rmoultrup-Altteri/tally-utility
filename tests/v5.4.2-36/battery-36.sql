@@ -11,13 +11,15 @@
 --      failed only sometimes. plan_cache_mode fixes the plan, and the check
 --      does not depend on the table's statistics.
 --   C  a copy (duplicate) of a bill cancelled before it went out (-35 r6, Fable
---      S1): the bill that never went out counts no later than the first bill
---      after it that did, for every bill of the chain and for the bill a
---      request names (r2).
+--      S1): the first bill of the family that went out stands for the original
+--      that never did, for every copy, however linked, and for the bill a
+--      request names (r2, r3); the date on a bill never sent does not count
+--      (Ryan 2026-12-29). A "control" is an ordinary bill of the same dates.
 --   H  the invariants
 --
 -- Written before the patch: on tu.sql with -35, B1, B2, C1, C2 and C3 fail.
 -- C5 to C11 were written before r2: on r1, C5, C6, C8 and C9 fail.
+-- C11 (turned round) to C22 were written before r3: on r2, C11 to C15, C18 and C19 fail.
 -- From BEGIN to the end of the fixtures the text is battery-35's own.
 -- ============================================================================
 BEGIN;
@@ -496,9 +498,116 @@ SELECT pg_temp.undone('C10 a copy the customer had before the bill named went ou
   pg_temp.standing() || '; ' || pg_temp.copyof('2a', '29', pg_temp.today() - 14, pg_temp.today() + 1, pg_temp.today() - 5, pg_temp.today() + 10, now() - interval '14 days') || '; '
   || pg_temp.reads('2a', pg_temp.today() + 1));
 
-SELECT pg_temp.undone('C11 a copy sent after the delay ended, of a bill never sent and dated before the end, still has it (as in -35)',
-  pg_temp.standing() || '; ' || pg_temp.copyof('2a', '29', pg_temp.today() - 1, pg_temp.today() + 14, pg_temp.today() - 6, pg_temp.today() + 9, now() - interval '1 day') || '; '
-  || pg_temp.rev('QE', 'ended', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.reads('2a', pg_temp.today() + 24));
+-- Round 3. Ryan 2026-12-29 ("never counts"): the date on a bill that never went out counts nowhere.
+-- unsent(): bill p_id, held, then cancelled (p_void) or left held.
+CREATE FUNCTION pg_temp.unsent(p_id text, p_date date, p_due date, p_void boolean) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT format('SET CONSTRAINTS ALL DEFERRED; SELECT pg_temp.bill(%L, ''c5'', ''d6'', %L, %L, NULL, ''a1'', ''{gas}'', false)', p_id, p_date, p_due)
+      || format('; SELECT pg_temp.as_user(''b1''); UPDATE public.invoices SET status = ''held'', held_at = now(), held_by = %L, hold_reason = ''bat36'' WHERE id = %L', pg_temp.u('b1'), pg_temp.u(p_id))
+      || CASE WHEN p_void THEN format('; SELECT public.void_invoice(%L, %L, ''wrong_read'', ''bat36 never sent'', true)', pg_temp.u(p_id), pg_temp.u('b1')) ELSE '' END
+      || '; SET CONSTRAINTS ALL IMMEDIATE'
+$$;
+-- dup(): a copy naming a bill that already exists, sent then, or not at all (NULL).
+CREATE FUNCTION pg_temp.dup(p_id text, p_orig text, p_date date, p_due date, p_sent timestamptz) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT 'SET CONSTRAINTS ALL DEFERRED; '
+      || format($q$INSERT INTO public.invoices (id, tenant_id, invoice_number, customer_id, location_id, invoice_type, replaces_invoice_id, invoice_date, billing_period, period_start, period_end, due_date, amount_due)
+         SELECT %1$L, tenant_id, 'B36-copy-' || %6$L, customer_id, location_id, 'duplicate', id, %3$L, billing_period, period_start, period_end, %4$L, 100 FROM public.invoices WHERE id = %2$L;
+       INSERT INTO public.invoice_line_items (tenant_id, invoice_id, line_order, service_type, charge_type, description, amount, rate, regulatory_class) VALUES (%5$L, %1$L, 0, 'gas', 'base_charge', 'gas service', 100, 100, 'regulated')$q$,
+       pg_temp.u(p_id), pg_temp.u(p_orig), p_date, p_due, pg_temp.u('a1'), p_id)
+      || CASE WHEN p_sent IS NULL THEN '' ELSE
+           format('; SELECT pg_temp.snap(id, period_end, now()) FROM public.invoices WHERE id = %1$L; UPDATE public.invoices SET status = ''pending'' WHERE id = %1$L', pg_temp.u(p_id)) END
+      || '; SET CONSTRAINTS ALL IMMEDIATE' || CASE WHEN p_sent IS NULL THEN '' ELSE '; ' || pg_temp.issued(p_id, p_sent) END
+$$;
+SELECT pg_temp.undone('C11 a copy sent after the delay ended has none, though the bill never sent was dated before the end (-35 and r2: it had)',
+  pg_temp.standing() || '; '
+  || pg_temp.copyof('2a', '29', pg_temp.today() - 1, pg_temp.today() + 14, pg_temp.today() - 6, pg_temp.today() + 9, now() - interval '1 day') || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today() - 3, now() - interval '3 days') || '; '
+  || pg_temp.reads('2a', pg_temp.today() + 14));
+SELECT pg_temp.undone('C12 two copies that both name the bill never sent: the second, sent after the end, keeps the delay of the first',
+  pg_temp.standing() || '; '
+  || pg_temp.copyof('2a', '29', pg_temp.today() + 3, pg_temp.today() + 18, pg_temp.today() + 3, pg_temp.today() + 18, now() - interval '3 days') || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today() - 2, now() - interval '2 days') || '; '
+  || pg_temp.dup('2b', '29', pg_temp.today() + 3, pg_temp.today() + 18, now() - interval '1 day') || '; '
+  || pg_temp.reads('2a', pg_temp.today() + 28) || '; '
+  || pg_temp.reads('2b', pg_temp.today() + 28));
+SELECT pg_temp.undone('C13 … and a standing delay asked for on the second reaches a bill sent since the first',
+  pg_temp.copyof('2a', '29', pg_temp.today() - 10, pg_temp.today() + 5, pg_temp.today() - 2, pg_temp.today() + 13, now() - interval '10 days') || '; '
+  || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 6, pg_temp.today() + 9) || '; ' || pg_temp.issued('2c', now() - interval '6 days') || '; '
+  || pg_temp.dup('2b', '29', pg_temp.today() - 5, pg_temp.today() + 10, now() - interval '5 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '2b', 'this_and_later', pg_temp.today() - 4, now() - interval '4 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 4, now() - interval '4 days') || '; '
+  || pg_temp.reads('2c', pg_temp.today() + 19));
+SELECT pg_temp.undone('C14 a copy dated before the bill named, sent after it and before they asked, has no delay, though the bill never sent was dated later',
+  pg_temp.newbill('28', 'c5', 'd6', pg_temp.today() - 10, pg_temp.today() + 5) || '; ' || pg_temp.issued('28', now() - interval '10 days') || '; '
+  || pg_temp.copyof('2a', '29', pg_temp.today() - 12, pg_temp.today() + 3, pg_temp.today() - 5, pg_temp.today() + 10, now() - interval '9 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '28', 'this_and_later', pg_temp.today() - 8, now() - interval '8 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 8, now() - interval '8 days') || '; '
+  || pg_temp.reads('2a', pg_temp.today() + 3));
+SELECT pg_temp.undone('C15 a standing delay asked for on a copy does not reach a bill sent before that copy, though the bill never sent was dated earlier',
+  pg_temp.copyof('2a', '29', pg_temp.today() - 4, pg_temp.today() + 11, pg_temp.today() - 10, pg_temp.today() + 5, now() - interval '4 days') || '; '
+  || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 8, pg_temp.today() + 7) || '; ' || pg_temp.issued('2c', now() - interval '8 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '2a', 'this_and_later', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 3, now() - interval '3 days') || '; '
+  || pg_temp.reads('2c', pg_temp.today() + 7));
+SELECT pg_temp.undone('C16 a correction sent after the end, of a copy the customer had before the bill named, has no delay, though the bill never sent was dated after it (-35: it had)',
+  pg_temp.standing() || '; '
+  || pg_temp.copyof('2a', '29', pg_temp.today() - 14, pg_temp.today() + 1, pg_temp.today() - 5, pg_temp.today() + 10, now() - interval '14 days') || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today() - 3, now() - interval '3 days') || '; '
+  || pg_temp.newbill('2b', 'c5', 'd6', pg_temp.today() - 2, pg_temp.today() + 13, '2a') || '; ' || pg_temp.issued('2b', now() - interval '2 days') || '; '
+  || pg_temp.reads('2b', pg_temp.today() + 13));
+-- C17: the controls of C11, C14, C15 and C16, in that order: ordinary bills of the same dates read the same.
+SELECT pg_temp.undone('C17a control of C11',
+  pg_temp.standing() || '; '
+  || pg_temp.newbill('2a', 'c5', 'd6', pg_temp.today() - 1, pg_temp.today() + 14) || '; ' || pg_temp.issued('2a', now() - interval '1 day') || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today() - 3, now() - interval '3 days') || '; '
+  || pg_temp.reads('2a', pg_temp.today() + 14));
+SELECT pg_temp.undone('C17b control of C14',
+  pg_temp.newbill('28', 'c5', 'd6', pg_temp.today() - 10, pg_temp.today() + 5) || '; ' || pg_temp.issued('28', now() - interval '10 days') || '; '
+  || pg_temp.newbill('2a', 'c5', 'd6', pg_temp.today() - 12, pg_temp.today() + 3) || '; ' || pg_temp.issued('2a', now() - interval '9 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '28', 'this_and_later', pg_temp.today() - 8, now() - interval '8 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 8, now() - interval '8 days') || '; '
+  || pg_temp.reads('2a', pg_temp.today() + 3));
+SELECT pg_temp.undone('C17c control of C15',
+  pg_temp.newbill('2a', 'c5', 'd6', pg_temp.today() - 4, pg_temp.today() + 11) || '; ' || pg_temp.issued('2a', now() - interval '4 days') || '; '
+  || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 8, pg_temp.today() + 7) || '; ' || pg_temp.issued('2c', now() - interval '8 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '2a', 'this_and_later', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 3, now() - interval '3 days') || '; '
+  || pg_temp.reads('2c', pg_temp.today() + 7));
+SELECT pg_temp.undone('C17d control of C16',
+  pg_temp.standing() || '; '
+  || pg_temp.newbill('2a', 'c5', 'd6', pg_temp.today() - 14, pg_temp.today() + 1) || '; ' || pg_temp.issued('2a', now() - interval '14 days') || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today() - 3, now() - interval '3 days') || '; '
+  || pg_temp.newbill('2b', 'c5', 'd6', pg_temp.today() - 2, pg_temp.today() + 13, '2a') || '; ' || pg_temp.issued('2b', now() - interval '2 days') || '; '
+  || pg_temp.reads('2b', pg_temp.today() + 13));
+SELECT pg_temp.undone('C18 two bills never sent in a row: a copy of the second, and a later copy naming the first, count from the first bill sent',
+  pg_temp.standing() || '; ' || pg_temp.unsent('29', pg_temp.today() + 3, pg_temp.today() + 18, true) || '; '
+  || pg_temp.dup('2d', '29', pg_temp.today() + 3, pg_temp.today() + 18, NULL) || '; ' || pg_temp.dup('2a', '2d', pg_temp.today() + 3, pg_temp.today() + 18, now() - interval '3 days') || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today() - 2, now() - interval '2 days') || '; ' || pg_temp.dup('2b', '29', pg_temp.today() + 3, pg_temp.today() + 18, now() - interval '1 day') || '; '
+  || pg_temp.reads('2a', pg_temp.today() + 28) || '; ' || pg_temp.reads('2b', pg_temp.today() + 28));
+SELECT pg_temp.undone('C19 a copy sent while its original was only held keeps its due date when the original goes out too, after the end',
+  pg_temp.standing() || '; ' || pg_temp.unsent('29', pg_temp.today() + 3, pg_temp.today() + 18, false) || '; ' || pg_temp.dup('2a', '29', pg_temp.today() + 3, pg_temp.today() + 18, now() - interval '3 days') || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today() - 2, now() - interval '2 days') || '; ' || pg_temp.reads('2a', pg_temp.today() + 28) || '; '
+  || format('SELECT pg_temp.snap(id, period_end, now()) FROM public.invoices WHERE id = %1$L; UPDATE public.invoices SET status = ''pending'' WHERE id = %1$L', pg_temp.u('29')) || '; ' || pg_temp.issued('29', now() - interval '1 day') || '; '
+  || pg_temp.reads('2a', pg_temp.today() + 28));
+SELECT pg_temp.undone('C20 a copy not yet sent, of a bill never sent, is read by its own date',
+  pg_temp.standing() || '; ' || pg_temp.unsent('29', pg_temp.today() - 1, pg_temp.today() + 14, true) || '; ' || pg_temp.dup('2a', '29', pg_temp.today() - 5, pg_temp.today() + 10, NULL) || '; '
+  || pg_temp.rev('QE', 'ended', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.reads('2a', pg_temp.today() + 20));
+SELECT pg_temp.undone('C23 two copies sent at the same instant: the one dated first is the first, so that one gains nothing from the other',
+  pg_temp.newbill('28', 'c5', 'd6', pg_temp.today() - 10, pg_temp.today() + 5) || '; ' || pg_temp.issued('28', now() - interval '10 days') || '; ' || pg_temp.unsent('29', pg_temp.today() - 5, pg_temp.today() + 10, true) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 12, pg_temp.today() + 3, now() - interval '9 days') || '; ' || pg_temp.dup('2b', '29', pg_temp.today() - 5, pg_temp.today() + 10, now() - interval '9 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '28', 'this_and_later', pg_temp.today() - 8, now() - interval '8 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 8, now() - interval '8 days') || '; '
+  || pg_temp.reads('2a', pg_temp.today() + 3) || '; ' || pg_temp.reads('2b', pg_temp.today() + 20));
+-- The bill named counts from the earlier of its date and the day it went out (-35), through the same walk.
+SELECT pg_temp.undone('C21 a bill named that was dated before it went out: a bill dated and sent in between is reached',
+  pg_temp.newbill('28', 'c5', 'd6', pg_temp.today() - 10, pg_temp.today() + 5) || '; ' || pg_temp.issued('28', now() - interval '6 days') || '; '
+  || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 8, pg_temp.today() + 7) || '; ' || pg_temp.issued('2c', now() - interval '8 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '28', 'this_and_later', pg_temp.today() - 4, now() - interval '4 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 4, now() - interval '4 days') || '; '
+  || pg_temp.reads('2c', pg_temp.today() + 17));
+SELECT pg_temp.undone('C22 a bill named that was dated ahead: a bill sent since it went out, dated before it, is reached',
+  pg_temp.newbill('28', 'c5', 'd6', pg_temp.today() - 2, pg_temp.today() + 13) || '; ' || pg_temp.issued('28', now() - interval '10 days') || '; '
+  || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 6, pg_temp.today() + 9) || '; ' || pg_temp.issued('2c', now() - interval '6 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '28', 'this_and_later', pg_temp.today() - 4, now() - interval '4 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 4, now() - interval '4 days') || '; '
+  || pg_temp.reads('2c', pg_temp.today() + 19));
+SELECT pg_temp.undone('C24 of two copies sent at the same instant, the one dated first is also the first where the request names the other: a bill sent between their dates is reached',
+  pg_temp.unsent('29', pg_temp.today() - 5, pg_temp.today() + 10, true) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 4, pg_temp.today() + 11, now() - interval '4 days') || '; ' || pg_temp.dup('2b', '29', pg_temp.today() - 10, pg_temp.today() + 5, now() - interval '4 days') || '; '
+  || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 8, pg_temp.today() + 7) || '; ' || pg_temp.issued('2c', now() - interval '8 days') || '; '
+  || pg_temp.req('QE', 'c5', 'd6', '2a', 'this_and_later', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 3, now() - interval '3 days') || '; '
+  || pg_temp.reads('2c', pg_temp.today() + 17));
 
 -- ============================================================== H the invariants
 SELECT pg_temp.admits('H1 the lateness, seal, core, tenant and rule-table invariants hold',

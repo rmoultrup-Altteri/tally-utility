@@ -1,43 +1,42 @@
 Folder: `~/code/tally-utility`. If your working directory is not this folder, stop: this is not your stream's file (see the board, `HANDOFF.md`).
 
-# Handoff: schema stream "money": -36 (cancelling a bill) round 2 reviewed, round 3 waits on Ryan
+# Handoff: schema stream "money": -36 (cancelling a bill) round 3 built and frozen, reviews not started
 
-**Generated**: 2026-12-24, night
+**Generated**: 2026-12-29
 **Branch**: `main`, pushed.
-**Status**: **In progress. -35 is mirrored. -36 r2 is reviewed; round 3 waits on one answer from Ryan (below).** Parity 100 of 135.
+**Status**: **In progress. -35 is mirrored. -36 r3 is built, tested and frozen; its reviews and one question wait on Ryan (below).** Parity 100 of 135.
 
 ## Goal
 
 Close this stream's half of the open invariants. Wave 7 (new rule types) is two collections patches: -35 (what lateness costs, in) and a second (when service may be cut off). Between them comes -36, a small fix Ryan put first ("fix the bill-cancelling bug first", 2026-12-24).
 
-## Completed (2026-12-24)
+## Completed (2026-12-24 to 12-29)
 
 - [x] -35 rounds 5 and 6, then mirrored (`e376546`).
 - [x] -36 r1 built, tested and frozen (`0408de5`): `sql/v5.4.2-36-void-under-any-plan.sql`, `tests/v5.4.2-36/`.
 - [x] All three reviews of r1, Codex's probes run by the author, two trial fixes (`2cce640`).
 - [x] Ryan's answer ("go with no", DECISION-LOG): a copy the customer had before the bill named went out has no delay.
 - [x] -36 r2: the first bill of a chain that went out stands for an original that never did. All r1 findings answered; `tests/v5.4.2-36/chains-36.sql` compares random chains.
+- [x] -36 r2 reviewed (`26eea05`); Ryan's answer 2026-12-29 ("go with never counts", DECISION-LOG); r3 built, tested and frozen.
 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **-36 round 3.** r2 reviewed 2026-12-24: Opus and Codex "ready", Fable "not yet"; nothing blocking; part 1 stands. The author reproduced the cases below and ran Codex's probes (its T4 failed: r2's "better in one way" is wrong; cases in `review/codex-r2-probes/02a-author-t4-cases.sql`).
-   - **Ryan's question (asked, not answered):** does the date on a never-sent bill count at all? r2 keeps it where it helps the customer, in three ways (Fable S2, Opus S1, Codex T4). Example put to Ryan: a bill dated December 19 is cancelled unsent; the extra time ends December 22; a copy dated and sent December 24, due January 8. Counting the never-sent date: January 18, as today. Recommended: do not count it (January 8, as an ordinary bill).
-   - To fix either way: two copies that both name the never-sent original (Fable S1): the second loses the delay. Take the first bill sent of the whole lineage, not of the path upward.
-   - `tests/v5.4.2-36/r3-trial/first-sent-of-the-lineage.sql` does both; it matched the ordinary control in every case of `cases.sql`, passed battery-35 up to the fingerprint and battery-36 up to C11 (which pins the old answer). It takes the earliest sending of the lineage even where the original was sent later (meant for Opus N1; that case not run).
-   - Also: a check and break for each case; header (losses: Fable S3, N3); widen chains-36 (named chains, longer, unsent, due date: Codex S1, Fable N1); breaks caught only by the fingerprint (Fable N2).
-3. Then `ci.sh`, freeze r3, ask Ryan about the reviews, then the mirror.
+2. **-36 round 3** is frozen (`tests/v5.4.2-36/review/patch-36-frozen-r3.sql`, `brief-r3.md`). Ryan 2026-12-29: "go with never counts" (DECISION-LOG). `due_date_delay_bill_day()` takes the first bill sent of an original and every bill that replaces it. No reviewer has been started.
+   - **Ryan's question (asked, not answered):** a late fee on a copy of a never-sent bill is refused (-35, mirrored): the guards read the sending time and the date of the original nobody received. Reproduced in `tests/v5.4.2-36/r3-trial/late-fee-on-a-copy.sql` (an ordinary bill of the same dates is accepted). Fix it in -36 before the reviews (recommended: same rule, one review), or in the cut-off patch? `invoice_lineage_root()` readers to change: `enforce_late_fee_rules_cited()` (`v_sent`) and `enforce_collections_decision_rule()` (`governing_date`); AC-70 tells the app to read the original too.
+3. Then the reviews (Opus, Fable, Codex; ask Ryan first), then the mirror on his approval.
 4. Then the second collections patch, claimed as -37 or later on the board. Inventory: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
 
 ## Current State
 
-- **Working:** `tally` holds tu.sql through -35 (65,384 lines, md5 `d54644b1c4a3c12fdf7db259e4b9be28`). `ci.sh`'s `PENDING` holds -36; 76 steps; a failed step now prints its failing lines first.
-- **-36 r2 tests:** battery-36 23; battery-35 317; breaks 17 of 17; chains-36 clean on 23,595 pairs; `ci.sh` 76 of 76 in one run (21 minutes).
+- **Working:** `tally` holds tu.sql through -35 (65,384 lines, md5 `d54644b1c4a3c12fdf7db259e4b9be28`). `ci.sh`'s `PENDING` holds -36; 77 steps; a failed step now prints its failing lines first.
+- **-36 r3 tests:** battery-36 39, battery-35 317, both also under generic plans; breaks 31 of 31; `chains-36.sql` (now also a `ci.sh` step, N=2000) with N=20000: 78,038 bills equal to their ordinary twin in day and due date; `ci.sh` 77 of 77 in one run.
 - **Uncommitted changes:** none. No scratch databases left; only `tally` and the suite's `ci_*`.
 
 ## Not Yet Done
 
-- [ ] -36 round 3 and the mirror (above).
+- [ ] -36 round 3's reviews and the mirror (above).
+- [ ] Late fees on a copy of a never-sent bill (above).
 - [ ] The second collections patch: when service may be cut off. The notice sequence is never empty (Ryan 2026-12-23: at least one written notice saying how to dispute the bill).
 - [ ] `law/dispute/dispute_rules.yaml` (-25, mirrored) cites 16 TAC 7.45(1) for whom the section covers; it is the unnumbered opening paragraph. Fix in the next patch that touches it.
 - [ ] Wave 7 leftovers from the last handoff: §7.45's medical-hold law row (CI-081), notice sequences and minimum days (CI-068), the Spanish-notice duty (CI-088).
@@ -45,7 +44,7 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 ## Waiting on others
 
-- **Ryan:** whether a never-sent bill's date counts (above).
+- **Ryan:** the late-fee question and the word to start -36 r3's reviews (above).
 - **Kyle, sent by Slack 2026-12-23 at Ryan's word:** does 16 TAC 7.45(4)(B)'s 5% prompt-payment discount cap an investor-owned or cooperative system's late price, and a plain penalty too? Until answered, those late-fee rows stay out. Not sent: a senior's delay request after a late fee posted; whether a broken installment agreement ends a medical hold before 20 days; forecast high or low.
 - **Kyle, older:** K-22, K-14, K-19, K-17, K-25; the 3G-3H brief's notice questions.
 - **Counsel:** *Memphis Light v. Craft* for Texas cities; Gov't Code ch. 2251's "vendor"; CI-135's breach clock.
@@ -62,11 +61,14 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 | Where a law lowers the fee and the utility enters its own late, bills sent in between take none | Keeps the rule above simple; entering the fee in time avoids it |
 | A senior's standing request covers every bill first sent after they asked, whatever its date | They could not have named it when they asked |
 | A request for later bills does not reach a copy sent before the bill named, whatever the date on the never-sent bill it replaced | Any other bill sent that day is treated so |
+| The date on a bill that was never sent never counts in a request for extra time (2026-12-29) | The customer never saw it; one rule, no exceptions |
 | -36, the bill-cancelling fix, goes before the cut-off patch | A small live fault first |
 
 ## Failed Approaches (Don't Repeat These)
 
 - **-36 r1's day for a copy of a never-sent bill** used the asked-about bill's own sending day: right for the first copy, wrong for a second one. Use the first sending in the chain.
+- **Looking for the first bill sent only up the chain (r2):** two copies can both name the never-sent original. Walk down from the original.
+- **A new battery check placed early** caught a later check's break and made it read as MISSED: rerun every break after adding a check.
 - **Changing one side of the comparison only** (the bill asked about, not the bill named): the two sides then mean different things.
 - **Codex's probes as other roles** failed with "permission denied for function": new functions are not executable by PUBLIC here. Grant EXECUTE in the probe before `SET LOCAL ROLE`.
 - **Looking for a plan-dependent refusal by ordinary runs:** it comes and goes with table statistics. Force it with `SET plan_cache_mode = force_generic_plan`.

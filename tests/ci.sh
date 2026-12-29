@@ -152,6 +152,8 @@ battery_generic() {  # $1 file
 for n in 10 11 19 20 21 22 23 25 26 34 35; do
   step "battery v5.4.2-$n, generic plans" battery_generic "tests/v5.4.2-$n/battery-$n.sql"
 done
+# -36: random families of bills against -35's own body; replaces a function, so it runs in one transaction, rolled back.
+step "random families v5.4.2-36" battery tests/v5.4.2-36/chains-36.sql
 step "battery v5.4.2-17" tests/v5.4.2-17/run-battery-17.sh "$BASE"
 step "battery v5.4.2-18" tests/v5.4.2-18/run-battery-18.sh "$BASE"
 # The migration runs on a PRE-18 base. -18 is mirrored, so `tally` is post-18 and this is skipped; to run it,

@@ -7,6 +7,7 @@ and function-body checking on) to a fresh clone of a base without -36
 named check:
 
   battery check (A B C H)          battery-36.sql
+  random families (X)              chains-36.sql
   APPLY:<phrase>                   the patch itself must refuse, with that phrase
 
 CAUGHT only when the FIRST failure printed is the named check's (the -21
@@ -68,6 +69,32 @@ def infn(fn: str, old: str, new: str) -> Callable[[str], str]:
     return m
 
 
+DAY = "due_date_delay_bill_day"
+FIRST = "least(CASE WHEN fi.sent IS NULL THEN i.invoice_date ELSE fi.day END, (s.first_at AT TIME ZONE 'UTC')::date)"
+NAMED = "least(fq.day, (fq.sent AT TIME ZONE 'UTC')::date) AS named"
+
+
+def walk(root: str, out: str) -> str:
+    """The patch's own walk from an original to every bill that replaces it."""
+    return f"""(WITH RECURSIVE f AS (
+                             SELECT {root}.id, {root}.invoice_date AS day, {root}.first_issued_at AS sent, 0 AS n
+                              UNION ALL
+                             SELECT x.id, x.invoice_date, x.first_issued_at, f.n + 1 FROM f JOIN public.invoices x ON x.replaces_invoice_id = f.id WHERE f.n < 64)
+                         SELECT f.day, f.sent FROM f WHERE f.sent IS NOT NULL ORDER BY f.sent, f.n, f.day LIMIT 1) {out} ON true"""
+
+
+def up(start: str, out: str) -> str:
+    """r2's: from a bill up through the ones it replaces."""
+    return f"""(WITH RECURSIVE c AS (
+                             SELECT y.replaces_invoice_id AS up, y.invoice_date AS day, y.first_issued_at AS sent, 0 AS n FROM public.invoices y WHERE y.id = {start}
+                              UNION ALL
+                             SELECT x.replaces_invoice_id, x.invoice_date, x.first_issued_at, c.n + 1 FROM c JOIN public.invoices x ON x.id = c.up WHERE c.n < 64)
+                         SELECT c.day, c.sent FROM c WHERE c.sent IS NOT NULL ORDER BY c.n DESC LIMIT 1) {out} ON true"""
+
+
+WALK_I, WALK_Q = walk("ir", "fi"), walk("qr", "fq")
+UP_I, UP_Q = up("i.id", "fi"), up("q.invoice_id", "fq")
+
 MUTATIONS = [
     ("M01", "the ledger guard reads the run in one condition with the label again", "B1",
      infn("enforce_dry_run_no_ledger", "       AND NEW.reference_id IS NOT NULL THEN\n        IF EXISTS (SELECT 1 FROM public.billing_runs r WHERE r.id = NEW.reference_id AND r.is_dry_run) THEN",
@@ -82,29 +109,44 @@ MUTATIONS = [
     ("M07", "the void's role is let read billing runs instead", "B4",
      tail("GRANT SELECT ON public.billing_runs TO tally_void;")),
     ("M08", "a copy counts from the date on the bill that never went out", "C1",
-     both(infn("due_date_delay_bill_day", "least(ir.invoice_date, (s.first_at AT TIME ZONE 'UTC')::date) AS root", "ir.invoice_date AS root"),
-          infn("due_date_delay_bill_day", "THEN CASE WHEN d.root >= d.named THEN least(d.root, d.first)", "THEN CASE WHEN d.root >= d.named THEN d.root"))),
+     infn(DAY, FIRST, "coalesce(CASE WHEN ir.first_issued_at IS NULL THEN ir.invoice_date END, " + FIRST + ")")),
     ("M09", "the bill named counts from the date on its original that never went out", "C2",
-     both(infn("due_date_delay_bill_day", "least(ir.invoice_date, (s.first_at AT TIME ZONE 'UTC')::date) AS root", "ir.invoice_date AS root"),
-          infn("due_date_delay_bill_day", "WHEN ir.id = qr.id THEN least(d.root, d.first)", "WHEN ir.id = qr.id THEN d.root"))),
+     infn(DAY, "WHEN ir.id = qr.id THEN d.first", "WHEN ir.id = qr.id THEN ir.invoice_date")),
     ("M10", "the invariant keeps -35's fingerprint of the delay's day", "APPLY:have changed",
      lambda s: re.sub(r"('due_date_delay_bill_day\(uuid,uuid\) \|[^\n]*\| )[0-9a-f]{32}", r"\g<1>587840403db9e0c8a697574263a7bc40", s)),
     ("M11", "a second copy is measured by itself, not by the first bill that went out", "C5",
-     infn("due_date_delay_bill_day", "ORDER BY c.n DESC LIMIT 1) fi ON true", "ORDER BY c.n LIMIT 1) fi ON true")),
+     infn(DAY, "SELECT ir.id, ir.invoice_date AS day, ir.first_issued_at AS sent", "SELECT i.id, i.invoice_date AS day, i.first_issued_at AS sent")),
     ("M12", "the first bill sent is not asked whether it is later by the day it went out", "C6",
-     infn("due_date_delay_bill_day", "                         WHEN s.first_at > q.created_at OR d.first_sent > q.requested_on THEN d.first_sent\n", "")),
+     infn(DAY, "                         WHEN s.first_at > q.created_at OR d.first_sent > q.requested_on THEN d.first_sent\n", "")),
     ("M13", "a second copy's own days no longer count", "C7",
-     both(infn("due_date_delay_bill_day", "                         WHEN d.own >= d.named THEN d.own\n", ""),
-          infn("due_date_delay_bill_day", "                         WHEN s.own_at > q.created_at OR d.own_sent > q.requested_on THEN d.own_sent END", " END"))),
+     both(infn(DAY, "                         WHEN d.own >= d.named THEN d.own\n", ""),
+          infn(DAY, "                         WHEN s.own_at > q.created_at OR d.own_sent > q.requested_on THEN d.own_sent END", " END"))),
     ("M14", "the bill named counts from its never-sent original's date for later bills", "C8",
-     infn("due_date_delay_bill_day", "least(qr.invoice_date, fq.day, (fq.sent AT TIME ZONE 'UTC')::date) AS named", "least(qr.invoice_date, (qr.first_issued_at AT TIME ZONE 'UTC')::date) AS named")),
+     infn(DAY, NAMED, "least(qr.invoice_date, (qr.first_issued_at AT TIME ZONE 'UTC')::date) AS named")),
     ("M15", "a second copy named counts from itself, not from the first bill that went out", "C9",
-     infn("due_date_delay_bill_day", "ORDER BY c.n DESC LIMIT 1) fq ON true", "ORDER BY c.n LIMIT 1) fq ON true")),
+     infn(DAY, "SELECT qr.id, qr.invoice_date AS day, qr.first_issued_at AS sent, 0 AS n",
+          "SELECT y.id, y.invoice_date AS day, y.first_issued_at AS sent, 0 AS n FROM public.invoices y WHERE y.id = q.invoice_id")),
     ("M16", "a request reaches a copy by the date on the bill that never went out", "C10",
-     infn("due_date_delay_bill_day", "THEN CASE WHEN d.root >= d.named THEN", "THEN CASE WHEN ir.invoice_date >= d.named THEN")),
-    ("M17", "the date on the bill that never went out no longer counts at all", "C11",
-     infn("due_date_delay_bill_day", "least(ir.invoice_date, (s.first_at AT TIME ZONE 'UTC')::date) AS root",
-          "least(CASE WHEN fi.sent IS NULL THEN i.invoice_date ELSE fi.day END, (s.first_at AT TIME ZONE 'UTC')::date) AS root")),
+     infn(DAY, "THEN CASE WHEN d.first >= d.named THEN", "THEN CASE WHEN ir.invoice_date >= d.named THEN")),
+    ("M17", "the date on the bill that never went out counts where it is the earlier (r2)", "C11",
+     infn(DAY, FIRST, "least(ir.invoice_date, " + FIRST + ")")),
+    ("M18", "the first bill sent is looked for only among those the bill replaces (r2)", "C12", infn(DAY, WALK_I, UP_I)),
+    ("M19", "… and so for the bill named (r2)", "C13", infn(DAY, WALK_Q, UP_Q)),
+    ("M20", "a copy is tested by the day it went out, not by its date, where the bill never sent was dated later (r2)", "C14",
+     infn(DAY, "THEN CASE WHEN d.first >= d.named THEN", "THEN CASE WHEN least(ir.invoice_date, d.first_sent) >= d.named THEN")),
+    ("M21", "the bill named counts from the date on the bill never sent where that is the earlier (r2)", "C15",
+     infn(DAY, NAMED, "least(qr.invoice_date, fq.day, (fq.sent AT TIME ZONE 'UTC')::date) AS named")),
+    ("M22", "a later copy reached by its own date counts from the first", "C16", infn(DAY, "WHEN d.own >= d.named THEN d.own\n", "WHEN d.own >= d.named THEN d.first\n")),
+    ("M23", "the walk stops at the bills that replace the original directly", "C18", infn(DAY, WALK_I, WALK_I.replace("f.n < 64", "f.n < 1"))),
+    ("M24", "an original that went out is the first, though a copy went out before it (-35)", "C19", infn(DAY, WALK_I, WALK_I.replace("f.sent, f.n, f.day LIMIT", "f.n > 0, f.sent, f.n, f.day LIMIT"))),
+    ("M25", "a copy not yet sent is read by the date on the bill never sent", "C20", infn(DAY, "fi.sent IS NULL THEN i.invoice_date", "fi.sent IS NULL THEN ir.invoice_date")),
+    ("M26", "the bill named counts only from the day it went out", "C21", infn(DAY, NAMED, "(fq.sent AT TIME ZONE 'UTC')::date AS named")),
+    ("M27", "the bill named counts only from its date", "C22", infn(DAY, NAMED, "fq.day AS named")),
+    ("M28", "of two copies sent at one instant, the one dated last is the first", "C23", infn(DAY, WALK_I, WALK_I.replace("f.day LIMIT", "f.day DESC LIMIT"))),
+    # The same on the side of the bill named: the random families catch them.
+    ("M29", "the bill named: the walk stops at the bills that replace the original directly", "X1", infn(DAY, WALK_Q, WALK_Q.replace("f.n < 64", "f.n < 1"))),
+    ("M30", "the bill named: the nearest to the original, not the first in time", "X1", infn(DAY, WALK_Q, WALK_Q.replace("f.sent, f.n, f.day LIMIT", "f.n, f.sent, f.day LIMIT"))),
+    ("M31", "the bill named: of two sent at one instant, the one dated last", "C24", infn(DAY, WALK_Q, WALK_Q.replace("f.day LIMIT", "f.day DESC LIMIT"))),
 ]
 
 def sh(cmd: list[str], inp: str | None = None) -> subprocess.CompletedProcess:
@@ -120,7 +162,7 @@ def runner(check: str) -> tuple[list[str], str | None, str]:
     """The command, its input, and the check's bare name."""
     # A mutation that loops must report, not hang: a timeout is a MISS (ERROR before the named FAIL).
     return ["docker", "exec", "-i", "-e", "PGOPTIONS=-c statement_timeout=300s", "tally-pg", "psql", "-U", "tally", "-d", DB, "-v", "ON_ERROR_STOP=1", "-q", "-o", "/dev/null", "-f", "-"], \
-        (HERE / "battery-36.sql").read_text(), check
+        (HERE / ("chains-36.sql" if check.startswith("X") else "battery-36.sql")).read_text(), check
 
 
 def classify(text: str, name: str) -> tuple[bool, str]:
