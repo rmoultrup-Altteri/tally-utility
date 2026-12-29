@@ -86,6 +86,8 @@ An investor-owned gas utility regulated by the Railroad Commission, serving the 
 
 **Late penalty (invented, until the tariff is drafted):** 5% of what is unpaid of a bill after its due date, charged once, the day after (first used in `disputes.md`; also `account-lifecycle.md` SCN-0187). A due date on a weekend does not move (**invented**; the tariff is not drafted).
 
+**Field work (invented, until the tariff is drafted):** no charge for a leak check or for restoring service after a safety shut-off (`service-orders.md` SCN-0211).
+
 **A final balance left unpaid (invented, stated before go-live as Ryan ruled 2026-12-17):** sent to collections 60 days after the final bill's due date. Gulf Plains' write-off threshold, for any receivable, is 180 days from the receivable's own date (as SCN-0052), the core proposing and a supervisor approving (**invented**; `bills.md` SCN-0198).
 
 ## 4. The State of Fremont — a non-Texas set of law rows
@@ -237,14 +239,15 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | BB-42 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a misread in March 2027 | R-U | `bills.md` SCN-0196 |
 | BB-43 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; meter M-5101 | R-U | `meters-and-readings.md` SCN-0199, 0202, 0203 |
 | BB-44 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a misread in April 2027 | R-U | `meters-and-readings.md` SCN-0200 |
-| BB-45 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a cracked meter glass | R-U | `meters-and-readings.md` SCN-0200 (d) |
+| BB-45 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a cracked meter glass | R-U | `meters-and-readings.md` SCN-0200 (d), `service-orders.md` SCN-0212 |
 | BB-46 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; meter M-5102 | R-U | `meters-and-readings.md` SCN-0201, 0203 |
 | BB-47 | Bluebonnet | renter inside the city, west of Main; a turn-on Jun 3, 2027 at a vacant house, meter M-5105 | R-U | `service-orders.md` SCN-0206 |
 | BB-48 | Bluebonnet | homeowner inside the city, west of Main; sells, final reading and gas off after hours Jun 4, 2027 | R-U | `service-orders.md` SCN-0207 |
 | BB-49 | Bluebonnet | renter inside the city, west of Main; withdraws a turn-on, Jun 2027 | R-U | `service-orders.md` SCN-0208 |
 | BB-50 | Bluebonnet | homeowner inside the city, west of Main; a re-read blocked by a locked gate, Jun 2027 | R-U | `service-orders.md` SCN-0209 |
-| BB-51 | Bluebonnet | homeowner moving between two Bluebonnet houses, Jun 2027 | R-U | `service-orders.md` SCN-0210 |
+| BB-51 | Bluebonnet | homeowner inside the city, west of Main; meter M-5106; a re-read replaced by a meter test, Jun 2027 | R-U | `service-orders.md` SCN-0210 |
 | PF-19 | Pecan Flat | residential | — | `meters-and-readings.md` SCN-0201 (c) |
+| PF-20 | Pecan Flat | residential, a four-dial Ccf meter; two re-reads in 2027 | — | `service-orders.md` SCN-0213 |
 | GP-24 – GP-26 | Gulf Plains | residential, unincorporated area, on a short May 2027 route; GP-26 behind a locked gate | — | `meters-and-readings.md` SCN-0205 |
 | GP-27 | Gulf Plains | residential, unincorporated area; two estimates in a row and a third waiting | — | `meters-and-readings.md` SCN-0202 (e) |
 | GP-28 | Gulf Plains | residential, unincorporated area; a gas leak found and shut off Jun 1, 2027 | — | `service-orders.md` SCN-0211 |
