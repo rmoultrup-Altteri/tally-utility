@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility-scenarios`. If your working directory is not this 
 
 **Generated**: 2026-12-29, during the twelfth scenarios session (written mid-session because the 2026-12-17 evening session never wrapped up and this file went stale).
 **Branch**: `main`. `git pull --ff-only` first, and check GBM `HEAD..origin/main` for Kyle's answers.
-**Status**: 205 scenarios (SCN-0001 – 0205), next free **SCN-0206**. Two state-machine families done since the last handoff: **bills** (SCN-0193 – 0198, 2026-12-17 evening, rounds 15 – 17, all three ready) and **meters and readings** (SCN-0199 – 0205, 2026-12-29, rounds 18 – 21, all three ready). Kyle's answers to batches 3 – 9 are **still not on GitHub** (checked 2026-12-21 and since: no commit, branch, PR or fork; Ryan thinks Kyle hit a git conflict he can't resolve). Nothing waits on Ryan.
+**Status**: 213 scenarios (SCN-0001 – 0213), next free **SCN-0214**. Three state-machine families done since the last handoff: **bills** (SCN-0193 – 0198, 2026-12-17 evening, rounds 15 – 17), **meters and readings** (SCN-0199 – 0205, 2026-12-29, rounds 18 – 21) and **service orders** (SCN-0206 – 0213, 2026-12-29, rounds 22 – 26), all three reviewers ready on each. Kyle's answers to batches 3 – 9 are **still not on GitHub** (checked 2026-12-21 and since: no commit, branch, PR or fork; Ryan thinks Kyle hit a git conflict he can't resolve). Nothing waits on Ryan.
 
 ## Goal
 
@@ -18,17 +18,19 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 - `scenarios/meters-and-readings.md` (SCN-0199 – 0205): a reading's review path, lock and void; exceptions; excluded, voided, born-approved; the second status; a meter tested, failed, removed, brought back, moved by edit, removed with a stale read; Gulf Plains' read cycle. Reviews: `scenarios/review/2026-12-29-meters-readings*/` (rounds 18 – 21).
 - Status inventories (2026-12-01, pointers only, verify in tu.sql): `scenarios/review/2026-12-01-account-lifecycle/sm-inventory-accounts.md` (§6 service orders is next), `sm-inventory-money.md`.
 - DECISION-LOG: 2026-12-17 (scenarios, bills) and 2026-12-29 (scenarios, meters and readings), both settled by rule.
-- Board notes: scenarios → money (bills, 2026-12-17; item 5 closed by -34, item 3 narrowed), scenarios → rates (meters and readings, 2026-12-29, nine points).
+- `scenarios/service-orders.md` (SCN-0206 – 0213): an order's moves, its finding and follow-up, consequences naming the order, holds, cancels, supersession, an exception's order, Pecan Flat's re-read fee (on SCN-0140). Reviews: `scenarios/review/2026-12-29-service-orders*/`.
+- Board notes: scenarios → money (bills, 2026-12-17; item 5 closed by -34, item 3 narrowed; service orders, 2026-12-29, ten points), scenarios → rates (meters and readings, 2026-12-29, nine points).
 
 ## Waiting on Kyle
 
 - **His file of rulings on batches 3 – 9** (`kyle-decisions-2026-12-02-batches-3-to-8.md` and `kyle-decisions-2026-12-02-batch-9-disputes-and-write-offs.md`, named in his Slack reply) is not pushed. When it lands (or Ryan pastes it: save to GBM and log in `wiki-ingestion-pending.md` in the same edit), fold it in: each ruling's listed scenario edits (SCN-0155 refund-only sharing; new figures for SCN-0084, 0130, 0141), mark the briefs answered and K-14, K-16, K-18 – K-21, K-23 in `decisions.json` (one entry per line, the rest verbatim), DECISION-LOG entry, board notes for rulings money or rates own.
 - Kyle's open list (his Slack): K-17 (money's credit line); the "four Nov 22 questions" (**already decided**: Ryan 11-22 and by rule 11-25; Ryan has a reply saying so; repeat it if Kyle asks again); batch 9's two flags (a city "original due date" setting; whether a dispute stops dunning notices).
+- K-26 (service orders: may a utility forgive a fee its tariff fixes?), drafted 2026-12-29 in `decisions.json` only; send with K-25.
 - K-24 (batch 10, sent by Ryan 2026-12-17). **K-25 (batch 11, two questions from the bills family) is drafted only in `decisions.json` and `bills.md` (SCN-0196 (d), 0198 (c)); no brief or Slack draft yet.** Write the Slack draft when Ryan wants to send it (Kyle DM is Slack Connect: draft only).
 
 ## Not yet done (in order)
 
-1. [ ] **State machines, next: service orders** (inventory §6: no guard at all), then the account's-life family's "Not yet written" list (a cancelled move-out; a final payment bouncing after close; the evening-keying date edge; a disconnection then a move-out, now that -26 and -34 are mirrored; a landlord's own deposit; roommates; a go-live load already closed; a move-out with a dispute or protection open).
+1. [ ] **State machines: service orders done (2026-12-29).** Next, the account's-life family's "Not yet written" list (a cancelled move-out; a final payment bouncing after close; the evening-keying date edge; a disconnection then a move-out, now that -26 and -34 are mirrored; a landlord's own deposit; roommates; a go-live load already closed; a move-out with a dispute or protection open).
 2. [ ] The bills and meters families' own "Not yet written" lists.
 3. [ ] Gas family, round 10's small gaps; tax advisor questions (SCN-0163, 0182).
 4. [ ] Tax, not yet written (a rise past 2% with an overlapping district; disannexation; a premise with no city status; a use change mid-period; franchise fees after -31).
@@ -46,9 +48,12 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 | *replaced* and *under review* on a reading are read, not stored; *disputed* and *voided* stored; the three built readers change their status test | settled by rule (Ryan 10-21, as bills) | round 18's "stored but database-kept" version was the guarded copy the bills decision rejected and put two writers on one field |
 | The unreviewed-readings run setting keeps three values: block; skip = the bill waits (never an estimate for a reading in hand); proceed with a warning = the run approves a never-flagged reading | settled by rule (fail toward protection; go-live rule) | changes the schema's own description of *skip*; no utility loses a choice |
 | How an installation bounds a correction window is unchanged (a2 §4.3) | — | round 18 invented a rule; the core's rule already handles a re-set meter |
+| An order's finish record (shut off? more work?) is stored and names one follow-up; *requires follow-up* read; completion one checked step, consequences entered as they arise | settled by rule | reading the need from an open child alone let a leak check close with the gas off and nothing showing it; all-or-nothing application held a final reading (and a refund) back on one missing charge |
+| Which time makes a visit "after hours" is each utility's setting, no default (Bluebonnet: the customer's requested time) | go-live rule | the tariff does not say; the first draft charged a customer for the utility's own lateness |
 
 ## Failed approaches (don't repeat)
 
+- **Settling a fee's meaning by "this stream's reading"** (round 22's SCN-0213 duplicated SCN-0140, already with Kyle): grep earlier families for the same fee before writing one.
 - **Inventing a money rule inside a state-machine proposal** (round 18's "the correction window runs from the first installation in an uninterrupted run"): point to the existing rule (`a2-rules-for-the-core.md`) instead, or mark it for Kyle.
 - **Claiming a gap from one reader without checking the guard after it** (round 19's "a voided label lets a third estimate past the cap": the approval checks the stored streak anyway). Follow a refusal path to its end before writing "today accepted".
 - **Inventing a reading-level check that pre-empts an existing bill-level one** (it made `bills.md` SCN-0196 impossible): check earlier families before adding a utility setting.
@@ -66,4 +71,4 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 
 1. `git pull --ff-only`; GBM fetch; check GitHub for Kyle's two decision files.
 2. If they are there, fold them in first (Waiting on Kyle).
-3. Otherwise start the service-orders state machine (Not yet done, 1).
+3. Otherwise the account's-life family's "Not yet written" list (Not yet done, 1).
