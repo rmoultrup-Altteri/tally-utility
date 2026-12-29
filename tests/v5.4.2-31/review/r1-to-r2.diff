@@ -1,0 +1,513 @@
+--- r1
++++ r2
+@@ -1,6 +1,6 @@
+ -- ============================================================================
+ -- PATCH v5.4.2-31 — franchise fees, keyed to the city as a place
+---                    (r1, 2026-12-29)
++--                    (r2, 2026-12-29; r1 frozen and reviewed the same day)
+ -- ============================================================================
+ -- Authority:   Kyle 2026-11-06 (GBM application/kyle-decisions-2026-11-06-
+ --              franchise-fee-base.md: two bases, no default; several rules a
+@@ -9,10 +9,13 @@
+ --              only); Kyle D6-1, 2026-07-10 (one reference date, no
+ --              proration); Kyle 2026-09-02 (the size-tier defect); Ryan
+ --              2026-12-29 (a security deposit is in neither base; a bill stops
+---              where a city has no row); Ryan 2026-11-02 (AC-45: percent).
++--              where a city has no row, on the period's first day too when a
++--              row reads it); Ryan 2026-11-02 (AC-45: percent).
+ --              Board claim -31 (rates stream).
+ -- Design:      application/franchise-build-2026-12-29/v5.4.2-31-design.md;
+---              sources and triage: franchise-inventory.md beside it.
++--              round 2: v5.4.2-31-r2-plan.md (the round-1 findings); sources
++--              and triage: franchise-inventory.md; for the core:
++--              contract-draft.md. All beside it.
+ -- Invariants:  CI-044 (the franchise fee traces to its city), the rule side.
+ --              It stays PARTIAL: the bill line's link to its row and the
+ --              liability by city and period are the money stream's.
+@@ -26,7 +29,8 @@
+ --   2. A city is not closed from under a fee row (at commit, as -30's levies).
+ --   3. franchise_fee_as_of(): the row in force on a date as known at an instant.
+ --   4. franchise_fee_setup_gaps(): what would stop a bill.
+---   5. A bill's snapshot may cite a fee row or a tax levy.
++--   5. A bill's snapshot may cite a fee row or a tax levy: one in force on a
++--      day of the bill or, for a correction, on the date the operator elected.
+ --
+ -- Known limits
+ --   L1. The bases, the reference date, the exclusions and the programs are
+@@ -34,13 +38,23 @@
+ --       fee line against its row until a line can name one (money stream).
+ --   L2. A template row's first day is never undone: a wrong row is closed no
+ --       earlier than the day after it starts (the template's range rule; the
+---       same for every rule table).
+---   L3. The setup report reads the premise's customer and that customer's type
+---       as they stand now, against rows and places on the date; and a meter
+---       names no system kind, so a row for one of a utility's systems answers
+---       for the service.
+---   L4. A row recorded by a transaction still open at a bill's instant can be
+---       seen by a later replay and not by the bill (-30 limit L7; AC-47).
++--       same for every rule table). Where a row says period_start, that day
++--       can decide a whole month's bill, and no later entry repairs it: hold
++--       the bill for a reviewed repair.
++--   L3. The setup report is a check before billing, never in place of the
++--       core's own stop. It reads the premise's customer, that customer's type
++--       and the meter's status as they stand now, against rows and places on
++--       the date. It does not see: a service with no meter (nothing else
++--       records that a premise takes a service); a meter inactive or removed;
++--       which of a utility's systems serves a premise (-16, R21), so a row for
++--       one system it runs answers for the service.
++--   L4. A row, or a close, recorded by a transaction still open at a bill's
++--       instant can be seen by a later replay and not by the bill (-30 limit
++--       L7; AC-47). A citation of a row so closed is refused, not misread.
++--   L5. A citation proves the row could be read for the bill, on the day it is
++--       written: not that the run read it, nor that its city, customer type or
++--       service is the bill's (L1). A draft's invoice date can still move
++--       after; the core settles it before citing.
+ --
+ -- Preconditions: franchise_fee_rules holds no row (each would need its city,
+ -- base and classes decided, not guessed). On a re-apply it is already gone.
+@@ -322,7 +336,7 @@
+ REVOKE ALL ON FUNCTION public.franchise_fee_insert_check(jsonb) FROM PUBLIC, tally_core;
+ GRANT EXECUTE ON FUNCTION public.franchise_fee_insert_check(jsonb) TO tally_app;
+ COMMENT ON TABLE public.franchise_fee_tariffs IS
+-    'v5.4.2-31 (Kyle 2026-11-06; Ryan 2026-12-29), on the rule-terms convention; replaces franchise_fee_rules, which named its city by text. The utility''s own record of a city''s franchise fee, per (tenant, state, service, system, place kind and code, customer type, dates): one franchise_fee document, charged (rate in percent, base, excluded riders, exempt programs, reference date, source and citation) or stated as none. One row per customer type: an ordinance covering several types is a row for each. No row for a customer''s type in a city is a setup error that stops the bill, never a zero; a spared type, and a city-owned system''s own city (Tax Code 182.026(a)), are rows stating none. Never edited; closed once, stamped; a change is a close and a successor. Read through franchise_fee_as_of(); what is missing: franchise_fee_setup_gaps().';
++    'v5.4.2-31 (Kyle 2026-11-06; Ryan 2026-12-29), on the rule-terms convention; replaces franchise_fee_rules, which named its city by text. The utility''s own record of a city''s franchise fee, per (tenant, state, service, system, place kind and code, customer type, dates): one franchise_fee document, charged (rate in percent, base, excluded riders, exempt programs, reference date, source and citation) or stated as none. One row per customer type: an ordinance covering several types is a row for each. No row for a customer''s type in a city is a setup error that stops the bill, never a zero; a spared type, and a city-owned system''s own city (Tax Code 182.026(a)), are rows stating none, and so is the time before a fee began. Never edited; closed once, stamped; a change is a close and a successor. Read through franchise_fee_as_of(); what is missing: franchise_fee_setup_gaps().';
+ 
+ -- ----------------------------------------------------------------------------
+ -- 2. A city is not closed from under a fee row
+@@ -401,7 +415,7 @@
+ END;
+ $$;
+ COMMENT ON FUNCTION public.franchise_fee_as_of(uuid, text, text, text, text, text, text, date, timestamp with time zone) IS
+-    'v5.4.2-31. The franchise fee row of a utility for a city (by kind and code) and customer type, in force on p_on as known at p_recorded_at: recorded by then, its end only if its close was recorded by then. Every argument required. No row means nobody recorded one: the core stops the bill (Ryan 2026-12-29), never bills zero; a row stating none is the zero. Two rows (overlapping writers, as known between them) refuse with 21000.';
++    'v5.4.2-31. The franchise fee row of a utility for a city (by kind and code) and customer type, in force on p_on as known at p_recorded_at: recorded by then, its end only if its close was recorded by then. Every argument required. No row means nobody recorded one: the core stops the bill (Ryan 2026-12-29), never bills zero, on the period''s first day as on its last; a row stating none is the zero. Two rows (overlapping writers, as known between them) refuse with 21000.';
+ 
+ -- What would stop a bill. Read as the caller: a utility sees its own.
+ CREATE OR REPLACE FUNCTION public.franchise_fee_setup_gaps(p_tenant_id uuid, p_on date)
+@@ -416,11 +430,11 @@
+             ERRCODE = 'null_value_not_allowed';
+     END IF;
+     RETURN QUERY
+-    WITH served AS (      -- a premise and service with an active meter, and its customer's type
++    WITH served AS (      -- a premise and service with a meter that bills (a failed one, or one out for a test, still does), and its customer's type
+         SELECT DISTINCT l.id AS premise, m.service_type AS service, upper(btrim(l.state)) AS state, c.customer_type AS ctype
+           FROM public.service_locations l
+           JOIN public.customers c ON c.id = l.customer_id
+-          JOIN public.meters m ON m.location_id = l.id AND m.status = 'active'
++          JOIN public.meters m ON m.location_id = l.id AND m.status IN ('active', 'failed', 'testing')
+          WHERE l.tenant_id = p_tenant_id
+     ), status AS (        -- where the premise stands: in a city, or in ground outside every city
+         SELECT s.premise, s.service, s.state, s.ctype, w.kind_code AS kind, w.place_code AS code, w.name AS pname
+@@ -431,8 +445,7 @@
+                 JOIN public.places p ON p.id = pm.place_id
+                WHERE pm.service_location_id = s.premise AND pm.axis = 'regulatory' AND pm.relation = 'within' AND pm.voided_at IS NULL
+                  AND pm.exclusivity_group = 'municipal_status'
+-                 AND daterange(pm.valid_from, pm.valid_to, '[)') @> p_on
+-                 AND p.state_code = s.state AND daterange(p.effective_from, p.effective_to, '[)') @> p_on) w ON true
++                 AND daterange(pm.valid_from, pm.valid_to, '[)') @> p_on) w ON true      -- its place is of the premise's state and in force throughout it (-16)
+     )
+     SELECT 'no_city_status'::text, x.service, x.state, NULL::text, NULL::text, NULL::text, count(*)::integer
+       FROM status x WHERE x.kind IS NULL
+@@ -444,13 +457,18 @@
+        AND NOT EXISTS (SELECT 1 FROM public.franchise_fee_tariffs t
+                         WHERE t.tenant_id = p_tenant_id AND t.state_code = x.state AND t.service_type = x.service
+                           AND t.place_kind = 'municipality' AND t.place_code = x.code AND t.customer_type = x.ctype
+-                          AND daterange(t.effective_from, t.effective_to, '[)') @> p_on)
++                          AND daterange(t.effective_from, t.effective_to, '[)') @> p_on
++                          -- a row for a system the utility does not run answers for nothing
++                          AND EXISTS (SELECT 1 FROM public.utility_service_profiles u
++                                       WHERE u.tenant_id = p_tenant_id AND u.state_code = t.state_code AND u.service_type = t.service_type
++                                         AND u.system_kind = t.system_kind AND u.voided_at IS NULL
++                                         AND daterange(u.effective_from, u.effective_to, '[)') @> p_on))
+      GROUP BY x.service, x.state, x.code, x.pname, x.ctype
+      ORDER BY 1, 2, 3, 4, 6;
+ END;
+ $$;
+ COMMENT ON FUNCTION public.franchise_fee_setup_gaps(uuid, date) IS
+-    'v5.4.2-31 (Ryan 2026-12-29: a bill stops where a city has no row). What would stop a bill on p_on, counted in premises with an active meter: no_fee_row, a city and customer type with no franchise fee row in force; no_city_status, premises with nothing recorded on the regulatory axis about being in a city or outside every city. The premise''s customer and that customer''s type are as they stand now.';
++    'v5.4.2-31 (Ryan 2026-12-29: a bill stops where a city has no row). What would stop a bill on p_on, counted in premises whose meter is active, failed or testing: no_fee_row, a city and customer type with no franchise fee row in force for a system the utility runs; no_city_status, premises with nothing recorded on the regulatory axis about being in a city or outside every city. The premise''s customer, that customer''s type and the meter''s status are as they stand now. It does not see a service with no meter. Run it as the utility (another''s id returns nothing), for the last day of the first billed period and, where a row says period_start, its first day.';
+ 
+ REVOKE ALL ON FUNCTION public.franchise_fee_as_of(uuid, text, text, text, text, text, text, date, timestamp with time zone),
+                        public.franchise_fee_setup_gaps(uuid, date) FROM PUBLIC;
+@@ -486,8 +504,13 @@
+             ERRCODE = 'check_violation';
+     END IF;
+     SELECT i.* INTO v_inv FROM public.invoices i WHERE i.id = v_snap.invoice_id FOR SHARE;
+-    IF FOUND AND public.is_invoice_issued(v_inv.status) THEN
++    IF NOT FOUND THEN      -- r2: never read a bill that is not there as one without dates
+         RAISE EXCEPTION USING
++            MESSAGE = format('snapshot reference rejected: invoice %s of snapshot %s not found (or not visible to this tenant) (v5.4.2-31)', v_snap.invoice_id, NEW.snapshot_id),
++            ERRCODE = 'foreign_key_violation';
++    END IF;
++    IF public.is_invoice_issued(v_inv.status) THEN
++        RAISE EXCEPTION USING
+             MESSAGE = 'snapshot reference rejected: the invoice is issued and its snapshot is frozen (CI-015)',
+             ERRCODE = 'check_violation';
+     END IF;
+@@ -495,20 +518,28 @@
+     -- A closed row still governs the days before its end, so a close does not
+     -- hide it: the row was recorded by the snapshot's instant and, as known
+     -- then, is in force on some day of the bill (its period, to its invoice
+-    -- date when later). Which day decides is the core's.
++    -- date when later) or on the snapshot's valid_at: the period's end, or the
++    -- date a correction's operator elected (AC-31; r2). Which day decides is
++    -- the core's.
+     IF NEW.source_table = ANY (ARRAY['franchise_fee_tariffs', 'tax_levies']) THEN
++        IF v_inv.period_end < v_inv.period_start THEN
++            RAISE EXCEPTION USING
++                MESSAGE = format('snapshot reference rejected: invoice %s has a period that ends (%s) before it starts (%s) (v5.4.2-31)', v_inv.invoice_number, v_inv.period_end, v_inv.period_start),
++                ERRCODE = 'check_violation';
++        END IF;
+         EXECUTE format(
+-            'SELECT daterange(r.effective_from, public.end_as_known(r.effective_to, r.closed_at, $3), ''[)'') && daterange($4, $5, ''[]'')
+-               FROM public.%I r WHERE r.id = $1 AND r.tenant_id = $2 AND r.created_at <= $3', NEW.source_table)
++            'SELECT k.span && daterange($4, $5, ''[]'') OR k.span @> $6
++               FROM public.%I r, LATERAL (SELECT daterange(r.effective_from, public.end_as_known(r.effective_to, r.closed_at, $3), ''[)'') AS span) k
++              WHERE r.id = $1 AND r.tenant_id = $2 AND r.created_at <= $3', NEW.source_table)
+         INTO v_visible
+-        USING NEW.source_row_id, NEW.tenant_id, v_snap.recorded_at, v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date);
++        USING NEW.source_row_id, NEW.tenant_id, v_snap.recorded_at, v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date), v_snap.valid_at;
+         IF v_visible IS NULL THEN
+             RAISE EXCEPTION USING
+                 MESSAGE = format('snapshot reference rejected: %s row %s was not recorded by %s in this tenant — the run could not have read it (AC-15 / CI-003; v5.4.2-31)', NEW.source_table, NEW.source_row_id, v_snap.recorded_at),
+                 ERRCODE = 'check_violation';
+         ELSIF NOT v_visible THEN
+             RAISE EXCEPTION USING
+-                MESSAGE = format('snapshot reference rejected: %s row %s is not in force on any day of the bill, %s to %s (v5.4.2-31)', NEW.source_table, NEW.source_row_id, v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date)),
++                MESSAGE = format('snapshot reference rejected: %s row %s is not in force on any day of the bill, %s to %s, nor on its rate date %s (v5.4.2-31)', NEW.source_table, NEW.source_row_id, v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date), v_snap.valid_at),
+                 ERRCODE = 'check_violation';
+         END IF;
+         RETURN NEW;
+@@ -538,7 +569,7 @@
+ END;
+ $$;
+ COMMENT ON FUNCTION public.validate_snapshot_reference() IS
+-    'A-3 (v5.4.2-04; re-issued v5.4.2-07 for regulatory_surcharge_rules, v5.4.2-31 for the rule-template tables): BEFORE INSERT on invoice_snapshot_references — the snapshot exists in this tenant and its invoice is not issued; source_table is one of nine. A row of the seven recorded_at tables was an open assertion at the snapshot''s recorded_at in the same tenant. A franchise_fee_tariffs or tax_levies row was recorded by that instant in the same tenant and, as known then, is in force on some day from the bill''s first day to the later of its last day and its invoice date; a later close does not refuse it.';
++    'A-3 (v5.4.2-04; re-issued v5.4.2-07 for regulatory_surcharge_rules, v5.4.2-31 for the rule-template tables): BEFORE INSERT on invoice_snapshot_references — the snapshot and its invoice exist in this tenant and the invoice is not issued; source_table is one of nine. A row of the seven recorded_at tables was an open assertion at the snapshot''s recorded_at in the same tenant. A franchise_fee_tariffs or tax_levies row was recorded by that instant in the same tenant and, as known then, is in force on some day from the bill''s first day to the later of its last day and its invoice date, or on the snapshot''s valid_at (a correction''s elected date); a later close does not refuse it.';
+ COMMENT ON TABLE public.invoice_snapshot_references IS
+     'Provenance for a calculation snapshot (v5.4.2-04, A-3 → A-1; -07 adds regulatory_surcharge_rules, -31 franchise_fee_tariffs in place of franchise_fee_rules, and tax_levies): each row cites one dated reference row the calculation read. The guard proves the citation was readable at the snapshot''s recorded_at in the same tenant (validate_snapshot_reference). "Which rows did this bill use, and were they really what we knew then?" is answerable from this table; the values themselves are in the snapshot sections. Optional per snapshot; same immutability as the snapshot.';
+ 
+@@ -556,6 +587,9 @@
+ COMMENT ON COLUMN public.invoice_calculation_snapshots.tax_inputs IS
+     'v1 keys: jurisdictions[] (each: jurisdiction_id, authority, rate, taxable_base), exemptions[] (each: customer_tax_exemption_id, exemption_type), franchise_fees[] (each: franchise_fee_tariff_id, rate, base; since v5.4.2-31 the id is a franchise_fee_tariffs row). Supersedes invoices.tax_breakdown as the input record (tax_breakdown remains the display record).';
+ 
++COMMENT ON FUNCTION public.get_correction_rate_date(uuid, uuid) IS
++    'Returns the rate effective date ceiling for Phase 5 of a correction billing run — the operator''s recorded valid-time election. Resolution: custom date > per-target historical/current > run-level default. Pass the returned date to all rate_item, rate_schedule_item and wna_monthly_adjustments queries as: WHERE effective_date <= get_correction_rate_date(...); and, since v5.4.2-31, to franchise_fee_as_of() and tax_levy_as_of() as their p_on (franchise_fee_rules is gone). SECURITY INVOKER since v5.4.2-11 (was DEFINER, which resolved ANY tenant''s election from a bare id pair): RLS now scopes it, and a target that is not visible returns NULL exactly as an absent one does. Returns NULL if the target is not found or not visible — the billing engine must substitute and log, never pass this NULL into a *_as_of helper (those RAISE on a NULL coordinate). The v5.4.2-10 caller, calculation_snapshot_coordinate_violation(), has already proved the run, the replaced invoice and the target row visible under the writer''s own rights before consulting this resolver.';
++
+ -- ----------------------------------------------------------------------------
+ -- 6. The standing invariants
+ -- ----------------------------------------------------------------------------
+--- r1
++++ r2
+@@ -92,7 +92,8 @@
+ INSERT INTO public.tenants (id, name, slug) VALUES (pg_temp.id('a1'), 'T1 Gasco', 'bat31-t1'), (pg_temp.id('a2'), 'T2 Gasco', 'bat31-t2');
+ INSERT INTO public.users (id, tenant_id, display_name, email, role, is_active) VALUES
+   (pg_temp.id('b1'), pg_temp.id('a1'), 'Op1', 'op1@bat31.test', 'operator', true),
+-  (pg_temp.id('b2'), pg_temp.id('a2'), 'Op2', 'op2@bat31.test', 'operator', true);
++  (pg_temp.id('b2'), pg_temp.id('a2'), 'Op2', 'op2@bat31.test', 'operator', true),
++  (pg_temp.id('b3'), pg_temp.id('a2'), 'Platform admin', 'admin@bat31.test', 'platform_admin', true);
+ INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, effective_to, source_note)
+ SELECT v.id, 'municipality', 'TX', v.code, v.name, s.id, v.f, v.t, 'battery-31 fixture'
+   FROM (SELECT id FROM public.places WHERE kind_code = 'state' AND place_code = 'TX' AND effective_to IS NULL) s,
+@@ -115,29 +116,39 @@
+   FROM public.places WHERE kind_code = 'state' AND place_code = 'TX' AND effective_to IS NULL;
+ DO $$ BEGIN IF (SELECT count(*) FROM public.places WHERE place_code LIKE 'TX-B31-%') <> 8 THEN RAISE EXCEPTION 'SETUP: the cities are not planted (is Texas seeded?)'; END IF; END $$;
+ INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, effective_from, evidence_reference, evidence_date)
+-VALUES (pg_temp.id('a1'), 'gas', 'distribution', 'TX', 'investor_owned', true, DATE '2000-01-01', 'Battery certificate', DATE '2000-01-01');
++VALUES (pg_temp.id('a1'), 'gas', 'distribution', 'TX', 'investor_owned', true, DATE '2000-01-01', 'Battery certificate', DATE '2000-01-01'),
++       (pg_temp.id('a1'), 'gas', 'master_meter', 'TX', 'investor_owned', true, DATE '2000-01-01', 'Recorded by mistake', DATE '2000-01-01'),
++       (pg_temp.id('a1'), 'gas', 'piped_propane_distribution', 'TX', 'investor_owned', true, DATE '2000-01-01', 'Propane system sold in 2020', DATE '2000-01-01'),
++       -- it also runs gas in New Mexico and water in Texas, so a row there is a real one
++       (pg_temp.id('a1'), 'gas', 'distribution', 'NM', 'investor_owned', true, DATE '2000-01-01', 'Battery certificate', DATE '2000-01-01'),
++       (pg_temp.id('a1'), 'water', 'distribution', 'TX', 'investor_owned', true, DATE '2000-01-01', 'Battery certificate', DATE '2000-01-01');
++UPDATE public.utility_service_profiles SET void_reason = 'T1 runs no master meter' WHERE tenant_id = pg_temp.id('a1') AND system_kind = 'master_meter';
++UPDATE public.utility_service_profiles SET effective_to = DATE '2020-01-01' WHERE tenant_id = pg_temp.id('a1') AND system_kind = 'piped_propane_distribution';
+ INSERT INTO public.rate_items (id, tenant_id, item_code) VALUES
+   (pg_temp.id('f1'), pg_temp.id('a1'), 'WNA'), (pg_temp.id('f2'), pg_temp.id('a2'), 'T2-ONLY');
+ 
+ -- G's premises: c1 residential (A), c2 commercial (A), c3 small commercial
+ -- (A, twice), c4 residential outside any city, c5 residential recorded in A for
+--- sales tax only, c6 industrial in A with a removed meter, c7 residential in B.
++-- sales tax only, c6 industrial in A with a removed meter and (d9) an inactive
++-- one, c7 residential in B. d7's meter is out for a test, d8's has failed, and
++-- d8's state is typed ' tx'.
+ INSERT INTO public.customers (id, tenant_id, customer_number, customer_type)
+ SELECT pg_temp.id('c' || n), pg_temp.id('a1'), 'B31-C' || n, t
+   FROM (VALUES (1, 'residential'), (2, 'commercial'), (3, 'small_commercial'), (4, 'residential'), (5, 'residential'), (6, 'industrial'), (7, 'residential')) v(n, t);
+ INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip)
+ SELECT pg_temp.id('d' || n), pg_temp.id('a1'), pg_temp.id('c' || least(n, 7) ), 'L' || n, n || ' Main', 'Battery City', 'TX', '78701' FROM generate_series(1, 7) n;
+ INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip)
+-VALUES (pg_temp.id('d8'), pg_temp.id('a1'), pg_temp.id('c3'), 'L8', '8 Main', 'Battery City', 'TX', '78701');
++VALUES (pg_temp.id('d8'), pg_temp.id('a1'), pg_temp.id('c3'), 'L8', '8 Main', 'Battery City', ' tx', '78701'),
++       (pg_temp.id('d9'), pg_temp.id('a1'), pg_temp.id('c6'), 'L9', '9 Main', 'Battery City', 'TX', '78701');
+ INSERT INTO public.meters (id, tenant_id, meter_number, location_id, service_type, start_date, status)
+-SELECT pg_temp.id('9' || n), pg_temp.id('a1'), 'B31-M' || n, pg_temp.id('d' || n), 'gas', DATE '2020-01-01', CASE WHEN n = 6 THEN 'removed' ELSE 'active' END
+-  FROM generate_series(1, 8) n;
++SELECT pg_temp.id('9' || n), pg_temp.id('a1'), 'B31-M' || n, pg_temp.id('d' || n), 'gas', DATE '2020-01-01', CASE n WHEN 6 THEN 'removed' WHEN 7 THEN 'testing' WHEN 8 THEN 'failed' WHEN 9 THEN 'inactive' ELSE 'active' END
++  FROM generate_series(1, 9) n;
+ INSERT INTO public.premise_place_memberships (tenant_id, service_location_id, place_id, axis, place_kind, valid_from, evidence_kind, evidence_reference, evidence_date)
+ SELECT pg_temp.id('a1'), pg_temp.id('d' || v.n), CASE v.place WHEN 'A' THEN pg_temp.id('e1') WHEN 'B' THEN pg_temp.id('e2')
+          ELSE (SELECT p.id FROM public.places p WHERE p.kind_code = 'unincorporated_area' AND p.state_code = 'TX' AND p.effective_to IS NULL) END,
+        v.axis, CASE v.place WHEN 'U' THEN 'unincorporated_area' ELSE 'municipality' END, DATE '2020-01-01', 'address_lookup', 'City boundary map 31', DATE '2020-01-01'
+   FROM (VALUES (1, 'A', 'regulatory'), (2, 'A', 'regulatory'), (3, 'A', 'regulatory'), (8, 'A', 'regulatory'), (4, 'U', 'regulatory'), (5, 'A', 'tax'),
+-               (6, 'A', 'regulatory'), (7, 'B', 'regulatory')) v(n, place, axis);
++               (6, 'A', 'regulatory'), (9, 'A', 'regulatory'), (7, 'B', 'regulatory')) v(n, place, axis);
+ -- Records that place nobody in a city in March 2026: d5's county; d5 in A until
+ -- 2021; d5 in A, voided; d5 known to be outside B.
+ INSERT INTO public.premise_place_memberships (id, tenant_id, service_location_id, place_id, axis, relation, place_kind, valid_from, valid_to, evidence_kind, evidence_reference, evidence_date) VALUES
+@@ -181,6 +192,14 @@
+         AND has_table_privilege('tally_app', 'public.franchise_fee_tariffs', 'UPDATE') AND NOT has_table_privilege('tally_app', 'public.franchise_fee_tariffs', 'DELETE')
+         AND NOT has_table_privilege('tally_app', 'public.franchise_fee_tariffs', 'TRUNCATE')
+         AND has_table_privilege('tally_core', 'public.franchise_fee_tariffs', 'SELECT') AND NOT has_table_privilege('tally_core', 'public.franchise_fee_tariffs', 'INSERT')$q$);
++SELECT pg_temp.ok_q('O3b the core runs the lookup and the report only; no function here is everyone''s',
++  $q$SELECT count(*) = 4 AND bool_and(NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee = 0) AND p.proacl IS NOT NULL)
++            AND bool_and(has_function_privilege('tally_app', p.oid, 'EXECUTE'))
++            AND bool_and(has_function_privilege('tally_core', p.oid, 'EXECUTE') = (p.proname IN ('franchise_fee_as_of', 'franchise_fee_setup_gaps')))
++       FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace
++        AND p.proname IN ('franchise_fee_as_of', 'franchise_fee_setup_gaps', 'franchise_fee_insert_check', 'check_place_franchise_coverage')$q$);
++SELECT pg_temp.ok_q('O3c no function comment sends a caller to the old table',
++  $q$SELECT NOT EXISTS (SELECT 1 FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND obj_description(p.oid, 'pg_proc') ~ 'franchise_fee_rules quer')$q$);
+ SELECT pg_temp.ok_q('O4 row-level security is on and forced',
+   $q$SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid = 'public.franchise_fee_tariffs'::regclass$q$);
+ 
+@@ -370,6 +389,11 @@
+           = ARRAY['no_city_status/gas/TX/-/-/1', 'no_fee_row/gas/TX/TX-B31-A/small_commercial/2', 'no_fee_row/gas/TX/TX-B31-B/residential/1']
+        FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2026-03-01') g$q$);
+ RESET ROLE;
++SELECT pg_temp.admits('G1e rows for small commercial in A under two systems T1 does not run (a voided profile, one ended in 2020)',
++  replace(pg_temp.row_sql(NULL, 'small_commercial', DATE '2026-01-01', NULL, pg_temp.fee()), '''distribution''', '''master_meter''') || ';'
++  || replace(pg_temp.row_sql(NULL, 'small_commercial', DATE '2026-01-01', NULL, pg_temp.fee()), '''distribution''', '''piped_propane_distribution'''));
++SELECT pg_temp.ok_q('G1f do not answer for the system it runs',
++  $q$SELECT EXISTS (SELECT 1 FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2026-03-01') g WHERE g.place_code = 'TX-B31-A' AND g.customer_type = 'small_commercial' AND g.premises = 2)$q$);
+ SELECT pg_temp.admits('G1b another utility''s row for small commercial in A',
+   pg_temp.row_sql(NULL, 'small_commercial', DATE '2026-01-01', NULL, pg_temp.fee(), p_tenant => pg_temp.id('a2')));
+ SELECT pg_temp.ok_q('G1c read by the owner, that row does not answer for T1',
+@@ -385,6 +409,11 @@
+   $q$SELECT NOT EXISTS (SELECT 1 FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2026-03-01') g WHERE g.place_code = 'TX-B31-A')$q$);
+ SELECT set_config('app.user_id', pg_temp.id('b2')::text, true);
+ SELECT pg_temp.ok_q('G5 another utility reads none of T1''s gaps', $q$SELECT count(*) = 0 FROM public.franchise_fee_setup_gaps(pg_temp.id('a1'), DATE '2026-03-01')$q$);
++SELECT set_config('app.user_id', pg_temp.id('b3')::text, true);
++SELECT pg_temp.admits('F34 a platform administrator writes a row for T1, naming T1''s rate item',
++  pg_temp.row_sql(NULL, 'government', DATE '2026-02-01', DATE '2026-03-01', pg_temp.fee('{"excluded_rate_items": ["WNA"]}')));
++SELECT pg_temp.refuses_at('F34b but not another utility''s rate item',
++  pg_temp.row_sql(NULL, 'government', DATE '2026-03-01', DATE '2026-04-01', pg_temp.fee('{"excluded_rate_items": ["T2-ONLY"]}')), '23503', 'T2-ONLY');
+ RESET ROLE;
+ 
+ -- ---------------------------------------------------------------------------
+@@ -425,6 +454,92 @@
+ SELECT pg_temp.refuses_at('S11 a levy whose last day is the day before the period', pg_temp.cite_sql('tax_levies', pg_temp.id('62')), '23514', 'not in force');
+ SELECT pg_temp.admits('S12 a levy starting on the invoice date, after the period', pg_temp.cite_sql('tax_levies', pg_temp.id('63')));
+ SELECT pg_temp.refuses_at('S13 a levy starting the day after the invoice date', pg_temp.cite_sql('tax_levies', pg_temp.id('64')), '23514', 'not in force');
++-- A close the bill's instant knew: 0b is closed back to February 1 now, the snapshot's own instant.
++INSERT INTO public.franchise_fee_tariffs (id, tenant_id, state_code, service_type, system_kind, place_kind, place_code, customer_type, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
++VALUES (pg_temp.id('0b'), pg_temp.id('a1'), 'TX', 'gas', 'distribution', 'municipality', 'TX-B31-B', 'industrial', DATE '2026-01-01', 'Tariff 31', 'franchise_fee', 1, pg_temp.fee());
++UPDATE public.franchise_fee_tariffs SET effective_to = DATE '2026-02-01' WHERE id = pg_temp.id('0b');
++SELECT pg_temp.refuses_at('S14 a row whose close to February the bill''s instant knew', pg_temp.cite_sql('franchise_fee_tariffs', pg_temp.id('0b')), '23514', 'not in force');
++-- The seven older tables, as before.
++SELECT public.assert_reference_version('rate_items', pg_temp.id('f1'), (SELECT version FROM public.rate_items WHERE id = pg_temp.id('f1')));
++INSERT INTO public.rate_item_versions (id, tenant_id, rate_item_id, item_name, service_type, calculation_type, regulatory_class, effective_date, change_type, is_taxable_default, is_a_tax, in_late_penalty_base, applies_to_customer_types)
++VALUES (pg_temp.id('31'), pg_temp.id('a1'), pg_temp.id('f1'), 'Weather', 'gas', 'fixed_monthly', 'regulated', DATE '2026-01-01', 'initial', false, false, false, '{residential}');
++SELECT pg_temp.admits('S15 a rate item version open at the instant, as before', pg_temp.cite_sql('rate_item_versions', pg_temp.id('31')));
++SELECT pg_temp.refuses_at('S16 one that does not exist, as before', pg_temp.cite_sql('rate_item_versions', pg_temp.id('ff')), '23514', 'was not an open assertion');
++-- A bill the caller cannot see is not a bill without dates.
++CREATE POLICY b31_hide ON public.invoices AS RESTRICTIVE FOR SELECT TO tally_app USING (false);
++SET ROLE tally_app;
++SELECT set_config('app.user_id', pg_temp.id('b1')::text, true);
++SELECT pg_temp.refuses_at('S17 the bill is hidden and its snapshot is not', pg_temp.cite_sql('franchise_fee_tariffs', pg_temp.id('07')), '23503', 'not found');
++RESET ROLE;
++DROP POLICY b31_hide ON public.invoices;
++-- A period that ends before it starts (nothing refuses one on invoices).
++INSERT INTO public.invoices (id, tenant_id, invoice_number, customer_id, location_id, invoice_type, invoice_date, billing_period, period_start, period_end, due_date)
++VALUES (pg_temp.id('72'), pg_temp.id('a1'), 'B31-INV-2', pg_temp.id('c1'), pg_temp.id('d1'), 'regular', DATE '2026-02-15', '2026-03', DATE '2026-03-01', DATE '2026-02-20', DATE '2026-03-10');
++CREATE FUNCTION pg_temp.snap(p_id text, p_inv text, p_valid date, p_rec timestamptz) RETURNS void LANGUAGE sql AS $$
++  INSERT INTO public.invoice_calculation_snapshots
++    (id, tenant_id, invoice_id, billing_run_id, valid_at, recorded_at, snapshot_schema_version, formula_version, rate_inputs, gas_factors, wna_inputs, tax_inputs, read_inputs, customer_inputs, period_inputs, line_items)
++  SELECT pg_temp.id(p_id), i.tenant_id, i.id, i.billing_run_id, p_valid, p_rec, 'v1', 'bat31',
++     s.rate_inputs, s.gas_factors, s.wna_inputs, s.tax_inputs, s.read_inputs, s.customer_inputs || jsonb_build_object('customer_id', i.customer_id, 'location_id', i.location_id),
++     jsonb_build_object('period_start', i.period_start, 'period_end', i.period_end, 'days_in_period', i.period_end - i.period_start + 1, 'proration_policy', null),
++     (SELECT coalesce(jsonb_agg(jsonb_build_object('invoice_line_item_id', l.id, 'charge_type', l.charge_type, 'amount', l.amount)), '[]'::jsonb) FROM public.invoice_line_items l WHERE l.invoice_id = i.id)
++    FROM public.invoices i, public.invoice_calculation_snapshots s WHERE i.id = pg_temp.id(p_inv) AND s.id = pg_temp.id('71') $$;
++SELECT pg_temp.snap('73', '72', DATE '2026-02-20', now());
++SELECT pg_temp.refuses_at('S18 a bill whose period ends before it starts: refused by name',
++  replace(pg_temp.cite_sql('franchise_fee_tariffs', pg_temp.id('01')), pg_temp.id('71')::text, pg_temp.id('73')::text), '23514', 'ends (2026-02-20) before it starts');
+ 
++-- ---------------------------------------------------------------------------
++-- K  a correction priced at a date its operator elected (AC-31)
++-- ---------------------------------------------------------------------------
++-- Two June 2025 bills, issued and voided. One is corrected at the rates of
++-- 2025-05-15, the other at those of 2025-09-15. Battery City B's rows: May,
++-- August, and September's, each its month only.
++INSERT INTO public.billing_runs (id, tenant_id, run_number, billing_period, period_start, period_end, run_type, status, started_at) VALUES
++  (pg_temp.id('80'), pg_temp.id('a1'), 'B31-RUN-2025-06', '2025-06', DATE '2025-06-01', DATE '2025-06-30', 'regular', 'in_progress', '2025-07-01 09:00-05'),
++  (pg_temp.id('81'), pg_temp.id('a1'), 'B31-RUN-COR', '2025-06', DATE '2025-06-01', DATE '2025-06-30', 'correction', 'in_progress', now());
++CREATE FUNCTION pg_temp.june(p_id text, p_num text, p_run text, p_type text, p_replaces text) RETURNS void LANGUAGE plpgsql AS $$
++BEGIN
++  INSERT INTO public.invoices (id, tenant_id, invoice_number, billing_run_id, customer_id, location_id, invoice_type, replaces_invoice_id, invoice_date, billing_period, period_start, period_end, due_date)
++  VALUES (pg_temp.id(p_id), pg_temp.id('a1'), p_num, pg_temp.id(p_run), pg_temp.id('c7'), pg_temp.id('d7'), p_type, CASE WHEN p_replaces IS NOT NULL THEN pg_temp.id(p_replaces) END,
++          DATE '2025-07-01', '2025-06', DATE '2025-06-01', DATE '2025-06-30', DATE '2025-07-22');
++  INSERT INTO public.invoice_line_items (tenant_id, invoice_id, service_type, charge_type, description, amount, rate, regulatory_class)
++  VALUES (pg_temp.id('a1'), pg_temp.id(p_id), 'gas', 'base_charge', 'Customer charge', 12.50, 12.50, 'regulated');
++END $$;
++SELECT set_config('app.user_id', pg_temp.id('b1')::text, true);
++DO $$ DECLARE o text; BEGIN
++  FOREACH o IN ARRAY ARRAY['82', '83'] LOOP
++    PERFORM pg_temp.june(o, 'B31-ORIG-' || o, '80', 'regular', NULL);
++    UPDATE public.invoices SET created_at = '2025-07-01 09:05-05' WHERE id = pg_temp.id(o);
++    PERFORM pg_temp.snap('a' || o, o, DATE '2025-06-30', '2025-07-01 09:10-05');
++    UPDATE public.invoices SET status = 'pending' WHERE id = pg_temp.id(o);
++    INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
++    SELECT tenant_id, customer_id, invoice_date, 'charge', invoice_number, 12.50, 'invoice', id FROM public.invoices WHERE id = pg_temp.id(o);
++    PERFORM public.void_invoice(pg_temp.id(o), pg_temp.id('b1'), 'wrong_rate', 'battery 31: to be corrected', true);
++  END LOOP;
++END $$;
++INSERT INTO public.correction_run_targets (tenant_id, billing_run_id, voided_invoice_id, meter_id, customer_id, rate_date_mode, rate_date_override) VALUES
++  (pg_temp.id('a1'), pg_temp.id('81'), pg_temp.id('82'), pg_temp.id('97'), pg_temp.id('c7'), 'custom', DATE '2025-05-15'),
++  (pg_temp.id('a1'), pg_temp.id('81'), pg_temp.id('83'), pg_temp.id('97'), pg_temp.id('c7'), 'custom', DATE '2025-09-15');
++SELECT pg_temp.june('84', 'B31-COR-MAY', '81', 'correction', '82'), pg_temp.june('85', 'B31-COR-SEP', '81', 'correction', '83');
++SELECT pg_temp.snap('86', '84', DATE '2025-05-15', now()), pg_temp.snap('87', '85', DATE '2025-09-15', now());
++INSERT INTO public.franchise_fee_tariffs (id, tenant_id, state_code, service_type, system_kind, place_kind, place_code, customer_type, effective_from, effective_to, tariff_reference, terms_kind, terms_version, terms_source)
++SELECT pg_temp.id(v.n), pg_temp.id('a1'), 'TX', 'gas', 'distribution', 'municipality', 'TX-B31-B', 'residential', v.f, v.t, 'Tariff 31', 'franchise_fee', 1, pg_temp.fee()
++  FROM (VALUES ('41', DATE '2025-05-01', DATE '2025-06-01'), ('42', DATE '2025-08-01', DATE '2025-09-01'), ('43', DATE '2025-09-01', DATE '2025-10-01')) v(n, f, t);
++INSERT INTO public.tax_levies (id, tenant_id, state_code, service_type, system_kind, place_kind, place_code, tax_kind, effective_from, effective_to, tariff_reference, terms_kind, terms_version, terms_source)
++VALUES (pg_temp.id('65'), pg_temp.id('a1'), 'TX', 'gas', 'distribution', 'municipality', 'TX-B31-B', 'sales_tax', DATE '2025-05-01', DATE '2025-06-01', 'Tariff 31', 'tax_levy', 1,
++        '{"rate_percent": 1, "stacking_position": 2, "computed_on": [], "source_kind": "ordinance", "citation": "Battery City Ord. 9", "reaches_residential": true}');
++CREATE FUNCTION pg_temp.cite2(p_snap text, p_table text, p_row text) RETURNS text LANGUAGE sql AS $$
++  SELECT replace(pg_temp.cite_sql(p_table, pg_temp.id(p_row)), pg_temp.id('71')::text, pg_temp.id(p_snap)::text) $$;
++GRANT EXECUTE ON FUNCTION pg_temp.cite2(text, text, text) TO tally_app;
++SET ROLE tally_app;
++SELECT pg_temp.ok_q('K0 the elected dates are the snapshots'' own',
++  $q$SELECT public.get_correction_rate_date(pg_temp.id('81'), pg_temp.id('82')) = DATE '2025-05-15' AND public.get_correction_rate_date(pg_temp.id('81'), pg_temp.id('83')) = DATE '2025-09-15'$q$);
++SELECT pg_temp.admits('K1 elected before the bill''s period: May''s fee row, the one it read', pg_temp.cite2('86', 'franchise_fee_tariffs', '41'));
++SELECT pg_temp.admits('K2 and May''s levy', pg_temp.cite2('86', 'tax_levies', '65'));
++SELECT pg_temp.refuses_at('K3 but not September''s row', pg_temp.cite2('86', 'franchise_fee_tariffs', '43'), '23514', 'nor on its rate date 2025-05-15');
++SELECT pg_temp.admits('K4 elected after it: September''s row', pg_temp.cite2('87', 'franchise_fee_tariffs', '43'));
++SELECT pg_temp.refuses_at('K5 but not August''s, between the bill and the elected date', pg_temp.cite2('87', 'franchise_fee_tariffs', '42'), '23514', 'nor on its rate date 2025-09-15');
++SELECT pg_temp.refuses_at('K6 nor May''s', pg_temp.cite2('87', 'franchise_fee_tariffs', '41'), '23514', 'not in force');
++RESET ROLE;
++
+ DO $$ BEGIN RAISE NOTICE 'battery-31: all checks passed'; END $$;
+ ROLLBACK;
+--- r1
++++ r2
+@@ -6,6 +6,7 @@
+   RACE:<leg>:<how>           races/franchise-31.sh fails first at that leg with that bracket
+ A catch elsewhere, or an anchor that does not match exactly once, fails the run.
+   mutations-31.py [label ...]     (databases m31, r31m, p31; one run at a time; needs `tally` without -31)
++  mutations-31.py --half 0 | 1    half of them, on databases of its own; the two halves may run at once
+ """
+ import os, re, subprocess, sys, tempfile
+ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+@@ -13,6 +14,9 @@
+ HERE = f'{ROOT}/tests/v5.4.2-31'
+ PSQL = ['docker', 'exec', 'tally-pg', 'psql', '-U', 'tally']
+ 
++HALF = int(sys.argv[2]) if sys.argv[1:2] == ['--half'] else None
++SUF = '' if HALF is None else f'h{HALF}'
++
+ def run(cmd, timeout=600):
+     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
+     return p.returncode, p.stdout
+@@ -43,6 +47,7 @@
+ m('an unknown customer type', 'F5', ("'wholesale'::text])))\n);", "'wholesale'::text, 'retail'::text])))\n);"))
+ m('customer type not in the key', 'O2', ("ARRAY['place_kind', 'place_code', 'customer_type'],\n", "ARRAY['place_kind', 'place_code'],\n"))
+ m("another utility's row", 'F30', ("IF NOT public.is_platform_admin() AND (p_row ->> 'tenant_id')", "IF false AND (p_row ->> 'tenant_id')"))
++m('a platform administrator refused', 'F34', ('IF NOT public.is_platform_admin() AND', 'IF'))
+ m('any kind of place', 'F7', ("IF p_row ->> 'place_kind' <> 'municipality' THEN", 'IF false THEN'))
+ m('five decimals', 'F14', ('round(v_rate, 4)', 'round(v_rate, 5)'))
+ m('gas sales on water', 'F27', ("IF p_row -> 'terms' ->> 'base' = 'gas_sales' AND p_row ->> 'service_type' <> 'gas' THEN", 'IF false THEN'))
+@@ -75,12 +80,19 @@
+     m(f'{arg} may be missing', 'Q8', (cond, cond.replace(f'p_{arg} IS NULL', 'false', 1)))
+ m('the instant may be missing', 'Q8', ('p_on IS NULL OR p_recorded_at IS NULL THEN', 'p_on IS NULL THEN'))
+ # --- the setup report
+-m('meters no longer active counted', 'G1', (" AND m.status = 'active'", ''))
++m('meters no longer active counted', 'G1', (" AND m.status IN ('active', 'failed', 'testing')", ''))
++m('failed meters left out', 'G1', ("('active', 'failed', 'testing')", "('active', 'testing')"))
++m('meters out for a test left out', 'G1', ("('active', 'failed', 'testing')", "('active', 'failed')"))
++m('inactive meters counted', 'G1', ("('active', 'failed', 'testing')", "('active', 'failed', 'testing', 'inactive')"))
++m("the premise's state read as typed", 'G1', ('upper(btrim(l.state))', 'l.state'))
++m('a row for a system the utility does not run answers', 'G1f', (' AND u.system_kind = t.system_kind AND', ' AND'))
++m('a voided profile counts', 'G1f', (' AND u.voided_at IS NULL', ''))
++m('an ended profile counts', 'G1f', ("AND daterange(u.effective_from, u.effective_to, '[)') @> p_on", ''))
+ m('the sales-tax axis counted', 'G1', (" AND pm.axis = 'regulatory'", ''))
+ m('"outside" read as within', 'G1', (" AND pm.relation = 'within'", ''))
+ m('a voided membership counted', 'G1', (' AND pm.voided_at IS NULL', ''))
+ m('a county taken for a city status', 'G1', ("                 AND pm.exclusivity_group = 'municipal_status'\n", ''))
+-m('an ended membership counted', 'G1', ("                 AND daterange(pm.valid_from, pm.valid_to, '[)') @> p_on\n", ''))
++m('an ended membership counted', 'G1', ("AND daterange(pm.valid_from, pm.valid_to, '[)') @> p_on) w", ') w'))
+ m('unincorporated ground reported as a city', 'G1', ("     WHERE x.kind = 'municipality'\n", '     WHERE x.kind IS NOT NULL\n'))
+ m('premises with no status not reported', 'G1', ('FROM status x WHERE x.kind IS NULL', 'FROM status x WHERE false'))
+ m("another city's row answers", 'G1', (' AND t.place_code = x.code', ''))
+@@ -89,7 +101,7 @@
+ m("another type's row answers", 'G1', (' AND t.customer_type = x.ctype', ''))
+ m("another utility's row answers", 'G1c', ('t.tenant_id = p_tenant_id AND t.state_code = x.state', 't.state_code = x.state'))
+ m("another utility's premises reported", 'G1d', ('         WHERE l.tenant_id = p_tenant_id\n', ''))
+-m('a row not in force answers', 'G1', ("                          AND daterange(t.effective_from, t.effective_to, '[)') @> p_on)\n", ')\n'))
++m('a row not in force answers', 'G1', ("                          AND daterange(t.effective_from, t.effective_to, '[)') @> p_on\n", ''))
+ m('the report takes no date', 'G3', ('IF p_tenant_id IS NULL OR p_on IS NULL THEN', 'IF p_tenant_id IS NULL THEN'))
+ # --- citations
+ m('fee rows cannot be cited', 'S1', ("IF NEW.source_table = ANY (ARRAY['franchise_fee_tariffs', 'tax_levies'])", "IF NEW.source_table = ANY (ARRAY['tax_levies'])"))
+@@ -99,9 +111,18 @@
+ m("another utility's row is cited", 'S8', ('WHERE r.id = $1 AND r.tenant_id = $2 AND r.created_at <= $3', 'WHERE r.id = $1 AND $2 IS NOT NULL AND r.created_at <= $3'))
+ m('a row recorded later is cited', 'S9', (' AND r.created_at <= $3', ''))
+ m('a close the bill did not know of refuses', 'S10', ('public.end_as_known(r.effective_to, r.closed_at, $3)', 'r.effective_to'))
+-m('the end day counted', 'S11', ("r.closed_at, $3), ''[)'') &&", "r.closed_at, $3), ''[]'') &&"))
+-m('the invoice date left out', 'S12', ('v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date);', 'v_inv.period_start, v_inv.period_end;'))
+-m('the day after the invoice date let in', 'S13', ('v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date);', 'v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date) + 1;'))
++m('the end day counted', 'S11', ("r.closed_at, $3), ''[)'') AS span", "r.closed_at, $3), ''[]'') AS span"))
++m('the invoice date left out', 'S12', ('v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date), v_snap.valid_at;', 'v_inv.period_start, v_inv.period_end, v_snap.valid_at;'))
++m('the day after the invoice date let in', 'S13', ('v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date), v_snap.valid_at;', 'v_inv.period_start, greatest(v_inv.period_end, v_inv.invoice_date) + 1, v_snap.valid_at;'))
++m('a known close ignored', 'S14', ('public.end_as_known(r.effective_to, r.closed_at, $3)', 'CASE WHEN r.closed_at IS NULL THEN r.effective_to END'))
++m('the older tables refused', 'S15', ('    IF NOT v_visible THEN\n', '    IF true THEN\n'))
++m('the older tables unchecked', 'S16', ('    IF NOT v_visible THEN\n', '    IF false THEN\n'))
++m('a bill not found has no dates', 'S17', ('FOR SHARE;\n    IF NOT FOUND THEN', 'FOR SHARE;\n    IF false THEN'))
++m('a period upside down unnamed', 'S18', ('IF v_inv.period_end < v_inv.period_start THEN', 'IF false THEN'))
++m('the elected date ignored', 'K1', (' OR k.span @> $6', ' OR $6 IS NULL'))
++m('everything up to the elected date', 'K5', ('k.span && daterange($4, $5, \'\'[]\'\') OR k.span @> $6', 'k.span && daterange(least($4, $6), greatest($5, $6), \'\'[]\'\')'))
++m('the old comment kept', 'O3c', ('(franchise_fee_rules is gone)', '(and to franchise_fee_rules queries)'))
++m('everyone may run the lookup', 'O3b', ('public.franchise_fee_setup_gaps(uuid, date) TO tally_app, tally_core;', 'public.franchise_fee_setup_gaps(uuid, date) TO PUBLIC, tally_app, tally_core;'))
+ # --- the old table, the preconditions
+ m('the old lookup kept', 'O1', ('DROP FUNCTION IF EXISTS public.franchise_fee_as_of(uuid, text, date, timestamp with time zone);\n', ''), ('DROP TABLE IF EXISTS public.franchise_fee_rules;\n', ''))
+ m('old rules thrown away', 'PRE:P1', ('        IF v > 0 THEN\n', '        IF false THEN\n'))
+@@ -123,7 +144,7 @@
+         g = re.search(r'^FAIL (P\d)', out, re.M)
+         return 'PRE:' + g.group(1) if g else 'nothing: ' + out[-200:]
+     race = expect.startswith('RACE:')
+-    db = 'r31m' if race else 'm31'
++    db = ('r31m' if race else 'm31') + SUF
+     clone(db)
+     st, out = apply(db, path)
+     if st:
+@@ -134,19 +155,21 @@
+         g = re.search(r'^FAIL (R\d) \[([^\]]+)\]', out, re.M)
+         first = re.search(r'^(FAIL|BROKEN|SEQUENTIAL|SETUP).*', out, re.M)
+         return f'RACE:{g.group(1)}:{g.group(2)}' if g and g.group(0) in first.group(0) else 'race: ' + (first.group(0)[:200] if first else 'nothing')
+-    st, out = run(PSQL + ['-d', db, '-v', 'ON_ERROR_STOP=1', '-q', '-o', '/dev/null', '-f', '/tmp/b31m.sql'])
++    st, out = run(PSQL + ['-d', db, '-v', 'ON_ERROR_STOP=1', '-q', '-o', '/dev/null', '-f', f'/tmp/b31m{SUF}.sql'])
+     g = re.search(r'FAIL ([A-Z]\d+[a-z]?)', out)
+     return g.group(1) if g else ('nothing' if st == 0 else 'UNLABELLED: ' + ' '.join(re.findall(r'ERROR:.*', out)[:1])[:200])
+ 
+ def main():
+-    want = sys.argv[1:]
+-    run(['docker', 'cp', f'{HERE}/battery-31.sql', 'tally-pg:/tmp/b31m.sql'])
++    want = sys.argv[1:] if HALF is None else []
++    run(['docker', 'cp', f'{HERE}/battery-31.sql', f'tally-pg:/tmp/b31m{SUF}.sql'])
+     bad = n = 0
+     with tempfile.TemporaryDirectory() as tmp:
+         base = f'{tmp}/base.sql'; open(base, 'w').write(SRC)
+         got = catch('', base)
+         if got != 'nothing': sys.exit(f'SETUP: the unmutated patch does not pass its battery: {got}')
+-        for name, expect, edits in M:
++        for i, (name, expect, edits) in enumerate(M):
++            # the precondition cases share one database name: half 0 has them all
++            if HALF is not None and HALF != (0 if expect.startswith('PRE:') else i % 2): continue
+             if want and expect not in want and name not in want: continue
+             n += 1; s = SRC; err = None
+             for old, new in edits:
+@@ -158,7 +181,7 @@
+             ok = got == expect
+             bad += not ok
+             print(f"{'caught' if ok else 'MISSED'} {name}: {got}" + ('' if ok else f' (wanted {expect})'), flush=True)
+-    for db in ('m31', 'r31m'): run(PSQL + ['-d', 'postgres', '-qc', f'DROP DATABASE IF EXISTS {db}'])
++    for db in ('m31' + SUF, 'r31m' + SUF): run(PSQL + ['-d', 'postgres', '-qc', f'DROP DATABASE IF EXISTS {db}'])
+     print(f'mutations-31: {n - bad} of {n} caught where named')
+     sys.exit(1 if bad else 0)
+ main() if __name__ == '__main__' else None

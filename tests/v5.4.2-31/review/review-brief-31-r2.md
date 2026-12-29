@@ -10,7 +10,13 @@ Check the hashes first; if one differs, stop and report it.
 
 | File | md5 |
 |---|---|
-@HASHES@
+| `tests/v5.4.2-31/review/patch-31-frozen-r2.sql` | `50d6a59402a881494ff6b1c9ccabdfc4` |
+| `tests/v5.4.2-31/review/battery-31-frozen-r2.sql` | `a69b3e7e1eb608a884bcbf35097a6c08` |
+| `tests/v5.4.2-31/review/mutations-31-frozen-r2.py` | `d35294887272710c957744d4679ecb86` |
+| `tests/v5.4.2-31/review/preconditions-31-frozen-r2.sh` | `adbc7c11ee8c5134353f8cd921d34fcf` |
+| `tests/v5.4.2-31/review/franchise-31-frozen-r2.sh` | `f468cf7ccbdb673e6b8ec69ba50c08a8` |
+| `tests/v5.4.2-31/review/older-tests-31-frozen-r2.diff` | `ea9939ed5efbdcb8c66d5388b0368b70` |
+| `tests/v5.4.2-31/review/r1-to-r2.diff` | `d286d7a31c98856c238773ab7511658a` |
 
 The `r1-to-r2` diff covers the patch, the battery, the mutation runner and the race and precondition scripts.
 
@@ -35,7 +41,11 @@ The findings and what was done with each: `application/franchise-build-2026-12-2
 
 ## Results so far (reproduce them)
 
-@RESULTS@
+- **Strict apply, twice:** clean. A dump of the patched clone restores with equal counts of relations, constraints, triggers and functions.
+- **`battery-31.sql`:** 129 PASS on `tally` + -31.
+- **`races/franchise-31.sh`:** 3 of 3. **`preconditions-31.sh`:** 2 of 2.
+- **`mutations-31.py`:** 103 of 103 where named. The first round-2 run caught 100: two misses were fixture gaps (T1 ran one system in one state, so it now also runs gas in New Mexico and water in Texas), and one mutation changed nothing (PUBLIC has no default EXECUTE here) and was replaced.
+- **`tests/ci.sh`:** all pass (82 steps), with -36 r5 pending before -31.
 
 ## What to answer
 
