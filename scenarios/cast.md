@@ -233,6 +233,12 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | BB-40 | Bluebonnet | renter inside the city, west of Main, read on the 15th | R-U | `bills.md` SCN-0194 |
 | BB-41 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; reported a gas smell Mar 10, 2027 | R-U | `bills.md` SCN-0195 |
 | BB-42 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a misread in March 2027 | R-U | `bills.md` SCN-0196 |
+| BB-43 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; meter M-5101 | R-U | `meters-and-readings.md` SCN-0199, 0202, 0203 |
+| BB-44 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a misread in April 2027 | R-U | `meters-and-readings.md` SCN-0200 |
+| BB-45 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a cracked meter glass | R-U | `meters-and-readings.md` SCN-0200 (d) |
+| BB-46 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; meter M-5102 | R-U | `meters-and-readings.md` SCN-0201, 0203 |
+| PF-19 | Pecan Flat | residential | — | `meters-and-readings.md` SCN-0201 (c) |
+| GP-24 – GP-26 | Gulf Plains | residential, unincorporated area, on a short May 2027 route; GP-26 behind a locked gate | — | `meters-and-readings.md` SCN-0205 |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
 | PL-03 | Prairie Line (Fremont) | homeowner in the City of Lakeview (invented) | — | `tax.md` SCN-0112 |
 | PL-04 | Prairie Line (Fremont) | residential | — | `disputes.md` SCN-0179 |
