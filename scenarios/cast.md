@@ -150,7 +150,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 
 **High usage (Bluebonnet).** The core raises a delivery-blocking exception on a bill whose read is more than twice the customer's average of its last three months (**invented**: Bluebonnet's setting; `bills.md` SCN-0195, 0196).
 
-**Readings and meters** (`meters-and-readings.md`, **invented** as each utility's choices). Bluebonnet: approves clean readings automatically; a run skips readings not yet approved, their bills waiting; redeployment policy "either"; its reading checks include a reading lower than the last and a tamper sign (its high-usage check is the bill's, above). Pecan Flat: approves no reading automatically. Meters M-5101 – M-5104: Bluebonnet, each in service since Jun 1, 2024.
+**Readings and meters** (`meters-and-readings.md`, **invented** as each utility's choices). Bluebonnet: approves clean readings automatically; a run skips readings not yet approved, their bills waiting; redeployment policy "either"; its reading checks include a reading lower than the last and a tamper sign (its high-usage check is the bill's, above). Pecan Flat: approves no reading automatically; its run setting for readings not yet approved is *block the run* (the default). Gulf Plains: its run setting is *skip* (the bill waits for its reading). Meters M-5101 – M-5104: Bluebonnet, each in service since Jun 1, 2024.
 
 **Meters.** Pecan Flat's residential meters normally have a four-dial index in hundreds of cubic feet (Ccf), which rolls over after 9,999; PF-01's reads in Mcf to a tenth. Bluebonnet's and Gulf Plains' residential meters read in Mcf to a tenth. BB-19's and BB-21's meters have an index multiplier of 10 (BB-21's reads to hundredths).
 
