@@ -6,7 +6,7 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
-## 2026-12-29 (money) — v5.4.2-36 rounds 3 to 5 built and frozen: the date on a bill that was never sent never counts, for extra time or for a late fee
+## 2026-12-29 (money) — v5.4.2-36 rounds 3 to 6 built and frozen: the date on a bill that was never sent never counts, for extra time or for a late fee
 
 **What was done:**
 - Ryan answered the question left by round 2's reviews ("go with never counts"). `due_date_delay_bill_day()` now takes the first bill that went out among an original and every bill that replaces it, on both sides of a request. That removes three leniencies resting on a date nobody received, and gives the second of two copies that both name the never-sent original the extra time the first has.
@@ -22,7 +22,10 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 - r4 reviewed by all three, all "not yet"; r5 answers them. The search for the first bill sent refuses past 64 levels (Codex; Ryan: "fix the 64-level problem once all three reviews are in"), never picks a credit memo (Opus), and counts a bill loaded as issued with no sending date as sent before its reprints (Opus, Fable). The due-date reader no longer reads every bill for the application's role (Fable): 20 reads at 18,000 bills take 27 ms, 5.9 s on r4, 1.5 s on -35.
 - r5 tests: C25, C27, C29, D8, D10 to D13 fail on r4; battery-36 60, breaks 48 of 48 (one escaped first: D16 added), random families 74,841 bills equal, now with credit memos and loaded bills; `ci.sh` all pass in one run (82 of 82).
 
-**Next:** r5's reviews, then the mirror.
+- r5 reviewed: Opus ready, Codex and Fable not yet. The brief's two checksums were swapped, so Opus and Codex first stopped; corrected, the files were right. r6: the family is read to its end instead of being refused past 64 levels (the refusal let one utility's 65 unsent copies block a state's law row); a credit memo that names no bill is no bill; a request naming a memo keeps its day when a bill of its family goes out later; a late-fee decision no longer reads every bill for the application's role (3.1 s to 7 ms).
+- r6 tests: C29, C30, C31, D17 and D18 fail on r5; battery-36 64, breaks 55 of 55, random families 45,183 bills equal, now with cancelled and held bills; `ci.sh` all pass in one run (82 of 82).
+
+**Next:** r6's reviews, then the mirror.
 
 ## 2026-12-24 (money) — v5.4.2-36 (cancelling a bill under any query plan) built and reviewed once; round 2 built and frozen
 

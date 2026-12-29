@@ -1,0 +1,654 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+INSERT 0 2
+UPDATE 2
+UPDATE 2
+UPDATE 1
+INSERT 0 2
+CREATE FUNCTION
+CREATE FUNCTION
+NOTICE:  caught SQLSTATE=P0001 message=billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); ledger entries may not reference it (D3C-6 guard)
+NOTICE:  PASS A1 a ledger row naming a dry run: refused by ledger entries may not reference it (billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); ledger entries may not reference it (D3)
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS A2 … one naming a real run is written
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS A3 … and one naming no run
+NOTICE:  caught SQLSTATE=P0001 message=billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  PASS A4 a dry run locks no reading: refused by it may not lock readings (billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS A5 … a real run does
+SET
+NOTICE:  caught SQLSTATE=P0001 message=billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); ledger entries may not reference it (D3C-6 guard)
+NOTICE:  PASS A6 the same under a generic plan: a ledger row naming a dry run: refused by ledger entries may not reference it (billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); ledger entries may not reference it (D3)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0001 message=billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard)
+NOTICE:  PASS A7 … and a dry run's lock: refused by it may not lock readings (billing run 3ac6d1e8-3d22-c9e1-6f03-1c35812b3752 is a dry run (is_dry_run=true); it may not lock readings (D3C-6 guard))
+GRANT
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  PASS B1 a bill with no locked reading is cancelled (its ledger entry is reversed)
+ admits 
+--------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+NOTICE:  PASS B2 a bill that locks a reading is cancelled
+NOTICE:  PASS B3 … both are void, the reading is released and still names its run, and each charge is reversed
+NOTICE:  PASS B4 the void's role still may not read billing runs: the guards changed, not its grants
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+SET
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C1 a copy sent before the delay ended keeps it, though the bill that never went out was dated after the end
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C2 … as does such a copy asked about by name
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C3 … and one dated and sent before the end, of a bill dated after it
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C4 a copy sent after the delay ended has none
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C5 a second copy, sent after the delay ended, keeps the delay of the first, sent before
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C6 … also where the first copy is dated before the bill named and is later only by the day it went out
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C7 a second copy sent while the delay stands has it, though the first came before the bill named
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C8 a standing delay asked for on a copy reaches a bill sent after that copy, though the bill that never went out was dated later
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C9 … and asked for on a second copy, a bill sent since the first
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C10 a copy the customer had before the bill named went out has no delay, though the bill that never went out was dated after it
+ undone 
+--------
+ 
+(1 row)
+
+CREATE FUNCTION
+CREATE FUNCTION
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C11 a copy sent after the delay ended has none, though the bill never sent was dated before the end (-35 and r2: it had)
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C12 two copies that both name the bill never sent: the second, sent after the end, keeps the delay of the first
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C13 … and a standing delay asked for on the second reaches a bill sent since the first
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C14 a copy dated before the bill named, sent after it and before they asked, has no delay, though the bill never sent was dated later
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C15 a standing delay asked for on a copy does not reach a bill sent before that copy, though the bill never sent was dated earlier
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C16 a correction sent after the end, of a copy the customer had before the bill named, has no delay, though the bill never sent was dated after it (-35: it had)
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C17a control of C11
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C17b control of C14
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C17c control of C15
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C17d control of C16
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C18 two bills never sent in a row: a copy of the second, and a later copy naming the first, count from the first bill sent
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C19 a copy sent while its original was only held keeps its due date when the original goes out too, after the end
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C20 a copy not yet sent, of a bill never sent, is read by its own date
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C23 two copies sent at the same instant: the one dated first is the first, so that one gains nothing from the other
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C21 a bill named that was dated before it went out: a bill dated and sent in between is reached
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C22 a bill named that was dated ahead: a bill sent since it went out, dated before it, is reached
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C24 of two copies sent at the same instant, the one dated first is also the first where the request names the other: a bill sent between their dates is reached
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C25 a credit memo sent before its bill is not the first bill: the bill, sent after the end, has no delay
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C26 an original that was held goes out after its copy, and after the end: neither has the delay, whatever date the original bears (-35: both)
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C27 a bill loaded as issued with no sending on record keeps its due date when a reprint goes out, and the reprint counts from it
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS C28 a first bill sent 64 levels below the original is found, from the original and from itself
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=23514 message=invoice 00000000-0000-4000-8000-00000000352a: its original 00000000-0000-4000-8000-000000003529 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  PASS C29 … and 65 levels below, the question is refused, not answered from part of the family: refused by more than 64 levels (invoice 00000000-0000-4000-8000-00000000352a: its original 00000000-0000-4000-8000-000000003529 has more than 64 levels )
+CREATE FUNCTION
+CREATE FUNCTION
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D1 control: an ordinary bill, sent after the fee was recorded, carries it
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D2 so does the same bill sent as a copy of a bill never sent
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D3 … though the bill never sent is dated ahead
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D4 the fee is the one in force on the date of the copy, not of the bill never sent
+NOTICE:  caught SQLSTATE=23514 message=late_fee_tariffs row 22b9bfe1-6549-52c1-a410-1530d4478a54 is not in force on 2026-11-29 (v5.4.2-17)
+NOTICE:  PASS D5 … and not the one before it: refused by is not in force on (late_fee_tariffs row 22b9bfe1-6549-52c1-a410-1530d4478a54 is not in force on 2026-11-29 (v5.4.2-17))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D6 a second copy takes the fee of the first, though dated after the fee changed
+NOTICE:  caught SQLSTATE=23514 message=late-fee decision 9ad40698-2e92-0100-6a4c-d093fc68dcc0: no service on its bill can carry the fee. gas: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 was recorded 2026-12-09 19:29:19.864186+00, after the bill first went out (2026-11-29 19:29:19.864186+00) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+NOTICE:  PASS D7 … and none recorded after the first went out: refused by after the bill first went out (late-fee decision 9ad40698-2e92-0100-6a4c-d093fc68dcc0: no service on its bill can carry the fee. gas: tariff row 4b01bb)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D8 a copy loaded as issued with no sending on record, of a bill never sent: the fee is the one in force on the copy's date
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D9 the app's own role records the fee on a copy, under row security
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D10 a credit memo sent before its bill does not set the bill's fee
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D11 … nor does a copy of that memo
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=23514 message=late-fee decision 9ad40698-2e92-0100-6a4c-d093fc68dcc0: no service on its bill can carry the fee. gas: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 was recorded 2026-11-27 19:29:19.864186+00, after the bill first went out (not recorded) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+NOTICE:  PASS D12 a bill loaded as issued with no sending on record takes no fee recorded later, though a reprint has gone out since: refused by after the bill first went out (late-fee decision 9ad40698-2e92-0100-6a4c-d093fc68dcc0: no service on its bill can carry the fee. gas: tariff row 4b01bb)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=23514 message=late-fee decision 9ad40698-2e92-0100-6a4c-d093fc68dcc0: no service on its bill can carry the fee. gas: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 was recorded 2026-11-27 19:29:19.864186+00, after the bill first went out (not recorded) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+NOTICE:  PASS D13 … nor does the reprint: refused by after the bill first went out (late-fee decision 9ad40698-2e92-0100-6a4c-d093fc68dcc0: no service on its bill can carry the fee. gas: tariff row 4b01bb)
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D14 a reprint loaded with no sending on record, of a bill that has one, takes the fee of that bill
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS D15 an original that was held and goes out after its copy takes the fee of the copy, the first bill the customer had
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=23514 message=late-fee decision 9ad40698-2e92-0100-6a4c-d093fc68dcc0: no service on its bill can carry the fee. gas: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 was recorded 2026-11-27 19:29:19.864186+00, after the bill first went out (not recorded) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+NOTICE:  PASS D16 a copy loaded with no sending on record, of a bill never sent, is the first bill: its reprint takes no fee recorded since: refused by after the bill first went out (late-fee decision 9ad40698-2e92-0100-6a4c-d093fc68dcc0: no service on its bill can carry the fee. gas: tariff row 4b01bb)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS H1 the lateness, seal, core, tenant and rule-table invariants hold
+ROLLBACK

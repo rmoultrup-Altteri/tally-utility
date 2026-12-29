@@ -1,6 +1,6 @@
 -- ============================================================================
 -- PATCH v5.4.2-36 — cancelling a bill under any query plan; a copy of a bill
---                   that never went out: its delay and its late fee (r5, 2026-12-29)
+--                   that never went out: its delay and its late fee (r6, 2026-12-29)
 -- ============================================================================
 -- Authority. Ryan 2026-12-24: "fix the bill-cancelling bug first". The defect was
 --   found by Opus in -35's review; the second part is carried from -35 r6 (Fable
@@ -51,10 +51,16 @@
 --   the same bills with the first bill sent as the original and without those that
 --   never went out. Where the original went out before any copy of it, and so did the
 --   original of the bill named, nothing changes from -35.
---   A credit memo names a bill but is none: it, and any copy of it, is never the first
---   bill (r4, Opus B1).
---   Past 64 levels of replacement the question is refused, as invoice_lineage_root()
---   refuses it, not answered from the part of the family read (r4, all three reviews).
+--   A credit memo is no bill: neither it nor any copy of it is the first bill, whether
+--   or not it names a bill (r4, Opus B1; r5, Codex B1). Where a request names one, the
+--   request counts from the memo, or from the first bill of its family where that went
+--   out before the memo did; a bill of the family that goes out later moves nothing
+--   (r5, Opus S1).
+--   The family is read to its end, however deep. It cannot loop: it starts at a bill
+--   that replaces nothing, and each bill replaces one. r4 stopped at 64 levels without
+--   saying so, and r5 refused there, which let 65 unsent copies made by one utility
+--   stop a state's law row from being closed (r5, Opus S2, Fable N1). A question asked
+--   of a bill more than 64 levels down is refused by invoice_lineage_root(), as in -35.
 --
 --   What a customer gains against -35. In each, a $100 bill is cancelled unsent:
 --   a. It is dated December 27; its copy goes out December 23; the delay ends December
@@ -87,8 +93,8 @@
 --   Kept from -35: the family is read whole, whoever its bills are made out to.
 --   "Went out" is first_issued_at, as in -35 (L6, L10). A bill in an issued status
 --   without it (only a superuser's load makes one) did go out, no one knows when: it is
---   taken to have gone out as soon as the bills it replaces, so before any reprint of
---   it, and is read as -35 reads it (r4, Opus S1, Fable S4). Once cancelled it cannot be
+--   taken to have gone out as soon as the nearest bill above it that did, or before
+--   every other bill where none did, and is read as -35 reads it (r4, Opus S1, Fable S4). Once cancelled it cannot be
 --   told from a bill never sent, and void_invoice() so treats it: a load writes
 --   first_issued_at on every bill that went out, cancelled ones too (AC-70).
 --   The reader works out the four bills it needs first and joins on them as values: for
@@ -109,8 +115,13 @@
 --   went out, by the same function as part 2. Example: a fee is recorded October 30;
 --   a bill is cancelled unsent; its copy, dated and sent November 29, can carry it.
 --   A second copy takes the fee of the first, as a correction does.
---   A bill loaded as issued with no sending on record takes only a fee recorded during
---   the utility's setup, as in -35, and so does every reprint of it.
+--   Where the first bill was loaded as issued with no sending on record, only a fee
+--   recorded during the utility's setup reaches any bill of the family, as in -35.
+--   A credit memo, or a copy of one, has no first bill: its own date, and only a fee
+--   recorded during the setup.
+--   The day is read by an id worked out beforehand: in one condition, the application's
+--   role read every bill of the utility at each rule cited (3.4 seconds a decision with
+--   18,000 bills, 8 ms now; r5, Fable S1).
 --   An original that was only held and goes out after its copy takes the copy's fee: if
 --   the fee is 5% on the original's date and 10% on the copy's, 10% on both, where -35
 --   took 5%; with the dates the other way round, 5%.
@@ -179,38 +190,30 @@ CREATE OR REPLACE FUNCTION public.invoice_lineage_first_issued(p_invoice_id uuid
     AS $fn$
 DECLARE
     v_root  uuid := public.invoice_lineage_root(p_invoice_id);
-    v_depth integer;
     v_first uuid;
 BEGIN
     -- Down from the original to every bill that replaces it. Two copies may both
-    -- name the original, so a walk up from one of them can miss the other. A credit
-    -- memo that names a bill does not replace it: neither it nor a copy of it is read.
+    -- name the original, so a walk up from one of them can miss the other. No limit
+    -- of depth: v_root replaces nothing and each bill replaces one, so there is no
+    -- loop. A credit memo is no bill: neither it nor a copy of it is read.
     -- sent: when the bill went out. One in an issued status with no sending on record
-    -- went out no one knows when: as soon as the bills above it (floor), so before
-    -- any reprint of it. NULL: it never went out.
+    -- went out no one knows when: as soon as the nearest bill above it that did
+    -- (floor). NULL: it never went out.
     WITH RECURSIVE f AS (
         SELECT o.id, o.invoice_date AS day, w.sent, coalesce(w.sent, '-infinity') AS floor, 0 AS n
           FROM public.invoices o
          CROSS JOIN LATERAL (SELECT coalesce(o.first_issued_at, CASE WHEN o.status <> 'void' AND public.is_invoice_issued(o.status) THEN '-infinity'::timestamptz END) AS sent) w
-         WHERE o.id = v_root
+         WHERE o.id = v_root AND o.invoice_type <> 'credit_memo'
          UNION ALL
         SELECT x.id, x.invoice_date, w.sent, coalesce(w.sent, f.floor), f.n + 1
           FROM f JOIN public.invoices x ON x.replaces_invoice_id = f.id AND x.invoice_type <> 'credit_memo'
-         CROSS JOIN LATERAL (SELECT coalesce(x.first_issued_at, CASE WHEN x.status <> 'void' AND public.is_invoice_issued(x.status) THEN f.floor END) AS sent) w
-         WHERE f.n < 65)
-    SELECT max(f.n), (array_agg(f.id ORDER BY f.sent, f.n, f.day, f.id) FILTER (WHERE f.sent IS NOT NULL))[1] INTO v_depth, v_first FROM f;
-    -- One level past what invoice_lineage_root() climbs: an answer from part of the
-    -- family could name the wrong bill.
-    IF v_depth > 64 THEN
-        RAISE EXCEPTION USING
-            MESSAGE = format('invoice %s: its original %s has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)', p_invoice_id, v_root),
-            ERRCODE = 'check_violation';
-    END IF;
+         CROSS JOIN LATERAL (SELECT coalesce(x.first_issued_at, CASE WHEN x.status <> 'void' AND public.is_invoice_issued(x.status) THEN f.floor END) AS sent) w)
+    SELECT f.id INTO v_first FROM f WHERE f.sent IS NOT NULL ORDER BY f.sent, f.n, f.day, f.id LIMIT 1;
     RETURN v_first;
 END;
 $fn$;
 COMMENT ON FUNCTION public.invoice_lineage_first_issued(uuid) IS
-    'v5.4.2-36. The first bill that went out (first_issued_at) among a bill''s original and every bill that replaces it, directly or not: the original itself, unless it never went out or a copy went out before it. A credit memo naming a bill, or a copy of that memo, is none of them. A bill in an issued status with no sending on record is taken to have gone out as soon as the bills above it, before any reprint of it. NULL where none has gone out. Of bills first issued at one instant: the nearest to the original, then the one dated first, then the lowest id. Raises where the family is more than 64 levels deep. What a rule reads for "the day the bill was first issued": the date on a bill nobody received counts nowhere (Ryan 2026-12-29).';
+    'v5.4.2-36. The first bill that went out (first_issued_at) among a bill''s original and every bill that replaces it, directly or not: the original itself, unless it never went out or a copy went out before it. A credit memo, or a copy of one, is none of them. A bill in an issued status with no sending on record is taken to have gone out as soon as the nearest bill above it that did, or before every other where none did. NULL where none has gone out. Of bills first issued at one instant: the nearest to the original, then the one dated first, then the lowest id. The family is read however deep; for a bill more than 64 levels down invoice_lineage_root() raises. Call it first and read the bill by the id it returns: under row security a condition that calls it reads every bill. What a rule reads for "the day the bill was first issued": the date on a bill nobody received counts nowhere (Ryan 2026-12-29).';
 REVOKE ALL ON FUNCTION public.invoice_lineage_first_issued(uuid) FROM PUBLIC, tally_app, tally_core;
 GRANT EXECUTE ON FUNCTION public.invoice_lineage_first_issued(uuid) TO tally_app, tally_core;
 
@@ -223,7 +226,8 @@ CREATE OR REPLACE FUNCTION public.due_date_delay_bill_day(p_request_id uuid, p_i
     -- security a join on a function of a column reads every bill of the table.
     -- fi, fq: the first bill of the family that went out, for the bill asked about
     -- and for the bill named (-36): the original, where it went out before any copy;
-    -- the bill itself, where none of its family has.
+    -- the bill itself, where none of its family has. n: the bill named, which counts
+    -- itself where it went out before fq: only a credit memo, or a copy of one, can.
     WITH k AS MATERIALIZED (
         SELECT public.invoice_lineage_root(i.id) AS ir, public.invoice_lineage_root(q.invoice_id) AS qr,
                coalesce(public.invoice_lineage_first_issued(i.id), i.id) AS fi,
@@ -245,6 +249,7 @@ CREATE OR REPLACE FUNCTION public.due_date_delay_bill_day(p_request_id uuid, p_i
       JOIN public.invoices i ON i.id = p_invoice_id
       JOIN public.invoices fi ON fi.id = k.fi
       JOIN public.invoices fq ON fq.id = k.fq
+      JOIN public.invoices n ON n.id = q.invoice_id
      -- One meaning of issued on both sides (r4); and a bill first sent after the
      -- customer asked is a later bill whatever date it bears, from the day it
      -- went out (r5). The first bill's days come before the bill's own.
@@ -254,7 +259,8 @@ CREATE OR REPLACE FUNCTION public.due_date_delay_bill_day(p_request_id uuid, p_i
                                 coalesce(i.first_issued_at, now()) AS own_at) s
      CROSS JOIN LATERAL (SELECT least(fi.invoice_date, (s.first_at AT TIME ZONE 'UTC')::date) AS first,
                                 least(i.invoice_date, (s.own_at AT TIME ZONE 'UTC')::date) AS own,
-                                least(fq.invoice_date, (fq.first_issued_at AT TIME ZONE 'UTC')::date) AS named,
+                                CASE WHEN n.first_issued_at < fq.first_issued_at THEN least(n.invoice_date, (n.first_issued_at AT TIME ZONE 'UTC')::date)
+                                     ELSE least(fq.invoice_date, (fq.first_issued_at AT TIME ZONE 'UTC')::date) END AS named,
                                 (s.first_at AT TIME ZONE 'UTC')::date AS first_sent,
                                 (s.own_at AT TIME ZONE 'UTC')::date AS own_sent) d
 $fn$;
@@ -270,6 +276,7 @@ DECLARE
     d         public.collections_decisions%ROWTYPE;
     v_service boolean;
     v_state   boolean;
+    v_first   uuid;
 BEGIN
     PERFORM public.lateness_tenant_check('collections_decision_rules', NEW.tenant_id);
     SELECT * INTO d FROM public.collections_decisions x WHERE x.id = NEW.decision_id AND x.tenant_id = NEW.tenant_id;
@@ -297,9 +304,10 @@ BEGIN
             ERRCODE = 'check_violation';
     END IF;
     -- v5.4.2-36: the first bill of the family that went out, not an original
-    -- that never did. The bill's own, where none has (a credit memo's family).
-    SELECT i.invoice_date INTO NEW.governing_date FROM public.invoices i
-     WHERE i.id = coalesce(public.invoice_lineage_first_issued(d.invoice_id), d.invoice_id);
+    -- that never did. The bill's own, where none has (a credit memo's family). The id
+    -- first: under row security a condition that computes it reads every bill.
+    v_first := coalesce(public.invoice_lineage_first_issued(d.invoice_id), d.invoice_id);
+    SELECT i.invoice_date INTO NEW.governing_date FROM public.invoices i WHERE i.id = v_first;
     -- No rule is held for a day to come: one bill with a mistyped date would
     -- otherwise keep a whole state's law row from ever being closed.
     IF NEW.governing_date > (pg_catalog.now() AT TIME ZONE 'UTC')::date THEN
@@ -393,6 +401,8 @@ BEGIN
     RETURN NULL;
 END;
 $fn$;
+COMMENT ON FUNCTION public.enforce_late_fee_rules_cited() IS
+    'v5.4.2-35 (R4), v5.4.2-36. At commit, on an eligible late-fee decision (the trigger''s WHEN: no other decision waits on it): it cites, for every service with a line on its bill or on a consolidated bill''s issued, unvoided children (general lines aside), one law row [R4a] and one tariff row [R4b], both for one class, system and state [R4c]; and at least one service''s tariff charges a fee [R4e], was on record before the first bill of its family went out (invoice_lineage_first_issued) or was recorded during the utility''s setup [R4j], and is no looser than the law cited with it [R4f]. A service that fails these is set aside, not refused (L4). Any other outcome may cite what it found.';
 
 -- 4. The invariant that pins them: -35's text, three fingerprints changed and one
 --    function added -----------------------------------------------------------
@@ -500,10 +510,10 @@ DECLARE
     c_funcs CONSTANT text[] := ARRAY[
         -- @@FUNCS@@
         'assert_rule_read_committed(text) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | bbe697c1556aa47d7af712bb3f7a1d0c',
-        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | ab67ce9b8ab8e0aa34c6c4a15974389f',
+        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 9fbe02fbe10a30064e44519155aa8822',
         'enforce_append_only() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 70eaae82893a6a4a07b3801d57467534',
         'enforce_collections_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | efbcf1af725d232c5880344d5e529360',
-        'enforce_collections_decision_rule() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 2de9575673123e28b384471eb6753136',
+        'enforce_collections_decision_rule() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | c04589674639627a7d32f219be2aa994',
         'enforce_due_date_delay_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 7ae2de1630c95bffbc68e379d88802b2',
         'enforce_due_date_delay_request() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | ef94fe1a57296bdf369f3d7bd2899e18',
         'enforce_late_fee_rules_cited() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | d0981768384f65042ac3008edede6e9e',
@@ -512,7 +522,7 @@ DECLARE
         'enforce_payment_plan_rules() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 6528b4f0983e322db6b331bad72c9a24',
         'enforce_utility_calendar_entry() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 94bb450ab7acd2170dd03a52db46ea10',
         'invoice_due_date_as_of(uuid,timestamp with time zone) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 4ba857ff1ff473a2ebc4cf828f3a66d2',
-        'invoice_lineage_first_issued(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 1f43da680ac338e926e4e175b44dc064',
+        'invoice_lineage_first_issued(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 59cda77524cabb19eb3fdf72c0d1e0cc',
         'invoice_lineage_root(uuid) | false | s | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | b5aa3f3d537335c0f7180c81488cdf7e',
         'is_invoice_issued(text) | false | i | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | ae7902d156c2325132cef9149cae622f',
         'late_fee_rule_close_floor(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally} | 63b6940ce87a22ad240f307d740b7d71',

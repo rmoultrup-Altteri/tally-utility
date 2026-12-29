@@ -8,7 +8,8 @@
 -- for the bill named. Bills of one instant, and instants at midnight UTC, are common.
 -- Some are credit memos, which are never the first bill, nor is what replaces one (r5);
 -- some were loaded as issued with no sending on record: such a bill went out as soon as
--- the nearest bill above it that did (r5).
+-- the nearest bill above it that did (r5). Some bills are cancelled, before or after they
+-- went out, or held (r6).
 -- Run on a clone with -36, rolled back; it stops at the first line that fails:
 --   psql -U tally -d <db> -v N=20000 -f chains-36.sql     (N defaults to 2000)
 \set ON_ERROR_STOP 1
@@ -57,9 +58,10 @@ SELECT n, fam, pos, d, of_memo, (SELECT p FROM unnest(path) WITH ORDINALITY u(p,
 CREATE TEMP TABLE firsts AS SELECT DISTINCT ON (b.n, b.fam) b.n, b.fam, b.pos, b.id FROM bills b JOIN depth d USING (n, fam, pos)
  WHERE (b.sent IS NOT NULL OR b.loaded) AND NOT d.of_memo ORDER BY b.n, b.fam, d.since, d.d, b.invoice_date, b.id;
 -- the bill named: a bill that went out [R2b], of the second family where there is one. Not
--- a credit memo in a family of which no bill went out: that has no ordinary twin
+-- a credit memo in a family of which no bill had gone out by then: a request naming one
+-- counts from the memo itself, which has no ordinary twin (battery-36, C30)
 CREATE TEMP TABLE named AS SELECT DISTINCT ON (s.n) s.n, b.id FROM scn s JOIN bills b ON b.n = s.n AND b.fam = s.other::int AND b.sent IS NOT NULL
-  JOIN firsts f ON f.n = b.n AND f.fam = b.fam ORDER BY s.n, random();
+  JOIN firsts f ON f.n = b.n AND f.fam = b.fam JOIN bills w ON w.id = f.id AND (w.sent IS NULL OR w.sent <= b.sent) ORDER BY s.n, random();
 
 -- an issued bill's lines and links are immutable even in this mode (ENABLE ALWAYS)
 ALTER TABLE public.invoices DISABLE TRIGGER USER; ALTER TABLE public.invoice_line_items DISABLE TRIGGER USER;
@@ -70,7 +72,8 @@ SELECT b.id, pg_temp.k('t'), 'RV36-' || b.n || '-' || b.fam || '-' || b.pos, pg_
   FROM bills b JOIN scn s USING (n);
 INSERT INTO public.invoice_line_items (tenant_id, invoice_id, line_order, service_type, charge_type, description, amount, rate, regulatory_class)
 SELECT pg_temp.k('t'), b.id, 0, CASE WHEN s.has_line OR b.fam = 1 THEN 'gas' ELSE 'water' END, 'base_charge', 'x', 100, 100, 'regulated' FROM bills b JOIN scn s USING (n);
-UPDATE public.invoices i SET status = 'pending' FROM bills b WHERE i.id = b.id AND (b.sent IS NOT NULL OR b.loaded);
+UPDATE public.invoices i SET status = CASE WHEN b.loaded THEN 'pending' WHEN b.sent IS NOT NULL THEN CASE WHEN random() < 0.2 THEN 'void' ELSE 'pending' END
+       ELSE (ARRAY['draft', 'held', 'void'])[1 + floor(random()*3)::int] END FROM bills b WHERE i.id = b.id;
 -- a city's own gas system, so that the due-date law can be found
 ALTER TABLE public.utility_service_profiles DISABLE TRIGGER USER;
 INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)

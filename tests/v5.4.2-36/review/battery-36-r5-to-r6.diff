@@ -1,0 +1,43 @@
+--- tests/v5.4.2-36/review/battery-36-frozen-r5.sql	2026-12-29 13:20:47
++++ tests/v5.4.2-36/review/battery-36-frozen-r6.sql	2026-12-29 14:01:57
+@@ -648,9 +648,18 @@
+ SELECT pg_temp.undone('C28 a first bill sent 64 levels below the original is found, from the original and from itself',
+   pg_temp.unsent('29', pg_temp.today() - 5, pg_temp.today() + 10, false) || '; SELECT pg_temp.deep(''29'', 64, now() - interval ''5 days''); '
+   || format('SELECT pg_temp.firstis(%1$L, %2$L), pg_temp.firstis(%2$L, %2$L)', pg_temp.u('29'), pg_temp.id('deep/64')));
+-SELECT pg_temp.refuses_at('C29 … and 65 levels below, the question is refused, not answered from part of the family',
++SELECT pg_temp.undone('C29 … and 65 levels below as well: no part of a family is left out',
+   pg_temp.unsent('29', pg_temp.today() - 5, pg_temp.today() + 10, false) || '; SELECT pg_temp.deep(''29'', 65, now() - interval ''5 days''); '
+-  || pg_temp.dup('2a', '29', pg_temp.today() - 1, pg_temp.today() + 14, now() - interval '1 day') || format('; SELECT public.invoice_lineage_first_issued(%L)', pg_temp.u('2a')), '23514', 'more than 64 levels');
++  || pg_temp.dup('2a', '29', pg_temp.today() - 1, pg_temp.today() + 14, now() - interval '1 day') || format('; SELECT pg_temp.firstis(%1$L, %3$L), pg_temp.firstis(%2$L, %3$L)', pg_temp.u('29'), pg_temp.u('2a'), pg_temp.id('deep/65')));
++-- Round 6.
++SELECT pg_temp.undone('C30 a request that names a credit memo counts from the memo while no bill of its family had gone out before it: a bill the customer holds keeps its due date when one does',
++  pg_temp.unsent('29', pg_temp.today() - 10, pg_temp.today() + 5, true) || '; ' || pg_temp.memo('2a', '29', pg_temp.today() - 10, pg_temp.today() + 5, now() - interval '10 days') || '; '
++  || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 8, pg_temp.today() + 7) || '; ' || pg_temp.issued('2c', now() - interval '8 days') || '; '
++  || pg_temp.req('QE', 'c5', 'd6', '2a', 'this_and_later', pg_temp.today() - 6, now() - interval '6 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 6, now() - interval '6 days') || '; '
++  || pg_temp.reads('2c', pg_temp.today() + 17) || '; ' || pg_temp.dup('2b', '29', pg_temp.today() - 1, pg_temp.today() + 14, now() - interval '1 day') || '; ' || pg_temp.reads('2c', pg_temp.today() + 17));
++SELECT pg_temp.undone('C31 sixty-five unsent copies of one customer''s bill do not stop a state''s law row from being closed',
++  pg_temp.standing() || '; ' || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 6, pg_temp.today() + 9) || '; ' || pg_temp.issued('2c', now() - interval '6 days') || '; SELECT pg_temp.deep(''2c'', 65, NULL); '
++  || pg_temp.close('payment_due_rules', pg_temp.law('payment_due_rules', 'municipal', 'residential'), pg_temp.today() + 40));
+ 
+ -- ============================================================== D a late fee on such a copy (round 4)
+ -- a1's fee is 5% on bills issued until 36 days ago and 10% since; both recorded then.
+@@ -729,6 +738,19 @@
+   pg_temp.feerows(now() - interval '32 days') || '; ' || pg_temp.unsent('29', pg_temp.today() - 34, pg_temp.today() - 19, true) || '; ' || pg_temp.dup('2a', '29', pg_temp.today() - 34, pg_temp.today() - 19, now()) || '; ' || pg_temp.issued('2a', NULL) || '; '
+   || pg_temp.dup('2b', '2a', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; ' || pg_temp.latefee('2b', 'LF10'), '23514', 'after the bill first went out');
+ 
++-- Round 6. With sequential scans priced out, one is made only where no index can serve.
++CREATE FUNCTION pg_temp.scans() RETURNS bigint LANGUAGE sql VOLATILE AS $$ SELECT seq_scan FROM pg_stat_xact_all_tables WHERE relid = 'public.invoices'::regclass $$;
++CREATE FUNCTION pg_temp.noscan(p_before bigint) RETURNS void LANGUAGE plpgsql AS $$
++BEGIN IF pg_temp.scans() <> p_before THEN RAISE EXCEPTION 'the table of bills was read from end to end % times', pg_temp.scans() - p_before; END IF; END $$;
++SELECT pg_temp.undone('D17 the application decides a late fee without reading the table of bills from end to end',
++  pg_temp.feerows(now() - interval '60 days') || '; ' || pg_temp.newbill('2a', 'c5', 'd6', pg_temp.today() - 30, pg_temp.today() - 15) || '; ' || pg_temp.issued('2a', now() - interval '30 days') || '; '
++  || 'DISCARD PLANS; SET LOCAL enable_seqscan = off; SELECT set_config(''b36.scans'', pg_temp.scans()::text, true); SET LOCAL ROLE tally_app; ' || pg_temp.latefee('2a', 'LF10')
++  || '; RESET ROLE; SELECT pg_temp.noscan(current_setting(''b36.scans'')::bigint)');
++SELECT pg_temp.undone('D18 a credit memo that names no bill is no bill either: a copy of it is read by its own date',
++  pg_temp.feerows(TIMESTAMPTZ '2024-06-01 15:00+00') || '; ' || pg_temp.unsent('29', pg_temp.today() - 40, pg_temp.today() - 25, false) || '; '
++  || format('UPDATE public.invoices SET invoice_type = ''credit_memo'' WHERE id = %L; ', pg_temp.u('29')) || pg_temp.send('29', now() - interval '40 days') || '; '
++  || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || format('; SELECT pg_temp.firstis(%L, NULL), pg_temp.firstis(%L, NULL); ', pg_temp.u('29'), pg_temp.u('2a')) || pg_temp.latefee('2a', 'LF10'));
++
+ -- ============================================================== H the invariants
+ SELECT pg_temp.admits('H1 the lateness, seal, core, tenant and rule-table invariants hold',
+   'SELECT public.assert_lateness_guard_invariants(), public.assert_seal_role_invariants(), public.assert_core_role_invariants(), public.assert_tenant_isolation_invariants(), public.assert_rule_table_invariants()');

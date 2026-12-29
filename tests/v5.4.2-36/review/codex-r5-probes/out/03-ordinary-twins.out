@@ -1,0 +1,109 @@
+BEGIN
+ setseed 
+---------
+ 
+(1 row)
+
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+SELECT 2000
+SELECT 10482
+ALTER TABLE
+UPDATE 10482
+UPDATE 10482
+SELECT 10482
+SELECT 2292
+SELECT 1297
+ALTER TABLE
+ALTER TABLE
+SET
+INSERT 0 10482
+INSERT 0 10482
+UPDATE 6074
+ALTER TABLE
+INSERT 0 1
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+INSERT 0 1297
+INSERT 0 1297
+INSERT 0 845
+ALTER TABLE
+ALTER TABLE
+INSERT 0 1
+SET
+ANALYZE
+ANALYZE
+ANALYZE
+ANALYZE
+SELECT 7325
+SELECT 200
+ALTER TABLE
+GRANT
+CREATE FUNCTION
+              set_config              
+--------------------------------------
+ b55910ef-ab9e-23f4-be70-07b178903f3d
+(1 row)
+
+GRANT
+SET
+UPDATE 200
+RESET
+CREATE FUNCTION
+SELECT 7325
+SET
+UPDATE 10482
+SET
+SELECT 7325
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS X1 a bill's day is its ordinary twin's under -35
+NOTICE:  PASS X2 … and so is its due date
+ expect 
+--------
+ 
+(1 row)
+
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS X3 where each original went out first, or the bill is an original in a family not yet sent, nothing changes from -35
+NOTICE:  PASS X5 the application's role, under row security, reads the same days as the owner
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS X6 … without reading the table of bills from end to end
+ expect 
+--------
+ 
+(1 row)
+
+== bills read; of these: ordinary, not yet sent, in a family not sent at all, of the second family
+ count | count | count | count | count 
+-------+-------+-------+-------+-------
+  7325 |  1733 |  3240 |   193 |  1611
+(1 row)
+
+== due dates delayed; later than under -35 (gained); earlier (lost)
+ count | count | count 
+-------+-------+-------
+  5027 |  1050 |   306
+(1 row)
+
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS X4 the run is not empty: due dates are delayed, gained and lost
+ROLLBACK

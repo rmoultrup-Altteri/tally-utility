@@ -1,0 +1,319 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+ as_user 
+---------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET
+ rootmemo 
+----------
+ 
+(1 row)
+
+SET CONSTRAINTS
+RESET
+UPDATE 1
+SET
+DO
+RESET
+UPDATE 1
+NOTICE:  role=tally input=29 first=00000000-0000-4000-8000-000000003529 rootmemo=00000000-0000-4000-8000-000000003529; contract expects NULL for memo-only family
+NOTICE:  role=tally input=2a first=00000000-0000-4000-8000-000000003529 rootmemo=00000000-0000-4000-8000-000000003529; contract expects NULL for memo-only family
+ report_first | report_first 
+--------------+--------------
+              | 
+(1 row)
+
+SET
+NOTICE:  role=tally_app input=29 first=00000000-0000-4000-8000-000000003529 rootmemo=00000000-0000-4000-8000-000000003529; contract expects NULL for memo-only family
+ report_first | report_first 
+--------------+--------------
+              | 
+(1 row)
+
+NOTICE:  role=tally_app input=2a first=00000000-0000-4000-8000-000000003529 rootmemo=00000000-0000-4000-8000-000000003529; contract expects NULL for memo-only family
+RESET
+SET
+NOTICE:  role=tally_core input=29 first=00000000-0000-4000-8000-000000003529 rootmemo=00000000-0000-4000-8000-000000003529; contract expects NULL for memo-only family
+NOTICE:  role=tally_core input=2a first=00000000-0000-4000-8000-000000003529 rootmemo=00000000-0000-4000-8000-000000003529; contract expects NULL for memo-only family
+ report_first | report_first 
+--------------+--------------
+              | 
+(1 row)
+
+RESET
+DO
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS PREDICTED frozen root memo supplies 5% to its copy
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=23514 message=late_fee_tariffs row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not in force on 2026-11-19 (v5.4.2-17)
+NOTICE:  PASS PREDICTED frozen refuses copy-date 10%: refused by is not in force on (late_fee_tariffs row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 is not in force on 2026-11-19 (v5.4.2-17))
+ refuses_at 
+------------
+ 
+(1 row)
+
+SAVEPOINT
+CREATE FUNCTION
+NOTICE:  PASS control: memo and its copy do not supply a first bill
+ ok 
+----
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS control: copy uses own fee day and setup tariff
+NOTICE:  caught SQLSTATE=23514 message=late_fee_tariffs row 22b9bfe1-6549-52c1-a410-1530d4478a54 is not in force on 2026-11-29 (v5.4.2-17)
+NOTICE:  PASS control: memo-date fee no longer governs copy: refused by is not in force on (late_fee_tariffs row 22b9bfe1-6549-52c1-a410-1530d4478a54 is not in force on 2026-11-29 (v5.4.2-17))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ROLLBACK
+SAVEPOINT
+SET CONSTRAINTS
+SET
+ rootmemo 
+----------
+ 
+(1 row)
+
+DO
+SET CONSTRAINTS
+RESET
+                              label                              |                actual                |              predicted               
+-----------------------------------------------------------------+--------------------------------------+--------------------------------------
+ PREDICTED incorrectly picks duplicate of unsent standalone memo | 00000000-0000-4000-8000-00000000352c | 00000000-0000-4000-8000-00000000352c
+(1 row)
+
+ROLLBACK
+ROLLBACK

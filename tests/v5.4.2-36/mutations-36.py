@@ -71,14 +71,16 @@ def infn(fn: str, old: str, new: str) -> Callable[[str], str]:
 
 DAY = "due_date_delay_bill_day"
 FIRST = "least(fi.invoice_date, (s.first_at AT TIME ZONE 'UTC')::date) AS first"
-NAMED = "least(fq.invoice_date, (fq.first_issued_at AT TIME ZONE 'UTC')::date) AS named"
+NAMED = "least(fq.invoice_date, (fq.first_issued_at AT TIME ZONE 'UTC')::date) END AS named"
 FI = "coalesce(public.invoice_lineage_first_issued(i.id), i.id) AS fi"
 FQ = "coalesce(public.invoice_lineage_first_issued(q.invoice_id), q.invoice_id) AS fq"
 FIRSTD = FIRST.removesuffix(" AS first")
 ORIG = "(SELECT o.invoice_date FROM public.invoices o WHERE o.id = k.ir)"
 QORIG = ORIG.replace("k.ir", "k.qr")
 WALK = "invoice_lineage_first_issued"
-ORDER = "ORDER BY f.sent, f.n, f.day, f.id)"
+WEND = "THEN f.floor END) AS sent) w)"
+MEMO = "x.replaces_invoice_id = f.id AND x.invoice_type <> 'credit_memo'"
+ORDER = "ORDER BY f.sent, f.n, f.day, f.id LIMIT 1"
 CITE = "enforce_collections_decision_rule"
 SENT = "SELECT i.first_issued_at INTO v_sent FROM public.invoices i WHERE i.id = public.invoice_lineage_first_issued(NEW.invoice_id);"
 
@@ -118,7 +120,7 @@ MUTATIONS = [
      both(infn(DAY, "                         WHEN d.own >= d.named THEN d.own\n", ""),
           infn(DAY, "                         WHEN s.own_at > q.created_at OR d.own_sent > q.requested_on THEN d.own_sent END", " END"))),
     ("M14", "the bill named counts from its never-sent original's date for later bills", "C8",
-     infn(DAY, NAMED, "(SELECT least(o.invoice_date, (o.first_issued_at AT TIME ZONE 'UTC')::date) FROM public.invoices o WHERE o.id = k.qr) AS named")),
+     infn(DAY, NAMED, "(SELECT least(o.invoice_date, (o.first_issued_at AT TIME ZONE 'UTC')::date) FROM public.invoices o WHERE o.id = k.qr) END AS named")),
     ("M15", "a second copy named counts from itself, not from the first bill that went out", "C9", infn(DAY, FQ, "q.invoice_id AS fq")),
     ("M16", "a request reaches a copy by the date on the bill that never went out", "C10",
      infn(DAY, "THEN CASE WHEN d.first >= d.named THEN", "THEN CASE WHEN " + ORIG + " >= d.named THEN")),
@@ -129,15 +131,15 @@ MUTATIONS = [
     ("M20", "a copy is tested by the day it went out, not by its date, where the bill never sent was dated later (r2)", "C14",
      infn(DAY, "THEN CASE WHEN d.first >= d.named THEN", "THEN CASE WHEN least(" + ORIG + ", d.first_sent) >= d.named THEN")),
     ("M21", "the bill named counts from the date on the bill never sent where that is the earlier (r2)", "C15",
-     infn(DAY, NAMED, "least(" + QORIG + ", fq.invoice_date, (fq.first_issued_at AT TIME ZONE 'UTC')::date) AS named")),
+     infn(DAY, NAMED, "least(" + QORIG + ", fq.invoice_date, (fq.first_issued_at AT TIME ZONE 'UTC')::date) END AS named")),
     ("M22", "a later copy reached by its own date counts from the first", "C16", infn(DAY, "WHEN d.own >= d.named THEN d.own\n", "WHEN d.own >= d.named THEN d.first\n")),
-    ("M23", "the walk stops at the bills that replace the original directly", "C18", infn(WALK, "f.n < 65", "f.n < 1")),
-    ("M24", "an original that went out is the first, though a copy went out before it (-35)", "C19", infn(WALK, ORDER, "ORDER BY f.n > 0, f.sent, f.n, f.day, f.id)")),
+    ("M23", "the walk stops at the bills that replace the original directly", "C18", infn(WALK, WEND, WEND[:-1] + " WHERE f.n < 1)")),
+    ("M24", "an original that went out is the first, though a copy went out before it (-35)", "C19", infn(WALK, ORDER, "ORDER BY f.n > 0, f.sent, f.n, f.day, f.id LIMIT 1")),
     ("M25", "a copy not yet sent is read by the date on the bill never sent", "C20", infn(DAY, FI, FI.replace(", i.id)", ", public.invoice_lineage_root(i.id))"))),
-    ("M26", "the bill named counts only from the day it went out", "C21", infn(DAY, NAMED, "(fq.first_issued_at AT TIME ZONE 'UTC')::date AS named")),
-    ("M27", "the bill named counts only from its date", "C22", infn(DAY, NAMED, "fq.invoice_date AS named")),
-    ("M28", "of two copies sent at one instant, the one dated last is the first", "C23", infn(WALK, ORDER, "ORDER BY f.sent, f.n, f.day DESC, f.id)")),
-    ("M29", "the nearest to the original is the first, not the first in time: the random families see it", "X1", infn(WALK, ORDER, "ORDER BY f.n, f.sent, f.day, f.id)")),
+    ("M26", "the bill named counts only from the day it went out", "C21", infn(DAY, NAMED, "(fq.first_issued_at AT TIME ZONE 'UTC')::date END AS named")),
+    ("M27", "the bill named counts only from its date", "C22", infn(DAY, NAMED, "fq.invoice_date END AS named")),
+    ("M28", "of two copies sent at one instant, the one dated last is the first", "C23", infn(WALK, ORDER, "ORDER BY f.sent, f.n, f.day DESC, f.id LIMIT 1")),
+    ("M29", "the nearest to the original is the first, not the first in time: the random families see it", "X1", infn(WALK, ORDER, "ORDER BY f.n, f.sent, f.day, f.id LIMIT 1")),
     ("M30", "the bill named counts from itself where two were sent at one instant", "C24",
      infn(DAY, FQ, "(SELECT CASE WHEN a.first_issued_at = b.first_issued_at THEN b.id ELSE a.id END FROM public.invoices a, public.invoices b WHERE a.id = public.invoice_lineage_first_issued(q.invoice_id) AND b.id = q.invoice_id) AS fq")),
     # A late fee on such a copy (r4).
@@ -154,12 +156,13 @@ MUTATIONS = [
     ("M37", "the application may not ask which bill went out first", "D9",
      rep("GRANT EXECUTE ON FUNCTION public.invoice_lineage_first_issued(uuid) TO tally_app, tally_core;", "GRANT EXECUTE ON FUNCTION public.invoice_lineage_first_issued(uuid) TO tally_core;")),
     # Round 5.
-    ("M38", "a credit memo may be the first bill (r4)", "C25", infn(WALK, " AND x.invoice_type <> 'credit_memo'", "")),
-    ("M39", "… or a copy of one", "D11", both(infn(WALK, " AND x.invoice_type <> 'credit_memo'", ""),
-          infn(WALK, "FILTER (WHERE f.sent IS NOT NULL)", "FILTER (WHERE f.sent IS NOT NULL AND (SELECT y.invoice_type FROM public.invoices y WHERE y.id = f.id) <> 'credit_memo')"))),
-    ("M40", "a family more than 64 levels deep is answered from its top (r4)", "C29", infn(WALK, "IF v_depth > 64 THEN", "IF false THEN")),
-    ("M41", "a family 64 levels deep is refused", "C28", infn(WALK, "IF v_depth > 64 THEN", "IF v_depth > 63 THEN")),
-    ("M42", "the walk stops at 64 levels, so that a deeper family is never seen", "C29", infn(WALK, "f.n < 65", "f.n < 64")),
+    ("M38", "a credit memo may be the first bill (r4)", "C25", infn(WALK, MEMO, "x.replaces_invoice_id = f.id")),
+    ("M39", "… or a copy of one", "D11", both(infn(WALK, MEMO, "x.replaces_invoice_id = f.id"),
+          infn(WALK, "WHERE f.sent IS NOT NULL ORDER", "WHERE f.sent IS NOT NULL AND (SELECT y.invoice_type FROM public.invoices y WHERE y.id = f.id) <> 'credit_memo' ORDER"))),
+    ("M40", "the walk stops 64 levels down without saying so (r4)", "C29", infn(WALK, WEND, WEND[:-1] + " WHERE f.n < 64)")),
+    ("M41", "… or 63 levels down", "C28", infn(WALK, WEND, WEND[:-1] + " WHERE f.n < 63)")),
+    ("M42", "a family more than 64 levels deep is refused (r5), here one whose copies never went out", "C31",
+     infn(WALK, "    RETURN v_first;", "    IF (WITH RECURSIVE g AS (SELECT v_root AS id, 0 AS n UNION ALL SELECT x.id, g.n + 1 FROM g JOIN public.invoices x ON x.replaces_invoice_id = g.id) SELECT max(n) FROM g) > 64 AND v_first = v_root THEN RAISE EXCEPTION 'too deep'; END IF;\n    RETURN v_first;")),
     ("M43", "a copy loaded with no sending on record, of a bill never sent, is one that never went out", "D16", infn(WALK, "THEN f.floor END", "THEN NULL::timestamptz END")),
     ("M44", "a reprint loaded with no sending on record comes before the bill it reprints", "D14", infn(WALK, "THEN f.floor END", "THEN '-infinity'::timestamptz END")),
     ("M45", "a loaded bill's fee is judged by the reprint's sending", "D12",
@@ -169,7 +172,18 @@ MUTATIONS = [
     ("M47", "the first bill is joined on as a function of the bill asked about (r4): the application reads every bill", "X6",
      infn(DAY, "ON fi.id = k.fi", "ON fi.id = coalesce(public.invoice_lineage_first_issued(i.id), i.id)")),
     ("M48", "an original that was held takes its own fee, though its copy went out first", "D15",
-     infn(CITE, "WHERE i.id = coalesce(public.invoice_lineage_first_issued(d.invoice_id), d.invoice_id)", "WHERE i.id = CASE WHEN public.invoice_lineage_root(d.invoice_id) = d.invoice_id THEN d.invoice_id ELSE public.invoice_lineage_first_issued(d.invoice_id) END")),
+     infn(CITE, "v_first := coalesce(public.invoice_lineage_first_issued(d.invoice_id), d.invoice_id)", "v_first := CASE WHEN public.invoice_lineage_root(d.invoice_id) = d.invoice_id THEN d.invoice_id ELSE public.invoice_lineage_first_issued(d.invoice_id) END")),
+    # Round 6.
+    ("M49", "a request naming a credit memo counts from a bill that went out after it (r5)", "C30",
+     infn(DAY, "CASE WHEN n.first_issued_at < fq.first_issued_at THEN", "CASE WHEN false THEN")),
+    ("M50", "the bill named always counts from itself", "C9", infn(DAY, "CASE WHEN n.first_issued_at < fq.first_issued_at THEN", "CASE WHEN true THEN")),
+    ("M51", "the fee's day is read in one condition with the search (r5): the application reads every bill", "D17",
+     infn(CITE, "WHERE i.id = v_first", "WHERE i.id = coalesce(public.invoice_lineage_first_issued(d.invoice_id), d.invoice_id)")),
+    ("M52", "a credit memo that names no bill is the first of its family (r5)", "D18", infn(WALK, "WHERE o.id = v_root AND o.invoice_type <> 'credit_memo'", "WHERE o.id = v_root")),
+    ("M53", "a copy cancelled before it went out is read as loaded: the random families see it", "X1", infn(WALK, "CASE WHEN x.status <> 'void' AND", "CASE WHEN")),
+    ("M54", "a held copy is read as loaded: the random families see it", "X1", infn(WALK, "public.is_invoice_issued(x.status)", "x.status <> 'draft'")),
+    ("M55", "a bill that went out and was then cancelled never went out: the random families see it", "X1",
+     both(infn(WALK, "coalesce(o.first_issued_at, ", "coalesce(CASE WHEN o.status <> 'void' THEN o.first_issued_at END, "), infn(WALK, "coalesce(x.first_issued_at, ", "coalesce(CASE WHEN x.status <> 'void' THEN x.first_issued_at END, "))),
 ]
 
 def sh(cmd: list[str], inp: str | None = None) -> subprocess.CompletedProcess:

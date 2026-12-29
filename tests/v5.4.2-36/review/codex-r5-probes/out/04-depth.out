@@ -1,0 +1,392 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+ as_user 
+---------
+ 
+(1 row)
+
+SET
+ deep_bill 
+-----------
+ 
+(1 row)
+
+DO
+ deep_bill 
+-----------
+ 
+(1 row)
+
+SET CONSTRAINTS
+RESET
+SAVEPOINT
+SET CONSTRAINTS
+SET
+ deep_issue 
+------------
+ 
+(1 row)
+
+SET CONSTRAINTS
+RESET
+NOTICE:  PASS role=tally input=0 first=3e2ad26a-f96d-6e10-f748-96151f169297
+NOTICE:  PASS role=tally input=1 first=3e2ad26a-f96d-6e10-f748-96151f169297
+NOTICE:  PASS role=tally input=63 first=3e2ad26a-f96d-6e10-f748-96151f169297
+NOTICE:  PASS role=tally input=64 first=3e2ad26a-f96d-6e10-f748-96151f169297
+NOTICE:  PASS role=tally input=100 first=3e2ad26a-f96d-6e10-f748-96151f169297
+ depth_check 
+-------------
+ 
+ 
+ 
+ 
+ 
+(5 rows)
+
+SET
+NOTICE:  PASS role=tally_app input=0 first=3e2ad26a-f96d-6e10-f748-96151f169297
+NOTICE:  PASS role=tally_app input=1 first=3e2ad26a-f96d-6e10-f748-96151f169297
+NOTICE:  PASS role=tally_app input=63 first=3e2ad26a-f96d-6e10-f748-96151f169297
+NOTICE:  PASS role=tally_app input=64 first=3e2ad26a-f96d-6e10-f748-96151f169297
+NOTICE:  PASS role=tally_app input=100 first=3e2ad26a-f96d-6e10-f748-96151f169297
+ depth_check 
+-------------
+ 
+ 
+ 
+ 
+ 
+(5 rows)
+
+RESET
+SET
+NOTICE:  PASS role=tally_core input=0 first=3e2ad26a-f96d-6e10-f748-96151f169297
+NOTICE:  PASS role=tally_core input=1 first=3e2ad26a-f96d-6e10-f748-96151f169297
+NOTICE:  PASS role=tally_core input=63 first=3e2ad26a-f96d-6e10-f748-96151f169297
+NOTICE:  PASS role=tally_core input=64 first=3e2ad26a-f96d-6e10-f748-96151f169297
+ depth_check 
+-------------
+ 
+ 
+ 
+ 
+ 
+(5 rows)
+
+NOTICE:  PASS role=tally_core input=100 first=3e2ad26a-f96d-6e10-f748-96151f169297
+RESET
+ROLLBACK
+SET CONSTRAINTS
+SET
+ deep_bill 
+-----------
+ 
+(1 row)
+
+ deep_bill 
+-----------
+ 
+(1 row)
+
+ deep_issue 
+------------
+ 
+(1 row)
+
+SET CONSTRAINTS
+RESET
+NOTICE:  role=tally depth-input=0 SQLSTATE=23514 message=invoice 3e99bed0-c12e-cf93-abc5-981cdfb29ad0: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally depth-input=1 SQLSTATE=23514 message=invoice b577bbcd-4a7d-bfb7-454b-e43372e56a70: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally depth-input=63 SQLSTATE=23514 message=invoice 2fa4b375-b6d3-6110-3a5d-47c3286b2701: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally depth-input=64 SQLSTATE=23514 message=invoice 3e2ad26a-f96d-6e10-f748-96151f169297: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally depth-input=65 SQLSTATE=23514 message=invoice 5a9f9d62-255c-6379-d374-eecf1111ab51: replaces_invoice_id chain exceeds 64 hops or cycles
+NOTICE:  role=tally depth-input=66 SQLSTATE=23514 message=invoice 4e4f2476-907f-ce64-5383-07738af36300: replaces_invoice_id chain exceeds 64 hops or cycles
+NOTICE:  role=tally depth-input=100 SQLSTATE=23514 message=invoice 78170e81-62fd-831f-313d-9941c4602010: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+ depth_check 
+-------------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(7 rows)
+
+SET
+NOTICE:  role=tally_app depth-input=0 SQLSTATE=23514 message=invoice 3e99bed0-c12e-cf93-abc5-981cdfb29ad0: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally_app depth-input=1 SQLSTATE=23514 message=invoice b577bbcd-4a7d-bfb7-454b-e43372e56a70: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally_app depth-input=63 SQLSTATE=23514 message=invoice 2fa4b375-b6d3-6110-3a5d-47c3286b2701: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally_app depth-input=64 SQLSTATE=23514 message=invoice 3e2ad26a-f96d-6e10-f748-96151f169297: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally_app depth-input=65 SQLSTATE=23514 message=invoice 5a9f9d62-255c-6379-d374-eecf1111ab51: replaces_invoice_id chain exceeds 64 hops or cycles
+NOTICE:  role=tally_app depth-input=66 SQLSTATE=23514 message=invoice 4e4f2476-907f-ce64-5383-07738af36300: replaces_invoice_id chain exceeds 64 hops or cycles
+NOTICE:  role=tally_app depth-input=100 SQLSTATE=23514 message=invoice 78170e81-62fd-831f-313d-9941c4602010: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+ depth_check 
+-------------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(7 rows)
+
+RESET
+SET
+NOTICE:  role=tally_core depth-input=0 SQLSTATE=23514 message=invoice 3e99bed0-c12e-cf93-abc5-981cdfb29ad0: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally_core depth-input=1 SQLSTATE=23514 message=invoice b577bbcd-4a7d-bfb7-454b-e43372e56a70: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally_core depth-input=63 SQLSTATE=23514 message=invoice 2fa4b375-b6d3-6110-3a5d-47c3286b2701: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally_core depth-input=64 SQLSTATE=23514 message=invoice 3e2ad26a-f96d-6e10-f748-96151f169297: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+NOTICE:  role=tally_core depth-input=65 SQLSTATE=23514 message=invoice 5a9f9d62-255c-6379-d374-eecf1111ab51: replaces_invoice_id chain exceeds 64 hops or cycles
+NOTICE:  role=tally_core depth-input=66 SQLSTATE=23514 message=invoice 4e4f2476-907f-ce64-5383-07738af36300: replaces_invoice_id chain exceeds 64 hops or cycles
+ depth_check 
+-------------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(7 rows)
+
+NOTICE:  role=tally_core depth-input=100 SQLSTATE=23514 message=invoice 78170e81-62fd-831f-313d-9941c4602010: its original 3e99bed0-c12e-cf93-abc5-981cdfb29ad0 has more than 64 levels of bills replacing it; the first that went out cannot be told (v5.4.2-36)
+RESET
+SET CONSTRAINTS
+SET
+ deep_issue 
+------------
+ 
+(1 row)
+
+SET CONSTRAINTS
+RESET
+ERROR:  invoice 5a9f9d62-255c-6379-d374-eecf1111ab51: replaces_invoice_id chain exceeds 64 hops or cycles
+CONTEXT:  PL/pgSQL function invoice_lineage_root(uuid) line 15 at RAISE
+SQL function "due_date_delay_bill_day" statement 1
+PL/pgSQL function enforce_due_date_delay_event() line 41 at FOR over SELECT rows
+SQL statement "SET CONSTRAINTS ALL DEFERRED; SELECT pg_temp.bill('28', 'c5', 'd6', '2026-12-19', '2027-01-03', NULL, 'a1', '{gas}'); SET CONSTRAINTS ALL IMMEDIATE; UPDATE public.invoices SET first_issued_at = '2026-12-19 19:29:30.097947+00' WHERE id = '00000000-0000-4000-8000-000000003528'; INSERT INTO public.due_date_delay_requests (id, tenant_id, customer_id, location_id, invoice_id, scope, requested_on, state_code, service_type,
+                     system_kind, attests_residential, attests_entire_premises, created_at)
+                   VALUES ('b64e5f66-b150-c029-558d-0c5001bda59a', '00000000-0000-4000-8000-0000000035a1', '00000000-0000-4000-8000-0000000035c5', '00000000-0000-4000-8000-0000000035d6', '00000000-0000-4000-8000-000000003528', 'this_and_later', '2026-12-20', 'TX', 'gas', 'distribution', 't', 't', '2026-12-20 19:29:30.097947+00'); INSERT INTO public.due_date_delay_events (tenant_id, request_id, event_type, occurred_on, evidence_ref, reason, created_at)
+                   VALUES ('00000000-0000-4000-8000-0000000035a1', 'b64e5f66-b150-c029-558d-0c5001bda59a', 'proof_accepted', '2026-12-20', 'driver licence seen, born 1963', 'bat35 reason', '2026-12-20 19:29:30.097947+00')"
+PL/pgSQL function inline_code_block line 1 at EXECUTE
