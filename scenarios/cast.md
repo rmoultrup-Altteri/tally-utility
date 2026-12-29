@@ -70,6 +70,7 @@ Modelled on **Brenham** (tariff section 500, effective 10/1/2026). About **5,000
 | Deposit refund | two routes only (Kyle 11-03, answer 13): (a) after 12 months with no returned checks, no disconnect notice, no more than two late penalties in a rolling 12 months (answer 14) and no bill past due, credited to future bills, or by check if the customer asks; (b) at disconnection, applied to what is owed and the rest refunded, the customer owing any shortfall. The source's "It is also refunded if no bill is past due" is a condition of route (a), not a third route | Brenham |
 | Deposit interest | not stated in the source; **none (invented)** | — |
 | Turn on or off at the customer's request | $50, plus $25 after hours; office hours 8:00 a.m. – 5:00 p.m. on workdays (**invented**); the $25 is owed only when the customer asks for, and gets, a visit outside office hours, not when the utility runs late (**invented**: Bluebonnet's setting, stated before go-live; `service-orders.md`) | Brenham |
+| A final balance left unpaid | **sent to collections 45 days after the final bill's due date (invented**, stated before go-live as Ryan ruled 2026-12-17; `account-lifecycle.md` SCN-0217, 0218) | — |
 | Service fees and tax | Bluebonnet flags its gas lines taxable, not its service fees (turn on or off, relight) (**invented**; whether a fee is taxable is open with the tax advisor before go-live, SCN-0182) | — |
 | Pilot relight | $15, or $30 after hours | Brenham |
 | Taxes | "all taxes applicable to the sale of natural gas, excluding gross receipts taxes" | Brenham |
@@ -247,16 +248,16 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | BB-50 | Bluebonnet | homeowner inside the city, west of Main; a re-read blocked by a locked gate, Jun 2027 | R-U | `service-orders.md` SCN-0209 |
 | BB-51 | Bluebonnet | homeowner inside the city, west of Main; meter M-5106; a re-read replaced by a meter test, Jun 2027 | R-U | `service-orders.md` SCN-0210 |
 | BB-52 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a sale that falls through, Jun 2027 | R-U | `account-lifecycle.md` SCN-0214 |
-| BB-53 | Bluebonnet | renter inside the city, west of Main, read on the 15th; $250 deposit; cut off for non-payment Jun 14, 2027, then moves out | R-U | `account-lifecycle.md` SCN-0217 |
-| BB-54 | Bluebonnet | renter inside the city, west of Main, read on the 15th; $250 deposit; moves out with its May bill in dispute | R-U | `account-lifecycle.md` SCN-0218 |
+| BB-53 | Bluebonnet | renter inside the city, west of Main, read on the 15th; cut off for non-payment Jun 14, 2027, then moves out | R-U | deposit $250 posted Sep 15, 2026; `account-lifecycle.md` SCN-0217 |
+| BB-54 | Bluebonnet | renter inside the city, west of Main, read on the 15th; moves out with its May bill in dispute | R-U | deposit $250 posted Oct 15, 2026; `account-lifecycle.md` SCN-0218 |
 | PF-19 | Pecan Flat | residential | — | `meters-and-readings.md` SCN-0201 (c) |
 | PF-20 | Pecan Flat | residential, a four-dial Ccf meter; two re-reads in 2027 | — | `service-orders.md` SCN-0213 |
 | PF-21 | Pecan Flat | residential; $100 deposit; moves out Jun 8, 2027; its last check comes back | — | `account-lifecycle.md` SCN-0215 |
 | GP-24 – GP-26 | Gulf Plains | residential, unincorporated area, on a short May 2027 route; GP-26 behind a locked gate | — | `meters-and-readings.md` SCN-0205 |
 | GP-27 | Gulf Plains | residential, unincorporated area; two estimates in a row and a third waiting | — | `meters-and-readings.md` SCN-0202 (e) |
 | GP-28 | Gulf Plains | residential, unincorporated area; a gas leak found and shut off Jun 1, 2027 | — | `service-orders.md` SCN-0211 |
-| GP-29 | Gulf Plains | residential, unincorporated area; $200 cash deposit; moves out Jun 11, 2027, keyed in the evening | — | `account-lifecycle.md` SCN-0216 |
-| GP-30 | Gulf Plains | residential; closed in the old system Sep 30, 2025; loaded closed | — | `account-lifecycle.md` SCN-0219 |
+| GP-29 | Gulf Plains | residential, unincorporated area; moves out Jun 11, 2027 | — | $200 cash deposit posted Aug 3, 2026; `account-lifecycle.md` SCN-0216 |
+| GP-30 | Gulf Plains | residential; closed in the old system Sep 30, 2025, its $200 deposit refunded there; loaded closed | — | `account-lifecycle.md` SCN-0219 |
 | GP-31 | Gulf Plains | a customer who left in 2024, found in a paper file | — | `account-lifecycle.md` SCN-0219 |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
 | PL-03 | Prairie Line (Fremont) | homeowner in the City of Lakeview (invented) | — | `tax.md` SCN-0112 |
