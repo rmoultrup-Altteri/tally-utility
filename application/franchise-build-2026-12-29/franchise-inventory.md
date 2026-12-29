@@ -44,9 +44,9 @@
 10. **A sales-tax exemption does not stop the fee**: it is a street-use charge, not a tax. Still to be confirmed with Kyle; not found in any batch sent so far. [tax-triage 10]
 11. **CPI and step increases are successor rows.** [the template]
 
-## 4. Open: one question
+## 4. Deposits: settled
 
-**Does "all billed lines" include a security deposit billed on the invoice?** `invoice_line_items.charge_type` allows `deposit`. Kyle's "gas sales" names deposits as out; his "all billed lines" excludes only taxes and the fee itself. Read literally, a deposit bears the fee. Asked of Ryan 2026-12-29. Recommendation: leave deposits out of both.
+**A security deposit billed on the invoice is in neither base (Ryan, 2026-12-29).** Kyle's "gas sales" names deposits as out; his "all billed lines" names only taxes and the fee itself, so this is Ryan's reading, to be mentioned to Kyle in the next batch. DECISION-LOG 2026-12-29.
 
 ## 5. For the design
 

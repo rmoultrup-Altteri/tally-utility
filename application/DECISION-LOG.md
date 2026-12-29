@@ -6,6 +6,11 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-29 (rates, -31) — Ryan: a security deposit is outside the franchise fee's base
+
+- **Where a city's fee is on "all billed lines", a security deposit billed on the invoice is not counted (Ryan, 2026-12-29: "leave deposits out").** Example: a 2% fee on $100 of gas charges, a $40 reconnection fee and a $150 deposit is $2.80, not $5.80. *Why:* a deposit is the customer's money held as security, not a sale; a fee on it would have to be unwound at every refund. It is Ryan's reading of Kyle's 2026-11-06 answer, whose "all billed lines" names only taxes and the fee itself as out; Kyle is told in the next batch. *Not chosen:* the literal reading. *Cost:* a city whose ordinance does reach deposits needs a third base value, a small addition. → `application/franchise-build-2026-12-29/v5.4.2-31-design.md` section 3.
+- **Settled by rule in the same design** (sources in `franchise-inventory.md` section 3): one row per city and customer type, so the template refuses overlap; a type with no row is a setup error and a spared type is stated as "none"; excluded riders and exempt programs are listed on the row; the rate lives on the fee row alone; the fee table moves to the rule template, and a bill's snapshot may cite it and `tax_levies`.
+
 ## 2026-12-24 (money, -36) — the bill-cancelling fix comes before the cut-off patch
 
 - **A small patch, v5.4.2-36, fixes "permission denied for table billing_runs" when a bill is cancelled, before the second collections patch starts (Ryan, 2026-12-24: "fix the bill-cancelling bug first, and start the patch"; option 1 of 2).** *Why:* a new utility has few billing runs, which is when it fails, and it can fail our own tests at random. *Not chosen:* carrying it in the cut-off patch, which would leave it in place for the length of that work.
