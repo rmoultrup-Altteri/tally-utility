@@ -45,7 +45,7 @@ The cases the C# core must pass, one file per family. Kyle checks the dollar fig
 | `unmatched-cash-and-pledges.md` | money held with no customer yet, and assistance agencies' pledges | SCN-0117 – 0129 |
 | `gas-cost-zones-and-reads.md` | the gas cost figure on a bill, zones and factors, meter reads: estimates, re-reads, rollovers, meter changes | SCN-0130 – 0168 |
 | `disputes.md` | a customer's dispute of a bill or reading: which rule governs, what it protects and for how long, what is still owed, how it ends, how a payment on a disputed bill is applied | SCN-0169 – 0180 |
-| `account-lifecycle.md` | the account's life: moving out and in, final bills, closing, a final balance owed, moves within the territory, landlords between tenants, departures with no notice, a death, a returning customer, a premise destroyed, a summer shut-off, a new customer after one who left owing, one premise of two given up; the account's statuses and who holds a premise | SCN-0181 – 0192, 0214 – 0225 |
+| `account-lifecycle.md` | the account's life: moving out and in, final bills, closing, a final balance owed, moves within the territory, landlords between tenants, departures with no notice, a death, a returning customer, a premise destroyed, a summer shut-off, a new customer after one who left owing, one premise of two given up; the account's statuses and who holds a premise | SCN-0181 – 0192, 0214 – 0230 |
 | `bills.md` | a bill's life: drafted, held, issued, sent, paid, past due, written off, voided; which of those are stored and which are read; the pre-delivery check; the moves refused | SCN-0193 – 0198 |
 | `meters-and-readings.md` | a reading's and a meter's life: review, approval, release, the lock and the void; a reading's second status; a meter in and out of service and its installation record; a month's read cycle; which are stored and which read | SCN-0199 – 0205 |
 | `service-orders.md` | a field order's life: scheduled, sent out, worked, its charges and readings applied, completed; held, cancelled, superseded, followed up; a field order for a reading's exception | SCN-0206 – 0213 |
@@ -54,4 +54,4 @@ The cases the C# core must pass, one file per family. Kyle checks the dollar fig
 | `date-tracking-and-immutability.md` | two time axes, corrections and retractions, one time basis per bill, stale saves, issued bills and money never edited, nothing deleted, the bill snapshot, dated meter factors, dry runs | SCN-0069 – 0079 |
 | `tenant-isolation.md` | one utility's records kept from another's; shared platform data; identifiers, imports and billing runs not duplicated | SCN-0060 – 0068, 0080 |
 
-**Next free ID: SCN-0226.**
+**Next free ID: SCN-0231.**

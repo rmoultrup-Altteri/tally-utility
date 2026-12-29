@@ -27,6 +27,7 @@ Modelled on **Stinnett** (fee schedule A7.000, ordinance 339-26 of 2/11/2026). A
 | Deposit | residential $100, commercial $200; an extra $125 after a second disconnection for nonpayment, as a top-up of the one deposit balance; the two disconnections are counted over a rolling 12 months; reconnection is not held for it, since the tariff doesn't say so (Kyle 11-03, answer 15) | Stinnett |
 | Deposit refund | not stated in the source. **(invented)** At move-out the deposit pays the final bill and whatever else is owed, oldest first (a disputed amount a rule shelters, provisionally: Kyle, SCN-0223) (`account-lifecycle.md` SCN-0220, 0224) and the rest is returned; no refund while service continues | — |
 | Deposit interest | not stated in the source; **none (invented)**; no state floor binds a city system | — |
+| A refund once started | **goes out (invented)**: a deposit's refund, once started, is never stopped; a debt that comes back after it follows the final-balance path. Each utility states this before go-live, with no default (`account-lifecycle.md` SCN-0228) | — |
 | When a payment counts as made | **the day it is received (invented)**, by any channel; the source is silent | — |
 | Returned check | $25, plus $7 certified mail; a $20 late fee if after the 10th | Stinnett |
 | Reconnect | $30 in office hours, $45 after | Stinnett |
@@ -69,6 +70,8 @@ Modelled on **Brenham** (tariff section 500, effective 10/1/2026). About **5,000
 | Deposit | homeowner $150; renter $250; landlord $300; commercial twice the highest monthly bill, at least $300 | Brenham |
 | Deposit refund | two routes only (Kyle 11-03, answer 13): (a) after 12 months with no returned checks, no disconnect notice, no more than two late penalties in a rolling 12 months (answer 14) and no bill past due, credited to future bills, or by check if the customer asks; (b) at disconnection, applied to what is owed and the rest refunded, the customer owing any shortfall. The source's "It is also refunded if no bill is past due" is a condition of route (a), not a third route | Brenham |
 | Deposit interest | not stated in the source; **none (invented)** | — |
+| A refund once started | **goes out (invented)**, as Pecan Flat's (`account-lifecycle.md` SCN-0226, 0228) | — |
+| Two applicants for one house | **(invented)**, stated before go-live with no default: an applicant shows its right to the house (a renter, its lease or the landlord's written word; a buyer, its deed or closing statement); when two applicants for one house both show one, neither is set up until the owner names one in writing; the time each application is received is kept and decides nothing by itself (`account-lifecycle.md` SCN-0227) | — |
 | Turn on or off at the customer's request | $50, plus $25 after hours; office hours 8:00 a.m. – 5:00 p.m. on workdays (**invented**); the $25 is owed only when the customer asks for, and gets, a visit outside office hours, not when the utility runs late (**invented**: Bluebonnet's setting, stated before go-live; `service-orders.md`) | Brenham |
 | A final balance left unpaid | **sent to collections 45 days after the final bill's due date (invented**, stated before go-live as Ryan ruled 2026-12-17; `account-lifecycle.md` SCN-0217, 0218) | — |
 | Service fees and tax | Bluebonnet flags its gas lines taxable, not its service fees (turn on or off, relight) (**invented**; whether a fee is taxable is open with the tax advisor before go-live, SCN-0182) | — |
@@ -254,12 +257,19 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | BB-54 | Bluebonnet | renter inside the city, west of Main, read on the 15th; moves out with its May bill in dispute | R-U | deposit $250 posted Oct 15, 2026; `account-lifecycle.md` SCN-0218 |
 | BB-55 | Bluebonnet | renter inside the city, west of Main, read on the 15th; shares the house with BB-56, moves out Jun 10, 2027 | R-U | deposit $250 posted Oct 1, 2026; `account-lifecycle.md` SCN-0221 |
 | BB-56 | Bluebonnet | BB-55's roommate, an authorized-agent contact on its account; takes the gas from Jun 11, 2027 | R-U | `account-lifecycle.md` SCN-0221 |
+| BB-57 | Bluebonnet | homeowner inside the city, west of Main, read on the 15th; a sale that falls through after the deposit was settled, Jun 2027 | R-U | deposit $150 posted Sep 15, 2026; `account-lifecycle.md` SCN-0226 |
+| BB-58 | Bluebonnet | BB-57's would-be buyer; applies Jun 9, 2027 for the gas from Jun 11, never moves in | R-U | deposit $150 paid Jun 9, 2027; SCN-0226 (c) |
+| BB-59 | Bluebonnet | renter; applies at the counter Jun 21, 2027 for a vacant house inside the city | R-U | deposit $250 paid Jun 21, 2027; SCN-0227 |
+| BB-60 | Bluebonnet | renter; phones Jun 21, 2027 for the same house as BB-59 | R-U | deposit $250 paid by card Jun 21, 2027; SCN-0227 |
+| BB-61 | Bluebonnet | renter inside the city, west of Main, read on the 15th; moves out Feb 5, 2027, gas off; disputes its final bill | R-U | deposit $250 posted Sep 15, 2026; SCN-0229 |
+| BB-62 | Bluebonnet | landlord living outside the service area; owns three rented houses inside the city, west of Main, read on the 15th; takes the gas between tenants from Jan 15, 2027 | R-U | landlord deposit $300 posted Jan 15, 2027; SCN-0230 |
 | PF-19 | Pecan Flat | residential | — | `meters-and-readings.md` SCN-0201 (c) |
 | PF-20 | Pecan Flat | residential, a four-dial Ccf meter; two re-reads in 2027 | — | `service-orders.md` SCN-0213 |
 | PF-21 | Pecan Flat | residential; $100 deposit; moves out Jun 8, 2027; its last check comes back | — | `account-lifecycle.md` SCN-0215 |
 | PF-22 | Pecan Flat | residential; moves out Jun 14, 2027 with a $45.00 reconnection charge on its May bill in dispute | — | deposit $100; `account-lifecycle.md` SCN-0220 |
 | PF-23 | Pecan Flat | residential; a disconnect order scheduled Jun 10, 2027; moves out Jun 9 | — | deposit $100; `account-lifecycle.md` SCN-0224 |
 | PF-24 | Pecan Flat | residential; its May check comes back after its deposit's refund was paid | — | deposit $100; `account-lifecycle.md` SCN-0225 |
+| PF-25 | Pecan Flat | residential; its May check comes back after the move-out, before or after its deposit's refund is started | — | deposit $100; `account-lifecycle.md` SCN-0228 |
 | GP-24 – GP-26 | Gulf Plains | residential, unincorporated area, on a short May 2027 route; GP-26 behind a locked gate | — | `meters-and-readings.md` SCN-0205 |
 | GP-27 | Gulf Plains | residential, unincorporated area; two estimates in a row and a third waiting | — | `meters-and-readings.md` SCN-0202 (e) |
 | GP-28 | Gulf Plains | residential, unincorporated area; a gas leak found and shut off Jun 1, 2027 | — | `service-orders.md` SCN-0211 |
