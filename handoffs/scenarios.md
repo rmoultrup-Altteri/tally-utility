@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility-scenarios`. If your working directory is not this 
 
 **Generated**: 2026-12-29, during the twelfth scenarios session (written mid-session because the 2026-12-17 evening session never wrapped up and this file went stale).
 **Branch**: `main`. `git pull --ff-only` first, and check GBM `HEAD..origin/main` for Kyle's answers.
-**Status**: 213 scenarios (SCN-0001 – 0213), next free **SCN-0214**. Three state-machine families done since the last handoff: **bills** (SCN-0193 – 0198, 2026-12-17 evening, rounds 15 – 17), **meters and readings** (SCN-0199 – 0205, 2026-12-29, rounds 18 – 21) and **service orders** (SCN-0206 – 0213, 2026-12-29, rounds 22 – 26), all three reviewers ready on each. Kyle's answers to batches 3 – 9 are **still not on GitHub** (checked 2026-12-21 and since: no commit, branch, PR or fork; Ryan thinks Kyle hit a git conflict he can't resolve). Nothing waits on Ryan.
+**Status**: 219 scenarios (SCN-0001 – 0219), next free **SCN-0220**. Three state-machine families done since the last handoff: **bills** (SCN-0193 – 0198, 2026-12-17 evening, rounds 15 – 17), **meters and readings** (SCN-0199 – 0205, 2026-12-29, rounds 18 – 21) **service orders** (SCN-0206 – 0213, 2026-12-29, rounds 22 – 26) and the **account's life, part 2** (SCN-0214 – 0219, 2026-12-29, rounds 27 – 29), all three reviewers ready on each. Kyle's answers to batches 3 – 9 are **still not on GitHub** (checked 2026-12-21 and since: no commit, branch, PR or fork; Ryan thinks Kyle hit a git conflict he can't resolve). Nothing waits on Ryan.
 
 ## Goal
 
@@ -25,12 +25,12 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 
 - **His file of rulings on batches 3 – 9** (`kyle-decisions-2026-12-02-batches-3-to-8.md` and `kyle-decisions-2026-12-02-batch-9-disputes-and-write-offs.md`, named in his Slack reply) is not pushed. When it lands (or Ryan pastes it: save to GBM and log in `wiki-ingestion-pending.md` in the same edit), fold it in: each ruling's listed scenario edits (SCN-0155 refund-only sharing; new figures for SCN-0084, 0130, 0141), mark the briefs answered and K-14, K-16, K-18 – K-21, K-23 in `decisions.json` (one entry per line, the rest verbatim), DECISION-LOG entry, board notes for rulings money or rates own.
 - Kyle's open list (his Slack): K-17 (money's credit line); the "four Nov 22 questions" (**already decided**: Ryan 11-22 and by rule 11-25; Ryan has a reply saying so; repeat it if Kyle asks again); batch 9's two flags (a city "original due date" setting; whether a dispute stops dunning notices).
-- K-26 (service orders: may a utility forgive a fee its tariff fixes?), drafted 2026-12-29 in `decisions.json` only; send with K-25.
+- K-26 (service orders: may a utility forgive a fee its tariff fixes?) and K-27 (a deposit at a cut-off for non-payment; Pecan Flat's returned final check), drafted 2026-12-29 in `decisions.json` only; send with K-25.
 - K-24 (batch 10, sent by Ryan 2026-12-17). **K-25 (batch 11, two questions from the bills family) is drafted only in `decisions.json` and `bills.md` (SCN-0196 (d), 0198 (c)); no brief or Slack draft yet.** Write the Slack draft when Ryan wants to send it (Kyle DM is Slack Connect: draft only).
 
 ## Not yet done (in order)
 
-1. [ ] **State machines: service orders done (2026-12-29).** Next, the account's-life family's "Not yet written" list (a cancelled move-out; a final payment bouncing after close; the evening-keying date edge; a disconnection then a move-out, now that -26 and -34 are mirrored; a landlord's own deposit; roommates; a go-live load already closed; a move-out with a dispute or protection open).
+1. [ ] **State machines: service orders and the account's life part 2 done (2026-12-29).** Next, the account's-life family's remaining "Not yet written" list (`account-lifecycle.md`, end): a cancelled move-out with a deposit applied or refunded or the buyer set up; a check that paid an ordinary bill returning after the deposit's refund; a dispute decided after the move-out under a "next regular bill" rule; a move-out notice while a disconnect order is open; a move-out keyed days late; a go-live load of final-billed or collections accounts; a landlord's own deposit; roommates; a start before the last holder leaves; a move-out under a protection (medical certificate, payment plan); a reconnection after a cut-off.
 2. [ ] The bills and meters families' own "Not yet written" lists.
 3. [ ] Gas family, round 10's small gaps; tax advisor questions (SCN-0163, 0182).
 4. [ ] Tax, not yet written (a rise past 2% with an overlapping district; disannexation; a premise with no city status; a use change mid-period; franchise fees after -31).
