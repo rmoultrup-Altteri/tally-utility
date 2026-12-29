@@ -6,6 +6,12 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-29 (money, -36 r4) — Ryan: the late fee on a copy of a bill never sent is fixed in -36, before its reviews
+
+- **A copy of a bill that was cancelled before it went out can carry a late fee like any other bill (Ryan, 2026-12-29: "fix the late-fee fault now, then start the reviews"; of two).** Example: a 10% fee is recorded 60 days ago; a bill is cancelled unsent; its copy goes out 30 days ago; the fee was refused on the copy and accepted on an ordinary bill of the same dates. *Why:* it is the rule settled the same day (only bills that went out count), so the reviewers see both uses once. *Not chosen:* carrying it to the cut-off patch, which would have put a known fault into tu.sql.
+- **Settled by rule:** the fee's day and "on record before the bill went out" both read the first bill of the family that went out, and a second copy takes the fee of the first, as a correction does. One function, `invoice_lineage_first_issued()`, answers it for the delay, the late fee and the application (AC-70). Where no bill of the family has a sending on record, the original's date governs, as in -35. A bill a superuser loads as issued without `first_issued_at` is taken for one never sent, as -35's L6 and L10 already say.
+- *Where it lives:* the -36 header, part 3; battery-36 D1 to D9.
+
 ## 2026-12-29 (money, -36 r3) — Ryan: the date on a bill that was never sent never counts
 
 - **When a bill is cancelled before it goes out, its date counts nowhere in a senior's request for extra time; only bills that went out count (Ryan, 2026-12-29: "go with never counts"; of two).** Example: a $100 bill dated December 19 is cancelled unsent; the extra time ends December 22; a copy dated and sent December 24, due January 8, stays due January 8. *Why:* it follows the answer of 2026-12-24 ("go with no"); the customer never saw that date, and the copy they hold is printed January 8; one rule, with no exceptions to explain or test. *Not chosen:* counting it where it helps the customer (due January 18, as -35 and r2 read), three exceptions resting on a date nobody received; the argument for it was that the utility's own mistake may be why the bill went out late.

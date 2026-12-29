@@ -1,0 +1,328 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+ as_user 
+---------
+ 
+(1 row)
+
+NOTICE:  PASS credit memo first
+NOTICE:  completed credit memo in lineage
+NOTICE:  credit memo in lineage SQLSTATE=P0098 message=probe rollback
+ observe 
+---------
+ 
+(1 row)
+
+NOTICE:  final with replacement: expected coordinate rejection SQLSTATE=23514 message=snapshot rejected for invoice B36-copy-2a: a final invoice that replaces another bill is a correction in all but name — set invoice_type = correction so the correction binding applies (one live bill per lineage) (v5.4.2-10 — the coordinate pair is bound to the invoice, its run and its correction election)
+ observe 
+---------
+ 
+(1 row)
+
+NOTICE:  consolidated with replacement: expected coordinate rejection SQLSTATE=23514 message=snapshot rejected for invoice B36-copy-2a: a consolidated invoice that replaces another bill is a correction in all but name — set invoice_type = correction so the correction binding applies (one live bill per lineage) (v5.4.2-10 — the coordinate pair is bound to the invoice, its run and its correction election)
+ observe 
+---------
+ 
+(1 row)
+
+NOTICE:  PASS nearest root first
+NOTICE:  completed depth tie-break before invoice date
+NOTICE:  depth tie-break before invoice date SQLSTATE=P0098 message=probe rollback
+ observe 
+---------
+ 
+(1 row)
+
+NOTICE:  PASS uuid tie 2a
+ observe 
+---------
+ 
+(1 row)
+
+NOTICE:  PASS uuid tie self
+NOTICE:  completed full tie resolves to UUID, both siblings agree
+NOTICE:  full tie resolves to UUID, both siblings agree SQLSTATE=P0098 message=probe rollback
+NOTICE:  PASS owner
+NOTICE:  PASS app
+NOTICE:  PASS core
+ observe 
+---------
+ 
+(1 row)
+
+NOTICE:  PASS other tenant
+NOTICE:  completed RLS full-family visibility
+NOTICE:  RLS full-family visibility SQLSTATE=P0098 message=probe rollback
+NOTICE:  PASS original fee day
+NOTICE:  completed original sent first, second copy uses original fee day
+NOTICE:  original sent first, second copy uses original fee day SQLSTATE=P0098 message=probe rollback
+ observe 
+---------
+ 
+(1 row)
+
+NOTICE:  no sending, post-setup tariff: expected R4j rejection SQLSTATE=23514 message=late-fee decision 9ad40698-2e92-0100-6a4c-d093fc68dcc0: no service on its bill can carry the fee. gas: tariff row 22b9bfe1-6549-52c1-a410-1530d4478a54 was recorded 2026-10-30 18:00:32.956007+00, after the bill first went out (not recorded) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+ observe 
+---------
+ 
+(1 row)
+
+CREATE FUNCTION
+GRANT
+NOTICE:  PASS parent date
+NOTICE:  PASS child date
+NOTICE:  completed consolidated parent vs child fee dates
+NOTICE:  consolidated parent vs child fee dates SQLSTATE=P0098 message=probe rollback
+ observe 
+---------
+ 
+(1 row)
+
+NOTICE:  completed consolidated parent timestamp remains its own
+NOTICE:  consolidated parent timestamp remains its own SQLSTATE=P0098 message=probe rollback
+ observe 
+---------
+ 
+(1 row)
+
+                                                                                                                                                                                                                                                                                                                                            obj_description                                                                                                                                                                                                                                                                                                                                             
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ v5.4.2-35 (R4), v5.4.2-36. BEFORE INSERT on collections_decision_rules, under READ COMMITTED (rule_row_cite asserts it): written in the decision's own transaction [R4h]; the decision is about a late fee [R4g]; the bill, or an issued, unvoided child of a consolidated bill, carries that service, at a premise in that state (a bill naming no premise: the state of the utility's profile) [R4i]; governing_date is the date on the first bill of the family that went out (invoice_lineage_first_issued; the original's where none has a sending on record) and has come [R4k]; the row cited is in force that day and is the law binding this utility, or its own tariff, for the class [R4d].
+(1 row)
+
+                                                                                                                                                                                                                                                                                                                     obj_description                                                                                                                                                                                                                                                                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ v5.4.2-35 (R4). At commit, on an eligible late-fee decision (the trigger's WHEN: no other decision waits on it): it cites, for every service with a line on its bill or on a consolidated bill's issued, unvoided children (general lines aside), one law row [R4a] and one tariff row [R4b], both for one class, system and state [R4c]; and at least one service's tariff charges a fee [R4e], was on record before the bill first went out or was recorded during the utility's setup [R4j], and is no looser than the law cited with it [R4f]. A service that fails these is set aside, not refused (L4). Any other outcome may cite what it found.
+(1 row)
+
+            conname             |                              pg_get_constraintdef                               
+--------------------------------+---------------------------------------------------------------------------------
+ invoices_replaces_invoice_fkey | FOREIGN KEY (replaces_invoice_id, tenant_id) REFERENCES invoices(id, tenant_id)
+(1 row)
+
+    policyname    |                            qual                             
+------------------+-------------------------------------------------------------
+ tenant_isolation | (is_platform_admin() OR (tenant_id = get_user_tenant_id()))
+(1 row)
+
+                                                                indexdef                                                                 
+-----------------------------------------------------------------------------------------------------------------------------------------
+ CREATE INDEX idx_invoices_replaces_invoice ON public.invoices USING btree (replaces_invoice_id) WHERE (replaces_invoice_id IS NOT NULL)
+(1 row)
+
+ROLLBACK

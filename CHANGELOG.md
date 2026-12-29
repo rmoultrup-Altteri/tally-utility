@@ -6,20 +6,20 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
-## 2026-12-29 (money) — v5.4.2-36 round 3 built and frozen: the date on a bill that was never sent never counts
+## 2026-12-29 (money) — v5.4.2-36 rounds 3 and 4 built and frozen: the date on a bill that was never sent never counts, for extra time or for a late fee
 
 **What was done:**
 - Ryan answered the question left by round 2's reviews ("go with never counts"). `due_date_delay_bill_day()` now takes the first bill that went out among an original and every bill that replaces it, on both sides of a request. That removes three leniencies resting on a date nobody received, and gives the second of two copies that both name the never-sent original the extra time the first has.
 - `chains-36.sql` rewritten: random families (trees of 1 to 7 bills, a second family for the bill named, families not sent at all, bills of one instant) must read exactly as -35 reads the same bills without the never-sent ones, day and due date. Added to `ci.sh`.
 - The header now lists what a customer gains and loses against -35.
 
-**Found, not fixed:** a late fee on a copy of a never-sent bill is refused (-35's guards read the original nobody received). `tests/v5.4.2-36/r3-trial/late-fee-on-a-copy.sql`. Put to Ryan.
+- Found while building r3: a late fee on a copy of a never-sent bill was refused, or took the fee of the wrong date (-35's guards read the original nobody received). Ryan: "fix the late-fee fault now, then start the reviews". r4 moves the search for the first bill sent into one function, `invoice_lineage_first_issued()`, read by the delay, both late-fee guards and the application (AC-70). r3 was never reviewed.
 
 **Failed approaches:** the trial fix had no order for two copies sent at the same instant, so its answer could have depended on the query plan; now the nearest to the original, then the one dated first.
 
-**Tests:** written first: on r2, C11 to C15, C18 and C19 fail. r3: battery-36 39, battery-35 317, breaks 31 of 31, random families 78,038 bills equal, `ci.sh` 77 of 77 in one run.
+**Tests:** written first: on r2, C11 to C15, C18 and C19 fail. r3: `ci.sh` 77 of 77 in one run. r4: on r3, D2 to D6 and D9 fail; battery-36 48, battery-35 317, breaks 37 of 37, random families 78,038 bills equal, `ci.sh` 75 of 77: "races v5.4.2-22" (CR14) and "races v5.4.2-26" (CR5) each missed a lock wait ("never seen waiting on a lock"); to be rerun alone, with and without the patch.
 
-**Next:** Ryan's answer on late fees, then r3's reviews and the mirror.
+**Next:** r4's reviews, then the mirror.
 
 ## 2026-12-24 (money) — v5.4.2-36 (cancelling a bill under any query plan) built and reviewed once; round 2 built and frozen
 

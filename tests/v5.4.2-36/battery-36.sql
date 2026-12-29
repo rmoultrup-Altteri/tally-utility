@@ -15,11 +15,14 @@
 --      that never did, for every copy, however linked, and for the bill a
 --      request names (r2, r3); the date on a bill never sent does not count
 --      (Ryan 2026-12-29). A "control" is an ordinary bill of the same dates.
+--   D  a late fee on such a copy: its date and its sending are those of the first
+--      bill of the family that went out (r4)
 --   H  the invariants
 --
 -- Written before the patch: on tu.sql with -35, B1, B2, C1, C2 and C3 fail.
 -- C5 to C11 were written before r2: on r1, C5, C6, C8 and C9 fail.
--- C11 (turned round) to C22 were written before r3: on r2, C11 to C15, C18 and C19 fail.
+-- C11 (turned round) to C24 were written before r3: on r2, C11 to C15, C18 and C19 fail.
+-- D was written before r4: on r3, D2 to D6 and D9 fail.
 -- From BEGIN to the end of the fixtures the text is battery-35's own.
 -- ============================================================================
 BEGIN;
@@ -608,6 +611,60 @@ SELECT pg_temp.undone('C24 of two copies sent at the same instant, the one dated
   || pg_temp.newbill('2c', 'c5', 'd6', pg_temp.today() - 8, pg_temp.today() + 7) || '; ' || pg_temp.issued('2c', now() - interval '8 days') || '; '
   || pg_temp.req('QE', 'c5', 'd6', '2a', 'this_and_later', pg_temp.today() - 3, now() - interval '3 days') || '; ' || pg_temp.rev('QE', 'proof_accepted', pg_temp.today() - 3, now() - interval '3 days') || '; '
   || pg_temp.reads('2c', pg_temp.today() + 17));
+
+-- ============================================================== D a late fee on such a copy (round 4)
+-- a1's fee is 5% on bills issued until 36 days ago and 10% since; both recorded then.
+CREATE FUNCTION pg_temp.feerows(p_at timestamptz) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT pg_temp.tar('LF5', 'late_fee_tariffs', 'a1', 'residential', DATE '2020-01-01', pg_temp.fee()) || '; ' || pg_temp.close('late_fee_tariffs', pg_temp.id('LF5'), pg_temp.today() - 35) || '; '
+      || pg_temp.tar('LF10', 'late_fee_tariffs', 'a1', 'residential', pg_temp.today() - 35, pg_temp.fee('{"amount": {"kind": "percent", "percent": 10}}')) || '; '
+      || pg_temp.onrecord('LF5', p_at) || '; ' || pg_temp.onrecord('LF10', p_at)
+$$;
+CREATE FUNCTION pg_temp.latefee(p_invoice text, p_tariff text) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT pg_temp.fees('F36', 'c5', p_invoice, pg_temp.today(), pg_temp.law('late_fee_rules', 'municipal', 'residential'), pg_temp.id(p_tariff))
+$$;
+SELECT pg_temp.undone('D1 control: an ordinary bill, sent after the fee was recorded, carries it',
+  pg_temp.feerows(now() - interval '60 days') || '; '
+  || pg_temp.newbill('2a', 'c5', 'd6', pg_temp.today() - 30, pg_temp.today() - 15) || '; ' || pg_temp.issued('2a', now() - interval '30 days') || '; '
+  || pg_temp.latefee('2a', 'LF10'));
+SELECT pg_temp.undone('D2 so does the same bill sent as a copy of a bill never sent',
+  pg_temp.feerows(now() - interval '60 days') || '; '
+  || pg_temp.unsent('29', pg_temp.today() - 30, pg_temp.today() - 15, true) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; '
+  || pg_temp.latefee('2a', 'LF10'));
+SELECT pg_temp.undone('D3 … though the bill never sent is dated ahead',
+  pg_temp.feerows(now() - interval '60 days') || '; '
+  || pg_temp.unsent('29', pg_temp.today() + 3, pg_temp.today() + 18, true) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; '
+  || pg_temp.latefee('2a', 'LF10'));
+SELECT pg_temp.undone('D4 the fee is the one in force on the date of the copy, not of the bill never sent',
+  pg_temp.feerows(now() - interval '60 days') || '; '
+  || pg_temp.unsent('29', pg_temp.today() - 40, pg_temp.today() - 25, true) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; '
+  || pg_temp.latefee('2a', 'LF10'));
+SELECT pg_temp.refuses_at('D5 … and not the one before it',
+  pg_temp.feerows(now() - interval '60 days') || '; '
+  || pg_temp.unsent('29', pg_temp.today() - 40, pg_temp.today() - 25, true) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; '
+  || pg_temp.latefee('2a', 'LF5'), '23514', 'is not in force on');
+SELECT pg_temp.undone('D6 a second copy takes the fee of the first, though dated after the fee changed',
+  pg_temp.feerows(now() - interval '60 days') || '; '
+  || pg_temp.unsent('29', pg_temp.today() - 40, pg_temp.today() - 25, true) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 40, pg_temp.today() - 25, now() - interval '40 days') || '; '
+  || pg_temp.dup('2b', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; '
+  || pg_temp.latefee('2b', 'LF5'));
+SELECT pg_temp.refuses_at('D7 … and none recorded after the first went out',
+  pg_temp.feerows(now() - interval '20 days') || '; '
+  || pg_temp.unsent('29', pg_temp.today() - 30, pg_temp.today() - 15, true) || '; '
+  || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; '
+  || pg_temp.dup('2b', '29', pg_temp.today() - 10, pg_temp.today() + 5, now() - interval '10 days') || '; '
+  || pg_temp.latefee('2b', 'LF10'), '23514', 'after the bill first went out');
+-- No sending on record in the whole family (a superuser's load): the original's date, as in -35.
+SELECT pg_temp.undone('D8 where no bill of the family has a sending on record, the fee is the one in force on the original''s date',
+  pg_temp.feerows(TIMESTAMPTZ '2024-06-01 15:00+00') || '; ' || pg_temp.unsent('29', pg_temp.today() - 40, pg_temp.today() - 25, true) || '; ' || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now())
+  || format('; UPDATE public.invoices SET first_issued_at = NULL WHERE id = %L; ', pg_temp.u('2a')) || pg_temp.latefee('2a', 'LF5'));
+SELECT pg_temp.undone('D9 the app''s own role records the fee on a copy, under row security',
+  pg_temp.feerows(now() - interval '60 days') || '; ' || pg_temp.unsent('29', pg_temp.today() + 3, pg_temp.today() + 18, true) || '; ' || pg_temp.dup('2a', '29', pg_temp.today() - 30, pg_temp.today() - 15, now() - interval '30 days') || '; '
+  || 'SET LOCAL ROLE tally_app; ' || pg_temp.latefee('2a', 'LF10') || '; RESET ROLE');
 
 -- ============================================================== H the invariants
 SELECT pg_temp.admits('H1 the lateness, seal, core, tenant and rule-table invariants hold',

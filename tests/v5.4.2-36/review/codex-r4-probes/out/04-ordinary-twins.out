@@ -1,0 +1,77 @@
+BEGIN
+ setseed 
+---------
+ 
+(1 row)
+
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+SELECT 2000
+SELECT 10482
+SELECT 10482
+SELECT 2136
+SELECT 1364
+SET
+INSERT 0 10482
+INSERT 0 10482
+ALTER TABLE
+INSERT 0 1
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+INSERT 0 1364
+INSERT 0 1364
+INSERT 0 885
+ALTER TABLE
+ALTER TABLE
+SET
+ANALYZE
+ANALYZE
+ANALYZE
+ANALYZE
+SELECT 7729
+CREATE FUNCTION
+SELECT 7729
+SET
+UPDATE 10482
+SET
+SELECT 7729
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS X1 a bill's day is its ordinary twin's under -35
+NOTICE:  PASS X2 … and so is its due date
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS X3 where each original went out first, or the bill is an original in a family not yet sent, nothing changes from -35
+ expect 
+--------
+ 
+(1 row)
+
+== bills read; of these: ordinary, not yet sent, in a family not sent at all, of the second family
+ count | count | count | count | count 
+-------+-------+-------+-------+-------
+  7729 |   653 |  3452 |   219 |  1713
+(1 row)
+
+== due dates delayed; later than under -35 (gained); earlier (lost)
+ count | count | count 
+-------+-------+-------
+  5667 |  1426 |   267
+(1 row)
+
+ expect 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS X4 the run is not empty: due dates are delayed, gained and lost
+ROLLBACK

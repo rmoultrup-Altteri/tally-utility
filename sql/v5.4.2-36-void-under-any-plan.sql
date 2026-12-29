@@ -1,11 +1,13 @@
 -- ============================================================================
--- PATCH v5.4.2-36 — cancelling a bill under any query plan; the delay of a copy
---                   of a bill that never went out (r3, 2026-12-29)
+-- PATCH v5.4.2-36 — cancelling a bill under any query plan; a copy of a bill
+--                   that never went out: its delay and its late fee (r4, 2026-12-29)
 -- ============================================================================
 -- Authority. Ryan 2026-12-24: "fix the bill-cancelling bug first". The defect was
 --   found by Opus in -35's review; the second part is carried from -35 r6 (Fable
---   S1, Opus N2; DECISION-LOG 2026-12-24). No table, column, grant or trigger
---   changes: three function bodies, and the invariant that pins one of them.
+--   S1, Opus N2; DECISION-LOG 2026-12-24); the third Ryan 2026-12-29: "fix the
+--   late-fee fault now". No table, column or trigger changes: five function bodies,
+--   the invariant that pins three of them, and one new function,
+--   invoice_lineage_first_issued().
 --
 -- 1. A void was refused, sometimes: "permission denied for table billing_runs".
 --   enforce_dry_run_no_ledger() (on account_ledger) and
@@ -73,9 +75,26 @@
 --      of any bill does.
 --
 --   Kept from -35: the family is read whole, whoever its bills are made out to.
+--   "Went out" is first_issued_at, as in -35 (L6, L10): a bill a superuser loads as
+--   issued without it is taken for one that never went out.
 --   This narrows -35's limit L6, whose last sentence should read: a correction of a
 --   bill dated before the one named, whose original first went out after the delay
 --   ended, has none, whatever date the correction bears.
+--
+-- 3. A late fee on such a copy (enforce_collections_decision_rule, -35 R4;
+--    enforce_late_fee_rules_cited, -35 R4j).
+--   Both read the original for the day the bill was first issued. Where that never
+--   went out, no fee recorded after go-live could be taken on the copy ("recorded
+--   after the bill first went out (not recorded)"); none at all before the day
+--   printed on the bill nobody received, if that was still to come; and the fee was
+--   the one in force on that day. Now both read the first bill of the family that
+--   went out, by the same function as part 2. Example: a fee is recorded October 30;
+--   a bill is cancelled unsent; its copy, dated and sent November 29, can carry it.
+--   A second copy takes the fee of the first, as a correction does.
+--   Where no bill of the family has a sending on record, as in -35: the original's
+--   date, and only a fee recorded during the utility's setup.
+--   A bill whose original went out first is judged as before. A fee already decided
+--   keeps the date and the rule it was decided on.
 --
 -- Tests. battery-36, mutations-36.py and chains-36.sql (tests/v5.4.2-36). The carried invariant is
 --   written by tests/v5.4.2-36/build-invariant.py.
@@ -132,6 +151,26 @@ END;
 $$;
 
 -- 2. A copy of a bill that never went out ------------------------------------
+-- 2a. The bill that stands for the original
+CREATE OR REPLACE FUNCTION public.invoice_lineage_first_issued(p_invoice_id uuid) RETURNS uuid
+    LANGUAGE sql STABLE
+    SET search_path TO 'public', 'pg_temp'
+    AS $fn$
+    -- Down from the original to every bill that replaces it. Two copies may both
+    -- name the original, so a walk up from one of them can miss the other. The
+    -- depth is invoice_lineage_root()'s, which refuses a longer chain.
+    WITH RECURSIVE f AS (
+        SELECT o.id, o.invoice_date AS day, o.first_issued_at AS sent, 0 AS n FROM public.invoices o WHERE o.id = public.invoice_lineage_root(p_invoice_id)
+         UNION ALL
+        SELECT x.id, x.invoice_date, x.first_issued_at, f.n + 1 FROM f JOIN public.invoices x ON x.replaces_invoice_id = f.id WHERE f.n < 64)
+    SELECT f.id FROM f WHERE f.sent IS NOT NULL ORDER BY f.sent, f.n, f.day, f.id LIMIT 1
+$fn$;
+COMMENT ON FUNCTION public.invoice_lineage_first_issued(uuid) IS
+    'v5.4.2-36. The first bill that went out (first_issued_at) among a bill''s original and every bill that replaces it, directly or not: the original itself, unless it never went out or a copy went out before it. NULL where none has gone out. Of bills first issued at one instant: the nearest to the original, then the one dated first. What a rule reads for "the day the bill was first issued": the date on a bill nobody received counts nowhere (Ryan 2026-12-29).';
+REVOKE ALL ON FUNCTION public.invoice_lineage_first_issued(uuid) FROM PUBLIC, tally_app, tally_core;
+GRANT EXECUTE ON FUNCTION public.invoice_lineage_first_issued(uuid) TO tally_app, tally_core;
+
+-- 2b. The delay
 CREATE OR REPLACE FUNCTION public.due_date_delay_bill_day(p_request_id uuid, p_invoice_id uuid) RETURNS date
     LANGUAGE sql STABLE
     SET search_path TO 'public', 'pg_temp'
@@ -149,39 +188,162 @@ CREATE OR REPLACE FUNCTION public.due_date_delay_bill_day(p_request_id uuid, p_i
       JOIN public.invoices i ON i.id = p_invoice_id AND i.tenant_id = q.tenant_id AND i.customer_id = q.customer_id
       JOIN public.invoices ir ON ir.id = public.invoice_lineage_root(i.id)
       JOIN public.invoices qr ON qr.id = public.invoice_lineage_root(q.invoice_id)
-     -- The first bill that went out of an original and everything that replaces
-     -- it, directly or not: for the bill asked about, and for the bill named
-     -- (-36). That is the original, where it went out before any copy of it. Of
-     -- bills sent at one instant, the nearest to the original, then the one dated
-     -- first. The depth is invoice_lineage_root()'s, which refuses a longer chain.
-      LEFT JOIN LATERAL (WITH RECURSIVE f AS (
-                             SELECT ir.id, ir.invoice_date AS day, ir.first_issued_at AS sent, 0 AS n
-                              UNION ALL
-                             SELECT x.id, x.invoice_date, x.first_issued_at, f.n + 1 FROM f JOIN public.invoices x ON x.replaces_invoice_id = f.id WHERE f.n < 64)
-                         SELECT f.day, f.sent FROM f WHERE f.sent IS NOT NULL ORDER BY f.sent, f.n, f.day LIMIT 1) fi ON true
-      LEFT JOIN LATERAL (WITH RECURSIVE f AS (
-                             SELECT qr.id, qr.invoice_date AS day, qr.first_issued_at AS sent, 0 AS n
-                              UNION ALL
-                             SELECT x.id, x.invoice_date, x.first_issued_at, f.n + 1 FROM f JOIN public.invoices x ON x.replaces_invoice_id = f.id WHERE f.n < 64)
-                         SELECT f.day, f.sent FROM f WHERE f.sent IS NOT NULL ORDER BY f.sent, f.n, f.day LIMIT 1) fq ON true
+     -- The first bill of the family that went out, for the bill asked about and
+     -- for the bill named (-36): the original, where it went out before any copy.
+      LEFT JOIN public.invoices fi ON fi.id = public.invoice_lineage_first_issued(i.id)
+      LEFT JOIN public.invoices fq ON fq.id = public.invoice_lineage_first_issued(q.invoice_id)
      -- One meaning of issued on both sides (r4); and a bill first sent after the
      -- customer asked is a later bill whatever date it bears, from the day it
      -- went out (r5). The first bill's days come before the bill's own.
      -- A bill not yet sent is read as if sent now, in every comparison (r6). The
      -- date on a bill that never went out counts nowhere (-36): where no bill of
      -- the family went out, the bill asked about is read by its own.
-     CROSS JOIN LATERAL (SELECT coalesce(fi.sent, now()) AS first_at, coalesce(i.first_issued_at, now()) AS own_at) s
-     CROSS JOIN LATERAL (SELECT least(CASE WHEN fi.sent IS NULL THEN i.invoice_date ELSE fi.day END, (s.first_at AT TIME ZONE 'UTC')::date) AS first,
+     CROSS JOIN LATERAL (SELECT coalesce(fi.first_issued_at, now()) AS first_at, coalesce(i.first_issued_at, now()) AS own_at) s
+     CROSS JOIN LATERAL (SELECT least(CASE WHEN fi.id IS NULL THEN i.invoice_date ELSE fi.invoice_date END, (s.first_at AT TIME ZONE 'UTC')::date) AS first,
                                 least(i.invoice_date, (s.own_at AT TIME ZONE 'UTC')::date) AS own,
-                                least(fq.day, (fq.sent AT TIME ZONE 'UTC')::date) AS named,
+                                least(fq.invoice_date, (fq.first_issued_at AT TIME ZONE 'UTC')::date) AS named,
                                 (s.first_at AT TIME ZONE 'UTC')::date AS first_sent,
                                 (s.own_at AT TIME ZONE 'UTC')::date AS own_sent) d
      WHERE q.id = p_request_id
 $fn$;
 COMMENT ON FUNCTION public.due_date_delay_bill_day(uuid, uuid) IS
-    'v5.4.2-35 (R3), v5.4.2-36. The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s, or else the day its original first went out, where that was after the customer asked (after the day asked, or after the request was recorded); failing both, a correction''s own, by the same two tests. The original is the first bill that went out of the original and every bill that replaces it, directly or not, for the bill asked about and for the bill named: the date on a bill that never went out counts nowhere. A bill not yet sent is read as if it went out now, so it is printed with the date that will count. An issue day is the bill''s date, or the UTC day it first went out where it was dated ahead: a bill in the customer''s hands is issued. Says nothing of proof or of an end.';
+    'v5.4.2-35 (R3), v5.4.2-36. The day by which a bill falls under a delay request, or NULL where the request does not reach it. The bill named and every correction of it, at whatever premise: the original''s issue day. For a standing request, a bill of that customer for that service at that premise: its original''s issue day where that is on or after the named bill''s, or else the day its original first went out, where that was after the customer asked (after the day asked, or after the request was recorded); failing both, a correction''s own, by the same two tests. The original is the first bill of the family that went out (invoice_lineage_first_issued), for the bill asked about and for the bill named: the date on a bill that never went out counts nowhere. A bill not yet sent is read as if it went out now, so it is printed with the date that will count. An issue day is the bill''s date, or the UTC day it first went out where it was dated ahead: a bill in the customer''s hands is issued. Says nothing of proof or of an end.';
 
--- 3. The invariant that pins it: -35's text, that one fingerprint changed ------
+-- 3. A late fee on such a copy: -35's two guards, one statement changed in each
+CREATE OR REPLACE FUNCTION public.enforce_collections_decision_rule() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $fn$
+DECLARE
+    d         public.collections_decisions%ROWTYPE;
+    v_service boolean;
+    v_state   boolean;
+BEGIN
+    PERFORM public.lateness_tenant_check('collections_decision_rules', NEW.tenant_id);
+    SELECT * INTO d FROM public.collections_decisions x WHERE x.id = NEW.decision_id AND x.tenant_id = NEW.tenant_id;
+    IF NOT FOUND OR d.recorded_txid IS DISTINCT FROM txid_current() THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('collections decision %s: its rules are cited in the transaction that records it, never later [R4h] (v5.4.2-35)', NEW.decision_id),
+            ERRCODE = 'check_violation';
+    END IF;
+    IF d.act <> 'late_fee' THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('collections decision %s is about a %s, not a late fee: it cites no late-fee rule [R4g] (v5.4.2-35)', d.id, d.act),
+            ERRCODE = 'check_violation';
+    END IF;
+    -- A consolidated bill's services and premises are its own and its issued,
+    -- unvoided child bills'. Where none names a premise, the state is the one the
+    -- utility serves under (lateness_rules_cite reads its profile).
+    SELECT coalesce(bool_or(EXISTS (SELECT 1 FROM public.invoice_line_items l WHERE l.invoice_id = b.id AND l.service_type = NEW.service_type)), false),
+           coalesce(bool_or(s.state = NEW.state_code), true)
+      INTO v_service, v_state
+      FROM public.invoices b LEFT JOIN public.service_locations s ON s.id = b.location_id
+     WHERE b.id = d.invoice_id OR (b.parent_invoice_id = d.invoice_id AND b.tenant_id = NEW.tenant_id AND b.status <> 'void' AND public.is_invoice_issued(b.status));
+    IF NOT v_service OR NOT v_state THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('collections decision %s: its bill carries no %s charge at a premise in %s [R4i] (v5.4.2-35)', d.id, NEW.service_type, NEW.state_code),
+            ERRCODE = 'check_violation';
+    END IF;
+    -- v5.4.2-36: the first bill of the family that went out, not an original
+    -- that never did. The original's, where none has a sending on record.
+    SELECT i.invoice_date INTO NEW.governing_date FROM public.invoices i
+     WHERE i.id = coalesce(public.invoice_lineage_first_issued(d.invoice_id), public.invoice_lineage_root(d.invoice_id));
+    -- No rule is held for a day to come: one bill with a mistyped date would
+    -- otherwise keep a whole state's law row from ever being closed.
+    IF NEW.governing_date > (pg_catalog.now() AT TIME ZONE 'UTC')::date THEN
+        RAISE EXCEPTION USING
+            MESSAGE = format('collections decision %s: its bill is dated %s, which has not come; it cites no rule [R4k] (v5.4.2-35)', d.id, NEW.governing_date),
+            ERRCODE = 'check_violation';
+    END IF;
+    PERFORM public.lateness_rules_cite(format('collections decision %s', d.id), 'R4d', 'public.late_fee_rules', NEW.late_fee_rule_id, 'public.late_fee_tariffs', NEW.late_fee_tariff_id,
+                                       NEW.tenant_id, NEW.service_type, NEW.system_kind, NEW.state_code, NEW.customer_class, NEW.governing_date);
+    RETURN NEW;
+END;
+$fn$;
+COMMENT ON FUNCTION public.enforce_collections_decision_rule() IS
+    'v5.4.2-35 (R4), v5.4.2-36. BEFORE INSERT on collections_decision_rules, under READ COMMITTED (rule_row_cite asserts it): written in the decision''s own transaction [R4h]; the decision is about a late fee [R4g]; the bill, or an issued, unvoided child of a consolidated bill, carries that service, at a premise in that state (a bill naming no premise: the state of the utility''s profile) [R4i]; governing_date is the date on the first bill of the family that went out (invoice_lineage_first_issued; the original''s where none has a sending on record) and has come [R4k]; the row cited is in force that day and is the law binding this utility, or its own tariff, for the class [R4d].';
+COMMENT ON TABLE public.collections_decision_rules IS
+    'v5.4.2-35 (R4), v5.4.2-36. One rule a collections decision read: exactly one law or tariff row, for one service on the bill and the class the core determined, written in the decision''s own transaction. governing_date is the database''s: the day the bill was first issued (the invoice_date of the first bill of the family that went out, through every correction; Ryan 2026-12-23, 2026-12-29), so a fee change never reaches a bill already sent. Add-only.';
+
+CREATE OR REPLACE FUNCTION public.enforce_late_fee_rules_cited() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $fn$
+DECLARE
+    v_service  text;
+    v_services text[];
+    v_law      public.collections_decision_rules%ROWTYPE;
+    v_tariff   public.collections_decision_rules%ROWTYPE;
+    r_law      public.late_fee_rules%ROWTYPE;
+    r_tariff   public.late_fee_tariffs%ROWTYPE;
+    v_sent     timestamptz;
+    v_loose    text[];
+    v_barred   text[] := '{}';
+    v_fee      integer := 0;
+BEGIN
+    -- Every service with a line of its own, on the bill or, for a consolidated
+    -- bill, on its issued, unvoided child bills. 'general' lines belong to no
+    -- service; a bill of nothing else has no rule to rest on.
+    SELECT coalesce(array_agg(DISTINCT l.service_type ORDER BY l.service_type), '{}') INTO v_services
+      FROM public.invoices b JOIN public.invoice_line_items l ON l.invoice_id = b.id
+     WHERE (b.id = NEW.invoice_id OR (b.parent_invoice_id = NEW.invoice_id AND b.tenant_id = NEW.tenant_id AND b.status <> 'void' AND public.is_invoice_issued(b.status)))
+       AND l.service_type <> 'general';
+    IF v_services = '{}' THEN
+        v_services := ARRAY['general'];
+    END IF;
+    -- v5.4.2-36: when the first bill of the family went out, not an original that
+    -- never did.
+    SELECT i.first_issued_at INTO v_sent FROM public.invoices i WHERE i.id = public.invoice_lineage_first_issued(NEW.invoice_id);
+    FOREACH v_service IN ARRAY v_services LOOP
+        SELECT * INTO v_law FROM public.collections_decision_rules c WHERE c.decision_id = NEW.id AND c.service_type = v_service AND c.late_fee_rule_id IS NOT NULL;
+        IF NOT FOUND THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('late-fee decision %s: no law row is cited for its %s charges; a fee names the law it was decided under [R4a] (v5.4.2-35)', NEW.id, v_service),
+                ERRCODE = 'check_violation';
+        END IF;
+        SELECT * INTO v_tariff FROM public.collections_decision_rules c WHERE c.decision_id = NEW.id AND c.service_type = v_service AND c.late_fee_tariff_id IS NOT NULL;
+        IF NOT FOUND THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('late-fee decision %s: no tariff row is cited for its %s charges; where the utility has no late-fee rule there is no fee [R4b] (v5.4.2-35)', NEW.id, v_service),
+                ERRCODE = 'check_violation';
+        END IF;
+        IF (v_law.customer_class, v_law.system_kind, v_law.state_code) IS DISTINCT FROM (v_tariff.customer_class, v_tariff.system_kind, v_tariff.state_code) THEN
+            RAISE EXCEPTION USING
+                MESSAGE = format('late-fee decision %s: its %s law is cited for %s customers (%s) and its tariff for %s (%s) [R4c] (v5.4.2-35)',
+                                 NEW.id, v_service, v_law.customer_class, v_law.system_kind, v_tariff.customer_class, v_tariff.system_kind),
+                ERRCODE = 'check_violation';
+        END IF;
+        SELECT * INTO r_law FROM public.late_fee_rules r WHERE r.id = v_law.late_fee_rule_id;
+        SELECT * INTO r_tariff FROM public.late_fee_tariffs t WHERE t.id = v_tariff.late_fee_tariff_id;
+        IF r_tariff.terms ->> 'charged' = 'yes' THEN
+            -- Measured again, by the same comparison as when the tariff was
+            -- written: the law may have tightened since.
+            v_loose := public.late_fee_tariff_compare(to_jsonb(r_tariff), jsonb_build_array(to_jsonb(r_law)));
+            IF NOT public.lateness_tariff_on_record(NEW.tenant_id, r_tariff.created_at, v_sent) THEN
+                v_barred := v_barred || format('%s: tariff row %s was recorded %s, after the bill first went out (%s) and after the utility''s setup; a fee does not reach a bill already sent [R4j]',
+                                               v_service, r_tariff.id, r_tariff.created_at, coalesce(v_sent::text, 'not recorded'));
+            ELSIF cardinality(v_loose) > 0 THEN
+                v_barred := v_barred || format('%s: the law cited does not allow the fee its tariff charges: %s [R4f]', v_service, array_to_string(v_loose, '; '));
+            ELSE
+                v_fee := v_fee + 1;
+            END IF;
+        END IF;
+    END LOOP;
+    -- The fee is one decision for the whole bill: it stands while one service
+    -- can carry it (L4).
+    IF v_fee = 0 THEN
+        RAISE EXCEPTION USING
+            MESSAGE = CASE WHEN cardinality(v_barred) > 0
+                THEN format('late-fee decision %s: no service on its bill can carry the fee. %s (v5.4.2-35)', NEW.id, array_to_string(v_barred, '; '))
+                ELSE format('late-fee decision %s: the tariff it cites charges no late fee [R4e] (v5.4.2-35)', NEW.id) END,
+            ERRCODE = 'check_violation';
+    END IF;
+    RETURN NULL;
+END;
+$fn$;
+
+-- 4. The invariant that pins them: -35's text, three fingerprints changed and one
+--    function added -----------------------------------------------------------
 -- @@CARRIED assert_lateness_guard_invariants@@
 CREATE OR REPLACE FUNCTION public.assert_lateness_guard_invariants() RETURNS void
     LANGUAGE plpgsql
@@ -286,18 +448,19 @@ DECLARE
     c_funcs CONSTANT text[] := ARRAY[
         -- @@FUNCS@@
         'assert_rule_read_committed(text) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | bbe697c1556aa47d7af712bb3f7a1d0c',
-        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 2e8f692bb66b58612874ecd00fa95f51',
+        'due_date_delay_bill_day(uuid,uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 780b21197a2e54b0d33480d6239d2491',
         'enforce_append_only() | false | v | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 70eaae82893a6a4a07b3801d57467534',
         'enforce_collections_decision() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | efbcf1af725d232c5880344d5e529360',
-        'enforce_collections_decision_rule() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 3bee5fa0d2521c4bf7001cdd56740e7f',
+        'enforce_collections_decision_rule() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | b71b099d506f3b4c291d077646de61a8',
         'enforce_due_date_delay_event() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 7ae2de1630c95bffbc68e379d88802b2',
         'enforce_due_date_delay_request() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | ef94fe1a57296bdf369f3d7bd2899e18',
-        'enforce_late_fee_rules_cited() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 49e495fb1829b7aed7fb639eecb5baee',
+        'enforce_late_fee_rules_cited() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | d0981768384f65042ac3008edede6e9e',
         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',
         'enforce_payment_plan_row() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 94f57db4dc0452146fdbe8e41e1816b7',
         'enforce_payment_plan_rules() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 6528b4f0983e322db6b331bad72c9a24',
         'enforce_utility_calendar_entry() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 94bb450ab7acd2170dd03a52db46ea10',
         'invoice_due_date_as_of(uuid,timestamp with time zone) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | 4ba857ff1ff473a2ebc4cf828f3a66d2',
+        'invoice_lineage_first_issued(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally,tally_core=X/tally} | c46a07384ad91a0300671d98a0a26125',
         'invoice_lineage_root(uuid) | false | s | false | search_path=public, pg_temp | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | b5aa3f3d537335c0f7180c81488cdf7e',
         'is_invoice_issued(text) | false | i | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | ae7902d156c2325132cef9149cae622f',
         'late_fee_rule_close_floor(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally} | 63b6940ce87a22ad240f307d740b7d71',

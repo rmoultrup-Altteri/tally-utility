@@ -1,0 +1,372 @@
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 5
+INSERT 0 5
+INSERT 0 7
+INSERT 0 8
+INSERT 0 4
+INSERT 0 6
+INSERT 0 3
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+SET CONSTRAINTS
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+SET CONSTRAINTS
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+DO
+ as_user 
+---------
+ 
+(1 row)
+
+SET
+ deep_bill 
+-----------
+ 
+(1 row)
+
+DO
+SET CONSTRAINTS
+RESET
+NOTICE:  PASS 64 edges from root
+ undone 
+--------
+ 
+(1 row)
+
+NOTICE:  PASS 64 edges from leaf
+NOTICE:  caught SQLSTATE=P0098 message=undo
+NOTICE:  PASS 64-edge control: first sent is found at the inclusive limit
+SET CONSTRAINTS
+SET
+ deep_bill 
+-----------
+ 
+(1 row)
+
+ deep_issue 
+------------
+ 
+(1 row)
+
+SET CONSTRAINTS
+RESET
+UPDATE 1
+              label              | actual |               expected               
+---------------------------------+--------+--------------------------------------
+ root with only depth-65 sending |        | ef7be5b4-8f52-ab24-8210-14d9b2a472f2
+(1 row)
+
+DO
+NOTICE:  deep input SQLSTATE=23514 message=invoice ef7be5b4-8f52-ab24-8210-14d9b2a472f2: replaces_invoice_id chain exceeds 64 hops or cycles
+SET CONSTRAINTS
+SET
+ deep_bill 
+-----------
+ 
+(1 row)
+
+UPDATE 1
+ deep_issue 
+------------
+ 
+(1 row)
+
+SET CONSTRAINTS
+RESET
+UPDATE 1
+CREATE FUNCTION
+GRANT
+                                label                                |               first_id               |    day     |    due     
+---------------------------------------------------------------------+--------------------------------------+------------+------------
+ owner: predicted sibling / T-1 / T+14; required deep65 / T-6 / T+24 | 9c64fe30-1bf0-02f2-3895-2d682e98fe04 | 2026-12-28 | 2027-01-12
+(1 row)
+
+SET
+ role |               first_id               |    day     |    due     
+------+--------------------------------------+------------+------------
+ app  | 9c64fe30-1bf0-02f2-3895-2d682e98fe04 | 2026-12-28 | 2027-01-12
+(1 row)
+
+RESET
+SET
+ role |               first_id               |    day     |    due     
+------+--------------------------------------+------------+------------
+ core | 9c64fe30-1bf0-02f2-3895-2d682e98fe04 | 2026-12-28 | 2027-01-12
+(1 row)
+
+RESET
+DO
+CREATE FUNCTION
+GRANT
+SAVEPOINT
+SET
+NOTICE:  DEFECT if accepted: tariff recorded after the true first sending
+NOTICE:  governing_date=2026-12-28 expected=2026-12-23
+ depth_fee 
+-----------
+ 
+(1 row)
+
+RESET
+ROLLBACK
+SAVEPOINT
+CREATE FUNCTION
+CREATE FUNCTION
+SET
+NOTICE:  fee SQLSTATE=23514 message=late-fee decision aca0c99c-117c-377e-0053-cc73c513a38e: no service on its bill can carry the fee. gas: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 was recorded 2026-12-25 18:00:54.06398+00, after the bill first went out (not recorded) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+ depth_fee 
+-----------
+ 
+(1 row)
+
+RESET
+ROLLBACK
+SAVEPOINT
+CREATE FUNCTION
+                              label                               |               first_id               |    day     |    due     
+------------------------------------------------------------------+--------------------------------------+------------+------------
+ diagnostic complete-family control: expected deep65 / T-6 / T+24 | ef7be5b4-8f52-ab24-8210-14d9b2a472f2 | 2026-12-23 | 2027-01-22
+(1 row)
+
+SET
+NOTICE:  fee SQLSTATE=23514 message=late-fee decision aca0c99c-117c-377e-0053-cc73c513a38e: no service on its bill can carry the fee. gas: tariff row 4b01bb89-cfd3-6a23-abcf-f62c05c0acd5 was recorded 2026-12-25 18:00:54.06398+00, after the bill first went out (2026-12-23 18:00:54.06398+00) and after the utility's setup; a fee does not reach a bill already sent [R4j] (v5.4.2-35)
+ depth_fee 
+-----------
+ 
+(1 row)
+
+RESET
+ROLLBACK
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=124.62..124.62 rows=1 width=28)
+   Output: f.id, f.first_issued_at, f.n
+   CTE f
+     ->  Recursive Union  (cost=0.14..123.84 rows=31 width=28)
+           ->  Index Scan using invoices_id_tenant_customer_key on public.invoices  (cost=0.14..8.16 rows=1 width=28)
+                 Output: invoices.id, invoices.first_issued_at, 0
+                 Index Cond: (invoices.id = 'f6f6e126-52a1-d232-65ce-7121cb4ab971'::uuid)
+           ->  Hash Join  (cost=0.26..11.54 rows=3 width=28)
+                 Output: x.id, x.first_issued_at, (f_1.n + 1)
+                 Hash Cond: (x.replaces_invoice_id = f_1.id)
+                 ->  Seq Scan on public.invoices x  (cost=0.00..10.90 rows=90 width=40)
+                       Output: x.id, x.first_issued_at, x.replaces_invoice_id
+                 ->  Hash  (cost=0.22..0.22 rows=3 width=20)
+                       Output: f_1.n, f_1.id
+                       ->  WorkTable Scan on f f_1  (cost=0.00..0.22 rows=3 width=20)
+                             Output: f_1.n, f_1.id
+                             Filter: (f_1.n < 64)
+   ->  Sort  (cost=0.78..0.85 rows=31 width=28)
+         Output: f.id, f.first_issued_at, f.n
+         Sort Key: f.first_issued_at
+         ->  CTE Scan on f  (cost=0.00..0.62 rows=31 width=28)
+               Output: f.id, f.first_issued_at, f.n
+               Filter: (f.first_issued_at IS NOT NULL)
+(23 rows)
+
+ROLLBACK

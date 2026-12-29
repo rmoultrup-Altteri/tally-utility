@@ -1,10 +1,10 @@
 Folder: `~/code/tally-utility`. If your working directory is not this folder, stop: this is not your stream's file (see the board, `HANDOFF.md`).
 
-# Handoff: schema stream "money": -36 (cancelling a bill) round 3 built and frozen, reviews not started
+# Handoff: schema stream "money": -36 (cancelling a bill) round 4 built and frozen, in review
 
 **Generated**: 2026-12-29
 **Branch**: `main`, pushed.
-**Status**: **In progress. -35 is mirrored. -36 r3 is built, tested and frozen; its reviews and one question wait on Ryan (below).** Parity 100 of 135.
+**Status**: **In progress. -35 is mirrored. -36 r4 is built, tested and frozen; in review.** Parity 100 of 135.
 
 ## Goal
 
@@ -22,21 +22,20 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **-36 round 3** is frozen (`tests/v5.4.2-36/review/patch-36-frozen-r3.sql`, `brief-r3.md`). Ryan 2026-12-29: "go with never counts" (DECISION-LOG). `due_date_delay_bill_day()` takes the first bill sent of an original and every bill that replaces it. No reviewer has been started.
-   - **Ryan's question (asked, not answered):** a late fee on a copy of a never-sent bill is refused (-35, mirrored): the guards read the sending time and the date of the original nobody received. Reproduced in `tests/v5.4.2-36/r3-trial/late-fee-on-a-copy.sql` (an ordinary bill of the same dates is accepted). Fix it in -36 before the reviews (recommended: same rule, one review), or in the cut-off patch? `invoice_lineage_root()` readers to change: `enforce_late_fee_rules_cited()` (`v_sent`) and `enforce_collections_decision_rule()` (`governing_date`); AC-70 tells the app to read the original too.
-3. Then the reviews (Opus, Fable, Codex; ask Ryan first), then the mirror on his approval.
+2. **-36 round 4** is frozen (`tests/v5.4.2-36/review/patch-36-frozen-r4.sql`, `brief-r4.md`) and in review: Ryan 2026-12-29, "fix the late-fee fault now, then start the reviews". Reports land in `review/opus-r4.md`, `fable-r4.md`, `codex-r4.md`; one that is missing was not finished: start it again from the brief. r3 (the delay alone) was frozen and never reviewed.
+3. **Round 5, once all three reviews are in (Ryan 2026-12-29: "fix the 64-level problem once all three reviews are in").** Codex r4 "not yet", B1, reproduced by the author (`review/codex-r4-probes/02a-author-depth-boundary.sql`: due January 12 instead of 22, and a fee admitted): `invoice_lineage_first_issued()` stops 64 levels down without saying so, so a first bill sent deeper is missed and a later one is taken for it: a delay lost, or a late fee admitted that should be refused. Nothing refuses such a chain at write (`check_reversal_chain_depth()` only logs). Refuse the lookup, as `invoice_lineage_root()` does, instead of answering; add the case to battery-36 with a break. Its S1 (a COMMENT not replaced) is mistaken: the patch replaces it.
+   Codex's probes are run (01, 03 and 04 as predicted). A credit memo that names a bill can be the first bill sent of its family (probe 03): weigh whether it should. Before r5: Opus's and Fable's reviews, started once the race reruns are done; reproduce every finding. The patch is not touched while a reviewer is working. Then freeze r5; the mirror waits on Ryan's approval.
 4. Then the second collections patch, claimed as -37 or later on the board. Inventory: `application/collections-rules-build-2026-12-23/source-inventory.md`, second group (CI-067, 068, 069, 079, 080, 081, 088). Tests first.
 
 ## Current State
 
 - **Working:** `tally` holds tu.sql through -35 (65,384 lines, md5 `d54644b1c4a3c12fdf7db259e4b9be28`). `ci.sh`'s `PENDING` holds -36; 77 steps; a failed step now prints its failing lines first.
-- **-36 r3 tests:** battery-36 39, battery-35 317, both also under generic plans; breaks 31 of 31; `chains-36.sql` (now also a `ci.sh` step, N=2000) with N=20000: 78,038 bills equal to their ordinary twin in day and due date; `ci.sh` 77 of 77 in one run.
+- **-36 r4 tests:** battery-36 48, battery-35 317; breaks 37 of 37; `chains-36.sql` (now also a `ci.sh` step, N=2000) with N=20000: 78,038 bills equal to their ordinary twin in day and due date; `ci.sh` 75 of 77: "races v5.4.2-22" (CR14) and "races v5.4.2-26" (CR5) each missed a lock wait ("never seen waiting on a lock"); to be rerun alone, with and without the patch.
 - **Uncommitted changes:** none. No scratch databases left; only `tally` and the suite's `ci_*`.
 
 ## Not Yet Done
 
-- [ ] -36 round 3's reviews and the mirror (above).
-- [ ] Late fees on a copy of a never-sent bill (above).
+- [ ] -36 round 4's reviews and the mirror (above).
 - [ ] The second collections patch: when service may be cut off. The notice sequence is never empty (Ryan 2026-12-23: at least one written notice saying how to dispute the bill).
 - [ ] `law/dispute/dispute_rules.yaml` (-25, mirrored) cites 16 TAC 7.45(1) for whom the section covers; it is the unnumbered opening paragraph. Fix in the next patch that touches it.
 - [ ] Wave 7 leftovers from the last handoff: §7.45's medical-hold law row (CI-081), notice sequences and minimum days (CI-068), the Spanish-notice duty (CI-088).
@@ -44,7 +43,7 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 ## Waiting on others
 
-- **Ryan:** the late-fee question and the word to start -36 r3's reviews (above).
+- **Ryan:** nothing on -36 until its reviews are in.
 - **Kyle, sent by Slack 2026-12-23 at Ryan's word:** does 16 TAC 7.45(4)(B)'s 5% prompt-payment discount cap an investor-owned or cooperative system's late price, and a plain penalty too? Until answered, those late-fee rows stay out. Not sent: a senior's delay request after a late fee posted; whether a broken installment agreement ends a medical hold before 20 days; forecast high or low.
 - **Kyle, older:** K-22, K-14, K-19, K-17, K-25; the 3G-3H brief's notice questions.
 - **Counsel:** *Memphis Light v. Craft* for Texas cities; Gov't Code ch. 2251's "vendor"; CI-135's breach clock.
@@ -62,6 +61,7 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 | A senior's standing request covers every bill first sent after they asked, whatever its date | They could not have named it when they asked |
 | A request for later bills does not reach a copy sent before the bill named, whatever the date on the never-sent bill it replaced | Any other bill sent that day is treated so |
 | The date on a bill that was never sent never counts in a request for extra time (2026-12-29) | The customer never saw it; one rule, no exceptions |
+| The late fee on a copy of a bill never sent is fixed in -36, before its reviews (2026-12-29) | The same rule; a known fault stays out of tu.sql |
 | -36, the bill-cancelling fix, goes before the cut-off patch | A small live fault first |
 
 ## Failed Approaches (Don't Repeat These)
