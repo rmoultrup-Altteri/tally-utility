@@ -1,0 +1,5 @@
+**Not yet.**
+
+- **B1 — predicted:** Current reports can be clean while an earlier billing instant still omits required companion memberships; the contract needs a completeness check at that same instant.
+
+[Full review](/Users/ryanscomputer/code/tally-utility-rates/tests/v5.4.2-32/review/codex-r2.md). Probes prepared, not executed. All frozen hashes matched.

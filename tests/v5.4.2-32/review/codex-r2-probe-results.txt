@@ -1,0 +1,44 @@
+Codex r2 probes, run by the author 2026-12-30, each on a fresh clone of tally + frozen r2
+
+=== 01
+c0de0032-0000-4000-8000-0000000000b1
+NOTICE:  before correction: missing both companions: [{"places": ["Hill County", "Hill County Emergency Services District No. 1"], "problem": "area_place_not_recorded", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}]
+NOTICE:  B1 current premise report: predicted empty: []
+NOTICE:  B1 current reference report: predicted empty: []
+NOTICE:  B1 fixed bill instant: predicted local total 1, known list, limit 2; all stated per-bill stops pass: [{"list_known": true, "known_limit": 2, "local_total": 1, "selected_places": ["6109625", "TX"]}]
+NOTICE:  control: current lookup includes county and district, total 2: [{"local_total": 2.0, "selected_places": ["48217", "5109536", "6109625", "TX"]}]
+exit 0
+
+=== 02
+c0de0032-0000-4000-8000-0000000000b1
+NOTICE:  Itasca lookup: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109616 is not known on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+NOTICE:  before lists: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109625 is not known on 2026-09-30 (as recorded by infinity) (v5.4.2-32)
+NOTICE:  known list: area county district state: [{"name": "Hill County", "place_id": "537a4e56-e82c-4cd7-bd8f-dbc458aecec6", "kind_code": "county", "place_code": "48217", "state_code": "TX"}, {"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "b8aa53be-901b-4a02-bd42-6627ff07ba3a", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}, {"name": "Hill County Emergency Services District No. 1", "place_id": "f5dbc52a-00d2-4cbd-b93d-35629e719baf", "kind_code": "special_purpose_district", "place_code": "5109536", "state_code": "TX"}, {"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}]
+NOTICE:  report: Itasca unknown and Amarillo over, Abbott clean: [{"places": ["Itasca/Hill County Emergency Services District No. 2-A"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "problem": "over_limit", "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+NOTICE:  historical report: two unknown areas and Amarillo missing limit: [{"places": ["Itasca/Hill County Emergency Services District No. 2-A"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Abbott/Hill County Emergency Services District 2-A (1)"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d2"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "problem": "limit_not_known", "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": null, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+NOTICE:  outside companion still reported: [{"places": ["Hill County"], "problem": "area_place_not_recorded", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d2"}]
+NOTICE:  corrected outside/within clears alarm: []
+NOTICE:  unknown Itasca silences nothing: county missing levy: [{"levy_id": null, "place_code": "48217", "place_kind": "county", "reference_source": "Comptroller sales tax rate file, 4th quarter 2026 (taxrates.txt, md5 f150543e27b91227e6126a882aaa3c41; v5.4.2-32).", "levy_rate_percent": null, "reference_rate_percent": 0.5}]
+NOTICE:  generic plan area-only lookup: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109616 is not known on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+NOTICE:  custom plan area-only lookup: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109616 is not known on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+NOTICE:  unknown area asked about state: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109616 is not known on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+NOTICE:  null argument: 22004: SQLSTATE=22004 message=combined_area_admits: every argument is required (v5.4.2-32)
+NOTICE:  non-area: 22023: SQLSTATE=22023 message=combined_area_list_known: place bb2c2ef8-bdd7-4605-a349-509904b7dba5 is no combined tax area (v5.4.2-32)
+NOTICE:  ended completeness word: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109625 is not known on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+NOTICE:  ended word report: two unknown areas, other premise still over: [{"places": ["Itasca/Hill County Emergency Services District No. 2-A"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Abbott/Hill County Emergency Services District 2-A (1)"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d2"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "problem": "over_limit", "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+NOTICE:  close recorded after instant: list still known: [{"combined_area_list_known": true}]
+NOTICE:  word recorded after instant: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109625 is not known on 2026-10-15 (as recorded by 2026-12-30 21:35:20.890686+00) (v5.4.2-32)
+NOTICE:  installed functions: invoker rights, explicit grants: [{"proacl": ["tally=X/tally", "tally_app=X/tally", "tally_core=X/tally"], "proname": "combined_area_admits", "prosecdef": false}, {"proacl": ["tally=X/tally", "tally_app=X/tally", "tally_core=X/tally"], "proname": "combined_area_list_known", "prosecdef": false}, {"proacl": ["tally=X/tally", "tally_app=X/tally", "tally_core=X/tally"], "proname": "sales_tax_places_as_of", "prosecdef": false}, {"proacl": ["tally=X/tally", "tally_app=X/tally", "tally_core=X/tally"], "proname": "sales_tax_premise_gaps", "prosecdef": false}]
+ERROR:  permission denied for function observe
+exit 3
+
+=== 03
+NOTICE:  v5.4.2-32: 0 places and 0 facts loaded
+NOTICE:  load accepted
+NOTICE:  load refused: SQLSTATE=P0001 message=v5.4.2-32 postcondition: combined_tax_area 6191606 (Amarillo/Randall County Assistance District No. 1): sales_tax_also_charged special_purpose_district:5191508 of true is not on the published lists; combined area 6191606 adds to 2.5, not the limit
+NOTICE:  load refused: SQLSTATE=P0001 message=v5.4.2-32 postcondition: municipality 02411892 (Shoreacres): sales_tax_rate  of 2 is not on the published lists
+NOTICE:  load refused: SQLSTATE=P0001 message=v5.4.2-32 postcondition: combined_tax_area 6109616 (Itasca/Hill County Emergency Services District No. 2-A): sales_tax_also_charged_known  of true is not on the published lists; combined area 6109616 adds to 1.5, not the limit
+NOTICE:  load refused: SQLSTATE=P0001 message=v5.4.2-32 postcondition: combined_tax_area 6191606 (Amarillo/Randall County Assistance District No. 1): sales_tax_also_charged county:48217 of false is not on the published lists
+NOTICE:  v5.4.2-32: 0 places and 0 facts loaded
+NOTICE:  load accepted
+exit 0
