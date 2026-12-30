@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility-rates`. If your working directory is not this fold
 
 **Generated**: 2026-12-29, end of this stream's sixth session
 **Branch**: `main`. Run `git pull --ff-only` first.
-**Status**: In progress. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **v5.4.2-32** (Texas cities, transit authorities, districts and combined tax areas, with the published rates): **r1 reviewed 2026-12-30, all three not yet** (plan: `application/texas-places-build-2026-12-29/v5.4.2-32-r2-plan.md`; one question with Ryan, Itasca; round two not built; `tests/v5.4.2-32/review/`, brief `review-brief-32-r1.md`; Ryan: "yes, write the mutation tests, then freeze it and start the reviews"). Mutations 96 of 96, battery 98, load rules 12, `ci.sh` 89 of 89 with -37 pending beside it.
+**Status**: In progress. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **v5.4.2-32** (Texas cities, transit authorities, districts and combined tax areas, with the published rates): **r2 built 2026-12-30** after all three r1 reviews said not yet (plan and what was built: `application/texas-places-build-2026-12-29/v5.4.2-32-r2-plan.md`; Ryan: "yes, mark Itasca as not known and build round two"). Battery 146, mutations 142 of 142, load rules 16, published-figure checks 11, `ci.sh` 89 of 89 on the third run (two runs before it failed on money's two-session tests, -23, then -26 and -34, on a busy machine; each passes alone). **r2 frozen 2026-12-30; the three reviews are running** (`tests/v5.4.2-32/review/`, brief `review-brief-32-r2.md`).
 
 ## Goal
 
@@ -21,15 +21,15 @@ Close the rates half of the open invariants, beside the money stream (`~/code/ta
 ## Completed this session
 
 - [x] **-31 built, reviewed three rounds, mirrored.** `application/franchise-build-2026-12-29/` holds the inventory, design, round plans; AC-71 is the contract; DEPLOY-VERIFICATION -31 the record.
-- [x] **-32 inventoried, designed, tests first, built** (`application/texas-places-build-2026-12-29/`: `source-inventory.md`, `v5.4.2-32-design.md`, `sources/`). 1,227 cities, 10 transit authorities, 512 districts, 112 combined areas; rates of these, 125 counties and the state as of 2026-10-01; `sales_tax_places_as_of`, `sales_tax_over_limit`, `combined_area_admits`; `tax_levy_reference_gaps` leaves out what an area silences and places a premise is known to be outside.
+- [x] **-32 inventoried, designed, tests first, built** (`application/texas-places-build-2026-12-29/`: `source-inventory.md`, `v5.4.2-32-design.md`, `sources/`). 1,227 cities, 10 transit authorities, 512 districts, 112 combined areas; rates of these, 125 counties and the state as of 2026-10-01; `sales_tax_places_as_of`, `sales_tax_premise_gaps` (r1: `sales_tax_over_limit`), `combined_area_admits`, `combined_area_list_known`; `tax_levy_reference_gaps` leaves out what an area silences and places a premise is known to be outside.
 - [x] Results: battery-32 78, load rules 9, published-figure checks 10, `ci.sh` 83 of 83 (run before -37 was pulled in). Over-limit report 13.7 s on 20,000 premises; published-rate report 1.1 s.
 
 ## Not Yet Done
 
-1. [ ] **-32, in order, each on Ryan's word:** (done: mutation tests, freeze) read the three reviews, answer them, a round two if any says not yet; then the mirror, with the contract in `contract-draft.md`: the core reads `sales_tax_places_as_of`, never the memberships, and stops a bill over the limit.
+1. [ ] **-32, in order, each on Ryan's word:** (done: r1 frozen and reviewed, r2 built, tested, frozen) read r2's three reviews and answer them; then the mirror, with the contract in `contract-draft.md`: the core reads `sales_tax_places_as_of`, never the memberships, and stops a bill over the limit.
    - **Ask one reviewer to check the published figures against `sources/` by their own route.** The patch's lists and the battery's expected rows both come from `expected.py`, so the tests prove the load, not the reading of the files.
    - Still to read (a script could not fetch them): Tax Code §321.102, Health & Safety Code §775.0754.
-   - Open with the Comptroller or a tax adviser: whether a home in a combined area owes the city's rate or the area's; whether Itasca's area includes Hill County's 0.5% (loaded with it).
+   - Open with the Comptroller or a tax adviser: whether a home in a combined area owes the city's rate or the area's; whether Itasca's area includes Hill County's 0.5% (recorded as not known, bills there stop: Ryan 2026-12-30); whether Shoreacres still levies its 2%.
    - After the mirror: the 2027-01-01 rate changes, from the Comptroller's first-quarter file.
    - The scenarios notes of 2026-11-24 (tax) on the board touch it.
 2. [ ] Carried over: the gas-cost billing side; zones and factor tables; read ownership and replacement reads (Kyle batch 2, answer 15); dated history and the meter test fee; the backbilling tariff table (Kyle batch 2, answers 10–14; board notes of 2026-11-02 to 11-05); the meters-and-readings list (board, scenarios → rates 2026-12-29); retiring the `decimal` rate unit; retiring the old customer exempt columns (-30 L4).

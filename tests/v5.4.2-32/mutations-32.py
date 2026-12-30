@@ -2,7 +2,7 @@
 """Mutation run for v5.4.2-32: each mutation breaks one thing in the patch and must be caught where it names.
   a battery label (P14)      the mutated patch applies; battery-32 fails first there
   APPLY:<fragment>           the mutated patch itself refuses
-  LOAD:<P1..P12>             load-rules-32.sh fails first at that case
+  LOAD:<P1..P16>             load-rules-32.sh fails first at that case
 A catch elsewhere, or an anchor that does not match exactly once, fails the run.
   mutations-32.py [label or name ...]   (databases m32, lr32m)
   mutations-32.py --half 0 | 1          half of them, on databases of its own; the two halves may run at once
@@ -39,14 +39,14 @@ m('an area in no exclusive group', 'V1', ("ARRAY['tax'], 'municipal_status'", "A
 m('an area under a county', 'V1', ("'municipal_status', ARRAY['municipality'], 22", "'municipal_status', ARRAY['municipality', 'county'], 22"))
 m('sales tax not levied by an area', 'V2', ("UPDATE public.tax_kinds SET place_kinds = place_kinds || 'combined_tax_area'::text", "UPDATE public.tax_kinds SET place_kinds = place_kinds"))
 m('an area takes no published rate', 'APPLY:sales_tax_rate', ("UPDATE public.place_fact_kinds SET place_kinds = place_kinds || 'combined_tax_area'::text", "UPDATE public.place_fact_kinds SET place_kinds = place_kinds"))
-m("a district may carry the Comptroller's city code", 'V4', ("('tax_authority_code', 'text', false, NULL::numeric, NULL::numeric, ARRAY['municipality']", "('tax_authority_code', 'text', false, NULL::numeric, NULL::numeric, ARRAY['municipality', 'special_purpose_district']"))
+m("a district may carry the Comptroller's city code", 'V4', ("('tax_authority_code', 'text', false, NULL::numeric, NULL::numeric, ARRAY['municipality', 'county']", "('tax_authority_code', 'text', false, NULL::numeric, NULL::numeric, ARRAY['municipality', 'county', 'special_purpose_district']"))
 m('a limit over 100', 'V4', ("('local_sales_tax_limit', 'number', false, 0, 100", "('local_sales_tax_limit', 'number', false, 0, 1000"))
 m('the vocabulary guard left off', 'V5', ('ALTER TABLE public.place_fact_kinds ENABLE ALWAYS TRIGGER a_enforce_place_vocabulary_immutable;\n', ''))
 m('the vocabulary guard back on, but not always', 'V5', ('ENABLE ALWAYS TRIGGER a_enforce_place_vocabulary_immutable', 'ENABLE TRIGGER a_enforce_place_vocabulary_immutable'))
 m('the old comment on places', 'V6', ("a city''s permanent USGS number (v5.4.2-32)", "a city''s code (v5.4.2-32)"))
 
 # --- the lists
-AM = line('02409694|'); D1 = line('5191508|'); AR = line('6191606|'); T1 = line('3057994|'); C1 = line('48217|'); AB = line('6109625|')
+AM = line('02409694|'); D1 = line('5191508|'); AR = line('6191606|'); T1 = line('3057994|'); C1 = line('48217|'); AB = line('6109625|'); IT = line('6109616|')
 SH = [l for l in SRC.splitlines(True) if '|Shoreacres|' in l][0]
 m('a city left out', 'L1', (SH, ''))
 m('a city misnamed', 'L1', (AM, field(AM, 2, 'City of Amarillo')))
@@ -68,6 +68,12 @@ m('an area under a city that is not there', 'APPLY:parent', (AR, field(AR, 2, '0
 m("the state's limit wrong", 'APPLY:not the limit', ("'local_sales_tax_limit', NULL, '2', c_on", "'local_sales_tax_limit', NULL, '3', c_on"))
 m("the state's rate wrong", 'L5', ("'sales_tax_rate'::text AS fact, NULL::text AS key, '6.25'::jsonb", "'sales_tax_rate'::text AS fact, NULL::text AS key, '6.5'::jsonb"))
 
+m("a county's Comptroller code wrong", 'L8', (C1, field(C1, 2, '4109999')))
+m("Itasca's list called known", 'APPLY:combined area 6109616 adds to 1.5', (IT, field(IT, 6, 'known')))
+m("Itasca's county put back by inference", 'L10', (IT, field(field(IT, 5, 'county:48217'), 6, 'known')))
+m("Itasca's county named, the list still not known", 'L10', (IT, field(IT, 5, 'county:48217')))
+m("an area's list no longer called known", 'L10b', (AR, field(AR, 6, '')))
+
 # --- the load
 m('a fact dated a quarter early', 'L14', ("'local_sales_tax_limit', NULL, '2', c_on", "'local_sales_tax_limit', NULL, '2', DATE '2026-07-01'"))
 m('the whole load judged a quarter early', 'APPLY:v5.4.2-32 postcondition', ("c_on   CONSTANT date := DATE '2026-10-01'", "c_on   CONSTANT date := DATE '2026-07-01'"))
@@ -75,29 +81,54 @@ m('districts dated by the load, their type from then', 'APPLY:not over the whole
 m('a citation without its patch', 'L15', ("'Comptroller transit list, read 2026-12-29 (v5.4.2-32).'", "'Comptroller transit list, read 2026-12-29.'"))
 m('a city with no sales tax gets a false residential answer', 'L6', ("NULLIF(a[7], '')::jsonb", "coalesce(NULLIF(a[7], ''), 'false')::jsonb"))
 m('any isolation level', 'LOAD:P4', ("IF current_setting('transaction_isolation') <> 'read committed' THEN", 'IF false THEN'))
-m('a name already there not compared', 'LOAD:P1', ("WHERE p.name <> n.name OR q.place_code IS DISTINCT FROM coalesce(n.city, 'TX')", "WHERE q.place_code IS DISTINCT FROM coalesce(n.city, 'TX')"))
-m('a parent already there not compared', 'LOAD:P12', ("WHERE p.name <> n.name OR q.place_code IS DISTINCT FROM coalesce(n.city, 'TX')", 'WHERE p.name <> n.name'))
+m('a name already there not compared', 'LOAD:P1', ("WHERE p.name <> n.name OR p.effective_from <> n.since OR q.place_code IS DISTINCT FROM coalesce(n.city, 'TX')", "WHERE p.effective_from <> n.since OR q.place_code IS DISTINCT FROM coalesce(n.city, 'TX')"))
+m('a parent already there not compared', 'LOAD:P12', ("WHERE p.name <> n.name OR p.effective_from <> n.since OR q.place_code IS DISTINCT FROM coalesce(n.city, 'TX')", 'WHERE p.name <> n.name OR p.effective_from <> n.since'))
+m('a start date already there not compared', 'LOAD:P15', ("WHERE p.name <> n.name OR p.effective_from <> n.since OR q.place_code IS DISTINCT FROM coalesce(n.city, 'TX')", "WHERE p.name <> n.name OR q.place_code IS DISTINCT FROM coalesce(n.city, 'TX')"))
+EX = "AND NOT EXISTS (SELECT 1 FROM p32_facts n WHERE n.kind = p.kind_code AND n.code = p.place_code AND n.fact = f.fact_code AND n.key IS NOT DISTINCT FROM f.fact_key)"
+m('a fact on no list let through', 'LOAD:P13', (EX, 'AND false'))
+m('a fact on no list let through when its place has one of the kind', 'LOAD:P13', (EX, EX.replace(' AND n.key IS NOT DISTINCT FROM f.fact_key', '').replace("n.code = p.place_code AND ", "(n.code = p.place_code OR f.fact_code = 'sales_tax_also_charged') AND ")))
+m('only what charges in an area checked against the lists', 'LOAD:P14', ("AND f.fact_code IN (SELECT n.fact FROM p32_facts n)", "AND f.fact_code IN ('sales_tax_also_charged', 'sales_tax_also_charged_known')"))
+m('the word that a list is known not checked against the lists', 'LOAD:P16', ("AND f.fact_code IN (SELECT n.fact FROM p32_facts n)", "AND f.fact_code IN (SELECT n.fact FROM p32_facts n WHERE n.fact <> 'sales_tax_also_charged_known')"))
+m('later facts checked against the lists', 'LOAD:P7', ("AND daterange(p.effective_from, p.effective_to, '[)') @> c_on AND daterange(f.effective_from, f.effective_to, '[)') @> c_on\n           AND NOT EXISTS (SELECT 1 FROM p32_facts n WHERE n.kind = p.kind_code", "AND daterange(p.effective_from, p.effective_to, '[)') @> c_on\n           AND NOT EXISTS (SELECT 1 FROM p32_facts n WHERE n.kind = p.kind_code"))
 m('a fact already there not compared', 'LOAD:P2', ('         WHERE f.value <> n.value\n', '         WHERE false\n'))
 m('a closed row not noticed', 'LOAD:P10', ("SELECT format('%s %s has rows, none in force on %s', n.kind, n.code, c_on) FROM p32_places n\n         WHERE EXISTS", "SELECT format('%s %s has rows, none in force on %s', n.kind, n.code, c_on) FROM p32_places n\n         WHERE false AND EXISTS"))
 m('a place on no list let through', 'LOAD:P3', ("AND NOT EXISTS (SELECT 1 FROM p32_places n WHERE n.kind = p.kind_code AND n.code = p.place_code)", 'AND false'))
 m('the lists compared with today, not the load date', 'LOAD:P7', ("           AND daterange(p.effective_from, p.effective_to, '[)') @> c_on\n           AND NOT EXISTS (SELECT 1 FROM p32_places n", "           AND p.effective_to IS NULL\n           AND NOT EXISTS (SELECT 1 FROM p32_places n"))
 m('any earlier fact stands for the new one', 'LOAD:P11', ("AND f.fact_key IS NOT DISTINCT FROM n.key\n                                                            AND daterange(f.effective_from, f.effective_to, '[)') @> c_on)", 'AND f.fact_key IS NOT DISTINCT FROM n.key)'))
 m('facts matched by their first day', 'LOAD:P8', ("AND f.fact_key IS NOT DISTINCT FROM n.key\n                                                            AND daterange(f.effective_from, f.effective_to, '[)') @> c_on)", 'AND f.fact_key IS NOT DISTINCT FROM n.key AND f.effective_from = n.since)'))
-m('districts not inserted', 'APPLY:is missing, misnamed or misparented', ('WHERE n.city IS NULL AND NOT EXISTS', "WHERE n.city IS NULL AND n.kind <> 'special_purpose_district' AND NOT EXISTS"))
+m('districts not inserted', 'APPLY:is missing, misnamed, misdated or misparented', ('WHERE n.city IS NULL AND NOT EXISTS', "WHERE n.city IS NULL AND n.kind <> 'special_purpose_district' AND NOT EXISTS"))
 m('residential facts not inserted', 'APPLY:has no residential_gas_taxable', ("     WHERE NOT EXISTS (SELECT 1 FROM public.place_facts f WHERE f.place_id = p.id AND f.fact_code = n.fact", "     WHERE n.fact <> 'residential_gas_taxable' AND NOT EXISTS (SELECT 1 FROM public.place_facts f WHERE f.place_id = p.id AND f.fact_code = n.fact"))
 
 # --- what charges in an area
-m('the state silenced in an area', 'P2', ("p_place_kind IN ('state', 'combined_tax_area')", "p_place_kind IN ('combined_tax_area')"))
-m('the area silences itself', 'P2', ("p_place_kind IN ('state', 'combined_tax_area')", "p_place_kind IN ('state')"))
-m('a county always charges', 'R1d', ("p_place_kind IN ('state', 'combined_tax_area')", "p_place_kind IN ('state', 'combined_tax_area', 'county')"))
-m("another area's facts answer", 'R1d', ("WHERE f.place_id = p_area_id AND f.fact_code", "WHERE f.fact_code"))
-m('the kind of place not compared', 'P16', ("f.fact_key = p_place_kind || ':' || p_place_code", "split_part(f.fact_key, ':', 2) = p_place_code"))
-m('a false fact charges', 'P14', ("AND f.value = 'true'::jsonb", ''))
-m('a fact recorded later charges', 'P12', ('                      AND f.created_at <= p_recorded_at\n', ''))
-m('an end recorded later already counts', 'P13', ('public.end_as_known(f.effective_to, f.closed_at, p_recorded_at)', 'f.effective_to'))
-m('a fact charges before it starts', 'P11', ("daterange(f.effective_from, public.end_as_known(", "daterange(NULL, public.end_as_known("))
-m('a known end ignored', 'P13b', ("daterange(f.effective_from, public.end_as_known(f.effective_to, f.closed_at, p_recorded_at), '[)')", "daterange(f.effective_from, NULL, '[)')"))
-m('the end day charges', 'P13b', ("public.end_as_known(f.effective_to, f.closed_at, p_recorded_at), '[)') @> p_on)\n$$", "public.end_as_known(f.effective_to, f.closed_at, p_recorded_at), '[]') @> p_on)\n$$"))
+m('the state silenced in an area', 'P2', ("RETURN p_place_kind = 'state'\n", "RETURN false\n"))
+m('the area silences itself', 'P2', ("(p_place_kind = 'combined_tax_area' AND EXISTS", "(false AND EXISTS"))
+m('a county always charges', 'K12', ("RETURN p_place_kind = 'state'\n", "RETURN p_place_kind IN ('state', 'county')\n"))
+AD = part('CREATE OR REPLACE FUNCTION public.combined_area_admits', 'COMMENT ON FUNCTION public.combined_area_admits')
+LK = part('CREATE OR REPLACE FUNCTION public.combined_area_list_known', 'COMMENT ON FUNCTION public.combined_area_list_known')
+def a(name, expect, old, new): m(name, expect, within(AD, old, new))
+def k(name, expect, old, new): m(name, expect, within(LK, old, new))
+a("another area's facts answer", 'K12', "WHERE f.place_id = p_area_id AND f.fact_code", "WHERE f.fact_code")
+a('the kind of place not compared', 'P16', "f.fact_key = p_place_kind || ':' || p_place_code", "split_part(f.fact_key, ':', 2) = p_place_code")
+a('a false fact charges', 'P14', "AND f.value = 'true'::jsonb", '')
+a('a fact recorded later charges', 'P12', '                      AND f.created_at <= p_recorded_at\n', '')
+a('an end recorded later already counts', 'P13', 'public.end_as_known(f.effective_to, f.closed_at, p_recorded_at)', 'f.effective_to')
+a('a fact charges before it starts', 'P11', "daterange(f.effective_from, public.end_as_known(", "daterange(NULL, public.end_as_known(")
+a('a known end ignored', 'P13b', "daterange(f.effective_from, public.end_as_known(f.effective_to, f.closed_at, p_recorded_at), '[)')", "daterange(f.effective_from, NULL, '[)')")
+a('the end day charges', 'P13b', "p_recorded_at), '[)') @> p_on)", "p_recorded_at), '[]') @> p_on)")
+a('an area whose list is not known answers', 'K1', 'IF NOT public.combined_area_list_known(p_area_id, p_on, p_recorded_at) THEN', 'IF false THEN')
+a('only a place that is not the area or the state is refused', 'K3c', 'IF NOT public.combined_area_list_known(p_area_id, p_on, p_recorded_at) THEN', "IF p_place_kind NOT IN ('state', 'combined_tax_area') AND NOT public.combined_area_list_known(p_area_id, p_on, p_recorded_at) THEN")
+for v, l in (('p_area_id', 'K7a'), ('p_place_kind', 'K7b'), ('p_place_code', 'K7c'), ('p_on', 'K7d'), ('p_recorded_at', 'K7e')):
+    a(f'the test of one place runs with no {v}', l, f'{v} IS NULL', 'false')
+for v, l in (('p_area_id', 'K7f'), ('p_on', 'K7g'), ('p_recorded_at', 'K7h')):
+    k(f'the test of the list runs with no {v}', l, f'{v} IS NULL', 'false')
+k('any place may be asked about its list', 'K6', "AND p.kind_code = 'combined_tax_area'", '')
+k("another area's word counts", 'K1', 'WHERE f.place_id = p_area_id AND f.fact_code', 'WHERE f.fact_code')
+k('a list with no word on it is known when it names a place', 'K1', 'RETURN EXISTS', "RETURN p_area_id = (SELECT id FROM public.places WHERE place_code = '6109616' AND kind_code = 'combined_tax_area') OR EXISTS")
+k('a word that the list is not known counts', 'K13', "AND f.value = 'true'::jsonb", '')
+k('a word recorded later counts', 'K14', '                      AND f.created_at <= p_recorded_at\n', '')
+k('a word counts before its first day', 'K2', "daterange(f.effective_from, public.end_as_known(", "daterange(NULL, public.end_as_known(")
+k('the end of a word ignored', 'K15', 'public.end_as_known(f.effective_to, f.closed_at, p_recorded_at)', 'NULL')
+k('the end of a word counts before it is recorded', 'K15b', 'public.end_as_known(f.effective_to, f.closed_at, p_recorded_at)', 'f.effective_to')
 for a, l in (('p_service_location_id', 'P9'), ('p_on', 'P9b'), ('p_recorded_at', 'P9c')):
     c = 'IF p_service_location_id IS NULL OR p_on IS NULL OR p_recorded_at IS NULL THEN'
     m(f'the lookup runs with no {a}', l, (c, c.replace(f'{a} IS NULL', 'false')))
@@ -109,14 +140,20 @@ m('the lookup reads the regulatory axis', 'P1', ("p_on, 'tax', p_recorded_at) w"
 m('memberships read as known now', 'P17', ("p_on, 'tax', p_recorded_at) w", "p_on, 'tax', 'infinity'::timestamptz) w"))
 m('area facts read as known now', 'P12', ("i.kind_code, i.place_code, p_on, p_recorded_at)", "i.kind_code, i.place_code, p_on, 'infinity'::timestamptz)"))
 
-# --- over the limit
-OL = part('CREATE OR REPLACE FUNCTION public.sales_tax_over_limit', 'COMMENT ON FUNCTION public.sales_tax_over_limit')
-def o(name, expect, old, new): m(name, expect, within(OL, old, new))
+# --- the report of premises
+OL = part('CREATE OR REPLACE FUNCTION public.sales_tax_premise_gaps', 'COMMENT ON FUNCTION public.sales_tax_premise_gaps')
+def o(name, expect, *e):  # one edit (old, new) or several pairs
+    t = OL
+    for old, new in ([e] if isinstance(e[0], str) else e):
+        assert t.count(old) == 1, (old, t.count(old)); t = t.replace(old, new)
+    m(name, expect, (OL, t))
 o('the report runs for no utility', 'X5', 'IF p_tenant_id IS NULL OR p_on IS NULL', 'IF p_on IS NULL')
 o('the report runs for no date', 'X5b', 'IF p_tenant_id IS NULL OR p_on IS NULL', 'IF p_tenant_id IS NULL')
-o("another utility's premises listed", 'X9b', "WHERE l.tenant_id = p_tenant_id\n", "WHERE true\n")
+o("another utility's premises listed", 'X6', ("WHERE m.tenant_id = p_tenant_id AND m.axis", "WHERE m.axis"), ("WHERE l.tenant_id = p_tenant_id AND EXISTS", "WHERE EXISTS"))
 o("another utility's levies counted", 'X9b', "ON t.tenant_id = p_tenant_id AND t.tax_kind", "ON t.tax_kind")
-o('memberships of the wrong day pick the premises', 'X4', "AND daterange(m.valid_from, m.valid_to, '[)') @> p_on)", "AND daterange(m.valid_from, m.valid_to, '[)') @> DATE '2026-11-15' AND m.place_kind = 'municipality')")
+o('memberships of another day pick the premises', 'X15e', "           AND daterange(m.valid_from, m.valid_to, '[)') @> p_on\n", "           AND daterange(m.valid_from, m.valid_to, '[)') @> p_on - 1\n")
+o('a voided record counts', 'X15f', ' AND m.voided_at IS NULL', '')
+o('a place the premise is outside counts as recorded', 'X15c', " AND m.relation = 'within'", '')
 o("the premise's state read as typed", 'X10', 'upper(btrim(l.state))', 'l.state')
 o('another kind of place with the same code answers', 'X12b', ' AND t.place_kind = w.kind_code', '')
 o('another place answers', 'X1', ' AND t.place_code = w.place_code', '')
@@ -124,28 +161,42 @@ o('a levy not in force counted', 'X7b', "AND daterange(t.effective_from, t.effec
 o("the state's own tax counted", 'X1', "WHERE w.kind_code <> 'state'", "WHERE true")
 o('a home counts every tax', 'X1', "(r.ctype <> 'residential' OR (t.terms ->> 'reaches_residential')::boolean)", 'true')
 o('a business counts only what reaches homes', 'X1', "(r.ctype <> 'residential' OR (t.terms ->> 'reaches_residential')::boolean)", "(t.terms ->> 'reaches_residential')::boolean")
-o('exactly the limit is over', 'X1', 'HAVING sum(x.rate) > lim.pct', 'HAVING sum(x.rate) >= lim.pct')
+o('exactly the limit is over', 'X1', 'OR sum(x.rate) > lim.pct', 'OR sum(x.rate) >= lim.pct')
 o('services added together', 'X1', "t.service_type AS service", "'gas'::text AS service")
 o('systems added together', 'X13b', "t.system_kind AS system", "'distribution'::text AS system")
 o('places out of order', 'X2', 'array_agg(x.name ORDER BY x.name)', 'array_agg(x.name ORDER BY x.name DESC)')
-o('a limit of another day read', 'X11', " AND daterange(f.effective_from, f.effective_to, '[)') @> p_on\n", '\n')
-o("another state's limit read", 'X14', 's.state_code = x.state AND', '')
-o('the memberships read as the application transaction knows them', 'X1', "'infinity'::timestamptz) w", "now() - interval '1 day') w")
+o('a limit of another day read', 'X11', "'local_sales_tax_limit' AND daterange(f.effective_from, f.effective_to, '[)') @> p_on\n", "'local_sales_tax_limit'\n")
+o("another state's limit read", 'X14', 'LEFT JOIN lim ON lim.state = x.state', 'LEFT JOIN lim ON true')
+o('the lookup read as this transaction knows it, not as committed', 'X18', "'infinity'::timestamptz) w", 'now()) w')
+o('the list read as this transaction knows it, not as committed', 'K14b', "p_on, 'infinity'::timestamptz) AS known", 'p_on, now()) AS known')
+o('no limit on the date passes in silence', 'X17b', ('LEFT JOIN lim ON', 'JOIN lim ON'))
+o('no limit called over the limit', 'X17b', "CASE WHEN lim.pct IS NULL THEN 'limit_not_known' ELSE 'over_limit' END", "'over_limit'")
+o('one premise not known ends the report', 'K9', 'WHERE NOT EXISTS (SELECT 1 FROM area a WHERE a.id = r.id AND NOT a.known)', '')
+o('a premise not known is dropped in silence', 'K9', 'JOIN area a ON a.id = r.id AND NOT a.known', 'JOIN area a ON a.id = r.id AND false')
+o('a place not recorded passes in silence', 'X9b', 'JOIN area a ON a.id = r.id AND a.known', 'JOIN area a ON a.id = r.id AND false')
+o("another premise's record will do", 'X9b', "WHERE o.id = r.id AND o.kind", "WHERE o.kind")
+o('a list naming no known place passes in silence', 'X16', 'LEFT JOIN public.places q', 'JOIN public.places q')
+o('a place that does not charge must be recorded', 'X16b', "'sales_tax_also_charged' AND f.value = 'true'::jsonb", "'sales_tax_also_charged'")
+o('a place that no longer charges must be recorded', 'X16c', "AND f.value = 'true'::jsonb\n                               AND daterange(f.effective_from, f.effective_to, '[)') @> p_on", "AND f.value = 'true'::jsonb")
 
 # --- the published-rate report
 RG = part('CREATE OR REPLACE FUNCTION public.tax_levy_reference_gaps', 'COMMENT ON FUNCTION public.tax_levy_reference_gaps')
 def g(name, expect, old, new): m(name, expect, within(RG, old, new))
 g('a place the premise is outside is asked for', 'R8b', "                       AND m.relation = 'within'  -- v5.4.2-32: known to be outside is not in\n", '')
-g('a silenced place is asked for', 'R1', 'AND NOT EXISTS (SELECT 1 FROM public.premise_place_memberships a', 'AND NOT EXISTS (SELECT 1 FROM public.premise_place_memberships a JOIN public.places z ON false')
-g("another premise's area silences", 'R2b', 'WHERE a.service_location_id = m.service_location_id AND', 'WHERE')
+g('a silenced place is asked for', 'K14b', 'AND NOT EXISTS (SELECT 1 FROM public.premise_place_memberships a', 'AND NOT EXISTS (SELECT 1 FROM public.premise_place_memberships a JOIN public.places z ON false')
+g("another premise's area silences", 'R9', 'WHERE a.service_location_id = m.service_location_id AND', 'WHERE')
 g('an area the premise is outside silences', 'R4c', " AND a.relation = 'within' AND a.voided_at IS NULL", ' AND a.voided_at IS NULL')
 g('a voided area silences', 'R5', " AND a.relation = 'within' AND a.voided_at IS NULL", " AND a.relation = 'within'")
 g('an ended area silences', 'R6', " AND daterange(a.valid_from, a.valid_to, '[)') @> p_on", '')
-g('an area silences every other place', 'R7', "AND NOT public.combined_area_admits(a.place_id, p.kind_code, p.place_code, p_on, 'infinity'::timestamptz)", "AND p.kind_code <> 'combined_tax_area'")
+g('an area silences every other place', 'R9', "THEN NOT public.combined_area_admits(a.place_id, p.kind_code, p.place_code, p_on, 'infinity'::timestamptz)", "THEN p.kind_code <> 'combined_tax_area'")
+g('one area not known ends the report', 'K11', "CASE WHEN public.combined_area_list_known(a.place_id, p_on, 'infinity'::timestamptz)", 'CASE WHEN true')
+g('an area not known silences every other place', 'K11', 'ELSE false END', "ELSE p.kind_code <> 'combined_tax_area' END")
+g('the area facts read as this transaction knows them, not as committed', 'R9', "p.place_code, p_on, 'infinity'::timestamptz)", 'p.place_code, p_on, now())')
+g('the word on the list read as this transaction knows it, not as committed', 'K14b', "combined_area_list_known(a.place_id, p_on, 'infinity'::timestamptz)", 'combined_area_list_known(a.place_id, p_on, now())')
 # --- who may run what
-for f in ('combined_area_admits(uuid, text, text, date, timestamp with time zone)', 'sales_tax_places_as_of(uuid, date, timestamp with time zone)', 'sales_tax_over_limit(uuid, date)'):
+for f in ('combined_area_list_known(uuid, date, timestamp with time zone)', 'combined_area_admits(uuid, text, text, date, timestamp with time zone)', 'sales_tax_places_as_of(uuid, date, timestamp with time zone)', 'sales_tax_premise_gaps(uuid, date)'):
     m(f'everyone may run {f.split("(")[0]}', 'S1', ('\nCOMMIT;', f'\nGRANT EXECUTE ON FUNCTION public.{f} TO PUBLIC;\nCOMMIT;'))
-m('the core may not run them', 'S1', ('public.sales_tax_over_limit(uuid, date) TO tally_app, tally_core;', 'public.sales_tax_over_limit(uuid, date) TO tally_app;'))
+m('the core may not run them', 'S1', ('public.sales_tax_premise_gaps(uuid, date) TO tally_app, tally_core;', 'public.sales_tax_premise_gaps(uuid, date) TO tally_app;'))
 
 def clone(db):
     run(PSQL + ['-d', 'postgres', '-qc', f'DROP DATABASE IF EXISTS {db}'])

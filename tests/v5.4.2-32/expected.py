@@ -66,7 +66,7 @@ newer = {k for k in places if k not in old}
 for k, (n, cen) in places.items():
     out['city'].append((k, n, '2025-01-01' if k in newer else '1900-01-01'))
     out['census_code'].append((k, cen))
-    if k in tax_code: out['tax_code'].append((k, tax_code[k])); out['rate'].append(('municipality', k, pct(rate[tax_code[k]])))
+    if k in tax_code: out['tax_code'].append(('municipality', k, tax_code[k])); out['rate'].append(('municipality', k, pct(rate[tax_code[k]])))
 # ---- residential gas: a city or district with a rate; true when the published list has it
 listed = {l.split('\t')[0] for l in lines('comptroller-util-cities-2026-12-29.tsv')} - {'City'}
 fix = {'Fairview (Collin Co)': '2043063', 'Lowrey Crossing': 'Lowry Crossing', 'Shenadoah': 'Shenandoah'}
@@ -83,7 +83,7 @@ for l in listed:
 if sorted(lost) != ['Briar', 'Shoreacres', 'Westminster']: die(f'residential cities with no rate: {sorted(lost)}')
 for c, k in code_of.items(): out['residential'].append(('municipality', k, str(c in taxing).lower()))
 # ---- county, transit, districts
-for c, k in county.items(): out['rate'].append(('county', k, pct(rate[c])))
+for c, k in county.items(): out['rate'].append(('county', k, pct(rate[c]))); out['tax_code'].append(('county', k, c))
 T = [l.split('\t') for l in lines('comptroller-mta-2026-12-29.tsv')[1:]]
 for n, c, r, d in T:
     if float(r) != float(rate[c]): die(f'transit {n}: page {r}, file {rate[c]}')
@@ -91,7 +91,8 @@ for n, c, r, d in T:
 SP = {}
 for l in lines('comptroller-spd-2026-12-29.tsv')[1:]:
     r = l.split('\t'); SP.setdefault(r[2], (r[1], r[3], day(r[4])))
-SP['5129612'] = ('Forney Crime Control and Prevention District', '.0025', '2025-07-01')   # not on the district page: first in the 2025 3rd-quarter rate file, not in the 2nd's
+SP['5129612'] = ('Forney Crime Control and Prevention District', '.0025', '2025-07-01')   # not on the district page. The name is the city page's; the date is the first quarter seen (the 2025 3rd-quarter file has it, the 2nd's does not: read 2026-12-29, not saved)
+if not any(l.startswith(SP['5129612'][0] + '\t5129612\t') for l in lines('comptroller-city-2026-12-29.tsv')): die("Forney's crime district: not as the city page has it")
 SP['5043553'] = ('Melissa Crime Control and Prevention District', '.0025', '2025-04-01')   # its date is on the residential list
 SP['5043562'] = ('Melissa Fire Control, Prevention and EMS District', '.0025', '2025-04-01')
 file_spd = {c for c in rate if c[0] == '5'}
@@ -127,17 +128,23 @@ for l in lines('comptroller-combined-area-2026-12-29.tsv'):
     elif cur: A[cur][3].add(r[1])
 if set(A) != set(area_rows): die(f'areas on one list only: {set(A) ^ set(area_rows)}')
 cn = {norm(places[k][0].replace('Town of ', '')): k for c, k in code_of.items()}
+UNKNOWN, page_only = '6109616', set()
 for c, (n, r, d, also) in A.items():
     if abs(r - float(rate[c]) * 100) > 1e-9: die(f'area {n}: page {r}, file {rate[c]}')
     also = set(also)
-    for f in area_rows[c]: also |= {x for x in (f[4], f[7], f[10]) if x not in ('n/a', '')}
-    if c == '6109616' and not also: also = {'4109000'}         # Itasca: both lists leave out Hill County, whose tax covers the whole county
+    infile = {x for f in area_rows[c] for x in (f[4], f[7], f[10]) if x not in ('n/a', '')}
+    if infile - also: die(f'area {n}: the rate file names {infile - also}, the page does not')
+    if area_rows[c] and also - infile: page_only.add(c)        # the page names a place the rate file leaves out: the page is taken
     tot = float(rate[c]) + sum(float(rate[x]) for x in also)
-    if abs(tot - .02) > 1e-9: die(f'area {n}: {tot} with {sorted(also)}')
+    if c == UNKNOWN:                                           # Itasca: what still charges is not known (Ryan 2026-12-30); neither list names a place, and the rate falls short of the limit
+        if also or abs(tot - .015) > 1e-9: die(f'area {n}: the lists now say {sorted(also)}, {tot}')
+    elif abs(tot - .02) > 1e-9: die(f'area {n}: {tot} with {sorted(also)}')
+    else: out['list_known'].append((c,))
     par = cn.get(norm(n.split('/')[0]))
     if not par: die(f'area {n}: no city')
     out['area'].append((c, n, par, d)); out['rate'].append(('combined_tax_area', c, pct(rate[c])))
     for x in also: out['also'].append((c, {'4': 'county:' + county.get(x, '?'), '5': 'special_purpose_district:' + x, '3': 'transit_authority:' + x}[x[0]]))
+if page_only != {'6011604', '6212610', '6089601', '6105040', '6109625', '6163637', '6227070', '6227677', '6246656', '6246674'}: die(f'areas whose two lists differ: {sorted(page_only)}')
 out['rate'].append(('state', 'TX', STATE))
 if __name__ == '__main__':
     for g in sorted(out):

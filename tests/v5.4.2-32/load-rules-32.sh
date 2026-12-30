@@ -8,12 +8,16 @@
 #   P5  as tally_app                                                         refused
 #   P6  applied twice: every places and place_facts row is unchanged
 #   P7  after later migrations (a rate closed and superseded, a city closed and succeeded, a city, a district and a
-#       combined area added from a later date), it re-applies and changes nothing
+#       combined area added from a later date, one more place charging in an area, and Itasca's list known, from then), it re-applies and changes nothing
 #   P8  a state rate already present from an earlier date, the same value    kept, not doubled
 #   P9  a refused load leaves no row behind
 #   P10 a listed city whose only row ended before the load's date            refused, named
 #   P11 a published rate that ended by the load's date                       the new one is loaded after it
 #   P12 a district present under another parent                              refused, named
+#   P13 after the load, one more place that charges in a combined area, from the load's date   refused, named
+#   P14 after the load, a rate on a city the lists give none (Shoreacres)     refused, named
+#   P15 a district present with another start date                           refused, named
+#   P16 after the load, a word that Itasca's list is known                    refused, named
 #   usage: [DB=name] load-rules-32.sh [patch]       (database lr32 unless named; one run per name)
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); P=${1:-$ROOT/sql/v5.4.2-32-texas-places.sql}; DB=${DB:-lr32}; fail=0
@@ -68,6 +72,9 @@ plant P7 "BEGIN;
       FROM (SELECT id FROM public.places WHERE kind_code = 'state' AND place_code = 'TX' AND effective_to IS NULL) t,
            (VALUES ('municipality', '02411892', 'Shoreacres (renamed)'), ('municipality', '09999998', 'Newtown'),
                    ('special_purpose_district', '5079809', 'Rosenberg Crime Control and Prevention District'), ('combined_tax_area', '6129612', 'Crandall/Kaufman 7')) v(k, c, n);
+  INSERT INTO public.place_facts (place_id, fact_code, fact_key, value, effective_from, source_note)
+    SELECT p.id, v.f, v.k, 'true', DATE '2027-01-01', 'later' FROM public.places p JOIN (VALUES ('6191606', 'sales_tax_also_charged', 'special_purpose_district:5191508'), ('6109616', 'sales_tax_also_charged_known', NULL)) v(c, f, k)
+      ON p.kind_code = 'combined_tax_area' AND p.place_code = v.c;
   COMMIT;"
 b=$(fp); out=$(apply); st=$?; same "P7 after later corrections and additions it re-applies and changes nothing" $st "$b" "$(fp)" "$out"
 
@@ -81,6 +88,16 @@ fresh; plant P11 "$(printf "$TXRATE" 6 2026-01-01) UPDATE public.place_facts SET
 n=$(docker exec tally-pg psql -U tally -d $DB -Atc "SELECT string_agg((f.value #>> '{}') || ' ' || f.effective_from, ', ' ORDER BY f.effective_from) FROM public.place_facts f JOIN public.places p ON p.id = f.place_id WHERE p.kind_code = 'state' AND p.state_code = 'TX' AND f.fact_code = 'sales_tax_rate'")
 if [ $st -eq 0 ] && [ "$n" = "6 2026-01-01, 6.25 2026-10-01" ]; then echo "PASS P11 a rate that ended by the load's date is kept and the new one follows it"; else echo "FAIL P11 [otherwise] exit $st, $n: $(grep -m1 ERROR <<<"$out")"; fail=1; fi
 fresh; plant P12 "INSERT INTO public.places (kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
-  SELECT 'special_purpose_district', 'TX', '5191508', 'Randall County Assistance District No. 1', id, DATE '2026-01-01', 'planted' FROM public.places WHERE kind_code = 'county' AND place_code = '48381' AND effective_to IS NULL;"
+  SELECT 'special_purpose_district', 'TX', '5191508', 'Randall County Assistance District No. 1', id, DATE '2012-04-01', 'planted' FROM public.places WHERE kind_code = 'county' AND place_code = '48381' AND effective_to IS NULL;"
 out=$(apply); refused "P12 a district present under another parent is refused" "5191508 is already present.*parent 48381" "$out" $?
+# After a good load: a fact of a loaded kind the lists do not have, in force on the load's date.
+extra() { fresh; out=$(apply) || { echo "FAIL $1 [refused] first apply: $(grep -m1 ERROR <<<"$out")"; fail=1; return; }; plant "$1" "$2"; out=$(apply); refused "$1 $3" "$4" "$out" $?; }
+FACT="INSERT INTO public.place_facts (place_id, fact_code, fact_key, value, effective_from, source_note)
+      SELECT id, '%s', %s, '%s', DATE '2026-10-01', 'planted' FROM public.places WHERE kind_code = '%s' AND state_code = 'TX' AND place_code = '%s' AND effective_to IS NULL;"
+extra P13 "$(printf "$FACT" sales_tax_also_charged "'special_purpose_district:5191508'" true combined_tax_area 6191606)" "one more place charging in a combined area is refused" "sales_tax_also_charged special_purpose_district:5191508 of true is not on the published lists"
+extra P14 "$(printf "$FACT" sales_tax_rate NULL 2 municipality 02411892)" "a rate on a city the lists give none is refused" "(Shoreacres): sales_tax_rate .*is not on the published lists"
+extra P16 "$(printf "$FACT" sales_tax_also_charged_known NULL true combined_tax_area 6109616)" "a word that Itasca's list is known is refused" "sales_tax_also_charged_known .*is not on the published lists"
+fresh; plant P15 "INSERT INTO public.places (kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+  SELECT 'special_purpose_district', 'TX', '5191508', 'Randall County Assistance District No. 1', id, DATE '2012-07-01', 'planted' FROM public.places WHERE kind_code = 'state' AND place_code = 'TX' AND effective_to IS NULL;"
+out=$(apply); refused "P15 a district present with another start date is refused" "5191508 is already present.*from 2012-07-01.*from 2012-04-01" "$out" $?
 exit $fail

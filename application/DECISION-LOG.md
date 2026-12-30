@@ -6,6 +6,12 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-30 (rates, -32 r2) — Ryan: what charges in Itasca's combined area is recorded as not known; an area whose list is not known gives no answer
+
+- **What else charges sales tax in Itasca's combined area (6109616) is recorded as not known, and a bill there stops, until the Comptroller answers (Ryan, 2026-12-30: "yes, mark Itasca as not known and build round two"; of three).** Both published lists name no other place, and the area's rate is 1.5%; round one had added Hill County's 0.5% by inference. Example, a business there with $100 of gas: with the county $2.00 of local tax, without it $1.50. *Why:* no customer is there, so waiting costs nothing; neither guess is billed; a fact can be added later but not withdrawn from its first day. *Not chosen:* keeping the county (strong evidence: Abbott's area with the same district and rate names it, and the other 111 areas add to exactly 2%; if wrong, 50 cents overcharged and owed back); leaving it out (if wrong, the utility owes the state 50 cents). *Known cost, stated to Ryan:* a utility there cannot bill addresses in the overlap until the answer comes; the rest of Itasca bills normally.
+- **Settled by rule (the three reviews of round one, all "not yet"):** a dated fact says an area's list is complete; without it on the date, as known at the instant, the lookup refuses, so a date before 2026-10-01 is refused in every combined area (it had left out the taxes that still charge). The report of premises lists such a premise, one with local taxes and no limit on record, and one recorded in an area but not in a place its list names (charged 1% for 2%); it is renamed `sales_tax_premise_gaps`. The published-rate report treats such an area as silencing nothing: a false alarm, never a missed one. A state with no limit is recorded with 100, so that "no limit" and "not known" stay apart. The load's closing check reads the tables, both ways.
+- *Where it lives:* `application/texas-places-build-2026-12-29/v5.4.2-32-r2-plan.md`, the patch's header (L3, L4, L8 to L10), the contract draft.
+
 ## 2026-12-30 (scenarios) — Kyle's twelve answers on bills, fees, and moving in and out, folded in
 
 - **What.** Kyle answered both of Ryan's messages of 2026-12-29 by Slack; the answers are filed in GBM (`application/kyle-decisions-2026-12-30-bills-fees-and-moving-out.md`, Section CJ) with his words. Those that change what the scenarios expected:

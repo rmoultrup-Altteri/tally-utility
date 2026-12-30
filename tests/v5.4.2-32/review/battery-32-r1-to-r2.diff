@@ -1,0 +1,353 @@
+--- tests/v5.4.2-32/review/battery-32-frozen-r1.sql	2026-12-30 11:21:30
++++ tests/v5.4.2-32/review/battery-32-frozen-r2.sql	2026-12-30 15:29:19
+@@ -15,8 +15,11 @@
+ --   M  on the tax axis a premise is in the city or in its combined area, never
+ --      both; on the regulatory axis it stays in the city.
+ --   P  the places whose sales tax is charged at a premise.
+---   X  the report of premises whose local taxes pass the state's limit (Ryan
+---      2026-12-29: such a bill stops).
++--   X  the report of premises whose sales tax cannot be charged as recorded:
++--      over the state's limit (Ryan 2026-12-29: such a bill stops), the limit
++--      or an area's list not known, a place the area names not recorded.
++--   K  a combined area whose list of what still charges is not known: every
++--      date before the lists start, and Itasca on any (Ryan 2026-12-30).
+ --   R  the published-rate report does not ask for a tax a combined area silences.
+ --
+ -- Real places are used, as loaded: Amarillo (2%) and Randall County Assistance
+@@ -97,13 +100,14 @@
+ SELECT pg_temp.ok_q('V3 it carries a published rate in percent, beside the five kinds that did',
+   $q$SELECT 'combined_tax_area' = ANY (place_kinds) AND cardinality(place_kinds) = 6 AND value_min = 0 AND value_max = 100
+        FROM public.place_fact_kinds WHERE fact_code = 'sales_tax_rate'$q$);
+-SELECT pg_temp.ok_q('V4 the new facts: a city''s two codes, a state''s limit, and what still charges in a combined area (keyed)',
+-  $q$SELECT count(*) = 4 AND bool_and(CASE fact_code
+-              WHEN 'tax_authority_code'      THEN value_type = 'text' AND NOT keyed AND place_kinds = ARRAY['municipality']
++SELECT pg_temp.ok_q('V4 the new facts: the Comptroller''s code of a city or county, a city''s Census code, a state''s limit, what still charges in a combined area (keyed), and whether that list is known',
++  $q$SELECT count(*) = 5 AND bool_and(CASE fact_code
++              WHEN 'tax_authority_code'      THEN value_type = 'text' AND NOT keyed AND place_kinds = ARRAY['municipality', 'county']
+               WHEN 'census_place_code'       THEN value_type = 'text' AND NOT keyed AND place_kinds = ARRAY['municipality']
+               WHEN 'local_sales_tax_limit'   THEN value_type = 'number' AND NOT keyed AND place_kinds = ARRAY['state'] AND value_min = 0 AND value_max = 100
+-              WHEN 'sales_tax_also_charged'  THEN value_type = 'boolean' AND keyed AND place_kinds = ARRAY['combined_tax_area'] END)
+-       FROM public.place_fact_kinds WHERE fact_code IN ('tax_authority_code', 'census_place_code', 'local_sales_tax_limit', 'sales_tax_also_charged')$q$);
++              WHEN 'sales_tax_also_charged'  THEN value_type = 'boolean' AND keyed AND place_kinds = ARRAY['combined_tax_area']
++              WHEN 'sales_tax_also_charged_known' THEN value_type = 'boolean' AND NOT keyed AND place_kinds = ARRAY['combined_tax_area'] END)
++       FROM public.place_fact_kinds WHERE fact_code IN ('tax_authority_code', 'census_place_code', 'local_sales_tax_limit', 'sales_tax_also_charged', 'sales_tax_also_charged_known')$q$);
+ SELECT pg_temp.ok_q('V5 the guards lifted to change the vocabulary are back, always on',
+   $q$SELECT count(*) = 2 AND bool_and(tgenabled = 'A') FROM pg_trigger
+       WHERE tgname = 'a_enforce_place_vocabulary_immutable' AND tgrelid IN ('public.place_kinds'::regclass, 'public.place_fact_kinds'::regclass)$q$);
+@@ -134,32 +138,37 @@
+ SELECT pg_temp.ok_q('L7 each districts type',
+   $q$SELECT count(*) = 512 AND md5(string_agg(t, E'\n' ORDER BY t COLLATE "C")) = '6022c1f3fddb294ccf16f8dd7e17b052'
+        FROM (SELECT p.place_code || '|' || (f.value #>> '{}') AS t FROM public.place_facts f JOIN public.places p ON p.id = f.place_id WHERE f.fact_code = 'special_district_type' AND p.state_code = 'TX' AND f.effective_to IS NULL) x$q$);
+-SELECT pg_temp.ok_q('L8 the Comptrollers code of each city that has one',
+-  $q$SELECT count(*) = 1175 AND md5(string_agg(t, E'\n' ORDER BY t COLLATE "C")) = '3584f569adeeddabb9e8b05e2e600f7c'
+-       FROM (SELECT p.place_code || '|' || (f.value #>> '{}') AS t FROM public.place_facts f JOIN public.places p ON p.id = f.place_id WHERE f.fact_code = 'tax_authority_code' AND p.state_code = 'TX' AND f.effective_to IS NULL) x$q$);
++SELECT pg_temp.ok_q('L8 the Comptrollers code of each city and county that has one',
++  $q$SELECT count(*) = 1300 AND md5(string_agg(t, E'\n' ORDER BY t COLLATE "C")) = '2677871aab9be124a7c6a7043902c904'
++       FROM (SELECT p.kind_code || '|' || p.place_code || '|' || (f.value #>> '{}') AS t FROM public.place_facts f JOIN public.places p ON p.id = f.place_id WHERE f.fact_code = 'tax_authority_code' AND p.state_code = 'TX' AND f.effective_to IS NULL) x$q$);
+ SELECT pg_temp.ok_q('L9 each citys Census code',
+   $q$SELECT count(*) = 1227 AND md5(string_agg(t, E'\n' ORDER BY t COLLATE "C")) = '4f583e436425ec4b4339039632623b0a'
+        FROM (SELECT p.place_code || '|' || (f.value #>> '{}') AS t FROM public.place_facts f JOIN public.places p ON p.id = f.place_id WHERE f.fact_code = 'census_place_code' AND p.state_code = 'TX' AND f.effective_to IS NULL) x$q$);
+ SELECT pg_temp.ok_q('L10 what still charges in each combined area',
+-  $q$SELECT count(*) = 72 AND md5(string_agg(t, E'\n' ORDER BY t COLLATE "C")) = '47f53d40892027085b3c38f625b04049'
++  $q$SELECT count(*) = 71 AND md5(string_agg(t, E'\n' ORDER BY t COLLATE "C")) = '9efb32d824fa5fbeb818a94e35373a31'
+        FROM (SELECT p.place_code || '|' || f.fact_key AS t FROM public.place_facts f JOIN public.places p ON p.id = f.place_id WHERE f.fact_code = 'sales_tax_also_charged' AND p.state_code = 'TX' AND f.effective_to IS NULL AND f.value = 'true') x$q$);
++SELECT pg_temp.ok_q('L10b the areas whose list is known: all but Itascas (Ryan 2026-12-30)',
++  $q$SELECT count(*) = 111 AND md5(string_agg(t, E'\n' ORDER BY t COLLATE "C")) = '112e4497e82e079aa6dafeddf8695ca4'
++       FROM (SELECT p.place_code AS t FROM public.place_facts f JOIN public.places p ON p.id = f.place_id WHERE f.fact_code = 'sales_tax_also_charged_known' AND p.state_code = 'TX' AND f.effective_to IS NULL AND f.value = 'true') x$q$);
++SELECT pg_temp.ok_q('L10c Itascas area is there with its own rate, and nothing says what else charges in it',
++  $q$SELECT array_agg(f.fact_code || ' ' || (f.value #>> '{}')) = ARRAY['sales_tax_rate 1.5'] FROM public.place_facts f WHERE f.place_id = pg_temp.pl('combined_tax_area', '6109616')$q$);
+ SELECT pg_temp.ok_q('L11 the state''s limit on local sales tax is 2 percent',
+   $q$SELECT count(*) = 1 AND bool_and(f.value = '2') FROM public.place_facts f JOIN public.places p ON p.id = f.place_id
+       WHERE p.kind_code = 'state' AND p.state_code = 'TX' AND f.fact_code = 'local_sales_tax_limit' AND f.effective_to IS NULL$q$);
+ SELECT pg_temp.ok_q('L12 cities, authorities and districts sit under Texas',
+   $q$SELECT count(*) = 1749 AND bool_and(p.parent_place_id = pg_temp.pl('state', 'TX')) FROM public.places p
+       WHERE p.state_code = 'TX' AND p.kind_code IN ('municipality', 'transit_authority', 'special_purpose_district')$q$);
+-SELECT pg_temp.ok_q('L13 in every combined area its own rate and the rates still charged there add to exactly the limit',
+-  $q$SELECT count(*) = 112 AND bool_and(a.rate + coalesce(a.also, 0) = 2) FROM (
++SELECT pg_temp.ok_q('L13 in every combined area whose list is known its own rate and the rates still charged there add to exactly the limit',
++  $q$SELECT count(*) = 111 AND bool_and(a.rate + coalesce(a.also, 0) = 2) FROM (
+        SELECT p.id, (SELECT (f.value #>> '{}')::numeric FROM public.place_facts f WHERE f.place_id = p.id AND f.fact_code = 'sales_tax_rate') AS rate,
+               (SELECT sum((r.value #>> '{}')::numeric) FROM public.place_facts k
+                  JOIN public.places o ON o.state_code = 'TX' AND o.kind_code = split_part(k.fact_key, ':', 1) AND o.place_code = split_part(k.fact_key, ':', 2)
+                  JOIN public.place_facts r ON r.place_id = o.id AND r.fact_code = 'sales_tax_rate'
+                 WHERE k.place_id = p.id AND k.fact_code = 'sales_tax_also_charged' AND k.value = 'true') AS also
+-         FROM public.places p WHERE p.kind_code = 'combined_tax_area') a$q$);
++         FROM public.places p WHERE p.kind_code = 'combined_tax_area' AND EXISTS (SELECT 1 FROM public.place_facts n WHERE n.place_id = p.id AND n.fact_code = 'sales_tax_also_charged_known' AND n.value = 'true')) a$q$);
+ SELECT pg_temp.ok_q('L14 the rates, and what still charges, are dated from the quarter of the file: nothing earlier is claimed',
+   $q$SELECT count(*) > 0 AND bool_and(f.effective_from = DATE '2026-10-01') FROM public.place_facts f JOIN public.places p ON p.id = f.place_id
+-      WHERE p.state_code = 'TX' AND f.fact_code IN ('sales_tax_rate', 'residential_gas_taxable', 'sales_tax_also_charged', 'local_sales_tax_limit', 'tax_authority_code', 'census_place_code')$q$);
++      WHERE p.state_code = 'TX' AND f.fact_code IN ('sales_tax_rate', 'residential_gas_taxable', 'sales_tax_also_charged', 'sales_tax_also_charged_known', 'local_sales_tax_limit', 'tax_authority_code', 'census_place_code')$q$);
+ SELECT pg_temp.ok_q('L15 every row loaded cites its source and the patch',
+   $q$SELECT bool_and(note ~ '(Comptroller|Census|USGS|Tax Code)' AND note ~ 'v5\.4\.2-32') FROM (
+        SELECT p.source_note AS note FROM public.places p WHERE p.state_code = 'TX' AND p.kind_code IN ('municipality', 'transit_authority', 'special_purpose_district', 'combined_tax_area')
+@@ -167,7 +176,7 @@
+                   WHERE p.state_code = 'TX' AND f.fact_code NOT IN ('time_zone', 'time_zone_uniform')) x$q$);
+ SELECT pg_temp.ok_q('L16 the file''s "Error" and "Unspecified" rows are not places',
+   $q$SELECT NOT EXISTS (SELECT 1 FROM public.places WHERE name ~* '(^error|unspecified)' OR place_code IN ('5888506', '5999502', '3999986', '3999995', '1555553', '1777779'))$q$);
+-SELECT pg_temp.ok_q('L17 a city with no sales tax is there, with no Comptroller code, rate or residential fact (Shoreacres)',
++SELECT pg_temp.ok_q('L17 a city the rate file gives no sales tax is there, with no Comptroller code, rate or residential fact (Shoreacres; the city page still has 2 percent, known limit L8)',
+   $q$SELECT count(*) = 1 AND bool_and(NOT EXISTS (SELECT 1 FROM public.place_facts f WHERE f.place_id = p.id AND f.fact_code IN ('tax_authority_code', 'sales_tax_rate', 'residential_gas_taxable')))
+        FROM public.places p WHERE p.kind_code = 'municipality' AND p.state_code = 'TX' AND p.name = 'Shoreacres'$q$);
+ SELECT pg_temp.ok_q('L18 the two cities named Reno are two places with their own codes and rates',
+@@ -185,6 +194,9 @@
+ --   d6 business: Amarillo until 2026-11-01, then the area; the district throughout
+ --   d7 business: Amarillo and the district; known to be outside the area
+ --   d8 business: the Amarillo area; known to be outside the district
++--   d10 business: Itasca's area and Hill County (the area's list not known)
++--   d11 business: Abbott's first area and Hill County from 2026-01-01, before the
++--      lists start; the utility's levies there from that day too
+ -- T2's: d9 business in the Amarillo area and the district.
+ -- ---------------------------------------------------------------------------
+ INSERT INTO public.tenants (id, name, slug) VALUES (pg_temp.id('a1'), 'T1 Gasco', 'bat32-t1'), (pg_temp.id('a2'), 'T2 Gasco', 'bat32-t2');
+@@ -194,9 +206,9 @@
+ SELECT pg_temp.id(t), s, 'distribution', 'TX', 'investor_owned', true, DATE '2000-01-01', 'Battery certificate', DATE '2000-01-01'
+   FROM (VALUES ('a1', 'gas'), ('a1', 'water'), ('a2', 'gas')) v(t, s);
+ INSERT INTO public.customers (id, tenant_id, customer_number, customer_type)
+-SELECT pg_temp.id('c' || n), pg_temp.id(CASE n WHEN 9 THEN 'a2' ELSE 'a1' END), 'B32-C' || n, CASE n WHEN 4 THEN 'residential' ELSE 'commercial' END FROM generate_series(1, 9) n;
++SELECT pg_temp.id('c' || n), pg_temp.id(CASE n WHEN 9 THEN 'a2' ELSE 'a1' END), 'B32-C' || n, CASE n WHEN 4 THEN 'residential' ELSE 'commercial' END FROM generate_series(1, 11) n;
+ INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip)
+-SELECT pg_temp.id('d' || n), pg_temp.id(CASE n WHEN 9 THEN 'a2' ELSE 'a1' END), pg_temp.id('c' || n), 'L' || n, n || ' Main', 'Amarillo', 'TX', '79101' FROM generate_series(1, 9) n;
++SELECT pg_temp.id('d' || n), pg_temp.id(CASE n WHEN 9 THEN 'a2' ELSE 'a1' END), pg_temp.id('c' || n), 'L' || n, n || ' Main', 'Amarillo', 'TX', '79101' FROM generate_series(1, 11) n;
+ DO $$
+ DECLARE r record;
+ BEGIN
+@@ -246,7 +258,7 @@
+ SELECT pg_temp.ok_q('P2 in the area: the state and the area; the district is recorded and not charged', 'SELECT ' || pg_temp.charged('d2') || $q$ = ARRAY['6191606', 'TX']$q$);
+ SELECT pg_temp.ok_q('P3 an area that names a county and a district: they are charged, the district it does not name is not',
+   'SELECT ' || pg_temp.charged('d3') || $q$ = ARRAY['48217', '5109536', '6109625', 'TX']$q$);
+-SELECT pg_temp.ok_q('P4 a place the area names but the premise is not recorded in is not made up', 'SELECT ' || pg_temp.charged('d5') || $q$ = ARRAY['6109625', 'TX']$q$);
++SELECT pg_temp.ok_q('P4 a place the area names but the premise is not recorded in is not made up (X15 reports it)', 'SELECT ' || pg_temp.charged('d5') || $q$ = ARRAY['6109625', 'TX']$q$);
+ SELECT pg_temp.ok_q('P5 the day before the area starts for the premise: the city and the district', 'SELECT ' || pg_temp.charged('d6', '2026-10-31') || $q$ = ARRAY['02409694', '5191508', 'TX']$q$);
+ SELECT pg_temp.ok_q('P5b from its first day: the area', 'SELECT ' || pg_temp.charged('d6', '2026-11-01') || $q$ = ARRAY['6191606', 'TX']$q$);
+ SELECT pg_temp.ok_q('P6 known to be outside the area: nothing is silenced', 'SELECT ' || pg_temp.charged('d7') || $q$ = ARRAY['02409694', '5191508', 'TX']$q$);
+@@ -304,73 +316,201 @@
+     pg_temp.levy_sql('99', 'municipality', '02409694', 2, true, 'water')));
+ SELECT pg_temp.ok_q('X1 only the two businesses whose area is missed are over (2.5 of 2); exactly 2 is not over, nor is a silenced district counted, nor the state''s own tax',
+   $q$SELECT array_agg(service_location_id ORDER BY service_location_id) = ARRAY[pg_temp.id('d1'), pg_temp.id('d7')]
+-            AND bool_and(local_rate_percent = 2.5 AND limit_percent = 2) FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15')$q$);
++            AND bool_and(local_rate_percent = 2.5 AND limit_percent = 2) FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE problem = 'over_limit'$q$);
+ SELECT pg_temp.ok_q('X2 the row says the service, the system, the customer type and the places that charge',
+-  $q$SELECT count(*) = 1 AND bool_and(service_type = 'gas' AND system_kind = 'distribution' AND customer_type = 'commercial'
++  $q$SELECT count(*) = 1 AND bool_and(problem = 'over_limit' AND service_type = 'gas' AND system_kind = 'distribution' AND customer_type = 'commercial'
+             AND places = ARRAY['Amarillo', 'Randall County Assistance District No. 1'])
+-       FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d1')$q$);
+-SELECT pg_temp.ok_q('X3 a home counts only the taxes that reach homes: the same places, not over',
+-  $q$SELECT NOT EXISTS (SELECT 1 FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d4'))$q$);
++       FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d1')$q$);
++SELECT pg_temp.ok_q('X3 a home counts only the taxes that reach homes: the same places, not over',
++  $q$SELECT NOT EXISTS (SELECT 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d4'))$q$);
+ SELECT pg_temp.ok_q('X4 it reads the date: the premise recorded in the area from November was over in October',
+-  $q$SELECT count(*) = 1 FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-10-31') WHERE service_location_id = pg_temp.id('d6')$q$);
+-SELECT pg_temp.refuses_at('X5 no utility', $q$SELECT * FROM public.sales_tax_over_limit(NULL, DATE '2026-11-15')$q$, '22004', 'required');
+-SELECT pg_temp.refuses_at('X5b no date', $q$SELECT * FROM public.sales_tax_over_limit(pg_temp.id('a1'), NULL)$q$, '22004', 'required');
+-SELECT pg_temp.ok_q('X6 another utility''s id answers nothing', $q$SELECT NOT EXISTS (SELECT 1 FROM public.sales_tax_over_limit(pg_temp.id('a2'), DATE '2026-11-15'))$q$);
++  $q$SELECT count(*) = 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-10-31') WHERE service_location_id = pg_temp.id('d6') AND problem = 'over_limit'$q$);
++SELECT pg_temp.refuses_at('X5 no utility', $q$SELECT * FROM public.sales_tax_premise_gaps(NULL, DATE '2026-11-15')$q$, '22004', 'required');
++SELECT pg_temp.refuses_at('X5b no date', $q$SELECT * FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), NULL)$q$, '22004', 'required');
++SELECT pg_temp.ok_q('X6 another utility''s id answers nothing', $q$SELECT NOT EXISTS (SELECT 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a2'), DATE '2026-11-15'))$q$);
+ SAVEPOINT x7;
+ SELECT pg_temp.admits('X7a a home''s district starts to reach homes', $q$UPDATE public.tax_levies SET effective_to = DATE '2026-11-01' WHERE id = pg_temp.id('93')$q$);
+-SELECT pg_temp.ok_q('X7b a levy that has ended is not counted: nobody is over', $q$SELECT NOT EXISTS (SELECT 1 FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15'))$q$);
++SELECT pg_temp.ok_q('X7b a levy that has ended is not counted: nobody is over', $q$SELECT NOT EXISTS (SELECT 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE problem = 'over_limit')$q$);
+ SELECT pg_temp.admits('X7c', replace(pg_temp.levy_sql('9a', 'special_purpose_district', '5191508', 0.5, true), 'DATE ''2026-10-01''', 'DATE ''2026-11-01'''));
+ SELECT pg_temp.ok_q('X7d its successor reaches homes: the home is over too',
+-  $q$SELECT count(*) = 1 FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d4') AND customer_type = 'residential'$q$);
++  $q$SELECT count(*) = 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d4') AND customer_type = 'residential' AND problem = 'over_limit'$q$);
+ ROLLBACK TO SAVEPOINT x7;
+ SAVEPOINT x8;
+ SELECT pg_temp.admits('X8a the clerk corrects the premise: its city record was wrong from the first day, it is in the area',
+   $q$UPDATE public.premise_place_memberships SET void_reason = 'in the combined area' WHERE service_location_id = pg_temp.id('d1') AND place_kind = 'municipality'$q$);
+ SELECT pg_temp.admits('X8b', pg_temp.member_sql('d1', 'combined_tax_area', '6191606'));
+-SELECT pg_temp.ok_q('X8c it leaves the report', $q$SELECT NOT EXISTS (SELECT 1 FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d1'))$q$);
++SELECT pg_temp.ok_q('X8c it leaves the report', $q$SELECT NOT EXISTS (SELECT 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d1'))$q$);
+ ROLLBACK TO SAVEPOINT x8;
+ RESET ROLE;
+ -- As the owner, whom row-level security does not hold: the report's own filters.
+ SAVEPOINT x9;
+ SELECT pg_temp.admits('X9a T2 levies more than the limit in the area', pg_temp.levy_sql('9e', 'combined_tax_area', '6191606', 3, true, 'gas', 'a2'));
+ SELECT pg_temp.ok_q('X9b each utility''s report holds its own premises and its own rates',
+-  $q$SELECT (SELECT array_agg(service_location_id ORDER BY service_location_id) FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15')) = ARRAY[pg_temp.id('d1'), pg_temp.id('d7')]
+-        AND (SELECT array_agg(service_location_id || ' ' || local_rate_percent) FROM public.sales_tax_over_limit(pg_temp.id('a2'), DATE '2026-11-15')) = ARRAY[pg_temp.id('d9') || ' 3']$q$);
++  $q$SELECT (SELECT array_agg(service_location_id ORDER BY service_location_id) FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15')) = ARRAY[pg_temp.id('d1'), pg_temp.id('d5'), pg_temp.id('d7')]
++        AND (SELECT array_agg(service_location_id || ' ' || local_rate_percent) FROM public.sales_tax_premise_gaps(pg_temp.id('a2'), DATE '2026-11-15')) = ARRAY[pg_temp.id('d9') || ' 3']$q$);
+ ROLLBACK TO SAVEPOINT x9;
+ SAVEPOINT x10;
+ UPDATE public.service_locations SET state = ' tx ' WHERE id = pg_temp.id('d1');
+ SELECT pg_temp.ok_q('X10 the premise''s state typed otherwise: still judged',
+-  $q$SELECT count(*) = 1 FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d1')$q$);
++  $q$SELECT count(*) = 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d1')$q$);
+ ROLLBACK TO SAVEPOINT x10;
+ SAVEPOINT x11;
+ INSERT INTO public.place_facts (place_id, fact_code, value, effective_from, effective_to, source_note)
+ VALUES (pg_temp.pl('state', 'TX'), 'local_sales_tax_limit', '1', DATE '2020-01-01', DATE '2026-10-01', 'battery-32');
+ SELECT pg_temp.ok_q('X11 the limit is the one in force on the date: an older, lower one is not read',
+-  $q$SELECT array_agg(DISTINCT limit_percent) = ARRAY[2::numeric] AND count(*) = 2 FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15')$q$);
++  $q$SELECT array_agg(DISTINCT limit_percent) = ARRAY[2::numeric] AND count(*) = 2 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE problem = 'over_limit'$q$);
+ ROLLBACK TO SAVEPOINT x11;
+ SAVEPOINT x12;
+ INSERT INTO public.places (kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+ VALUES ('special_purpose_district', 'TX', '6191606', 'A district with the area''s code', pg_temp.pl('state', 'TX'), DATE '2026-10-01', 'battery-32');
+ SELECT pg_temp.admits('X12a the utility levies for a district that has the area''s code', pg_temp.levy_sql('9f', 'special_purpose_district', '6191606', 1, true));
+ SELECT pg_temp.ok_q('X12b a levy answers only for its own kind of place',
+-  $q$SELECT array_agg(service_location_id ORDER BY service_location_id) = ARRAY[pg_temp.id('d1'), pg_temp.id('d7')] FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15')$q$);
++  $q$SELECT array_agg(service_location_id ORDER BY service_location_id) = ARRAY[pg_temp.id('d1'), pg_temp.id('d7')] FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE problem = 'over_limit'$q$);
+ ROLLBACK TO SAVEPOINT x12;
+ SAVEPOINT x13;
+ INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, effective_from, evidence_reference, evidence_date)
+ VALUES (pg_temp.id('a1'), 'gas', 'piped_propane_distribution', 'TX', 'investor_owned', true, DATE '2000-01-01', 'Battery certificate', DATE '2000-01-01');
+ SELECT pg_temp.admits('X13a the utility levies the city''s tax on a second gas system', replace(pg_temp.levy_sql('a0', 'municipality', '02409694', 2, true), '''distribution''', '''piped_propane_distribution'''));
+ SELECT pg_temp.ok_q('X13b each system is judged by itself',
+-  $q$SELECT count(*) = 2 AND bool_and(local_rate_percent = 2.5 AND system_kind = 'distribution') FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15')$q$);
++  $q$SELECT count(*) = 2 AND bool_and(local_rate_percent = 2.5 AND system_kind = 'distribution') FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE problem = 'over_limit'$q$);
+ ROLLBACK TO SAVEPOINT x13;
+ SAVEPOINT x14;
+ INSERT INTO public.places (kind_code, state_code, place_code, name, effective_from, source_note) VALUES ('state', 'OK', 'OK', 'Oklahoma', DATE '1907-11-16', 'battery-32');
+ INSERT INTO public.place_facts (place_id, fact_code, value, effective_from, source_note)
+ SELECT id, 'local_sales_tax_limit', '1', DATE '2026-10-01', 'battery-32' FROM public.places WHERE kind_code = 'state' AND place_code = 'OK' AND effective_to IS NULL;
+ SELECT pg_temp.ok_q('X14 another state''s limit is not Texas''s',
+-  $q$SELECT count(*) = 2 AND bool_and(limit_percent = 2) FROM public.sales_tax_over_limit(pg_temp.id('a1'), DATE '2026-11-15')$q$);
++  $q$SELECT count(*) = 2 AND bool_and(limit_percent = 2) FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE problem = 'over_limit'$q$);
+ ROLLBACK TO SAVEPOINT x14;
++-- A premise in an area and not in a place its list names: 1 percent charged for 2, and the lookup does not make it up.
++SELECT pg_temp.ok_q('X15 the premise in Abbott''s area alone is reported, with the two places its list names and nothing records; nobody else is',
++  $q$SELECT array_agg(service_location_id) = ARRAY[pg_temp.id('d5')] AND bool_and(places = ARRAY['Hill County', 'Hill County Emergency Services District No. 1'] AND customer_type = 'commercial' AND service_type IS NULL)
++       FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE problem = 'area_place_not_recorded'$q$);
++SAVEPOINT x15;
++SELECT pg_temp.admits('X15b the county is recorded, and the district as a place the premise is outside',
++  pg_temp.member_sql('d5', 'county', '48217') || '; ' || pg_temp.member_sql('d5', 'special_purpose_district', '5109536', 'tax', '2026-10-01', NULL, 'outside'));
++SELECT pg_temp.ok_q('X15c outside is not within: the district is still reported, the county no more',
++  $q$SELECT count(*) = 1 AND bool_and(places = ARRAY['Hill County Emergency Services District No. 1']) FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d5')$q$);
++ROLLBACK TO SAVEPOINT x15;
++SELECT pg_temp.admits('X15d recorded in both, but only from December', pg_temp.member_sql('d5', 'county', '48217', 'tax', '2026-12-01') || '; ' || pg_temp.member_sql('d5', 'special_purpose_district', '5109536', 'tax', '2026-12-01'));
++SELECT pg_temp.ok_q('X15e reported in November, not in December',
++  $q$SELECT (SELECT cardinality(places) = 2 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-30') WHERE service_location_id = pg_temp.id('d5'))
++        AND NOT EXISTS (SELECT 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-12-01') WHERE service_location_id = pg_temp.id('d5'))$q$);
++UPDATE public.premise_place_memberships SET void_reason = 'battery-32' WHERE service_location_id = pg_temp.id('d5') AND place_kind = 'county';
++SELECT pg_temp.ok_q('X15f a voided record is no record', $q$SELECT places = ARRAY['Hill County'] FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-12-01') WHERE service_location_id = pg_temp.id('d5')$q$);
++ROLLBACK TO SAVEPOINT x15;
++SAVEPOINT x16;
++SET CONSTRAINTS ALL IMMEDIATE; SET CONSTRAINTS ALL DEFERRED;
++ALTER TABLE public.place_facts DISABLE TRIGGER a_enforce_place_fact;
++UPDATE public.place_facts SET fact_key = 'county:99999' WHERE place_id = pg_temp.pl('combined_tax_area', '6109625') AND fact_key = 'county:48217';
++SELECT pg_temp.ok_q('X16 a list that names no known place is not passed over: its key is shown',
++  $q$SELECT 'county:99999' = ANY (places) FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d5')$q$);
++UPDATE public.place_facts SET value = 'false' WHERE place_id = pg_temp.pl('combined_tax_area', '6109625') AND fact_code = 'sales_tax_also_charged' AND fact_key LIKE 'special%';
++SELECT pg_temp.ok_q('X16b a place the list says does not charge need not be recorded',
++  $q$SELECT places = ARRAY['county:99999'] FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d5')$q$);
++UPDATE public.place_facts SET effective_to = DATE '2026-11-01', closed_at = now() WHERE place_id = pg_temp.pl('combined_tax_area', '6109625') AND fact_key = 'county:99999';
++SELECT pg_temp.ok_q('X16c nor one that has stopped charging there', $q$SELECT NOT EXISTS (SELECT 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d5'))$q$);
++ROLLBACK TO SAVEPOINT x16;
++-- No limit in force on the date.
++SAVEPOINT x17;
++SELECT pg_temp.admits('X17a a premise recorded in Amarillo and the district since 2025, and the city''s levy from January',
++  concat_ws('; ', pg_temp.member_sql('d10', 'municipality', '02409694', 'tax', '2025-06-01'), pg_temp.member_sql('d10', 'special_purpose_district', '5191508', 'tax', '2025-06-01'),
++    replace(replace(pg_temp.levy_sql('a1', 'municipality', '02409694', 2, true), 'DATE ''2026-10-01''', 'DATE ''2026-01-01'''), 'NULL', 'DATE ''2026-10-01''')));
++SELECT pg_temp.ok_q('X17b before the limit starts it is not passed over: the limit is not known',
++  $q$SELECT count(*) = 1 AND bool_and(service_location_id = pg_temp.id('d10') AND problem = 'limit_not_known' AND local_rate_percent = 2 AND limit_percent IS NULL AND places = ARRAY['Amarillo'])
++       FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-09-30')$q$);
++SELECT pg_temp.ok_q('X17c a premise whose utility levies no local tax that day owes the limit no answer',
++  $q$SELECT NOT EXISTS (SELECT 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2025-12-31'))$q$);
++ROLLBACK TO SAVEPOINT x17;
++-- The report reads what is committed, not what this transaction's start knows.
++SAVEPOINT x18;
++SET CONSTRAINTS ALL IMMEDIATE; SET CONSTRAINTS ALL DEFERRED;
++ALTER TABLE public.premise_place_memberships DISABLE TRIGGER USER;
++UPDATE public.premise_place_memberships SET created_at = now() + interval '1 hour' WHERE service_location_id = pg_temp.id('d1') AND place_kind = 'special_purpose_district';
++SELECT pg_temp.ok_q('X18 a place recorded after this transaction began counts: the business is still over',
++  $q$SELECT count(*) = 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d1') AND problem = 'over_limit'$q$);
++ROLLBACK TO SAVEPOINT x18;
+ 
++-- Before K: K14b would catch a stale read of the list by a refusal, this by the answer.
++SAVEPOINT r9;
++UPDATE public.tax_levies SET effective_to = DATE '2026-11-01' WHERE id = pg_temp.id('93');
++UPDATE public.premise_place_memberships SET void_reason = 'battery-32' WHERE place_kind = 'special_purpose_district' AND place_id = pg_temp.pl('special_purpose_district', '5191508') AND relation = 'within'
++   AND service_location_id IN (pg_temp.id('d1'), pg_temp.id('d4'), pg_temp.id('d7'));
++INSERT INTO public.place_facts (id, place_id, fact_code, fact_key, value, effective_from, source_note)
++VALUES (pg_temp.id('f3'), pg_temp.pl('combined_tax_area', '6191606'), 'sales_tax_also_charged', 'special_purpose_district:5191508', 'true', DATE '2026-11-01', 'battery-32');
++SET CONSTRAINTS ALL IMMEDIATE; SET CONSTRAINTS ALL DEFERRED;
++ALTER TABLE public.place_facts DISABLE TRIGGER a_enforce_place_fact;
++UPDATE public.place_facts SET created_at = now() + interval '1 hour' WHERE id = pg_temp.id('f3');
++SELECT pg_temp.ok_q('R9 it reads what is committed: a place shown to charge in the area after this transaction began is asked for',
++  $q$SELECT count(*) = 1 AND bool_and(place_code = '5191508' AND levy_id IS NULL) FROM public.tax_levy_reference_gaps(pg_temp.id('a1'), DATE '2026-11-15')$q$);
++ROLLBACK TO SAVEPOINT r9;
++
+ -- ---------------------------------------------------------------------------
++-- K  an area whose list of what still charges is not known
++-- d10 and d11 are recorded here, so that the checks above stand on known areas.
++-- ---------------------------------------------------------------------------
++SET ROLE tally_app;
++SELECT set_config('app.user_id', pg_temp.id('b1')::text, true);
++SAVEPOINT k;
++SELECT pg_temp.admits('K0 a premise in Itasca''s area and Hill County; one in Abbott''s first area and Hill County since January',
++  concat_ws('; ', pg_temp.member_sql('d10', 'combined_tax_area', '6109616'), pg_temp.member_sql('d10', 'county', '48217'),
++    pg_temp.member_sql('d11', 'combined_tax_area', '6109607', 'tax', '2026-01-01'), pg_temp.member_sql('d11', 'county', '48217', 'tax', '2026-01-01')));
++SELECT pg_temp.refuses_at('K1 Itasca: what else charges there is not known, so there is no answer', $q$SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d10'), DATE '2026-11-15', now())$q$, 'P0002', 'combined tax area 6109616');
++SELECT pg_temp.refuses_at('K2 the day before the lists start: no answer, not "the county does not charge"', $q$SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d11'), DATE '2026-09-30', now())$q$, 'P0002', 'is not known on 2026-09-30');
++SELECT pg_temp.ok_q('K2b from the day they start: the county charges beside the area', 'SELECT ' || pg_temp.charged('d11', '2026-10-01') || $q$ = ARRAY['48217', '6109607', 'TX']$q$);
++SELECT pg_temp.refuses_at('K3 a premise recorded in the area and nowhere else is refused too', $q$SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d5'), DATE '2026-11-15', now()) UNION ALL SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d10'), DATE '2026-11-15', now())$q$, 'P0002', '6109616');
++SAVEPOINT k3;
++SELECT pg_temp.admits('K3b', $q$UPDATE public.premise_place_memberships SET void_reason = 'battery-32' WHERE service_location_id = pg_temp.id('d10') AND place_kind = 'county'$q$);
++SELECT pg_temp.refuses_at('K3c with only the area and the state left', $q$SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d10'), DATE '2026-11-15', now())$q$, 'P0002', '6109616');
++ROLLBACK TO SAVEPOINT k3;
++SELECT pg_temp.ok_q('K4 an area whose list is known and empty is an answer: the area alone (Amarillo''s)',
++  $q$SELECT public.combined_area_list_known(pg_temp.pl('combined_tax_area', '6191606'), DATE '2026-11-15', now()) AND NOT public.combined_area_admits(pg_temp.pl('combined_tax_area', '6191606'), 'special_purpose_district', '5191508', DATE '2026-11-15', now())$q$);
++SELECT pg_temp.ok_q('K4b and one with no word on its list is not known (Itasca''s)', $q$SELECT NOT public.combined_area_list_known(pg_temp.pl('combined_tax_area', '6109616'), DATE '2026-11-15', now())$q$);
++SELECT pg_temp.refuses_at('K5 the test of one place refuses there too', $q$SELECT public.combined_area_admits(pg_temp.pl('combined_tax_area', '6109616'), 'county', '48217', DATE '2026-11-15', now())$q$, 'P0002', 'combined tax area 6109616');
++SELECT pg_temp.refuses_at('K6 a place that is no combined area', $q$SELECT public.combined_area_admits(pg_temp.pl('municipality', '02409694'), 'county', '48217', DATE '2026-11-15', now())$q$, '22023', 'is no combined tax area');
++SELECT pg_temp.refuses_at('K6b nor a list of its own', $q$SELECT public.combined_area_list_known(pg_temp.pl('municipality', '02409694'), DATE '2026-11-15', now())$q$, '22023', 'is no combined tax area');
++SELECT pg_temp.refuses_at('K7a no area', $q$SELECT public.combined_area_admits(NULL, 'county', '48217', DATE '2026-11-15', now())$q$, '22004', 'combined_area_admits: every argument is required');
++SELECT pg_temp.refuses_at('K7b no kind of place', $q$SELECT public.combined_area_admits(pg_temp.pl('combined_tax_area', '6191606'), NULL, '48217', DATE '2026-11-15', now())$q$, '22004', 'combined_area_admits: every argument is required');
++SELECT pg_temp.refuses_at('K7c no code', $q$SELECT public.combined_area_admits(pg_temp.pl('combined_tax_area', '6191606'), 'county', NULL, DATE '2026-11-15', now())$q$, '22004', 'combined_area_admits: every argument is required');
++SELECT pg_temp.refuses_at('K7d no date', $q$SELECT public.combined_area_admits(pg_temp.pl('combined_tax_area', '6191606'), 'county', '48217', NULL, now())$q$, '22004', 'combined_area_admits: every argument is required');
++SELECT pg_temp.refuses_at('K7e no instant', $q$SELECT public.combined_area_admits(pg_temp.pl('combined_tax_area', '6191606'), 'county', '48217', DATE '2026-11-15', NULL)$q$, '22004', 'combined_area_admits: every argument is required');
++SELECT pg_temp.refuses_at('K7f a list of no area', $q$SELECT public.combined_area_list_known(NULL, DATE '2026-11-15', now())$q$, '22004', 'combined_area_list_known: every argument is required');
++SELECT pg_temp.refuses_at('K7g on no date', $q$SELECT public.combined_area_list_known(pg_temp.pl('combined_tax_area', '6191606'), NULL, now())$q$, '22004', 'combined_area_list_known: every argument is required');
++SELECT pg_temp.refuses_at('K7h at no instant', $q$SELECT public.combined_area_list_known(pg_temp.pl('combined_tax_area', '6191606'), DATE '2026-11-15', NULL)$q$, '22004', 'combined_area_list_known: every argument is required');
++SELECT pg_temp.ok_q('K8 another area does not charge in this one', $q$SELECT NOT public.combined_area_admits(pg_temp.pl('combined_tax_area', '6191606'), 'combined_tax_area', '6109625', DATE '2026-11-15', now())$q$);
++-- The report: such a premise is listed, and the rest of the utility is still judged.
++SELECT pg_temp.ok_q('K9 the report lists the premise in Itasca''s area as not known, once, with the area, and still finds the others',
++  $q$SELECT count(*) FILTER (WHERE service_location_id = pg_temp.id('d10')) = 1
++        AND bool_and(problem = 'area_list_not_known' AND places = ARRAY['Itasca/Hill County Emergency Services District No. 2-A'] AND customer_type = 'commercial'
++                     AND local_rate_percent IS NULL AND limit_percent IS NULL) FILTER (WHERE service_location_id = pg_temp.id('d10'))
++        AND count(*) FILTER (WHERE problem = 'over_limit') = 2 AND count(*) FILTER (WHERE service_location_id = pg_temp.id('d11')) = 0
++       FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15')$q$);
++SELECT pg_temp.ok_q('K10 on a date before the lists start the premise in Abbott''s area is listed',
++  $q$SELECT array_agg(service_location_id || ' ' || problem) = ARRAY[pg_temp.id('d11') || ' area_list_not_known'] FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-09-30')$q$);
++SELECT pg_temp.admits('K11a T1''s county levy ends; Abbott''s premises leave the county', $q$UPDATE public.tax_levies SET effective_to = DATE '2026-11-01' WHERE id = pg_temp.id('96'); UPDATE public.premise_place_memberships SET void_reason = 'battery-32' WHERE place_kind = 'county' AND service_location_id IN (pg_temp.id('d3'), pg_temp.id('d11'))$q$);
++SELECT pg_temp.ok_q('K11 the published-rate report answers, and asks for the county, which nobody has shown to be silenced',
++  $q$SELECT count(*) = 1 FROM public.tax_levy_reference_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE place_code = '48217' AND levy_id IS NULL$q$);
++RESET ROLE;
++-- The word that a list is known is itself read as of the date and as known at the instant.
++INSERT INTO public.place_facts (id, place_id, fact_code, value, effective_from, source_note)
++VALUES (pg_temp.id('f2'), pg_temp.pl('combined_tax_area', '6109616'), 'sales_tax_also_charged_known', 'true', DATE '2026-11-01', 'battery-32');
++SELECT pg_temp.ok_q('K12 the list becomes known from November, naming nobody: the area alone', 'SELECT ' || pg_temp.charged('d10', '2026-11-01') || $q$ = ARRAY['6109616', 'TX']$q$);
++SELECT pg_temp.refuses_at('K12b and not in October', $q$SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d10'), DATE '2026-10-31', now())$q$, 'P0002', '6109616');
++SET CONSTRAINTS ALL IMMEDIATE; SET CONSTRAINTS ALL DEFERRED;
++ALTER TABLE public.place_facts DISABLE TRIGGER a_enforce_place_fact;
++UPDATE public.place_facts SET value = 'false' WHERE id = pg_temp.id('f2');
++SELECT pg_temp.refuses_at('K13 a word that says the list is not known is no list', $q$SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d10'), DATE '2026-11-15', now())$q$, 'P0002', '6109616');
++UPDATE public.place_facts SET value = 'true', created_at = now() + interval '1 hour' WHERE id = pg_temp.id('f2');
++SELECT pg_temp.refuses_at('K14 an instant before it was recorded: not known then', $q$SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d10'), DATE '2026-11-15', now())$q$, 'P0002', '6109616');
++SELECT pg_temp.ok_q('K14b the reports read what is committed: a list recorded after this transaction began is known',
++  $q$SELECT NOT EXISTS (SELECT 1 FROM public.sales_tax_premise_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE service_location_id = pg_temp.id('d10') AND problem = 'area_list_not_known')
++        AND NOT EXISTS (SELECT 1 FROM public.tax_levy_reference_gaps(pg_temp.id('a1'), DATE '2026-11-15') WHERE place_code = '48217')$q$);
++UPDATE public.place_facts SET created_at = now(), effective_to = DATE '2026-11-10', closed_at = now() WHERE id = pg_temp.id('f2');
++SELECT pg_temp.refuses_at('K15 the word ends: not known from that day', $q$SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d10'), DATE '2026-11-10', now())$q$, 'P0002', '6109616');
++UPDATE public.place_facts SET closed_at = now() + interval '1 hour' WHERE id = pg_temp.id('f2');
++SELECT pg_temp.ok_q('K15b its end recorded after the instant: known as then recorded', 'SELECT ' || pg_temp.charged('d10', '2026-11-15') || $q$ = ARRAY['6109616', 'TX']$q$);
++ROLLBACK TO SAVEPOINT k;
++
++-- ---------------------------------------------------------------------------
+ -- R  the published-rate report
+ -- ---------------------------------------------------------------------------
+ SELECT set_config('app.user_id', pg_temp.id('b2')::text, true);
+@@ -429,7 +569,7 @@
+ SELECT pg_temp.ok_q('R8b its tax is not asked for', $q$SELECT NOT EXISTS (SELECT 1 FROM public.tax_levy_reference_gaps(pg_temp.id('a1'), DATE '2026-11-15'))$q$);
+ ROLLBACK TO SAVEPOINT r8;
+ SELECT pg_temp.ok_q('S1 the application and the core run the lookup and the report; no function here is everyone''s',
+-  $q$SELECT count(*) = 3 AND bool_and(p.proacl IS NOT NULL AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee = 0)
++  $q$SELECT count(*) = 4 AND bool_and(p.proacl IS NOT NULL AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee = 0)
+             AND has_function_privilege('tally_app', p.oid, 'EXECUTE') AND has_function_privilege('tally_core', p.oid, 'EXECUTE') AND NOT p.prosecdef)
+-       FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('sales_tax_places_as_of', 'sales_tax_over_limit', 'combined_area_admits')$q$);
++       FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('sales_tax_places_as_of', 'sales_tax_premise_gaps', 'combined_area_admits', 'combined_area_list_known')$q$);
+ ROLLBACK;
