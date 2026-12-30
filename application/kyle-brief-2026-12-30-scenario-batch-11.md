@@ -1,7 +1,7 @@
 ---
 title: Cut-offs, payment plans, and the points left from Kyle's 2026-12-02 rulings
 type: brief
-status: first message (seven cut-off questions, K-29) SENT by Ryan 2026-12-30, ANSWERED the same day; second message (K-30, K-31, K-32; sixteen questions) SENT 2026-12-30, 4:41 PM, awaiting Kyle
+status: first message (seven cut-off questions, K-29) SENT by Ryan 2026-12-30, ANSWERED the same day; second message (K-30, K-31, K-32; sixteen questions) SENT 2026-12-30, 4:41 PM, awaiting Kyle; third message (K-33, two questions) DRAFT
 created: 2026-12-30
 blocks: SCN-0033, 0095, 0174, 0214, 0217, 0218, 0223, 0226, 0228, 0229, 0230 and SCN-0231 – 0239 being marked checked
 ---
@@ -74,3 +74,11 @@ Here are 16 more questions and a figures check. None is as urgent as the cut-off
 Still with you from before: the credit line question (Nov 27) and the rest of the Dec 17 batch. You've already answered its question about the $20 cut-off charge.
 
 ---
+
+## Third message, draft (K-33)
+
+Kyle, your cut-off and pledge answers are in the scenarios now. Two short follow-ups:
+
+1) (SCN-0233) A notice names Feb 3, but a freeze stops the cut-off that day. Feb 4 is mild. Can we cut off on Feb 4 using the same notice, or does the customer need a new one? You said to send a new one if the date passed "while a pledge or other hold was protecting the customer," so we've counted a freeze as a hold: a new notice goes out Feb 4 and names Feb 11. The downside is that each freeze on a named day adds about a week. OK?
+
+2) (SCN-0236) You said a payment plan signed within the first five working days cancels a notice that's already out. We've done the same for a plan signed later. OK?

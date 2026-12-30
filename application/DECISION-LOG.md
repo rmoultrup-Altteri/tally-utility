@@ -13,17 +13,19 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 ## 2026-12-30 (scenarios) — Kyle's nine answers on cut-offs and pledges, folded in
 
 - **What.** GBM `application/kyle-decisions-2026-12-30-cut-offs-and-pledges.md` (Section CK) holds Kyle's words. Those that change what the scenarios expected:
-  - **The termination notice may run beside Texas's five working days**; the day it names clears both (SCN-0233: mailed Jan 26, it names Feb 3; before, mailed Feb 3 naming Feb 10). *Why (Kyle's, and ours):* the notice now reaches the customer while the medical window is open.
+  - **The termination notice may run beside Texas's five working days**; the day it names clears both (SCN-0233: mailed Jan 26, it names Feb 3; before, mailed Feb 3 naming Feb 10). *Why (ours; Kyle gave none):* the notice now reaches the customer while the medical window is open.
   - **A medical request is accepted until the gas is off**, beyond the rule (SCN-0233 (e); refused before).
   - **The freeze rule means the forecast's high;** the low stays as our own margin, labeled ours, and the forecast is checked twice.
   - **A mailed notice that comes back before the cut-off does not count;** after it, the cut-off stands (SCN-0233 (f), new).
   - **A deposit applied at a wrongful cut-off is held again;** any part refunded stays refunded (SCN-0217 (c), new).
   - **An accepted short pledge protects its own amount to the pay-by date and the rest to the end of the billing period** (SCN-0124 (e)); another bill's notice survives an agency's bounced payment if its day is still ahead (SCN-0125 (d)).
-  - Confirmed as provisional: the count's start; a plan or medical hold stops the notice; the full 20 days after a broken plan (replaces D9-2); a payment or plan made before a cut-off and keyed after it makes it wrongful; no old notice after a plan (SCN-0236 (e)).
+  - Confirmed as provisional: the count's start; a plan or medical hold stops the notice; the full 20 days after a broken plan (replaces D9-2); a payment or plan made before a cut-off and keyed after it makes it wrongful.
 - **This stream's readings, recorded, not asked** (each protects the customer): "any later cut-off needs a new notice" reaches a plan signed after the five working days as well as within them; no top-up is asked because of a wrongful cut-off, and the deposit held again keeps its age.
 - **No change:** Kyle's note that Jul 12 is a Sunday in 2026: SCN-0234 is dated 2027, a Monday, as they say.
-- **Open with Ryan (money asks):** where our freeze margin is recorded. **Not reviewed yet** by the three reviewers.
+- **Was open with Ryan when written:** where our freeze margin is recorded; settled in the next line.
 - *Corrected the same day:* the freeze margin is settled (Ryan, the -37 r8 entry): it is each utility's own rule, ours as the standard setup. The scenarios say so.
+- **Open with Kyle, found in review round 51 (K-33):** whether a notice still serves once its day passed under a freeze. *Provisional:* no, a new one (SCN-0233 (b), (c): cut off Feb 11, not Feb 4 or 8). *Why provisional so:* Kyle's words are "a pledge or other hold", and the reading fails toward the customer. *Cost:* each freeze over the named day adds about a week. To confirm with it: the old notice is spent by a plan signed at any time.
+- **Reviewed** in round 51 (`scenarios/review/2026-12-30-kyle-answers-2/`: Fable ready once four points are edited; Opus and Codex not ready; nothing blocking, no figure or date wrong); their findings are applied.
 - *Where it lives:* `scenarios/collections.md`, `account-lifecycle.md` SCN-0217, `unmatched-cash-and-pledges.md` SCN-0124, 0125, `cast.md` §7; board note scenarios → money.
 
 ## 2026-12-30 (rates, -32 r2) — Ryan: what charges in Itasca's combined area is recorded as not known; an area whose list is not known gives no answer
