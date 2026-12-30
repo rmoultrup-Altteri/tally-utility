@@ -1,0 +1,2615 @@
+SET
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+INSERT 0 4
+INSERT 0 6
+INSERT 0 4
+INSERT 0 1
+INSERT 0 5
+INSERT 0 3
+INSERT 0 5
+INSERT 0 6
+INSERT 0 1
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+UPDATE 4
+INSERT 0 1
+SET CONSTRAINTS
+psql:<stdin>:579: NOTICE:  PASS V1 the twelve tables exist
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:583: NOTICE:  PASS V2 the five new columns exist
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:587: NOTICE:  PASS V3 the two kinds are registered, one law and one tariff, under the committed files' ids
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:591: NOTICE:  PASS V4 the pair is on the template, keyed by class and ground, the tariff measured against the law, and both have a close floor
+psql:<stdin>:593: NOTICE:  PASS V5 six grounds
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:595: NOTICE:  PASS V6 five things a notice can say
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:599: NOTICE:  PASS V7 the application adds records and never changes or removes one
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:603: NOTICE:  PASS V8 … and only reads the law, the vocabularies and the platform's weather
+ ok 
+----
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:606: NOTICE:  PASS V9 forced row security on every table that holds a utility's rows
+CREATE TABLE
+INSERT 0 9
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:731: NOTICE:  PASS K1 the nine seeded rows are exactly these, all for nonpayment, all in force at the start of 2026
+psql:<stdin>:734: NOTICE:  PASS K2 a bankruptcy stops all three acts for every owner and class
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:735: NOTICE:  PASS K3 no governmental row, until chapter 2251 is read
+ ok 
+----
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:740: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:740: NOTICE:  PASS F1a an investor-owned system's tariff exactly as 7.45 and 7.460 require, its order waiting for neither the weather nor an open office
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: notices: no step of the tariff meets the law's n1: a disconnection_notice by ["mail", "certified_mail", "hand_delivery"] only, in ["en", "es"], saying ["termination_words", "cutoff_date", "where_to_pay", "emergency_relief"], at least 5 working_days before the cut-off (days of the other kind cannot be ranked), good for any time in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b 4 working days' notice against 5: refused by notices: (disconnect_tariffs: looser than the law: notices: no step of the tariff meets the law's n1: a disconnection_notice by [")
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: notices: no step of the tariff meets the law's n1: a disconnection_notice by ["mail", "certified_mail", "hand_delivery"] only, in ["en", "es"], saying ["termination_words", "cutoff_date", "where_to_pay", "emergency_relief"], at least 5 working_days before the cut-off (days of the other kind cannot be ranked), good for any time in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b 7 calendar days against 5 working days: they cannot be ranked: refused by notices: (disconnect_tariffs: looser than the law: notices: no step of the tariff meets the law's n1: a disconnection_notice by [")
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: notices: no step of the tariff meets the law's n1: a disconnection_notice by ["mail", "certified_mail", "hand_delivery"] only, in ["en", "es"], saying ["termination_words", "cutoff_date", "where_to_pay", "emergency_relief"], at least 5 working_days before the cut-off (days of the other kind cannot be ranked), good for any time in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a notice in English only: refused by notices: (disconnect_tariffs: looser than the law: notices: no step of the tariff meets the law's n1: a disconnection_notice by [")
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: notices: no step of the tariff meets the law's n1: a disconnection_notice by ["mail", "certified_mail", "hand_delivery"] only, in ["en", "es"], saying ["termination_words", "cutoff_date", "where_to_pay", "emergency_relief"], at least 5 working_days before the cut-off (days of the other kind cannot be ranked), good for any time in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a notice by e-mail as well: refused by notices: (disconnect_tariffs: looser than the law: notices: no step of the tariff meets the law's n1: a disconnection_notice by [")
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: notices: no step of the tariff meets the law's n1: a disconnection_notice by ["mail", "certified_mail", "hand_delivery"] only, in ["en", "es"], saying ["termination_words", "cutoff_date", "where_to_pay", "emergency_relief"], at least 5 working_days before the cut-off (days of the other kind cannot be ranked), good for any time in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a notice without the words Termination Notice: refused by notices: (disconnect_tariffs: looser than the law: notices: no step of the tariff meets the law's n1: a disconnection_notice by [")
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: earliest: no cut-off until 5 working_days after the due date; the tariff says {"kind": "after_due", "unit": "working_days", "count": 4} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b 4 working days after the due date against 5: refused by earliest: (disconnect_tariffs: looser than the law: earliest: no cut-off until 5 working_days after the due date; the tariff says {)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: earliest: no cut-off until 5 working_days after the due date; the tariff says {"day": 28, "kind": "day_of_month"} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a fixed day of the month against 5 working days: refused by earliest: (disconnect_tariffs: looser than the law: earliest: no cut-off until 5 working_days after the due date; the tariff says {)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: earliest: no cut-off until 5 working_days after the due date; the tariff says {"kind": "none"} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b no earliest day: refused by earliest: (disconnect_tariffs: looser than the law: earliest: no cut-off until 5 working_days after the due date; the tariff says {)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: closed_days: the law says {"kind": "rule", "barred_weekdays": [], "staffed_next_day": true, "staffed_that_day": true}; the tariff says {"kind": "rule", "barred_weekdays": [5, 6, 7], "staffed_next_day": false, "staffed_that_day": true} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a cut-off the day before the office closes: refused by closed_days: (disconnect_tariffs: looser than the law: closed_days: the law says {"kind": "rule", "barred_weekdays": [], "staffed_next)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: weather: the law protects in {"cold": {"kind": "at_or_below", "forecast": "low", "forecast_f": 32, "forecast_hours": 24, "day_before_high_f": 32}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}; the tariff does not in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b no freeze protection: refused by weather: (disconnect_tariffs: looser than the law: weather: the law protects in {"cold": {"kind": "at_or_below", "forecast": "low")
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: weather: the law's freeze test is {"kind": "at_or_below", "forecast": "low", "forecast_f": 32, "forecast_hours": 24, "day_before_high_f": 32}; the tariff's, {"kind": "at_or_below", "forecast": "low", "forecast_f": 32, "forecast_hours": 24, "day_before_high_f": 31}, does not protect on every day it does in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b protection only when yesterday's high was 31 or less: refused by weather: (disconnect_tariffs: looser than the law: weather: the law's freeze test is {"kind": "at_or_below", "forecast": "low", "f)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: weather: the law's freeze test is {"kind": "at_or_below", "forecast": "low", "forecast_f": 32, "forecast_hours": 24, "day_before_high_f": 32}; the tariff's, {"kind": "at_or_below", "forecast": "low", "forecast_f": 31, "forecast_hours": 24, "day_before_high_f": 32}, does not protect on every day it does in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b protection only when the forecast is 31 or less: refused by weather: (disconnect_tariffs: looser than the law: weather: the law's freeze test is {"kind": "at_or_below", "forecast": "low", "f)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: weather: the law's freeze test is {"kind": "at_or_below", "forecast": "low", "forecast_f": 32, "forecast_hours": 24, "day_before_high_f": 32}; the tariff's, {"kind": "at_or_below", "forecast": "high", "forecast_f": 32, "forecast_hours": 24, "day_before_high_f": 32}, does not protect on every day it does in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b protection only when the forecast high, not the low, is 32 or less: refused by weather: (disconnect_tariffs: looser than the law: weather: the law's freeze test is {"kind": "at_or_below", "forecast": "low", "f)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: weather: the law's freeze test is {"kind": "at_or_below", "forecast": "low", "forecast_f": 32, "forecast_hours": 24, "day_before_high_f": 32}; the tariff's, {"kind": "at_or_below", "forecast": "low", "forecast_f": 32, "forecast_hours": 12, "day_before_high_f": 32}, does not protect on every day it does in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b protection only when the low of the next 12 hours, not 24, is 32 or less: refused by weather: (disconnect_tariffs: looser than the law: weather: the law's freeze test is {"kind": "at_or_below", "forecast": "low", "f)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: weather: the law protects in {"kind": "all_year"}; the tariff only in {"kind": "window", "to_day": 31, "from_day": 1, "to_month": 3, "from_month": 11} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b protection in winter months only: refused by weather: (disconnect_tariffs: looser than the law: weather: the law protects in {"kind": "all_year"}; the tariff only in {"kind": )
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: medical: the law says {"hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "kind": "rule", "renewals": 0, "file_within": {"from": "due_date", "unit": "working_days", "count": 5}, "plan_required": true, "on_plan_breach": "hold_stands"}; the tariff says {"kind": "none"} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b no medical hold: refused by medical: (disconnect_tariffs: looser than the law: medical: the law says {"hold": {"days": 20, "from": "receipt", "shorter_by_agre)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: medical: the law says {"hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "kind": "rule", "renewals": 0, "file_within": {"from": "due_date", "unit": "working_days", "count": 5}, "plan_required": true, "on_plan_breach": "hold_stands"}; the tariff says {"hold": {"days": 19, "from": "receipt", "shorter_by_agreement": true}, "kind": "rule", "renewals": 0, "file_within": {"from": "due_date", "unit": "working_days", "count": 5}, "plan_required": true, "on_plan_breach": "hold_stands"} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a medical hold of 19 days: refused by medical: (disconnect_tariffs: looser than the law: medical: the law says {"hold": {"days": 20, "from": "receipt", "shorter_by_agre)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: medical: the law says {"hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "kind": "rule", "renewals": 0, "file_within": {"from": "due_date", "unit": "working_days", "count": 5}, "plan_required": true, "on_plan_breach": "hold_stands"}; the tariff says {"hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "kind": "rule", "renewals": 0, "file_within": {"from": "due_date", "unit": "working_days", "count": 4}, "plan_required": true, "on_plan_breach": "hold_stands"} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b 4 working days to ask for a medical hold: refused by medical: (disconnect_tariffs: looser than the law: medical: the law says {"hold": {"days": 20, "from": "receipt", "shorter_by_agre)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: medical: the law says {"hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "kind": "rule", "renewals": 0, "file_within": {"from": "due_date", "unit": "working_days", "count": 5}, "plan_required": true, "on_plan_breach": "hold_stands"}; the tariff says {"hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "kind": "rule", "renewals": 0, "file_within": {"from": "due_date", "unit": "working_days", "count": 5}, "plan_required": true, "on_plan_breach": "hold_ends"} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a medical hold that ends when its plan is broken: refused by medical: (disconnect_tariffs: looser than the law: medical: the law says {"hold": {"days": 20, "from": "receipt", "shorter_by_agre)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: pledge: the law says {"kind": "rule", "protects": "later_of_billing_period_and_pay_by", "short_pledge": "when_made_up_or_accepted"}; the tariff says {"kind": "none"} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b no pledge protection: refused by pledge: (disconnect_tariffs: looser than the law: pledge: the law says {"kind": "rule", "protects": "later_of_billing_period_and_)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: pledge: the law says {"kind": "rule", "protects": "later_of_billing_period_and_pay_by", "short_pledge": "when_made_up_or_accepted"}; the tariff says {"kind": "rule", "protects": "billing_period", "short_pledge": "protects"} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a pledge good for the billing period alone: refused by pledge: (disconnect_tariffs: looser than the law: pledge: the law says {"kind": "rule", "protects": "later_of_billing_period_and_)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: pledge: the law says {"kind": "rule", "protects": "later_of_billing_period_and_pay_by", "short_pledge": "when_made_up_or_accepted"}; the tariff says {"kind": "rule", "protects": "pay_by_date", "short_pledge": "protects"} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a pledge good to its pay-by date alone: refused by pledge: (disconnect_tariffs: looser than the law: pledge: the law says {"kind": "rule", "protects": "later_of_billing_period_and_)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: pledge: the law says {"kind": "rule", "protects": "later_of_billing_period_and_pay_by", "short_pledge": "when_made_up_or_accepted"}; the tariff says {"kind": "rule", "protects": "later_of_billing_period_and_pay_by", "short_pledge": "no_protection"} in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a short pledge never enough: refused by pledge: (disconnect_tariffs: looser than the law: pledge: the law says {"kind": "rule", "protects": "later_of_billing_period_and_)
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: debts: the law bars a cut-off for ["previous_occupant", "merchandise", "other_service", "guarantor_unwritten", "rate_error_over_six_months", "faulty_meter", "estimated_bill"]; the tariff for ["previous_occupant", "merchandise", "other_service", "guarantor_unwritten", "rate_error_over_six_months", "estimated_bill"] in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a cut-off for a faulty meter's debt: refused by debts: (disconnect_tariffs: looser than the law: debts: the law bars a cut-off for ["previous_occupant", "merchandise", "other_s)
+ refuses_at 
+------------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(25 rows)
+
+psql:<stdin>:768: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: stops: the law stops a disconnect_order for ["agency_pledge", "bankruptcy_stay", "dispute", "elderly_due_date_delay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement"]; the tariff for ["agency_pledge", "arrears_below_floor", "bankruptcy_stay", "elderly_due_date_delay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement"], and the law stops a disconnect_execute for ["agency_pledge", "bankruptcy_stay", "closed_day", "dispute", "elderly_due_date_delay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement", "weather_moratorium"]; the tariff for ["agency_pledge", "arrears_below_floor", "bankruptcy_stay", "closed_day", "elderly_due_date_delay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement", "weather_moratorium"] in law row f3942e44-df70-4997-b307-9f430c596b3f (residential, nonpayment; 16 TAC 7.45(4); 16 TAC 7.460) (v5.4.2-17)
+psql:<stdin>:768: NOTICE:  PASS F1b a cut-off on a disputed bill: refused by stops: (disconnect_tariffs: looser than the law: stops: the law stops a disconnect_order for ["agency_pledge", "bankruptcy_stay")
+psql:<stdin>:778: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:778: NOTICE:  PASS F1c 6 working days' notice
+psql:<stdin>:778: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:778: NOTICE:  PASS F1c a second notice of the utility's own
+psql:<stdin>:778: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:778: NOTICE:  PASS F1c a notice good for 60 days, where the law sets no limit
+psql:<stdin>:778: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:778: NOTICE:  PASS F1c no cut-off on Friday either
+psql:<stdin>:778: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:778: NOTICE:  PASS F1c protection from 35 degrees, on a longer forecast, and a heat advisory
+psql:<stdin>:778: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:778: NOTICE:  PASS F1c a medical hold of 21 days, no plan asked
+psql:<stdin>:778: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:778: NOTICE:  PASS F1c a part award counts
+psql:<stdin>:778: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:778: NOTICE:  PASS F1c no cut-off under $10
+ undone 
+--------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(8 rows)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:780: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, residential, nonpayment): nobody is cut off for nonpayment without a written disconnection notice that says how to dispute the bill (dispute_route) [F1a] (v5.4.2-37; Ryan 2026-12-23)
+psql:<stdin>:780: NOTICE:  PASS F1d a city's nonpayment rule with no notice at all (Ryan 2026-12-23: a city too): refused by [F1a] (disconnect tariff (TX gas, residential, nonpayment): nobody is cut off for nonpayment without a written disconnection no)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:781: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, residential, nonpayment): nobody is cut off for nonpayment without a written disconnection notice that says how to dispute the bill (dispute_route) [F1a] (v5.4.2-37; Ryan 2026-12-23)
+psql:<stdin>:781: NOTICE:  PASS F1e … or whose notice does not say how to dispute the bill: refused by [F1a] (disconnect tariff (TX gas, residential, nonpayment): nobody is cut off for nonpayment without a written disconnection no)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:782: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: the document is not a valid disconnect_tariff v1: /notices/steps/0/contents/1: "poem" is not one of cutoff_date, dispute_route, emergency_relief, termination_words, where_to_pay (v5.4.2-17)
+psql:<stdin>:782: NOTICE:  PASS F1e2 … nor may it name something a notice cannot say: refused by /notices/steps/0/contents (disconnect_tariffs: the document is not a valid disconnect_tariff v1: /notices/steps/0/contents/1: "poem" is not one of )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:783: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: the document is not a valid disconnect_tariff v1: : component ids must be unique in a document: n1 repeated (v5.4.2-17)
+psql:<stdin>:783: NOTICE:  PASS F1e3 two steps under one name: refused by component ids must be unique (disconnect_tariffs: the document is not a valid disconnect_tariff v1: : component ids must be unique in a document: n1 r)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:784: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: debts: the law bars a cut-off for ["previous_occupant"]; the tariff for [] in law row a8e47400-890e-47db-b8e0-ea2daf8a0094 (residential, nonpayment; Tex. Util. Code 101.003(7), 182.002; Tex. Loc. Gov't Code 552.0025(a); 11 U.S.C. 366) (v5.4.2-17)
+psql:<stdin>:784: NOTICE:  PASS F1f a city collecting a previous occupant's debt: refused by debts: (disconnect_tariffs: looser than the law: debts: the law bars a cut-off for ["previous_occupant"]; the tariff for [] in l)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:785: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:785: NOTICE:  PASS F1f2 a city that cuts nobody off for a late charge alone, its bill paid, can say so
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:786: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: stops: the law stops a disconnect_execute for ["bankruptcy_stay", "elderly_due_date_delay", "non_disconnectable_debt"]; the tariff for ["agency_pledge", "arrears_below_floor", "closed_day", "elderly_due_date_delay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "weather_moratorium"] in law row a8e47400-890e-47db-b8e0-ea2daf8a0094 (residential, nonpayment; Tex. Util. Code 101.003(7), 182.002; Tex. Loc. Gov't Code 552.0025(a); 11 U.S.C. 366) (v5.4.2-17)
+psql:<stdin>:786: NOTICE:  PASS F1g a city cutting off through a bankruptcy: refused by stops: (disconnect_tariffs: looser than the law: stops: the law stops a disconnect_execute for ["bankruptcy_stay", "elderly_due_)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:787: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: stops: the law stops a disconnect_order for ["bankruptcy_stay", "elderly_due_date_delay", "non_disconnectable_debt"]; the tariff for ["agency_pledge", "arrears_below_floor", "bankruptcy_stay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete"], and the law stops a disconnect_execute for ["bankruptcy_stay", "elderly_due_date_delay", "non_disconnectable_debt"]; the tariff for ["agency_pledge", "arrears_below_floor", "bankruptcy_stay", "closed_day", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "weather_moratorium"] in law row a8e47400-890e-47db-b8e0-ea2daf8a0094 (residential, nonpayment; Tex. Util. Code 101.003(7), 182.002; Tex. Loc. Gov't Code 552.0025(a); 11 U.S.C. 366) (v5.4.2-17)
+psql:<stdin>:787: NOTICE:  PASS F1g2 a city cutting off a senior before the delayed due date (Util. Code 182.002 binds a city too): refused by stops: (disconnect_tariffs: looser than the law: stops: the law stops a disconnect_order for ["bankruptcy_stay", "elderly_due_da)
+psql:<stdin>:788: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:788: NOTICE:  PASS F1g3 … the delay is for homes: its shops' rule need not name it
+ undone 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:790: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): its last notice step waits for a next one, and there is none; it waits for the cut-off [F1e] (v5.4.2-37)
+psql:<stdin>:790: NOTICE:  PASS F1s a last notice that waits for a next one: refused by [F1e] (disconnect tariff (TX gas, other, nonpayment): its last notice step waits for a next one, and there is none; it waits fo)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: notice_sequence_incomplete in disconnect_order [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q notice_sequence_incomplete left out of what stops disconnect_order: refused by notice_sequence_incomplete in disconnect_order [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: noti)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: medical_hold in disconnect_order [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q medical_hold left out of what stops disconnect_order: refused by medical_hold in disconnect_order [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: medi)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: agency_pledge in disconnect_order [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q agency_pledge left out of what stops disconnect_order: refused by agency_pledge in disconnect_order [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: agen)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: non_disconnectable_debt in disconnect_order [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q non_disconnectable_debt left out of what stops disconnect_order: refused by non_disconnectable_debt in disconnect_order [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: non_)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: arrears_below_floor in disconnect_order [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q arrears_below_floor left out of what stops disconnect_order: refused by arrears_below_floor in disconnect_order [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: arre)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: notice_sequence_incomplete in disconnect_execute [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q notice_sequence_incomplete left out of what stops disconnect_execute: refused by notice_sequence_incomplete in disconnect_execute [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: noti)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: medical_hold in disconnect_execute [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q medical_hold left out of what stops disconnect_execute: refused by medical_hold in disconnect_execute [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: medi)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: agency_pledge in disconnect_execute [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q agency_pledge left out of what stops disconnect_execute: refused by agency_pledge in disconnect_execute [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: agen)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: non_disconnectable_debt in disconnect_execute [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q non_disconnectable_debt left out of what stops disconnect_execute: refused by non_disconnectable_debt in disconnect_execute [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: non_)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: arrears_below_floor in disconnect_execute [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q arrears_below_floor left out of what stops disconnect_execute: refused by arrears_below_floor in disconnect_execute [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: arre)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: closed_day in disconnect_execute [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q closed_day left out of what stops disconnect_execute: refused by closed_day in disconnect_execute [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: clos)
+psql:<stdin>:794: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: weather_moratorium in disconnect_execute [F1c] (v5.4.2-37)
+psql:<stdin>:794: NOTICE:  PASS F1q weather_moratorium left out of what stops disconnect_execute: refused by weather_moratorium in disconnect_execute [F1c] (disconnect tariff (TX gas, other, nonpayment): it states a protection its own list of what stops an act leaves out: weat)
+ refuses_at 
+------------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(12 rows)
+
+psql:<stdin>:795: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect tariff (TX gas, residential, nonpayment): what stops an act is a condition of collections_conditions, not full_moon [F1b] (v5.4.2-37)
+psql:<stdin>:795: NOTICE:  PASS F1h a stop that is not a condition: refused by full_moon (disconnect tariff (TX gas, residential, nonpayment): what stops an act is a condition of collections_conditions, not ful)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:796: NOTICE:  CODEX caught SQLSTATE=P0002 message=disconnect_tariffs: no law is known in disconnect_rules for this utility over {[2026-01-01,)} — a tariff is measured against the law, and unknown law is not permission (v5.4.2-17)
+psql:<stdin>:796: NOTICE:  PASS F1i a governmental customer: no law is known: refused by no law is known (disconnect_tariffs: no law is known in disconnect_rules for this utility over {[2026-01-01,)} — a tariff is measured aga)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:797: NOTICE:  CODEX caught SQLSTATE=P0002 message=disconnect_tariffs: no law is known in disconnect_rules for this utility over {[2026-01-01,)} — a tariff is measured against the law, and unknown law is not permission (v5.4.2-17)
+psql:<stdin>:797: NOTICE:  PASS F1j a ground whose law has not been read: refused by no law is known (disconnect_tariffs: no law is known in disconnect_rules for this utility over {[2026-01-01,)} — a tariff is measured aga)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:798: NOTICE:  CODEX caught SQLSTATE=23503 message=disconnect tariff (TX gas, residential, spite): spite is not one of disconnect_grounds (v5.4.2-37)
+psql:<stdin>:798: NOTICE:  PASS F1j2 a ground that does not exist: refused (disconnect tariff (TX gas, residential, spite): spite is not one of disconnect_grounds (v5.4.2-37))
+ refuses_state 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:799: NOTICE:  PASS F1k the city's own residential rule: 10 calendar days' notice, no freeze or pledge protection, stated
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:801: NOTICE:  PASS F1l … its shops' rule, with a freeze test
+ admits 
+--------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:803: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: notices: unverified, so no rule can be measured against it: What law governs a cut-off by a district's or county's gas system has not been read. in law row fe65c87c-d81f-4a1d-9ef5-ffdf1e50e8b3 (residential, nonpayment; 11 U.S.C. 366; Tex. Util. Code 182.002); earliest: unverified, so no rule can be measured against it: Not read. in law row fe65c87c-d81f-4a1d-9ef5-ffdf1e50e8b3 (residential, nonpayment; 11 U.S.C. 366; Tex. Util. Code 182.002); closed_days: unverified, so no rule can be measured against it: Not read. in law row fe65c87c-d81f-4a1d-9ef5-ffdf1e50e8b3 (residential, nonpayment; 11 U.S.C. 366; Tex. Util. Code 182.002); weather: unverified, so no rule can be measured against it: Not read. in law row fe65c87c-d81f-4a1d-9ef5-ffdf1e50e8b3 (residential, nonpayment; 11 U.S.C. 366; Tex. Util. Code 182.002); medical: unverified, so no rule can be measured against it: Not read. in law row fe65c87c-d81f-4a1d-9ef5-ffdf1e50e8b3 (residential, nonpayment; 11 U.S.C. 366; Tex. Util. Code 182.002); pledge: unverified, so no rule can be measured against it: Not read. in law row fe65c87c-d81f-4a1d-9ef5-ffdf1e50e8b3 (residential, nonpayment; 11 U.S.C. 366; Tex. Util. Code 182.002); debts: unverified, so no rule can be measured against it: Not read. in law row fe65c87c-d81f-4a1d-9ef5-ffdf1e50e8b3 (residential, nonpayment; 11 U.S.C. 366; Tex. Util. Code 182.002); floor: unverified, so no rule can be measured against it: Not read. in law row fe65c87c-d81f-4a1d-9ef5-ffdf1e50e8b3 (residential, nonpayment; 11 U.S.C. 366; Tex. Util. Code 182.002); charge: unverified, so no rule can be measured against it: Not read. in law row fe65c87c-d81f-4a1d-9ef5-ffdf1e50e8b3 (residential, nonpayment; 11 U.S.C. 366; Tex. Util. Code 182.002) (v5.4.2-17)
+psql:<stdin>:803: NOTICE:  PASS F1m a district's rule, however strict: the law on it has not been read: refused by unverified (disconnect_tariffs: looser than the law: notices: unverified, so no rule can be measured against it: What law governs a )
+psql:<stdin>:804: NOTICE:  CODEX caught SQLSTATE=42501 message=new row violates row-level security policy for table "disconnect_tariffs": a utility writes its own rows only (v5.4.2-35)
+psql:<stdin>:804: NOTICE:  PASS F1n another utility writes a rule for a1: refused by a utility writes its own rows only (new row violates row-level security policy for table "disconnect_tariffs": a utility writes its own rows only (v5.4.2-35)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:806: NOTICE:  PASS F1o the investor-owned system's rule
+ admits 
+--------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:809: NOTICE:  PASS F1p a part in a form the comparison cannot read is refused, never waved through
+psql:<stdin>:812: NOTICE:  PASS F1p2 … nor a law in a form it does not know
+ ok 
+----
+ 
+(1 row)
+
+RESET
+psql:<stdin>:817: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect rule (TX gas, residential, tampering): no law leaves a cut-off wholly to the utility, since a bankruptcy stops one; say it part by part [F1d] (v5.4.2-37)
+psql:<stdin>:817: NOTICE:  PASS F1d2 a law row that leaves the whole matter to the utility (a bankruptcy stops a cut-off of any customer): refused by [F1d] (disconnect rule (TX gas, residential, tampering): no law leaves a cut-off wholly to the utility, since a bankruptcy stop)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:819: NOTICE:  PASS F2a a $25 floor and no cut-off Friday to Sunday (Pennsylvania's)
+ admits 
+--------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:821: NOTICE:  PASS F2b a forecast-only test at 20 degrees (Illinois')
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:827: NOTICE:  PASS F2i a hold the customer may agree to shorten, where the law lets nobody shorten it, is looser; the other way round is not
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:831: NOTICE:  PASS F2j a wait until the cut-off is looser than the law's wait until the next notice; the other way round is not
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:836: NOTICE:  PASS F2k a pledge good for the later of two ends meets a law that names either one; one end does not meet the other
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:837: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: floor: no cut-off for less than 25; the tariff says {"kind": "amount", "amount": 24} in law row 2715f1de-8461-6c11-429b-f4b7c6dcd819 (residential, rule_violation; Battery law) (v5.4.2-17)
+psql:<stdin>:837: NOTICE:  PASS F2c a $24 floor against $25: refused by floor: (disconnect_tariffs: looser than the law: floor: no cut-off for less than 25; the tariff says {"kind": "amount", "amount")
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:838: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: closed_days: the law says {"kind": "rule", "barred_weekdays": [5, 6, 7], "staffed_next_day": true, "staffed_that_day": true}; the tariff says {"kind": "rule", "barred_weekdays": [6, 7], "staffed_next_day": true, "staffed_that_day": true} in law row 2715f1de-8461-6c11-429b-f4b7c6dcd819 (residential, rule_violation; Battery law) (v5.4.2-17)
+psql:<stdin>:838: NOTICE:  PASS F2d Friday allowed where the law bars it: refused by closed_days: (disconnect_tariffs: looser than the law: closed_days: the law says {"kind": "rule", "barred_weekdays": [5, 6, 7], "staff)
+psql:<stdin>:839: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:839: NOTICE:  PASS F2e … $25 and the three days is allowed
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:840: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs: looser than the law: weather: the law's freeze test is {"kind": "forecast_only", "forecast": "low", "forecast_f": 20, "forecast_hours": 24}; the tariff's, {"kind": "at_or_below", "forecast": "low", "forecast_f": 32, "forecast_hours": 24, "day_before_high_f": 32}, does not protect on every day it does in law row a6a65613-e889-269e-80c6-69fe5bf778fb (small_commercial, rule_violation; Battery law) (v5.4.2-17)
+psql:<stdin>:840: NOTICE:  PASS F2f a test that also needs yesterday's high, where the forecast alone protects: refused by weather: (disconnect_tariffs: looser than the law: weather: the law's freeze test is {"kind": "forecast_only", "forecast": "low", )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:842: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:842: NOTICE:  PASS F2g … forecast alone, at 25, is allowed
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:844: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:844: NOTICE:  PASS F2h only nonpayment must have a notice
+psql:<stdin>:849: NOTICE:  PASS N1a wording that says what it contains
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:851: NOTICE:  PASS N1b … and wording that says less
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:852: NOTICE:  CODEX caught SQLSTATE=23514 message=notice template version b8f97b45-080e-e994-a546-3c10bbe6174b is approved: what its wording says is fixed with the wording; a change is a new version [T2b] (v5.4.2-37)
+psql:<stdin>:852: NOTICE:  PASS N1c what approved wording says is fixed: refused by [T2b] (notice template version b8f97b45-080e-e994-a546-3c10bbe6174b is approved: what its wording says is fixed with the wordin)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:853: NOTICE:  CODEX caught SQLSTATE=23514 message=notice template version 469c3da4-b60b-d3ce-c29a-9bb79ca82d0e: what wording says comes from notice_contents, each once (unknown: poem) [R4] (v5.4.2-37)
+psql:<stdin>:853: NOTICE:  PASS N1d wording says only what is in the vocabulary: refused by [R4] (notice template version 469c3da4-b60b-d3ce-c29a-9bb79ca82d0e: what wording says comes from notice_contents, each once (u)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:854: NOTICE:  CODEX caught SQLSTATE=23514 message=notice template version 469c3da4-b60b-d3ce-c29a-9bb79ca82d0e: what wording says comes from notice_contents, each once (one named twice) [R4] (v5.4.2-37)
+psql:<stdin>:854: NOTICE:  PASS N1e … each once: refused by [R4] (notice template version 469c3da4-b60b-d3ce-c29a-9bb79ca82d0e: what wording says comes from notice_contents, each once (o)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:856: NOTICE:  PASS N1f a reminder's and a door hanger's wording
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+ backdate 
+----------
+ 
+ 
+ 
+ 
+(4 rows)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:862: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (notice): no law row is cited for the gas it would stop [R1a] (v5.4.2-37)
+psql:<stdin>:862: NOTICE:  PASS N2a an eligible notice decision cites its rules too: refused by [R1a] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (notice): no law row is cited for the gas it would stop [R1a] )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:863: NOTICE:  PASS N2b the notice decision for bill 01
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:866: NOTICE:  PASS N2c … and for the shop's bill 03 and c1's other premises
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+ backdate_dec 
+--------------
+ 
+ 
+ 
+(3 rows)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:871: NOTICE:  CODEX caught SQLSTATE=23514 message=communication 45986c60-7046-85c2-1f67-30144e68de7c: a disconnection notice names the day service will be cut off (disconnect_notice_facts) [R3a] (v5.4.2-37)
+psql:<stdin>:871: NOTICE:  PASS N3a a cut-off notice with no day named: refused by [R3a] (communication 45986c60-7046-85c2-1f67-30144e68de7c: a disconnection notice names the day service will be cut off (discon)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:872: NOTICE:  CODEX caught SQLSTATE=23514 message=communication 45986c60-7046-85c2-1f67-30144e68de7c: it names 2026-12-24, before it was sent (2026-12-25) [R3b] (v5.4.2-37)
+psql:<stdin>:872: NOTICE:  PASS N3b a named day before the notice was sent: refused by [R3b] (communication 45986c60-7046-85c2-1f67-30144e68de7c: it names 2026-12-24, before it was sent (2026-12-25) [R3b] (v5.4.2-3)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:873: NOTICE:  CODEX caught SQLSTATE=23514 message=communication 45986c60-7046-85c2-1f67-30144e68de7c: only a disconnection notice of this utility that is not a copy names the day of a cut-off [R3c] (v5.4.2-37)
+psql:<stdin>:873: NOTICE:  PASS N3c a named day on a reminder: refused by [R3c] (communication 45986c60-7046-85c2-1f67-30144e68de7c: only a disconnection notice of this utility that is not a copy names)
+psql:<stdin>:874: NOTICE:  PASS N3d the notice sent 12 days ago, naming the day before yesterday
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:875: NOTICE:  CODEX caught SQLSTATE=23505 message=duplicate key value violates unique constraint "disconnect_notice_facts_pkey"
+psql:<stdin>:875: NOTICE:  PASS N3e one named day per notice: refused (duplicate key value violates unique constraint "disconnect_notice_facts_pkey")
+ refuses_state 
+---------------
+ 
+(1 row)
+
+RESET
+psql:<stdin>:879: NOTICE:  CODEX caught SQLSTATE=23514 message=communication 45986c60-7046-85c2-1f67-30144e68de7c: the day it names is written in the transaction that records it, never later [R3e] (v5.4.2-37)
+psql:<stdin>:879: NOTICE:  PASS N3e2 a day is written with its notice, never later: refused by [R3e] (communication 45986c60-7046-85c2-1f67-30144e68de7c: the day it names is written in the transaction that records it, neve)
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:882: NOTICE:  CODEX caught SQLSTATE=42501 message=permission denied for table disconnect_notice_facts
+psql:<stdin>:882: NOTICE:  PASS N3f … never moved: refused by disconnect_notice_facts (permission denied for table disconnect_notice_facts)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:895: NOTICE:  PASS N3g notices that each miss one thing
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:897: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c: it would stop nothing its bill charges for at its premises, not gas in TX [R1e] (v5.4.2-37)
+psql:<stdin>:897: NOTICE:  PASS N4a gas's rules on a notice whose bill the premises' other meter, water, has nothing to do with: refused by nothing its bill charges for (collections decision 45986c60-7046-85c2-1f67-30144e68de7c: it would stop nothing its bill charges for at its premises, n)
+psql:<stdin>:898: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (notice): its bill charges for no service it could stop at these premises [R1e] (v5.4.2-37)
+psql:<stdin>:898: NOTICE:  PASS N4b … nor does such a notice pass with nothing cited: refused by its bill charges for no service (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (notice): its bill charges for no service it could stop at the)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:899: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:899: NOTICE:  PASS N4c … the gas meter's does
+ undone 
+--------
+ 
+(1 row)
+
+RESET
+SAVEPOINT
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+ bill 
+------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 1
+SET
+ALTER TABLE
+UPDATE 3
+ALTER TABLE
+SET
+psql:<stdin>:917: NOTICE:  PASS N4d a consolidated bill threatens gas where a child bill charges it, not at the customer's other premises; a bill for no service, whatever the meters serve
+ ok 
+----
+ 
+(1 row)
+
+ROLLBACK
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:919: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:919: NOTICE:  PASS N4e a new notice rests on a consolidated bill whose bill for these premises stands
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:920: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision b6b32570-3ae1-8799-16d3-7e2c342cf2bc: it would stop nothing its bill charges for at its premises, not gas in TX [R1e] (v5.4.2-37)
+psql:<stdin>:920: NOTICE:  PASS N4f … not where that one was voided: refused by [R1e] (collections decision b6b32570-3ae1-8799-16d3-7e2c342cf2bc: it would stop nothing its bill charges for at its premises, n)
+psql:<stdin>:921: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:921: NOTICE:  PASS N4g … a bill here for a fee alone, one for other premises voided: whatever the meters serve
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:922: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:922: NOTICE:  PASS N4h … a fee alone, the gas bill beside it voided: nothing
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:924: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:924: NOTICE:  PASS N4i … a fee alone, at other premises: nothing here
+psql:<stdin>:925: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:925: NOTICE:  PASS N4j … not yet issued: nothing
+ undone 
+--------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:928: NOTICE:  CODEX caught SQLSTATE=23514 message=communication 5ea6fc42-26c9-a955-4434-16775410c6d4: only a disconnection notice of this utility that is not a copy names the day of a cut-off [R3c] (v5.4.2-37)
+psql:<stdin>:928: NOTICE:  PASS N3h a copy names no day of its own: refused by [R3c] (communication 5ea6fc42-26c9-a955-4434-16775410c6d4: only a disconnection notice of this utility that is not a copy names)
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:931: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:931: NOTICE:  PASS D1a the cut-off: the law, the city's rule, the notice
+psql:<stdin>:932: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no law row is cited for the gas it would stop [R1a] (v5.4.2-37)
+psql:<stdin>:932: NOTICE:  PASS D1b … without the law: refused by [R1a] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no law row is cited for the gas it would)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:933: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no tariff row is cited for the gas it would stop; where the utility has no rule nobody is cut off (no_rule_in_force) [R1b] (v5.4.2-37)
+psql:<stdin>:933: NOTICE:  PASS D1c … without the city's rule: refused by [R1b] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no tariff row is cited for the gas it wo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:934: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_order): no law row is cited for the gas it would stop [R1a] (v5.4.2-37)
+psql:<stdin>:934: NOTICE:  PASS D1d an order likewise: refused by [R1a] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_order): no law row is cited for the gas it would s)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:936: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c: law row f3942e44-df70-4997-b307-9f430c596b3f is not the one that binds this utility for residential customers and nonpayment on 2026-12-30 (that is a8e47400-890e-47db-b8e0-ea2daf8a0094) [R1c] (v5.4.2-37)
+psql:<stdin>:936: NOTICE:  PASS D1e the investor-owned systems' law cited by a city: refused by [R1c] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c: law row f3942e44-df70-4997-b307-9f430c596b3f is not the one t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:938: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c: law row eebf7293-fda7-41c0-ba40-2c8c2eeb9fd6 is about TX gas, small_commercial customers, nonpayment; it is cited for TX gas, residential customers, nonpayment [R1c] (v5.4.2-37)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:938: NOTICE:  PASS D1f the shops' rows cited as a home's: refused by [R1c] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c: law row eebf7293-fda7-41c0-ba40-2c8c2eeb9fd6 is about TX gas,)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:940: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its gas law is cited for residential customers and nonpayment, its tariff for small_commercial and nonpayment [R1c] (v5.4.2-37)
+psql:<stdin>:940: NOTICE:  PASS D1g the law of one class with the rule of another: refused by [R1c] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its gas law is cited for residential cus)
+psql:<stdin>:942: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c: law row a8e47400-890e-47db-b8e0-ea2daf8a0094 is about TX gas, residential customers, nonpayment; it is cited for TX gas, residential customers, tampering [R1c] (v5.4.2-37)
+psql:<stdin>:942: NOTICE:  PASS D1h nonpayment's rows cited for tampering: refused by [R1c] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c: law row a8e47400-890e-47db-b8e0-ea2daf8a0094 is about TX gas,)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:944: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c is about a late_fee: only a notice, a cut-off order or a cut-off cites a cut-off rule [R1f] (v5.4.2-37)
+psql:<stdin>:944: NOTICE:  PASS D1i a cut-off rule cited by a late fee: refused by [R1f] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c is about a late_fee: only a notice, a cut-off order or a cut-o)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:946: NOTICE:  CODEX caught SQLSTATE=23503 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c: this utility has no cut-off tariff row c3d9714c-6691-b3c1-dacf-71e3b213a9c8 (v5.4.2-37)
+psql:<stdin>:946: NOTICE:  PASS D1j another utility's rule: refused by collections_decision_rules_disconnect_tariff_fkey (collections decision 45986c60-7046-85c2-1f67-30144e68de7c: this utility has no cut-off tariff row c3d9714c-6691-b3c1-dac)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:948: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no law row is cited for the water it would stop [R1a] (v5.4.2-37)
+psql:<stdin>:948: NOTICE:  PASS D1k both services at the premises, only gas cited: refused by [R1a] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no law row is cited for the water it wou)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:950: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:950: NOTICE:  PASS D1l … the gas meter alone is cut off under gas's rules
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:952: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c: it would stop {water} at its premises, not gas in TX [R1e] (v5.4.2-37)
+psql:<stdin>:952: NOTICE:  PASS D1l2 … the water meter alone is not: refused by [R1e] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c: it would stop {water} at its premises, not gas in TX [R1e] (v)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:954: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c: it would stop {gas} at its premises, not gas in OK [R1e] (v5.4.2-37)
+psql:<stdin>:954: NOTICE:  PASS D1l3 a rule for premises in another state: refused by [R1e] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c: it would stop {gas} at its premises, not gas in OK [R1e] (v5.)
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:957: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no tariff row is cited for the gas it would stop; where the utility has no rule nobody is cut off (no_rule_in_force) [R1b] (v5.4.2-37)
+psql:<stdin>:957: NOTICE:  PASS D1m a city with no rule entered cuts nobody off: refused by [R1b] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no tariff row is cited for the gas it wo)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:958: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:958: NOTICE:  PASS D1n … its decision says no rule is in force, and needs no citation
+ undone 
+--------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:962: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no sending is cited for step n1 of its gas tariff [R2a] (v5.4.2-37)
+psql:<stdin>:962: NOTICE:  PASS D2a a cut-off for nonpayment with no notice cited: refused by [R2a] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no sending is cited for step n1 of its g)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:963: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_order): no sending is cited for step n1 of its gas tariff [R2a] (v5.4.2-37)
+psql:<stdin>:963: NOTICE:  PASS D2a2 … nor an order: refused by [R2a] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_order): no sending is cited for step n1 of its gas)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:967: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 74d89cf8-32f1-0802-fb53-bc7d2004632c did not give this customer notice of a cut-off of gas at these premises for nonpayment [R2b] (v5.4.2-37)
+psql:<stdin>:967: NOTICE:  PASS D2b another customer's notice: refused by [R2b] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 74d89cf8-32f1-0802-fb53-bc)
+psql:<stdin>:967: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 994a8f5a-97a0-b207-ef48-002e15f6d8ac did not give this customer notice of a cut-off of gas at these premises for nonpayment [R2b] (v5.4.2-37)
+psql:<stdin>:967: NOTICE:  PASS D2b the customer's notice for other premises: refused by [R2b] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 994a8f5a-97a0-b207-ef48-00)
+psql:<stdin>:967: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 5ea6fc42-26c9-a955-4434-16775410c6d4 is a copy sent to someone else, not the customer's notice [R2c] (v5.4.2-37)
+psql:<stdin>:967: NOTICE:  PASS D2b a copy sent to the landlord: refused by [R2c] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 5ea6fc42-26c9-a955-4434-16)
+psql:<stdin>:967: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n1 is a disconnection_notice by ["mail", "hand_delivery"]; communication 364b7072-db98-6357-04f5-6af845cb0cad is a reminder by mail [R2d] (v5.4.2-37)
+psql:<stdin>:967: NOTICE:  PASS D2b a reminder: refused by [R2d] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n1 is a disconnection_notice by ["m)
+psql:<stdin>:967: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n1 is a disconnection_notice by ["mail", "hand_delivery"]; communication d44379c8-7b1e-fb6b-558a-5a87d52dac8a is a disconnection_notice by email [R2d] (v5.4.2-37)
+psql:<stdin>:967: NOTICE:  PASS D2b a notice sent by e-mail, where the rule says mail or hand: refused by [R2d] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n1 is a disconnection_notice by ["m)
+psql:<stdin>:967: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no notice was sent for step n1 in en, and no exemption covered the day one was [R2e] (v5.4.2-37)
+psql:<stdin>:967: NOTICE:  PASS D2b a notice in Spanish only: refused by [R2e] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no notice was sent for step n1 in en, an)
+psql:<stdin>:967: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the wording of communication e8af5129-63e9-5e68-63a3-5eee960f4ece does not say dispute_route, which step n1 requires [R2f] (v5.4.2-37)
+psql:<stdin>:967: NOTICE:  PASS D2b a notice that does not say how to dispute the bill: refused by [R2f] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the wording of communication e8af5129-63)
+ refuses_at 
+------------
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+(8 rows)
+
+psql:<stdin>:967: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 9ac0d87a-c6f1-8290-c82c-15ef1a4e841e went out 2026-12-21, 9 days before; step n1 waits 10 calendar_days [R2g] (v5.4.2-37)
+psql:<stdin>:967: NOTICE:  PASS D2b a notice sent 9 days ago, where the rule is 10: refused by [R2g] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 9ac0d87a-c6f1-8290-c82c-15)
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:968: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:968: NOTICE:  PASS D2c … sent 10 days ago is enough
+psql:<stdin>:970: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:970: NOTICE:  PASS D2c2 the English notice stands with a Spanish one beside it
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:972: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its tariff has no step n7 for gas [R2a] (v5.4.2-37)
+psql:<stdin>:972: NOTICE:  PASS D2d a step the rule does not have: refused by has no step n7 (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its tariff has no step n7 for gas [R2a] )
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:973: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_order): communication 9ac0d87a-c6f1-8290-c82c-15ef1a4e841e went out 2026-12-21, after the day decided (2026-12-20) [R2h] (v5.4.2-37)
+psql:<stdin>:973: NOTICE:  PASS D2e a decision for a day before the notice went out: refused by [R2h] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_order): communication 9ac0d87a-c6f1-8290-c82c-15ef)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:974: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 0dc19d07-f5c2-37ab-4420-122f0b8467af says service will be cut off on 2026-12-31; nobody is cut off before the day their notice names [R3d] (v5.4.2-37)
+psql:<stdin>:974: NOTICE:  PASS D2f a notice that names tomorrow: refused by [R3d] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 0dc19d07-f5c2-37ab-4420-12)
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:975: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:975: NOTICE:  PASS D2g … names today
+psql:<stdin>:976: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:976: NOTICE:  PASS D2h … the order may be written the day before the day named
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:978: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c is about a late_fee: only a cut-off order or a cut-off rests on a notice [R2j] (v5.4.2-37)
+psql:<stdin>:978: NOTICE:  PASS D2i a notice cited by a late fee: refused by [R2j] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c is about a late_fee: only a cut-off order or a cut-off rests o)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:979: NOTICE:  CODEX caught SQLSTATE=42501 message=permission denied for table collections_decision_notices
+psql:<stdin>:979: NOTICE:  PASS D2k a citation is never edited: refused by collections_decision_notices (permission denied for table collections_decision_notices)
+psql:<stdin>:981: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 9172579d-4f83-f26b-1ef8-107ce08345f9 is cited for two steps; one sending is one step [R2k] (v5.4.2-37)
+psql:<stdin>:981: NOTICE:  PASS D2l one sending does not serve as two steps: refused by [R2k] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 9172579d-4f83-f26b-1ef8-10)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:982: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no sending is cited for step n2 of its gas tariff [R2a] (v5.4.2-37)
+psql:<stdin>:982: NOTICE:  PASS D2m … nor is the second left out: refused by [R2a] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no sending is cited for step n2 of its g)
+psql:<stdin>:983: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:983: NOTICE:  PASS D2n … two sendings do, the second 2 days after the first, where the first waits 2
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:984: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-20, and step n1 before it 2026-12-18; that one waits 3 calendar_days before the next [R2k] (v5.4.2-37)
+psql:<stdin>:984: NOTICE:  PASS D2n2 … not where it waits 3: refused by [R2k] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-20, and step n1)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:985: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-18, before step n1 (2026-12-20), which comes first [R2k] (v5.4.2-37)
+psql:<stdin>:985: NOTICE:  PASS D2n3 … nor the second before the first: refused by [R2k] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-18, before step)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:986: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:986: NOTICE:  PASS D2n4 where both wait for the cut-off (CPS's shape), both sent at least 10 days before it, 2 days apart
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:987: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-18, before step n1 (2026-12-20), which comes first [R2k] (v5.4.2-37)
+psql:<stdin>:987: NOTICE:  PASS D2n5 … still in order: refused by which comes first (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-18, before step)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:988: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 9172579d-4f83-f26b-1ef8-107ce08345f9 is cited for two steps; one sending is one step [R2k] (v5.4.2-37)
+psql:<stdin>:988: NOTICE:  PASS D2n6 … and still one sending to a step: refused by one sending is one step (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 9172579d-4f83-f26b-1ef8-10)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:991: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-20, and step n1 before it 2026-12-18; that one waits 3 calendar_days before the next [R2k] (v5.4.2-37)
+psql:<stdin>:991: NOTICE:  PASS D2n7 the days before the next step run from this one's last sending: refused by before the next (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-20, and step n1)
+psql:<stdin>:993: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-18, before step n1 (2026-12-20), which comes first [R2k] (v5.4.2-37)
+psql:<stdin>:993: NOTICE:  PASS D2n10 … nor may it go out between the first step's two sendings: refused by which comes first (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-18, before step)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:994: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-17, and step n1 before it 2026-12-15; that one waits 3 calendar_days before the next [R2k] (v5.4.2-37)
+psql:<stdin>:994: NOTICE:  PASS D2n8 a first notice at noon, the second 2 days on, where it waits 3: refused by before the next (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): step n2 went out 2026-12-17, and step n1)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:995: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:995: NOTICE:  PASS D2n9 … the first at 7 p.m. in Texas the evening before, already the next day in UTC: 3 days there
+psql:<stdin>:997: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 88215c36-6c43-7fcb-2e68-c270b58e3cb2 went out 2026-12-18 and named 2026-12-21; the rule it was sent under gives at least 10 days, so it warned of nothing [R3f] (v5.4.2-37)
+psql:<stdin>:997: NOTICE:  PASS D2o a notice that named a day 3 days off, where its rule gave 10: 12 days have passed since, and it still warned of nothing: refused by [R3f] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 88215c36-6c43-7fcb-2e68-c2)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:998: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_order): communication 88215c36-6c43-7fcb-2e68-c270b58e3cb2 went out 2026-12-18 and named 2026-12-21; the rule it was sent under gives at least 10 days, so it warned of nothing [R3f] (v5.4.2-37)
+psql:<stdin>:998: NOTICE:  PASS D2o2 … nor may an order rest on it: refused by [R3f] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_order): communication 88215c36-6c43-7fcb-2e68-c270)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1000: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13638af4d350 went out 2026-12-18 and named 2026-12-21; the rule it was sent under gives at least 10 days, so it warned of nothing [R3f] (v5.4.2-37)
+psql:<stdin>:1000: NOTICE:  PASS D2o3 … nor once the rule calls its step something else: refused by at least 10 days (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1002: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13638af4d350 went out 2026-12-18 and named 2026-12-21; the rule it was sent under gives at least 10 days, so it warned of nothing [R3f] (v5.4.2-37)
+psql:<stdin>:1002: NOTICE:  PASS D2o4 … nor where the old rule gave that name to a door hanger: refused by at least 10 days (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13)
+psql:<stdin>:1003: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13638af4d350 went out 2026-12-18 and named 2026-12-21; the rule it was sent under gives at least 10 days, so it warned of nothing [R3f] (v5.4.2-37)
+psql:<stdin>:1003: NOTICE:  PASS D2o5 … nor by the shorter of the old rule's two waits: refused by at least 10 days (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1005: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1005: NOTICE:  PASS D2o6 … though a step that kept its name keeps its own wait
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1006: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13638af4d350 went out 2026-12-18 and named 2026-12-24; the rule it was sent under gives at least 10 days, so it warned of nothing [R3f] (v5.4.2-37)
+psql:<stdin>:1006: NOTICE:  PASS D2o7 decided under 5 days, sent 6 before the day it names, after the rule became 10: refused by at least 10 days (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1007: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1007: NOTICE:  PASS D2o8 … decided under 10, sent after the rule became 5
+ undone 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1008: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the utility had no rule for such a notice in force on 2026-12-18, when communication 4c2dad90-7023-5311-a148-13638af4d350 went out, so nothing says what day it could name [R3f] (v5.4.2-37)
+psql:<stdin>:1008: NOTICE:  PASS D2o9 … sent on a day the city had no rule: refused by had no rule for such a notice (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the utility had no rule for such a notic)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1009: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13638af4d350 went out 2026-12-18 and named 2026-12-27; the rule it was sent under gives at least 10 days, so it warned of nothing [R3f] (v5.4.2-37)
+psql:<stdin>:1009: NOTICE:  PASS D2o10 a day 9 days off, sent at noon: refused by [R3f] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13)
+psql:<stdin>:1010: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1010: NOTICE:  PASS D2o11 … sent at 7 p.m. in Texas, already the next day in UTC: the 10th day there
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1011: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1011: NOTICE:  PASS D2o12 … to the last minute it is still that day in Hawaii
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1012: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13638af4d350 went out 2026-12-18 and named 2026-12-27; the rule it was sent under gives at least 10 days, so it warned of nothing [R3f] (v5.4.2-37)
+psql:<stdin>:1012: NOTICE:  PASS D2o13 … and not a minute more: refused by [R3f] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1013: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13638af4d350 went out 2026-12-18 and named 2026-12-22; the rule it was sent under gives at least 10 or 5 days, so it warned of nothing [R3f] (v5.4.2-37)
+psql:<stdin>:1013: NOTICE:  PASS D2o14 the rule goes from 10 days to 5 that night: 5 days from the evening before is short by both: refused by [R3f] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4c2dad90-7023-5311-a148-13)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1014: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1014: NOTICE:  PASS D2o15 … from 5 to 10: enough by the rule of that evening
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1016: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1016: NOTICE:  PASS D2o16 a rule for another ground, of 20 days, does not measure it
+ undone 
+--------
+ 
+(1 row)
+
+RESET
+psql:<stdin>:1019: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 9172579d-4f83-f26b-1ef8-107ce08345f9 was about has been paid or voided; what is owed now needs its own notice [R2l] (v5.4.2-37)
+psql:<stdin>:1019: NOTICE:  PASS D2p a notice of a bill since paid: refused by [R2l] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 9172579d-4f83-f26)
+psql:<stdin>:1019: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 9172579d-4f83-f26b-1ef8-107ce08345f9 was about has been paid or voided; what is owed now needs its own notice [R2l] (v5.4.2-37)
+psql:<stdin>:1019: NOTICE:  PASS D2p a notice of a bill since void: refused by [R2l] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 9172579d-4f83-f26)
+ refuses_at 
+------------
+ 
+ 
+(2 rows)
+
+psql:<stdin>:1020: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1020: NOTICE:  PASS D2p2 a consolidated bill's notice, the bill inside it for these premises still owed
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1021: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd93-644a-191ac97ff033 was about has been paid or voided; what is owed now needs its own notice [R2l] (v5.4.2-37)
+psql:<stdin>:1021: NOTICE:  PASS D2p3 … that one since paid: refused by [R2l] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd9)
+ refuses_at 
+------------
+ 
+ 
+(2 rows)
+
+psql:<stdin>:1021: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd93-644a-191ac97ff033 was about has been paid or voided; what is owed now needs its own notice [R2l] (v5.4.2-37)
+psql:<stdin>:1021: NOTICE:  PASS D2p3 … that one since void: refused by [R2l] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd9)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1022: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd93-644a-191ac97ff033 was about has been paid or voided; what is owed now needs its own notice [R2l] (v5.4.2-37)
+psql:<stdin>:1022: NOTICE:  PASS D2p5 … the gas bill voided, a water bill beside it still owed: refused by [R2l] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd9)
+psql:<stdin>:1023: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd93-644a-191ac97ff033 was about has been paid or voided; what is owed now needs its own notice [R2l] (v5.4.2-37)
+psql:<stdin>:1023: NOTICE:  PASS D2p6 … the gas bill paid, the water bill still owed: refused by [R2l] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd9)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1024: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd93-644a-191ac97ff033 was about has been paid or voided; what is owed now needs its own notice [R2l] (v5.4.2-37)
+psql:<stdin>:1024: NOTICE:  PASS D2p7 … voided and issued again since the notice: the new one has had none: refused by [R2l] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd9)
+psql:<stdin>:1025: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1025: NOTICE:  PASS D2p8 … voided, another gas bill the notice was also about still owed
+ undone 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1026: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd93-644a-191ac97ff033 was about has been paid or voided; what is owed now needs its own notice [R2l] (v5.4.2-37)
+psql:<stdin>:1026: NOTICE:  PASS D2p9 … voided, gas owed at other premises: refused by [R2l] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd9)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1027: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd93-644a-191ac97ff033 was about has been paid or voided; what is owed now needs its own notice [R2l] (v5.4.2-37)
+psql:<stdin>:1027: NOTICE:  PASS D2p10 … voided, the next one not yet issued: refused by [R2l] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd9)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1028: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd93-644a-191ac97ff033 was about has been paid or voided; what is owed now needs its own notice [R2l] (v5.4.2-37)
+psql:<stdin>:1028: NOTICE:  PASS D2p11 … voided, a fee still owed: refused by [R2l] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd9)
+psql:<stdin>:1029: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1029: NOTICE:  PASS D2p12 … its one bill here for a fee alone, still owed
+ undone 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1030: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after communication 9172579d-4f83-f26b-1ef8-107ce08345f9 went out; the customer is given notice again [R2o] (v5.4.2-37; Kyle 2026-12-02)
+psql:<stdin>:1030: NOTICE:  PASS D2p13 an agency's payment returned after the notice went out: the customer is told again (Kyle 2026-12-02): refused by [R2o] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after c)
+psql:<stdin>:1031: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after communication 9172579d-4f83-f26b-1ef8-107ce08345f9 went out; the customer is given notice again [R2o] (v5.4.2-37; Kyle 2026-12-02)
+psql:<stdin>:1031: NOTICE:  PASS D2p14 … one meant for its bill: refused by [R2o] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1032: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after communication 7ca7503f-bed6-cd93-644a-191ac97ff033 went out; the customer is given notice again [R2o] (v5.4.2-37; Kyle 2026-12-02)
+psql:<stdin>:1032: NOTICE:  PASS D2p15 … or for a bill inside it: refused by [R2o] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after c)
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1033: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1033: NOTICE:  PASS D2p16 … not one meant for another bill
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1034: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1034: NOTICE:  PASS D2p17 … nor one returned before the notice went out
+psql:<stdin>:1035: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1035: NOTICE:  PASS D2p18 … nor the customer's own
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1036: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1036: NOTICE:  PASS D2p19 … nor one the utility itself took back
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1038: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1038: NOTICE:  PASS D2p4 on another ground than nonpayment, a paid bill leaves its notice standing
+psql:<stdin>:1040: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1040: NOTICE:  PASS D2p20 … nor does a paid bill inside a consolidated one
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1042: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 1b4d1608-e178-1f82-74b3-cf63ce02cbf2 was brought over from the old system; the utility sends its own notice [R2n] (v5.4.2-37)
+psql:<stdin>:1042: NOTICE:  PASS D2q a notice brought over from the old system, though it was given a day and wording: refused by [R2n] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 1b4d1608-e178-1f82-74b3-cf)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1046: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_order): communication 811c4421-ddd0-c009-8438-29841799bfa1 says service will be cut off on no day; nobody is cut off before the day their notice names [R3d] (v5.4.2-37)
+psql:<stdin>:1046: NOTICE:  PASS D2r a notice from before this patch, which names no day: refused by no day (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_order): communication 811c4421-ddd0-c009-8438-2984)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1056: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 0deadbcf-448f-aca0-db19-ad1f680443e5 did not give this customer notice of a cut-off of gas at these premises for nonpayment [R2b] (v5.4.2-37)
+psql:<stdin>:1056: NOTICE:  PASS D2t a notice about the premises' water: refused by cut-off of gas (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 0deadbcf-448f-aca0-db19-ad)
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1065: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1065: NOTICE:  PASS D2t2 … the gas's own notice beside it, each rule calling its step n1
+psql:<stdin>:1074: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1074: NOTICE:  PASS D2t4 … the water's sent the day before the gas's: each service's notices are in their own order
+ undone 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1083: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no notice was sent for step n1 in es, and no exemption covered the day one was [R2e] (v5.4.2-37)
+psql:<stdin>:1083: NOTICE:  PASS D2t3 … the gas's Spanish notice is not the water's, whose rule asks for one: refused by [R2e] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no notice was sent for step n1 in es, an)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1089: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4e3c4d10-9220-f342-4157-8655bfb27d72 did not give this customer notice of a cut-off of gas at these premises for nonpayment [R2b] (v5.4.2-37)
+psql:<stdin>:1089: NOTICE:  PASS D2s a notice about the premises' other gas meter: refused by [R2b] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 4e3c4d10-9220-f342-4157-86)
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:1095: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1095: NOTICE:  PASS D3 order, execution, door hanger and final read
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1098: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 612c7981-1d16-d465-fa19-a7b9e41c8217 (disconnect_order): service has already been cut off on communication 9172579d-4f83-f26b-1ef8-107ce08345f9; another cut-off needs its own notice [R2m] (v5.4.2-37)
+psql:<stdin>:1098: NOTICE:  PASS D3b … the notice it rested on does not serve again: refused by [R2m] (collections decision 612c7981-1d16-d465-fa19-a7b9e41c8217 (disconnect_order): service has already been cut off on commun)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1101: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1101: NOTICE:  PASS D3c … another does
+psql:<stdin>:1104: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1104: NOTICE:  PASS D3d the same, decided and carried out in one transaction, checked at its end: an order's own cut-off is not an earlier one
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1107: NOTICE:  CODEX caught SQLSTATE=23514 message=field visit: service has already been cut off on communication 9172579d-4f83-f26b-1ef8-107ce08345f9, which decision 7986bf7e-110c-e503-09dd-991c6f677228 rests on; another cut-off needs its own notice [R2m] (v5.4.2-37)
+psql:<stdin>:1107: NOTICE:  PASS D3e two cut-offs on one notice, both decided before either visit: the second visit: refused by field visit: service has already been cut off (field visit: service has already been cut off on communication 9172579d-4f83-f26b-1ef8-107ce08345f9, which decision 7986)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1109: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 5231f3d2-a4ab-08e4-564a-c5357230edad (disconnect_execute): service has already been cut off on communication 9172579d-4f83-f26b-1ef8-107ce08345f9; another cut-off needs its own notice [R2m] (v5.4.2-37)
+psql:<stdin>:1109: NOTICE:  PASS D3f a meter set the day of the cut-off is the same service, restored: refused by [R2m] (collections decision 5231f3d2-a4ab-08e4-564a-c5357230edad (disconnect_execute): service has already been cut off on comm)
+psql:<stdin>:1110: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1110: NOTICE:  PASS D3g … a second one there all along may be cut off on the same notice
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1113: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 5231f3d2-a4ab-08e4-564a-c5357230edad (disconnect_execute): service has already been cut off on communication 9172579d-4f83-f26b-1ef8-107ce08345f9; another cut-off needs its own notice [R2m] (v5.4.2-37)
+psql:<stdin>:1113: NOTICE:  PASS D3h … not one taken away before that cut-off and brought back since: refused by [R2m] (collections decision 5231f3d2-a4ab-08e4-564a-c5357230edad (disconnect_execute): service has already been cut off on comm)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1115: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 5231f3d2-a4ab-08e4-564a-c5357230edad (disconnect_execute): service has already been cut off on communication 9172579d-4f83-f26b-1ef8-107ce08345f9; another cut-off needs its own notice [R2m] (v5.4.2-37)
+psql:<stdin>:1115: NOTICE:  PASS D3i … nor where that cut-off named no meter, a supervisor approving it: refused by [R2m] (collections decision 5231f3d2-a4ab-08e4-564a-c5357230edad (disconnect_execute): service has already been cut off on comm)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1120: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1120: NOTICE:  PASS D3j two meters, each ordered and decided on one notice before either visit: both are cut off
+ undone 
+--------
+ 
+(1 row)
+
+RESET
+ admits 
+--------
+ 
+(1 row)
+
+SET
+psql:<stdin>:1124: NOTICE:  PASS D4a law for a known danger, leaving it to the city
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:1127: NOTICE:  PASS D4b the city's rule: no notice, no wait
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1129: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1129: NOTICE:  PASS D4c a known danger is cut off without a notice
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1131: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its gas law is cited for residential customers and dangerous_condition, its tariff for residential and nonpayment [R1c] (v5.4.2-37)
+psql:<stdin>:1131: NOTICE:  PASS D4d … but nonpayment is not waved through on the danger's law: refused by [R1c] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its gas law is cited for residential cus)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+psql:<stdin>:1133: NOTICE:  PASS D4e law for a known danger to a large customer, left to the city
+ admits 
+--------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:1137: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 9172579d-4f83-f26b-1ef8-107ce08345f9 did not give this customer notice of a cut-off of gas at these premises for dangerous_condition [R2b] (v5.4.2-37)
+psql:<stdin>:1137: NOTICE:  PASS D4f a notice for nonpayment is no notice of a cut-off for a danger: refused by [R2b] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 9172579d-4f83-f26b-1ef8-10)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:1143: NOTICE:  PASS D5a its wording, in both languages
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1144: NOTICE:  PASS D5b its notice decision
+ admits 
+--------
+ 
+(1 row)
+
+RESET
+ backdate 
+----------
+ 
+(1 row)
+
+ backdate_dec 
+--------------
+ 
+(1 row)
+
+psql:<stdin>:1147: NOTICE:  PASS D5b2 the weather read for it
+ admits 
+--------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1152: NOTICE:  PASS D5c its notice, sent in English 12 days ago and in Spanish the same day
+psql:<stdin>:1153: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no notice was sent for step n1 in es, and no exemption covered the day one was [R2e] (v5.4.2-37)
+psql:<stdin>:1153: NOTICE:  PASS D5d the English notice alone: refused by [R2e] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no notice was sent for step n1 in es, an)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1154: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1154: NOTICE:  PASS D5e … with the Spanish one
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1155: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1155: NOTICE:  PASS D5f … or under an exemption in force the day it was sent
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1156: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no notice was sent for step n1 in es, and no exemption covered the day one was [R2e] (v5.4.2-37)
+psql:<stdin>:1156: NOTICE:  PASS D5g … not one that began the day after: refused by [R2e] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no notice was sent for step n1 in es, an)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1157: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no notice was sent for step n1 in es, and no exemption covered the day one was [R2e] (v5.4.2-37)
+psql:<stdin>:1157: NOTICE:  PASS D5h … nor one that had ended: refused by [R2e] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): no notice was sent for step n1 in es, an)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1159: NOTICE:  CODEX caught SQLSTATE=23514 message=notice_language_exemptions 3d236cad-c670-e586-bdae-62a473cd65ac cannot end on 2026-12-18: decision 45986c60-7046-85c2-1f67-30144e68de7c rests on a notice sent under it on or after that day (n1 in es) [R8a] (v5.4.2-37)
+psql:<stdin>:1159: NOTICE:  PASS D5h2 … nor is one ended before a sending a decision rested on it for: refused by [R8a] (notice_language_exemptions 3d236cad-c670-e586-bdae-62a473cd65ac cannot end on 2026-12-18: decision 45986c60-7046-85c2-1f)
+psql:<stdin>:1161: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1161: NOTICE:  PASS D5h3 … the day after it is
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1162: NOTICE:  CODEX caught SQLSTATE=23514 message=new row for relation "notice_language_exemptions" violates check constraint "notice_language_exemptions_reference_check"
+psql:<stdin>:1162: NOTICE:  PASS D5i an exemption with a blank reference: refused by notice_language_exemptions (new row for relation "notice_language_exemptions" violates check constraint "notice_language_exemptions_reference_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1163: NOTICE:  CODEX caught SQLSTATE=23514 message=new row for relation "notice_language_exemptions" violates check constraint "notice_language_exemptions_language_check"
+psql:<stdin>:1163: NOTICE:  PASS D5j English is never exempt: refused by notice_language_exemptions (new row for relation "notice_language_exemptions" violates check constraint "notice_language_exemptions_language_check")
+psql:<stdin>:1164: NOTICE:  CODEX caught SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "notice_language_exemptions_no_overlap"
+psql:<stdin>:1164: NOTICE:  PASS D5k two exemptions over the same days: refused by notice_language_exemptions (conflicting key value violates exclusion constraint "notice_language_exemptions_no_overlap")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1165: NOTICE:  CODEX caught SQLSTATE=42501 message=new row violates row-level security policy for table "notice_language_exemptions": a utility writes its own rows only (v5.4.2-35)
+psql:<stdin>:1165: NOTICE:  PASS D5l an exemption for another utility: refused by a utility writes its own rows only (new row violates row-level security policy for table "notice_language_exemptions": a utility writes its own rows only (v)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1167: NOTICE:  CODEX caught SQLSTATE=23514 message=notice_language_exemptions 3d236cad-c670-e586-bdae-62a473cd65ac: its one change is an end, given once [R8b] (v5.4.2-37)
+psql:<stdin>:1167: NOTICE:  PASS D5m an end is given once: refused by [R8b] (notice_language_exemptions 3d236cad-c670-e586-bdae-62a473cd65ac: its one change is an end, given once [R8b] (v5.4.2-37))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1168: NOTICE:  CODEX caught SQLSTATE=42501 message=permission denied for table notice_language_exemptions
+psql:<stdin>:1168: NOTICE:  PASS D5n … and nothing else changes: refused by notice_language_exemptions (permission denied for table notice_language_exemptions)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:1172: NOTICE:  CODEX caught SQLSTATE=42501 message=permission denied for table weather_station_readings
+psql:<stdin>:1172: NOTICE:  PASS W1a the application writes no weather: refused by weather_station_readings (permission denied for table weather_station_readings)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+psql:<stdin>:1177: NOTICE:  PASS W1b forecasts: 12 hours ahead from yesterday noon, two days old, and 48 hours ahead; an old reading
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1178: NOTICE:  CODEX caught SQLSTATE=23514 message=weather_station_readings: the live entry for this is 105ebae0-dd97-9528-082e-545868545603; a second entry is a correction and names that one (this one names none) [R5d] (v5.4.2-37)
+psql:<stdin>:1178: NOTICE:  PASS W1c a second reading of one day names the one it corrects: refused by [R5d] (weather_station_readings: the live entry for this is 105ebae0-dd97-9528-082e-545868545603; a second entry is a correctio)
+psql:<stdin>:1179: NOTICE:  CODEX caught SQLSTATE=23514 message=weather_station_readings: a day is read once it is over, and a forecast once it is issued (2026-12-31) [R5e] (v5.4.2-37)
+psql:<stdin>:1179: NOTICE:  PASS W1d a reading of a day that is not over: refused by [R5e] (weather_station_readings: a day is read once it is over, and a forecast once it is issued (2026-12-31) [R5e] (v5.4.2-37))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1180: NOTICE:  CODEX caught SQLSTATE=23001 message=weather_station_readings is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record a correcting event
+psql:<stdin>:1180: NOTICE:  PASS W1e a reading is never edited: refused by weather_station_readings (weather_station_readings is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record)
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:1183: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the high of the day before, and no reading is cited; what was not read stops the cut-off [R5a] (v5.4.2-37)
+psql:<stdin>:1183: NOTICE:  PASS W2a a cut-off under a freeze rule that cites no weather: refused by [R5a] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the high of the)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1184: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for a forecast, and none is cited; what was not read stops the cut-off [R5a] (v5.4.2-37)
+psql:<stdin>:1184: NOTICE:  PASS W2b … the reading only: refused by [R5a] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for a forecast, and)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1185: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the high of the day before, and no reading is cited; what was not read stops the cut-off [R5a] (v5.4.2-37)
+psql:<stdin>:1185: NOTICE:  PASS W2c … the forecast only: refused by [R5a] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the high of the)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1186: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1186: NOTICE:  PASS W2d … both
+psql:<stdin>:1187: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the high of 2026-12-29; it cites a reading of 2026-12-28 [R5c] (v5.4.2-37)
+psql:<stdin>:1187: NOTICE:  PASS W2e the high of two days ago: refused by [R5c] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the high of 202)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1188: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the low over the 24 hours after the cut-off, issued that day or the day before; it cites 72 hours issued 2026-12-28 00:00:00+00 [R5c] (v5.4.2-37)
+psql:<stdin>:1188: NOTICE:  PASS W2f a forecast two days old: refused by [R5c] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the low over th)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1190: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the low over the 24 hours after the cut-off, issued that day or the day before; it cites 12 hours issued 2026-12-29 12:00:00+00 [R5c] (v5.4.2-37)
+psql:<stdin>:1190: NOTICE:  PASS W2g a 12-hour forecast for a 24-hour rule, though it reaches the day's end: refused by it cites 12 hours issued (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the low over th)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1191: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1191: NOTICE:  PASS W2g2 … the same cut-off on a 48-hour one
+ undone 
+--------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1192: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1192: NOTICE:  PASS W2h a 48-hour one covers it
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1193: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the low over the 24 hours after the cut-off, issued that day or the day before; it cites 24 hours issued 2026-12-29 18:00:00+00 [R5c] (v5.4.2-37)
+psql:<stdin>:1193: NOTICE:  PASS W2h2 yesterday evening's 24 hours end before this day's do: refused by [R5c] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the low over th)
+psql:<stdin>:1194: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1194: NOTICE:  PASS W2h3 … its 30 hours reach
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1195: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the reading and the forecast it cites are of two places; one station answers for a premises [R5g] (v5.4.2-37)
+psql:<stdin>:1195: NOTICE:  PASS W2h4 the reading of one place and the forecast of another: refused by [R5g] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the reading and the forecast it cites ar)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1197: NOTICE:  CODEX caught SQLSTATE=23514 message=new row for relation "collections_decision_weather" violates check constraint "collections_decision_weather_one_record_check"
+psql:<stdin>:1197: NOTICE:  PASS W2i a citation names one weather record, not two: refused by collections_decision_weather_one_record_check (new row for relation "collections_decision_weather" violates check constraint "collections_decision_weather_one_record_c)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1199: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1199: NOTICE:  PASS W2j the order needs no weather; the day of the cut-off does
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1201: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c is about a late_fee: only a cut-off order or a cut-off reads the weather [R5f] (v5.4.2-37)
+psql:<stdin>:1201: NOTICE:  PASS W2k weather cited by a late fee: refused by [R5f] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c is about a late_fee: only a cut-off order or a cut-off reads t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1203: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the high over the 24 hours after the cut-off, issued that day or the day before; it cites 48 hours issued 2026-12-29 22:00:00+00 [R5c] (v5.4.2-37)
+psql:<stdin>:1203: NOTICE:  PASS W2l a 48-hour forecast for a rule on the 24-hour high: refused by [R5c] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): its freeze rule asks for the high over t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1204: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1204: NOTICE:  PASS W2m … the 24-hour one
+psql:<stdin>:1206: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1206: NOTICE:  PASS W2n out of season nothing is asked
+ undone 
+--------
+ 
+(1 row)
+
+RESET
+psql:<stdin>:1208: NOTICE:  PASS W3a yesterday's high is corrected from 58 to 30
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1209: NOTICE:  CODEX caught SQLSTATE=23514 message=weather_station_readings: the live entry for this is 2aba1223-e352-a380-1e12-635ef553aa9a; a second entry is a correction and names that one (this one names 105ebae0-dd97-9528-082e-545868545603) [R5d] (v5.4.2-37)
+psql:<stdin>:1209: NOTICE:  PASS W3b … a correction corrects the live entry only: refused by [R5d] (weather_station_readings: the live entry for this is 2aba1223-e352-a380-1e12-635ef553aa9a; a second entry is a correctio)
+psql:<stdin>:1210: NOTICE:  CODEX caught SQLSTATE=23514 message=weather_station_readings: the live entry for this is 73c68916-cc55-01ed-4c21-94d7884388a1; a second entry is a correction and names that one (this one names 2aba1223-e352-a380-1e12-635ef553aa9a) [R5d] (v5.4.2-37)
+psql:<stdin>:1210: NOTICE:  PASS W3c … of the same day: refused by [R5d] (weather_station_readings: the live entry for this is 73c68916-cc55-01ed-4c21-94d7884388a1; a second entry is a correctio)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1211: NOTICE:  CODEX caught SQLSTATE=23514 message=weather_forecasts: a day is read once it is over, and a forecast once it is issued (2026-12-30T18:55:05.488767+00:00) [R5e] (v5.4.2-37)
+psql:<stdin>:1211: NOTICE:  PASS W3e a forecast not yet issued: refused by [R5e] (weather_forecasts: a day is read once it is over, and a forecast once it is issued (2026-12-30T18:55:05.488767+00:00) [R)
+psql:<stdin>:1213: NOTICE:  CODEX caught SQLSTATE=23503 message=heat_advisories: 00000000-0000-4000-8000-0000000037a7 is not a county (v5.4.2-37)
+psql:<stdin>:1213: NOTICE:  PASS W3f a heat advisory for something that is not a county: refused by not a county (heat_advisories: 00000000-0000-4000-8000-0000000037a7 is not a county (v5.4.2-37))
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1215: NOTICE:  PASS W3g … for a county
+ admits 
+--------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:1218: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c: entry 105ebae0-dd97-9528-082e-545868545603 of weather_station_readings has been corrected by 2aba1223-e352-a380-1e12-635ef553aa9a; read that one [R5b] (v5.4.2-37)
+psql:<stdin>:1218: NOTICE:  PASS W3d a decision no longer rests on the corrected reading: refused by [R5b] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c: entry 105ebae0-dd97-9528-082e-545868545603 of weather_station)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1219: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1219: NOTICE:  PASS W3h a decision may cite the advisory it read
+ undone 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1222: NOTICE:  CODEX caught SQLSTATE=23514 message=enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: a medical hold is granted with its terms: when the request and the physician's statement arrived, for how long, and under which rule [R6a] (v5.4.2-37)
+psql:<stdin>:1222: NOTICE:  PASS M1a a hold activated with no terms: refused by [R6a] (enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: a medical hold is granted with its terms: when the request and the phys)
+psql:<stdin>:1223: NOTICE:  CODEX caught SQLSTATE=23514 message=medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: 19 days, where the rule it was granted under gives 20; fewer only where the rule lets the customer agree to it, with the day they did [R6c] (v5.4.2-37)
+psql:<stdin>:1223: NOTICE:  PASS M1b a hold of 19 days where the city's rule is 20: refused by [R6c] (medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: 19 days, where the rule it was granted under gives 20; fewer only whe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1224: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1224: NOTICE:  PASS M1b2 … unless the customer agreed to it, and the day they did is given (16 TAC 7.45(4)(H))
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1225: NOTICE:  CODEX caught SQLSTATE=23514 message=enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: a shorter hold is agreed by today, not on 2026-12-31 [R6e] (v5.4.2-37)
+psql:<stdin>:1225: NOTICE:  PASS M1b3 … not a day to come: refused by [R6e] (enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: a shorter hold is agreed by today, not on 2026-12-31 [R6e] (v5.4.2-37))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1226: NOTICE:  CODEX caught SQLSTATE=23514 message=medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: 20 days is no shorter than the rule's 20, so there was nothing to agree on 2026-12-30 [R6c] (v5.4.2-37)
+psql:<stdin>:1226: NOTICE:  PASS M1b4 … nor an agreement to shorten nothing: refused by nothing to agree (medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: 20 days is no shorter than the rule's 20, so there was nothing to agr)
+psql:<stdin>:1228: NOTICE:  CODEX caught SQLSTATE=23514 message=medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: 10 days, where the rule it was granted under gives 20; fewer only where the rule lets the customer agree to it, with the day they did [R6c] (v5.4.2-37)
+psql:<stdin>:1228: NOTICE:  PASS M1b5 … nor where the city's rule lets nobody shorten it: refused by [R6c] (medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: 10 days, where the rule it was granted under gives 20; fewer only whe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1229: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1229: NOTICE:  PASS M1b6 … agreed the day the hold was asked for
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1230: NOTICE:  CODEX caught SQLSTATE=23514 message=enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: a shorter hold is agreed once the hold is asked for (2026-12-26), not on 2026-12-25 [R6e] (v5.4.2-37)
+psql:<stdin>:1230: NOTICE:  PASS M1b7 … not the day before: refused by once the hold is asked for (enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: a shorter hold is agreed once the hold is asked for (2026-12-26), not o)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1231: NOTICE:  CODEX caught SQLSTATE=23514 message=enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: the request (2026-12-26) and the physician's statement (2026-12-31) have arrived by today [R6e] (v5.4.2-37)
+psql:<stdin>:1231: NOTICE:  PASS M1c a statement received after today: refused by [R6e] (enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: the request (2026-12-26) and the physician's statement (2026-12-31) hav)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1232: NOTICE:  CODEX caught SQLSTATE=23514 message=medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: it ends 2027-01-16, before its 21 days from 2026-12-27 have run (2027-01-17) [R6f] (v5.4.2-37)
+psql:<stdin>:1232: NOTICE:  PASS M1d a hold that ends before its days are up: refused by [R6f] (medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: it ends 2027-01-16, before its 21 days from 2026-12-27 have run (2027)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1233: NOTICE:  CODEX caught SQLSTATE=23514 message=medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: it ends 2027-01-16, before its 20 days from 2026-12-29 have run (2027-01-18) [R6f] (v5.4.2-37)
+psql:<stdin>:1233: NOTICE:  PASS M1d2 … counted from the later of the two: a request that came 2 days after the statement: refused by [R6f] (medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: it ends 2027-01-16, before its 20 days from 2026-12-29 have run (2027)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1234: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1234: NOTICE:  PASS M1d3 … 2 days longer is enough
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1235: NOTICE:  CODEX caught SQLSTATE=23514 message=medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: it starts 2026-12-28; it protects from the day the request and the statement were both in, 2026-12-27 [R6g] (v5.4.2-37)
+psql:<stdin>:1235: NOTICE:  PASS M1d4 a hold that starts the day after both were in: refused by [R6g] (medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: it starts 2026-12-28; it protects from the day the request and the st)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1236: NOTICE:  CODEX caught SQLSTATE=23514 message=medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: tariff row d8ad68c7-1858-ee5d-43c6-6fcccaa85890 is about TX gas (distribution), small_commercial customers, nonpayment; it is cited for TX gas (distribution), residential customers, nonpayment [R6d] (v5.4.2-37)
+psql:<stdin>:1236: NOTICE:  PASS M1e the shops' rule on a home's hold: refused by [R6d] (medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: tariff row d8ad68c7-1858-ee5d-43c6-6fcccaa85890 is about TX gas (dist)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1237: NOTICE:  CODEX caught SQLSTATE=23514 message=enrollment ac9b8b7a-3696-e569-2363-fcfdf6bf18c5: a medical hold's terms are written on a medical_certificate enrollment of this utility, while it is pending [R6b] (v5.4.2-37)
+psql:<stdin>:1237: NOTICE:  PASS M1f a hold's terms on something else: refused by [R6b] (enrollment ac9b8b7a-3696-e569-2363-fcfdf6bf18c5: a medical hold's terms are written on a medical_certificate enrollment )
+psql:<stdin>:1238: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1238: NOTICE:  PASS M1g the hold with its terms: 20 days from the statement
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1239: NOTICE:  CODEX caught SQLSTATE=42501 message=permission denied for table medical_hold_terms
+psql:<stdin>:1239: NOTICE:  PASS M1h … written once: refused by medical_hold_terms (permission denied for table medical_hold_terms)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1240: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs row d07637c1-fe9f-d3b1-3e4e-6e51187150a4 cannot close on 2026-12-27: a citing record needs it in force on 2026-12-27 (v5.4.2-17)
+psql:<stdin>:1240: NOTICE:  PASS M1i a rule cannot close before a hold granted under it: refused by cannot close on (disconnect_tariffs row d07637c1-fe9f-d3b1-3e4e-6e51187150a4 cannot close on 2026-12-27: a citing record needs it in forc)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1242: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs row d07637c1-fe9f-d3b1-3e4e-6e51187150a4 cannot close on 2026-12-29: a citing record needs it in force on 2026-12-29 (v5.4.2-17)
+psql:<stdin>:1242: NOTICE:  PASS M1i2 … nor before the day its request came, the later of the two: refused by cannot close on (disconnect_tariffs row d07637c1-fe9f-d3b1-3e4e-6e51187150a4 cannot close on 2026-12-29: a citing record needs it in forc)
+psql:<stdin>:1243: NOTICE:  CODEX caught SQLSTATE=23514 message=enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: a medical hold's terms are written on a medical_certificate enrollment of this utility, while it is pending [R6b] (v5.4.2-37)
+psql:<stdin>:1243: NOTICE:  PASS M1j a hold already granted takes no terms: refused by [R6b] (enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: a medical hold's terms are written on a medical_certificate enrollment )
+ refuses_at 
+------------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1245: NOTICE:  CODEX caught SQLSTATE=23514 message=enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: its type is fixed once a medical hold's terms hang on it; to correct one, cancel it and enroll anew [R6b] (v5.4.2-37)
+psql:<stdin>:1245: NOTICE:  PASS M1k a hold with terms is not made something else: refused by [R6b] (enrollment 8e61fea0-44e8-c166-3a91-e7795c480c24: its type is fixed once a medical hold's terms hang on it; to correct on)
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1246: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1246: NOTICE:  PASS M1l a rule closes past a hold never granted
+psql:<stdin>:1249: NOTICE:  CODEX caught SQLSTATE=23514 message=a pledge carries the day the utility received it (received_on): it decides which billing period is protected [R7a] (v5.4.2-37; Ryan 2026-11-25)
+psql:<stdin>:1249: NOTICE:  PASS L1a a pledge with no received day: refused by [R7a] (a pledge carries the day the utility received it (received_on): it decides which billing period is protected [R7a] (v5.4)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1250: NOTICE:  CODEX caught SQLSTATE=23514 message=a pledge is received no earlier than it was made (2026-12-27) and no later than the day it is keyed (2026-12-30), not 2026-12-26 [R7b] (v5.4.2-37)
+psql:<stdin>:1250: NOTICE:  PASS L1b received before it was made: refused by [R7b] (a pledge is received no earlier than it was made (2026-12-27) and no later than the day it is keyed (2026-12-30), not 20)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1251: NOTICE:  CODEX caught SQLSTATE=23514 message=a pledge is received no earlier than it was made (2026-12-27) and no later than the day it is keyed (2026-12-30), not 2026-12-31 [R7b] (v5.4.2-37)
+psql:<stdin>:1251: NOTICE:  PASS L1c received after it is keyed: refused by [R7b] (a pledge is received no earlier than it was made (2026-12-27) and no later than the day it is keyed (2026-12-30), not 20)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1252: NOTICE:  PASS L1d received the day it was made
+ admits 
+--------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1253: NOTICE:  CODEX caught SQLSTATE=42501 message=permission denied for table agency_pledges
+psql:<stdin>:1253: NOTICE:  PASS L1e … written once: refused by agency_pledges (permission denied for table agency_pledges)
+psql:<stdin>:1254: NOTICE:  CODEX caught SQLSTATE=23514 message=a pledge is accepted no earlier than it is received (2026-12-27) and no later than the day that is keyed (2026-12-30), not 2026-12-26 [R7d] (v5.4.2-37)
+psql:<stdin>:1254: NOTICE:  PASS L2a a short pledge accepted before it came: refused by [R7d] (a pledge is accepted no earlier than it is received (2026-12-27) and no later than the day that is keyed (2026-12-30), n)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1255: NOTICE:  CODEX caught SQLSTATE=23514 message=a pledge is accepted no earlier than it is received (2026-12-27) and no later than the day that is keyed (2026-12-30), not 2026-12-31 [R7d] (v5.4.2-37)
+psql:<stdin>:1255: NOTICE:  PASS L2b … on a day to come: refused by [R7d] (a pledge is accepted no earlier than it is received (2026-12-27) and no later than the day that is keyed (2026-12-30), n)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1256: NOTICE:  CODEX caught SQLSTATE=23514 message=new row for relation "agency_pledge_acceptances" violates check constraint "agency_pledge_acceptances_reason_check"
+psql:<stdin>:1256: NOTICE:  PASS L2c … for no reason: refused by agency_pledge_acceptances_reason_check (new row for relation "agency_pledge_acceptances" violates check constraint "agency_pledge_acceptances_reason_check")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1258: NOTICE:  CODEX caught SQLSTATE=23514 message=pledge c422a6de-f1ed-39c5-6efb-6fc24853c283 has been withdrawn, has lapsed or was recorded in error: there is nothing to accept [R7c] (v5.4.2-37)
+psql:<stdin>:1258: NOTICE:  PASS L2d … once it has been withdrawn: refused by [R7c] (pledge c422a6de-f1ed-39c5-6efb-6fc24853c283 has been withdrawn, has lapsed or was recorded in error: there is nothing to)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1259: NOTICE:  PASS L2e accepted the day it came
+ admits 
+--------
+ 
+(1 row)
+
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:1260: NOTICE:  PASS L2f … by the session's user
+psql:<stdin>:1261: NOTICE:  CODEX caught SQLSTATE=23505 message=duplicate key value violates unique constraint "agency_pledge_acceptances_pkey"
+psql:<stdin>:1261: NOTICE:  PASS L2g … once: refused by agency_pledge_acceptances_pkey (duplicate key value violates unique constraint "agency_pledge_acceptances_pkey")
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1262: NOTICE:  CODEX caught SQLSTATE=42501 message=permission denied for table agency_pledge_acceptances
+psql:<stdin>:1262: NOTICE:  PASS L2h … and never rewritten: refused by agency_pledge_acceptances (permission denied for table agency_pledge_acceptances)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:1264: NOTICE:  CODEX caught SQLSTATE=23503 message=pledge c422a6de-f1ed-39c5-6efb-6fc24853c283 is not visible in this tenant (v5.4.2-37)
+psql:<stdin>:1264: NOTICE:  PASS L2i … nor by another utility: refused by agency_pledge_acceptances_pledge_fkey (pledge c422a6de-f1ed-39c5-6efb-6fc24853c283 is not visible in this tenant (v5.4.2-37))
+ refuses_at 
+------------
+ 
+(1 row)
+
+ as_user 
+---------
+ 
+(1 row)
+
+RESET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+GRANT
+GRANT
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:1361: NOTICE:  CODEX cash SETUP COMPLETE status=posted returned=0 received=20.00 SQLSTATE=00000
+psql:<stdin>:1361: NOTICE:  CODEX B1 control no return: ACCEPTED SQLSTATE=00000
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1361: NOTICE:  CODEX B1 control no return: intentional rollback SQLSTATE=P0099 message=rollback successful observation
+psql:<stdin>:1363: NOTICE:  CODEX cash SETUP COMPLETE status=posted returned=20 received=0.00 SQLSTATE=00000
+psql:<stdin>:1363: NOTICE:  CODEX B1 full NSF on ledger, payment still posted: ACCEPTED SQLSTATE=00000
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1363: NOTICE:  CODEX B1 full NSF on ledger, payment still posted: intentional rollback SQLSTATE=P0099 message=rollback successful observation
+psql:<stdin>:1365: NOTICE:  CODEX cash SETUP COMPLETE status=posted returned=20 received=0.00 SQLSTATE=00000
+psql:<stdin>:1365: NOTICE:  CODEX B1 full ledger NSF through order execution and visit: ACCEPTED SQLSTATE=00000
+psql:<stdin>:1365: NOTICE:  CODEX B1 full ledger NSF through order execution and visit: intentional rollback SQLSTATE=P0099 message=rollback successful observation
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1367: NOTICE:  CODEX cash SETUP COMPLETE status=posted returned=10 received=10.00 SQLSTATE=00000
+psql:<stdin>:1367: NOTICE:  CODEX B1 partial NSF on ledger, payment still posted: ACCEPTED SQLSTATE=00000
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1367: NOTICE:  CODEX B1 partial NSF on ledger, payment still posted: intentional rollback SQLSTATE=P0099 message=rollback successful observation
+psql:<stdin>:1369: NOTICE:  CODEX cash SETUP COMPLETE status=nsf returned=20 received=0.00 SQLSTATE=00000
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1369: NOTICE:  CODEX B1 control full NSF and terminal status: REFUSED SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after communication 9172579d-4f83-f26b-1ef8-107ce08345f9 went out; the customer is given notice again [R2o] (v5.4.2-37; Kyle 2026-12-02)
+psql:<stdin>:1371: NOTICE:  CODEX cash SETUP COMPLETE status=reversed returned=20 received=0.00 SQLSTATE=00000
+psql:<stdin>:1371: NOTICE:  CODEX N2 reversed with bank return code: REFUSED SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after communication 9172579d-4f83-f26b-1ef8-107ce08345f9 went out; the customer is given notice again [R2o] (v5.4.2-37; Kyle 2026-12-02)
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1373: NOTICE:  CODEX cash SETUP COMPLETE status=reversed returned=20 received=0.00 SQLSTATE=00000
+psql:<stdin>:1373: NOTICE:  CODEX N2 reversed without bank return code: ACCEPTED SQLSTATE=00000
+psql:<stdin>:1373: NOTICE:  CODEX N2 reversed without bank return code: intentional rollback SQLSTATE=P0099 message=rollback successful observation
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1376: NOTICE:  CODEX cash SETUP COMPLETE status=posted returned=0 received=20.00 SQLSTATE=00000
+psql:<stdin>:1376: NOTICE:  CODEX refund SETUP COMPLETE: incoming payment stands, outgoing refund came back SQLSTATE=00000
+psql:<stdin>:1376: NOTICE:  CODEX S1 outgoing agency refund returned to utility: REFUSED SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after communication 9172579d-4f83-f26b-1ef8-107ce08345f9 went out; the customer is given notice again [R2o] (v5.4.2-37; Kyle 2026-12-02)
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1383: NOTICE:  CODEX cash SETUP COMPLETE status=nsf returned=20 received=0.00 SQLSTATE=00000
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1383: NOTICE:  CODEX S1 returned payment restricted to unrelated water child: REFUSED SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after communication 7ca7503f-bed6-cd93-644a-191ac97ff033 went out; the customer is given notice again [R2o] (v5.4.2-37; Kyle 2026-12-02)
+psql:<stdin>:1387: NOTICE:  CODEX cash SETUP COMPLETE status=nsf returned=20 received=0.00 SQLSTATE=00000
+psql:<stdin>:1387: NOTICE:  CODEX S1 control returned payment restricted to relevant gas child: REFUSED SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after communication 7ca7503f-bed6-cd93-644a-191ac97ff033 went out; the customer is given notice again [R2o] (v5.4.2-37; Kyle 2026-12-02)
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1397: NOTICE:  CODEX cash SETUP COMPLETE status=nsf returned=20 received=0.00 SQLSTATE=00000
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1397: NOTICE:  CODEX S1 water-only restriction on mixed bill does not concern gas: REFUSED SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): an agency's payment was returned after communication 9172579d-4f83-f26b-1ef8-107ce08345f9 went out; the customer is given notice again [R2o] (v5.4.2-37; Kyle 2026-12-02)
+psql:<stdin>:1400: NOTICE:  CODEX S2 control fee-only child, no draft gas: ACCEPTED SQLSTATE=00000
+psql:<stdin>:1400: NOTICE:  CODEX S2 control fee-only child, no draft gas: intentional rollback SQLSTATE=P0099 message=rollback successful observation
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1402: NOTICE:  CODEX S2 fee-only notice invalidated by an unissued gas draft: REFUSED SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the bill communication 7ca7503f-bed6-cd93-644a-191ac97ff033 was about has been paid or voided; what is owed now needs its own notice [R2l] (v5.4.2-37)
+ codex_observe 
+---------------
+ 
+(1 row)
+
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1404: NOTICE:  CODEX S3 control close TA three days ago: ACCEPTED SQLSTATE=00000
+psql:<stdin>:1404: NOTICE:  CODEX S3 control close TA three days ago: intentional rollback SQLSTATE=P0099 message=rollback successful observation
+psql:<stdin>:1408: NOTICE:  CODEX S3 copy mailed today holds tariff open: REFUSED SQLSTATE=23514 message=disconnect_tariffs row d07637c1-fe9f-d3b1-3e4e-6e51187150a4 cannot close on 2026-12-27: a citing record needs it in force on 2026-12-30 (v5.4.2-17)
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1427: NOTICE:  CODEX pledge law=no_protection tariff=no_protection gaps={} SQLSTATE=00000
+psql:<stdin>:1427: NOTICE:  CODEX pledge law=no_protection tariff=when_made_up_or_accepted gaps={} SQLSTATE=00000
+psql:<stdin>:1427: NOTICE:  CODEX pledge law=no_protection tariff=protects gaps={} SQLSTATE=00000
+psql:<stdin>:1427: NOTICE:  CODEX pledge law=when_made_up_or_accepted tariff=no_protection gaps={"pledge: the law says {\"kind\": \"rule\", \"protects\": \"later_of_billing_period_and_pay_by\", \"short_pledge\": \"when_made_up_or_accepted\"}; the tariff says {\"kind\": \"rule\", \"protects\": \"later_of_billing_period_and_pay_by\", \"short_pledge\": \"no_protection\"} in law row x (, ; Battery law)"} SQLSTATE=00000
+psql:<stdin>:1427: NOTICE:  CODEX pledge law=when_made_up_or_accepted tariff=when_made_up_or_accepted gaps={} SQLSTATE=00000
+psql:<stdin>:1427: NOTICE:  CODEX pledge law=when_made_up_or_accepted tariff=protects gaps={} SQLSTATE=00000
+psql:<stdin>:1427: NOTICE:  CODEX pledge law=protects tariff=no_protection gaps={"pledge: the law says {\"kind\": \"rule\", \"protects\": \"later_of_billing_period_and_pay_by\", \"short_pledge\": \"protects\"}; the tariff says {\"kind\": \"rule\", \"protects\": \"later_of_billing_period_and_pay_by\", \"short_pledge\": \"no_protection\"} in law row x (, ; Battery law)"} SQLSTATE=00000
+psql:<stdin>:1427: NOTICE:  CODEX pledge law=protects tariff=when_made_up_or_accepted gaps={"pledge: the law says {\"kind\": \"rule\", \"protects\": \"later_of_billing_period_and_pay_by\", \"short_pledge\": \"protects\"}; the tariff says {\"kind\": \"rule\", \"protects\": \"later_of_billing_period_and_pay_by\", \"short_pledge\": \"when_made_up_or_accepted\"} in law row x (, ; Battery law)"} SQLSTATE=00000
+psql:<stdin>:1427: NOTICE:  CODEX pledge law=protects tariff=protects gaps={} SQLSTATE=00000
+DO
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1431: NOTICE:  PASS CODEX recorder stamped
+psql:<stdin>:1431: NOTICE:  CODEX N3 acceptance stamps forged recorder: ACCEPTED SQLSTATE=00000
+psql:<stdin>:1431: NOTICE:  CODEX N3 acceptance stamps forged recorder: intentional rollback SQLSTATE=P0099 message=rollback successful observation
+psql:<stdin>:1434: NOTICE:  CODEX N3 two acceptances in one INSERT: REFUSED SQLSTATE=23505 message=duplicate key value violates unique constraint "agency_pledge_acceptances_pkey"
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1442: NOTICE:  CODEX N3 withdrawal in writable CTE before acceptance: REFUSED SQLSTATE=23514 message=pledge acd2462f-358c-48f3-095f-ef2e65ef0d7f has been withdrawn, has lapsed or was recorded in error: there is nothing to accept [R7c] (v5.4.2-37)
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1443: NOTICE:  CODEX N3 duplicate ON CONFLICT DO NOTHING: ACCEPTED SQLSTATE=00000
+psql:<stdin>:1443: NOTICE:  CODEX N3 duplicate ON CONFLICT DO NOTHING: intentional rollback SQLSTATE=P0099 message=rollback successful observation
+ codex_observe 
+---------------
+ 
+(1 row)
+
+RESET
+psql:<stdin>:1446: NOTICE:  PASS N2 visit guard still reads the expected meter
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:1447: NOTICE:  CODEX N3 owner cannot rewrite acceptance: REFUSED SQLSTATE=23001 message=agency_pledge_acceptances is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record a correcting event
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1448: NOTICE:  CODEX N3 replica owner cannot delete acceptance: REFUSED SQLSTATE=23001 message=agency_pledge_acceptances is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record a correcting event
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1449: NOTICE:  CODEX N3 owner cannot truncate acceptance: REFUSED SQLSTATE=23001 message=agency_pledge_acceptances rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+ codex_observe 
+---------------
+ 
+(1 row)
+
+psql:<stdin>:1450: NOTICE:  CODEX N3 core cannot insert acceptance: REFUSED SQLSTATE=42501 message=permission denied for table agency_pledge_acceptances
+ codex_observe 
+---------------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+RESET
+SAVEPOINT
+CODEX COPY owner duplicate acceptance: expected primary-key refusal; full COPY error follows
+psql:<stdin>:1461: ERROR:  duplicate key value violates unique constraint "agency_pledge_acceptances_pkey"
+DETAIL:  Key (agency_pledge_id)=(c422a6de-f1ed-39c5-6efb-6fc24853c283) already exists.
+CONTEXT:  COPY agency_pledge_acceptances, line 1: "c422a6de-f1ed-39c5-6efb-6fc24853c283	00000000-0000-4000-8000-0000000037a1	today	COPY duplicate"
+psql:<stdin>:1462: error: ERROR:  23505: duplicate key value violates unique constraint "agency_pledge_acceptances_pkey"
+DETAIL:  Key (agency_pledge_id)=(c422a6de-f1ed-39c5-6efb-6fc24853c283) already exists.
+CONTEXT:  COPY agency_pledge_acceptances, line 1: "c422a6de-f1ed-39c5-6efb-6fc24853c283	00000000-0000-4000-8000-0000000037a1	today	COPY duplicate"
+SCHEMA NAME:  public
+TABLE NAME:  agency_pledge_acceptances
+CONSTRAINT NAME:  agency_pledge_acceptances_pkey
+LOCATION:  _bt_check_unique, nbtinsert.c:666
+ROLLBACK
+RELEASE
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1472: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs row d07637c1-fe9f-d3b1-3e4e-6e51187150a4 cannot close on 2026-12-10: a citing record needs it in force on 2026-12-21 (v5.4.2-17)
+psql:<stdin>:1472: NOTICE:  PASS Q1 the city's rule cannot close before the day of a decision that rests on it: refused by cannot close on (disconnect_tariffs row d07637c1-fe9f-d3b1-3e4e-6e51187150a4 cannot close on 2026-12-10: a citing record needs it in forc)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1473: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs row d07637c1-fe9f-d3b1-3e4e-6e51187150a4 cannot close on 2026-12-15: a citing record needs it in force on 2026-12-21 (v5.4.2-17)
+psql:<stdin>:1473: NOTICE:  PASS Q1b … nor before the day of a notice that went out under it: refused by cannot close on (disconnect_tariffs row d07637c1-fe9f-d3b1-3e4e-6e51187150a4 cannot close on 2026-12-15: a citing record needs it in forc)
+psql:<stdin>:1475: NOTICE:  CODEX caught SQLSTATE=23514 message=disconnect_tariffs row a1670bb9-5333-0a99-f249-804b5c07cf05 cannot close on 2026-12-25: a citing record needs it in force on 2026-12-25 (v5.4.2-17)
+psql:<stdin>:1475: NOTICE:  PASS Q1c … a decision whose notice never went out: refused by cannot close on (disconnect_tariffs row a1670bb9-5333-0a99-f249-804b5c07cf05 cannot close on 2026-12-25: a citing record needs it in forc)
+ refuses_at 
+------------
+ 
+(1 row)
+
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1477: NOTICE:  PASS Q3 12 days' notice from 3 days ago
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1478: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c: disconnect_tariffs row d07637c1-fe9f-d3b1-3e4e-6e51187150a4 is not in force on 2026-12-30 (v5.4.2-17); the rule of that day decides [R1d] (v5.4.2-37; Ryan 2026-12-29)
+psql:<stdin>:1478: NOTICE:  PASS Q4 a cut-off today under the rule in force when the notice went out: refused by [R1d] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c: disconnect_tariffs row d07637c1-fe9f-d3b1-3e4e-6e51187150a4 i)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1479: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 672c4b74-547f-e829-9303-04741b2f8a08 went out 2026-12-20, 10 days before; step n1 waits 12 calendar_days [R2g] (v5.4.2-37)
+psql:<stdin>:1479: NOTICE:  PASS Q5 … under today's rule, that notice has not run its 12 days: refused by [R2g] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication 672c4b74-547f-e829-9303-04)
+psql:<stdin>:1480: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1480: NOTICE:  PASS Q6 … a notice sent 12 days ago, naming today, has
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1481: NOTICE:  CODEX intentional rollback SQLSTATE=P0098 message=undo
+psql:<stdin>:1481: NOTICE:  PASS Q7 … and one that named the 10th day, as the rule it was sent under allowed (Ryan: the day of the cut-off governs the wait, not the wording)
+ undone 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1482: NOTICE:  PASS Q8 a notice sent 13 days ago
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1483: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication da2f4e31-93f5-5651-668c-3460577d790d went out 2026-12-17, 13 days before; step n1 is good for 12 days, then a new notice is sent [R2i] (v5.4.2-37)
+psql:<stdin>:1483: NOTICE:  PASS Q9 … is a day past the 12 it stays good: refused by [R2i] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): communication da2f4e31-93f5-5651-668c-34)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+psql:<stdin>:1487: NOTICE:  PASS Q10 the law now bars a cut-off under $50
+ admits 
+--------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:1491: NOTICE:  CODEX caught SQLSTATE=23514 message=collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the tariff it cites for gas is now looser than the law: floor: no cut-off for less than 50; the tariff says {"kind": "none"} in law row 53a6e378-76bd-f461-696b-7ce45649d87d (residential, dangerous_condition; Battery law) [R1h] (v5.4.2-37)
+psql:<stdin>:1491: NOTICE:  PASS Q11 a cut-off under the city's older, now looser rule: refused by [R1h] (collections decision 45986c60-7046-85c2-1f67-30144e68de7c (disconnect_execute): the tariff it cites for gas is now loose)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+psql:<stdin>:1497: NOTICE:  CODEX caught SQLSTATE=23514 message=medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: 10 days, where the rule it was granted under gives 20; fewer only where the rule lets the customer agree to it, with the day they did [R6c] (v5.4.2-37)
+psql:<stdin>:1497: NOTICE:  PASS Q12 a shorter hold the city's older rule allows and the law no longer does: refused by [R6c] (medical hold 8e61fea0-44e8-c166-3a91-e7795c480c24: 10 days, where the rule it was granted under gives 20; fewer only whe)
+ refuses_at 
+------------
+ 
+(1 row)
+
+SET
+ as_user 
+---------
+ 
+(1 row)
+
+psql:<stdin>:1504: NOTICE:  PASS H1 another utility sees none of a1's cut-off records
+ ok 
+----
+ 
+(1 row)
+
+psql:<stdin>:1505: NOTICE:  CODEX caught SQLSTATE=42501 message=new row violates row-level security policy for table "disconnect_notice_facts": a utility writes its own rows only (v5.4.2-35)
+psql:<stdin>:1505: NOTICE:  PASS H2 nor names the day on a1's notice: refused by a utility writes its own rows only (new row violates row-level security policy for table "disconnect_notice_facts": a utility writes its own rows only (v5.4)
+ refuses_at 
+------------
+ 
+(1 row)
+
+RESET
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1507: NOTICE:  CODEX caught SQLSTATE=23001 message=disconnect_notice_facts is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record a correcting event
+psql:<stdin>:1507: NOTICE:  PASS H3 the owner cannot delete a named day: refused by disconnect_notice_facts (disconnect_notice_facts is append-only (CI-121 / CI-125 / CI-088): a recorded event is never edited or deleted — record )
+psql:<stdin>:1508: NOTICE:  CODEX caught SQLSTATE=23001 message=collections_decision_notices rows are never hard-deleted (CI-014): retire the record through its status/voided/closed marker with a reason; the row stays for audit and lineage.
+psql:<stdin>:1508: NOTICE:  PASS H4 nor truncate the notices a decision cites: refused by collections_decision_notices (collections_decision_notices rows are never hard-deleted (CI-014): retire the record through its status/voided/closed ma)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1509: NOTICE:  PASS H5 -37's guard invariant holds as built
+ admits 
+--------
+ 
+(1 row)
+
+psql:<stdin>:1511: NOTICE:  CODEX caught SQLSTATE=0LP01 message=a v5.4.2-37 trigger is missing, changed, unlisted or not ENABLE ALWAYS:
+  CREATE CONSTRAINT TRIGGER z_enforce_disconnect_rules_cited AFTER INSERT ON public.collections_decisions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (((new.act = ANY (ARRAY['notice'::text, 'disconnect_order'::text, 'disconnect_execute'::text])) AND (new.outcome = 'eligible'::text))) EXECUTE FUNCTION enforce_disconnect_rules_cited() | A
+psql:<stdin>:1511: NOTICE:  PASS H5a … and catches the commit-time check switched off: refused by z_enforce_disconnect_rules_cited (a v5.4.2-37 trigger is missing, changed, unlisted or not ENABLE ALWAYS:
+  CREATE CONSTRAINT TRIGGER z_enforce_disconnect)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1512: NOTICE:  CODEX caught SQLSTATE=0LP01 message=a v5.4.2-37 table's grants or row security have changed:
+  disconnect_notice_facts | {tally=arwdDxt/tally,tally_app=ar/tally,tally_core=r/tally} | true | true
+psql:<stdin>:1512: NOTICE:  PASS H5b … an UPDATE granted on the named day: refused by disconnect_notice_facts (a v5.4.2-37 table's grants or row security have changed:
+  disconnect_notice_facts | {tally=arwdDxt/tally,tally_app=ar/t)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1513: NOTICE:  CODEX caught SQLSTATE=0LP01 message=a v5.4.2-37 table's grants or row security have changed:
+  weather_forecasts | {tally=arwdDxt/tally,tally_app=r/tally,tally_core=r/tally} | false | false
+psql:<stdin>:1513: NOTICE:  PASS H5c … weather the application may write: refused by weather_forecasts (a v5.4.2-37 table's grants or row security have changed:
+  weather_forecasts | {tally=arwdDxt/tally,tally_app=r/tally,ta)
+ refuses_at 
+------------
+ 
+(1 row)
+
+psql:<stdin>:1516: NOTICE:  PASS H6 every earlier invariant this patch refills, and the platform's, hold
+ admits 
+--------
+ 
+(1 row)
+
+            result             
+-------------------------------
+ battery-37: all checks passed
+(1 row)
+
+ROLLBACK

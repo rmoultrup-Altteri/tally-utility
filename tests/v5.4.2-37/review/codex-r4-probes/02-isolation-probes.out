@@ -1,0 +1,24 @@
+BEGIN
+psql:<stdin>:30: NOTICE:  isolation READ COMMITTED: ACCEPTED
+psql:<stdin>:30: NOTICE:  acceptance isolation gate: ACCEPTED SQLSTATE=00000
+psql:<stdin>:30: NOTICE:  visit subject lock: ACCEPTED
+DO
+ROLLBACK
+BEGIN
+DO
+psql:<stdin>:59: NOTICE:  isolation REPEATABLE READ: SQLSTATE=25000 message=Codex r4 isolation probe runs only under READ COMMITTED — under repeatable read it would read a rule row or schema from a snapshot taken before a close or freeze it waited for (v5.4.2-17)
+psql:<stdin>:59: NOTICE:  acceptance isolation gate: SQLSTATE=25000 message=Codex r4 acceptance isolation probe is written at READ COMMITTED (this transaction is repeatable read): it must see every row committed while it waited for its lock (v5.4.2-24)
+psql:<stdin>:59: NOTICE:  visit subject lock: SQLSTATE=25000 message=Codex visit lock isolation probe runs only under READ COMMITTED: the subject's lock serializes its decisions and acts, and only READ COMMITTED reads what a writer it waited for committed (v5.4.2-26)
+ROLLBACK
+BEGIN
+psql:<stdin>:88: NOTICE:  isolation SERIALIZABLE: SQLSTATE=25000 message=Codex r4 isolation probe runs only under READ COMMITTED — under serializable it would read a rule row or schema from a snapshot taken before a close or freeze it waited for (v5.4.2-17)
+psql:<stdin>:88: NOTICE:  acceptance isolation gate: SQLSTATE=25000 message=Codex r4 acceptance isolation probe is written at READ COMMITTED (this transaction is serializable): it must see every row committed while it waited for its lock (v5.4.2-24)
+psql:<stdin>:88: NOTICE:  visit subject lock: SQLSTATE=25000 message=Codex visit lock isolation probe runs only under READ COMMITTED: the subject's lock serializes its decisions and acts, and only READ COMMITTED reads what a writer it waited for committed (v5.4.2-26)
+DO
+ROLLBACK
+BEGIN
+psql:<stdin>:117: NOTICE:  isolation READ UNCOMMITTED: SQLSTATE=25000 message=Codex r4 isolation probe runs only under READ COMMITTED — under read uncommitted it would read a rule row or schema from a snapshot taken before a close or freeze it waited for (v5.4.2-17)
+psql:<stdin>:117: NOTICE:  acceptance isolation gate: SQLSTATE=25000 message=Codex r4 acceptance isolation probe is written at READ COMMITTED (this transaction is read uncommitted): it must see every row committed while it waited for its lock (v5.4.2-24)
+psql:<stdin>:117: NOTICE:  visit subject lock: SQLSTATE=25000 message=Codex visit lock isolation probe runs only under READ COMMITTED: the subject's lock serializes its decisions and acts, and only READ COMMITTED reads what a writer it waited for committed (v5.4.2-26)
+DO
+ROLLBACK
