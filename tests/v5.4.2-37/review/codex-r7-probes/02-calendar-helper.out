@@ -1,0 +1,14 @@
+BEGIN
+SET
+SET
+psql:<stdin>:42: NOTICE:  ZONE INVENTORY SQLSTATE=00000 message=America/Chicago, America/Denver
+psql:<stdin>:42: NOTICE:  SPRING_PLUS SQLSTATE=00000 message=r7 3, fixed offsets 2, Chicago 3, New York 2
+psql:<stdin>:42: NOTICE:  SPRING_MINUS SQLSTATE=00000 message=r7 2, fixed offsets 2, Chicago 2, New York 2
+psql:<stdin>:42: NOTICE:  ORDINARY_MINUS SQLSTATE=00000 message=r7 2, fixed offsets 2, Chicago 2, New York 2
+psql:<stdin>:42: NOTICE:  AUTUMN_PLUS SQLSTATE=00000 message=r7 3, fixed offsets 3, Chicago 3, New York 3
+psql:<stdin>:42: NOTICE:  AUTUMN_MINUS SQLSTATE=00000 message=r7 2, fixed offsets 2, Chicago 2, New York 2
+psql:<stdin>:42: NOTICE:  AUTUMN_MAX SQLSTATE=00000 message=r7 3, fixed offsets 3, Chicago 2, New York 2
+psql:<stdin>:42: NOTICE:  NY_BASELINE SQLSTATE=00000 message=r7 2, fixed offsets 2, Chicago 2, New York 3
+psql:<stdin>:42: NOTICE:  NULL INPUT SQLSTATE=00000 message=from <NULL>, to <NULL>
+DO
+ROLLBACK
