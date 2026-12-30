@@ -1,0 +1,85 @@
+--- tests/v5.4.2-37/review/battery-37-frozen-r5.sql	2026-12-30 12:31:30
++++ tests/v5.4.2-37/review/battery-37-frozen-r6.sql	2026-12-30 14:22:13
+@@ -530,6 +530,30 @@
+     pg_temp.chk(pg_temp.next(pg_temp.dec('DB', 'notice', 'c1', 'd1', pg_temp.today() - 20, '01'), 'DN') || '; ' || pg_temp.cite('DB', pg_temp.law('municipal', 'other'), pg_temp.id('T1'), 'other')),
+     'RESET ROLE; SELECT pg_temp.backdate_dec(''DB'', interval ''20 days''); SET LOCAL ROLE tally_app',
+     pg_temp.chk(pg_temp.com('NB', 'c1', 'disconnection_notice', 'mail', '01', 'd1', 'DB', 'VAen', p_sent => p_at) || '; ' || pg_temp.fact('NB', pg_temp.today() + 20)), pg_temp.close('T1', p_close))
++$f$;
++-- aged(): that return was recorded p_ago before now. undo(): p_amount of it is taken back on the ledger.
++CREATE FUNCTION pg_temp.aged(p_ago interval) RETURNS text LANGUAGE sql STABLE AS $f$
++  SELECT format('RESET ROLE; ALTER TABLE public.account_ledger DISABLE TRIGGER USER; UPDATE public.account_ledger SET created_at = now() - %L::interval WHERE id = %L; ALTER TABLE public.account_ledger ENABLE TRIGGER USER; %s; SET LOCAL ROLE tally_app',
++    p_ago, pg_temp.id('PCR'), (SELECT string_agg(format('ALTER TABLE public.account_ledger ENABLE ALWAYS TRIGGER %I', t.tgname), '; ') FROM pg_trigger t WHERE t.tgrelid = 'public.account_ledger'::regclass AND t.tgenabled = 'A'))
++$f$;
++CREATE FUNCTION pg_temp.undo(p_amount numeric) RETURNS text LANGUAGE sql STABLE AS $f$
++  SELECT format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
++    VALUES (%L, %L, %L, %L, 'adjustment', 'the bank had not returned it', -%s, 'payment', %L, %L, 'keyed in error')$q$, pg_temp.id('PCU'), pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.today(), p_amount, pg_temp.id('PC'), pg_temp.id('PCR'))
++$f$;
++-- noday(): a bill with no day of issue on record. rebilled(): bill 7a is void and 7b, its correction, is owed; a notice about 7b; then p_more; then the cut-off on it.
++CREATE FUNCTION pg_temp.own(p_sql text) RETURNS text LANGUAGE sql STABLE AS $f$
++  SELECT concat_ws('; ', 'RESET ROLE; SET LOCAL session_replication_role = replica; ALTER TABLE public.invoices DISABLE TRIGGER USER', p_sql, 'ALTER TABLE public.invoices ENABLE TRIGGER USER; SET LOCAL session_replication_role = origin; SET LOCAL ROLE tally_app')
++$f$;
++CREATE FUNCTION pg_temp.noday(p_code text) RETURNS text LANGUAGE sql STABLE AS $f$ SELECT pg_temp.own(format('UPDATE public.invoices SET first_issued_at = NULL WHERE id = %L', pg_temp.u(p_code))) $f$;
++CREATE FUNCTION pg_temp.corrects(p_new text, p_old text) RETURNS text LANGUAGE sql STABLE AS $f$
++  SELECT concat_ws('; ', 'RESET ROLE', format('SELECT pg_temp.bill(%L, %L, %L, %L, %L, false)', pg_temp.u('a1'), pg_temp.u(p_old), 'B37-I' || p_old, pg_temp.u('c1'), pg_temp.u('d5')), pg_temp.billst(p_old, 'sent'), pg_temp.billst(p_old, 'void'),
++    pg_temp.own(format('UPDATE public.invoices SET invoice_type = ''correction'', replaces_invoice_id = %L WHERE id = %L', pg_temp.u(p_old), pg_temp.u(p_new))))
++$f$;
++CREATE FUNCTION pg_temp.rebilled(p_more text) RETURNS text LANGUAGE sql STABLE AS $f$
++  SELECT concat_ws('; ', 'RESET ROLE', format('SELECT pg_temp.bill(%L, %L, ''B37-I7b'', %L, %L, false)', pg_temp.u('a1'), pg_temp.u('7b'), pg_temp.u('c1'), pg_temp.u('d5')), pg_temp.billst('7b', 'sent'), pg_temp.corrects('7b', '7a'),
++    pg_temp.chk(pg_temp.dec('DZ', 'notice', 'c1', 'd5', pg_temp.today() - 20, '7b') || '; ' || pg_temp.cite('DZ', pg_temp.law('municipal'), pg_temp.id('TA'))),
++    'RESET ROLE; SELECT pg_temp.backdate_dec(''DZ'', interval ''15 days''); SET LOCAL ROLE tally_app',
++    pg_temp.chk(pg_temp.com('NZ', 'c1', 'disconnection_notice', 'mail', '7b', 'd5', 'DZ', 'VAen', p_sent => now() - interval '12 days') || '; ' || pg_temp.fact('NZ', pg_temp.today())), p_more, replace(pg_temp.cutk(), pg_temp.id('NK')::text, pg_temp.id('NZ')::text))
+ $f$;
+ -- pair(): a rule of two notices, the first waiting 3 days for the second, sent at these times.
+ CREATE FUNCTION pg_temp.pair(p_first timestamptz, p_second timestamptz) RETURNS text LANGUAGE sql STABLE AS $f$
+@@ -1023,10 +1047,15 @@
+   concat_ws('; ', pg_temp.cn('x', 'n1', 'N14'), pg_temp.cn('x', 'n1', 'N1'), pg_temp.cn('x', 'n2', 'N10')))), '23514', 'before the next');
+ SELECT pg_temp.refuses_at('D2n10 … nor may it go out between the first step''s two sendings', concat_ws('; ', pg_temp.chk(pg_temp.sent('N14', 14, pg_temp.today())),
+   pg_temp.oth(pg_temp.steps(pg_temp.step(), pg_temp.step('{"id": "n2"}')), concat_ws('; ', pg_temp.cn('x', 'n1', 'N14'), pg_temp.cn('x', 'n1', 'N10'), pg_temp.cn('x', 'n2', 'N1')))), '23514', 'which comes first');
++SELECT pg_temp.refuses_at('D2n13 … counted to the next step''s first sending, not its last', concat_ws('; ', pg_temp.chk(concat_ws('; ', pg_temp.sent('N16', 16, pg_temp.today()), pg_temp.sent('N14', 14, pg_temp.today()))),
++  pg_temp.oth(pg_temp.steps(pg_temp.step('{"wait": {"count": 3, "unit": "calendar_days"}, "wait_until": "next_step"}'), pg_temp.step('{"id": "n2"}')), concat_ws('; ', pg_temp.cn('x', 'n1', 'N16'), pg_temp.cn('x', 'n2', 'N14'), pg_temp.cn('x', 'n2', 'N1')))), '23514', 'before the next');
+ SELECT pg_temp.refuses_at('D2n8 a first notice at noon, the second 2 days on, where it waits 3', pg_temp.pair(date_trunc('day', now()) - interval '15 days' + interval '18 hours', date_trunc('day', now()) - interval '13 days' + interval '18 hours'), '23514', 'before the next');
+ SELECT pg_temp.undone('D2n9 … the first at 7 p.m. in Texas the evening before, already the next day in UTC: 3 days there', pg_temp.pair(date_trunc('day', now()) - interval '15 days' + interval '1 hour', date_trunc('day', now()) - interval '13 days' + interval '18 hours'));
+ SELECT pg_temp.refuses_at('D2n11 … not both at 7 p.m., 2 evenings apart', pg_temp.pair(date_trunc('day', now()) - interval '15 days' + interval '1 hour', date_trunc('day', now()) - interval '13 days' + interval '1 hour'), '23514', 'before the next');
+ SELECT pg_temp.undone('D2n12 … 3 evenings apart', pg_temp.pair(date_trunc('day', now()) - interval '16 days' + interval '1 hour', date_trunc('day', now()) - interval '13 days' + interval '1 hour'));
++SELECT pg_temp.refuses_at('D2n14 … the first at noon, the second at 7 p.m. 2 days on, already the third in UTC', pg_temp.pair(date_trunc('day', now()) - interval '16 days' + interval '18 hours', date_trunc('day', now()) - interval '13 days' + interval '1 hour'), '23514', 'before the next');
++SELECT pg_temp.undone('D2n15 … the first at 11:30 p.m. in the East in summer, the second at 0:30 a.m., 3 dates on', pg_temp.pair(date_trunc('day', now()) - interval '15 days' + interval '3 hours 30 minutes', date_trunc('day', now()) - interval '13 days' + interval '4 hours 30 minutes'));
++SELECT pg_temp.undone('D2n16 … at 11:30 p.m. in Hawaii and 0:30 a.m., 3 dates on', pg_temp.pair(date_trunc('day', now()) - interval '15 days' + interval '9 hours 30 minutes', date_trunc('day', now()) - interval '13 days' + interval '10 hours 30 minutes'));
+ -- which notices serve at all
+ SELECT pg_temp.refuses_at('D2o a notice that named a day 3 days off, where its rule gave 10: 12 days have passed since, and it still warned of nothing', pg_temp.cut('NQ'), '23514', '[R3f]');
+ SELECT pg_temp.refuses_at('D2o2 … nor may an order rest on it', pg_temp.cut('NQ', 'disconnect_order'), '23514', '[R3f]');
+@@ -1064,6 +1093,9 @@
+ SELECT pg_temp.undone('D2p21 … and a gas bill beside it not yet issued', pg_temp.cons('sent', concat_ws('; ', pg_temp.line('05', 'general'), pg_temp.kid('07', 'd5', 'gas', 'draft'), pg_temp.cutk())));
+ SELECT pg_temp.undone('D2p33 … a bill inside it brought over with no day of issue: long ago', pg_temp.cons('sent', concat_ws('; ', 'RESET ROLE; SET LOCAL session_replication_role = replica; ALTER TABLE public.invoices DISABLE TRIGGER USER',
+   format('UPDATE public.invoices SET first_issued_at = NULL WHERE id = %L', pg_temp.u('05')), 'ALTER TABLE public.invoices ENABLE TRIGGER USER; SET LOCAL session_replication_role = origin; SET LOCAL ROLE tally_app', pg_temp.cutk())));
++SELECT pg_temp.undone('D2p46 a fee''s notice beside a gas draft discarded', pg_temp.cons('sent', concat_ws('; ', pg_temp.line('05', 'general'), pg_temp.kid('07', 'd5', 'gas', 'void', NULL), pg_temp.cutk())));
++SELECT pg_temp.undone('D2p47 … beside a gas bill issued since', pg_temp.cons('sent', concat_ws('; ', pg_temp.line('05', 'general'), pg_temp.kid('07', 'd5', 'gas', 'sent', '5 days'), pg_temp.cutk())));
++SELECT pg_temp.refuses_at('D2p48 … not beside a paid gas bill with no day of issue', pg_temp.cons('sent', concat_ws('; ', pg_temp.line('05', 'general'), pg_temp.kid('07', 'd5', 'gas', 'paid'), pg_temp.noday('07'), pg_temp.cutk())), '23514', '[R2l]');
+ SELECT pg_temp.refuses_at('D2p13 an agency''s payment returned after the notice went out: the customer is told again (Kyle 2026-12-02)', pg_temp.bounced('1 day') || '; ' || pg_temp.cut('N1'), '23514', '[R2o]');
+ SELECT pg_temp.refuses_at('D2p14 … one meant for its bill', pg_temp.bounced('1 day', p_bill => '01') || '; ' || pg_temp.cut('N1'), '23514', '[R2o]');
+ SELECT pg_temp.refuses_at('D2p15 … or for a bill inside it', pg_temp.cons('sent', pg_temp.bounced('1 day', p_bill => '05') || '; ' || pg_temp.cutk()), '23514', '[R2o]');
+@@ -1077,6 +1109,16 @@
+ SELECT pg_temp.undone('D2p35 … nor one whose return was a mistake, undone on the ledger', concat_ws('; ', pg_temp.cash(20),
+   format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
+     VALUES (%L, %L, %L, %L, 'adjustment', 'the bank had not returned it', -20, 'payment', %L, %L, 'keyed in error')$q$, pg_temp.id('PCU'), pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.today(), pg_temp.id('PC'), pg_temp.id('PCR')), pg_temp.cut('N1')));
++SELECT pg_temp.refuses_at('D2p36 … undone in part', concat_ws('; ', pg_temp.cash(20), pg_temp.undo(10), pg_temp.cut('N1')), '23514', '[R2o]');
++SELECT pg_temp.undone('D2p37 … returned on the ledger before the notice went out', concat_ws('; ', pg_temp.cash(20), pg_temp.aged('40 days'), pg_temp.cut('N1')));
++SELECT pg_temp.undone('D2p38 … and the payment ended for it since', concat_ws('; ', pg_temp.cash(20, 'nsf'), pg_temp.aged('40 days'), pg_temp.cut('N1')));
++SELECT pg_temp.undone('D2p39 … nor the utility''s own correction on the ledger', replace(pg_temp.cash(20), '''nsf''', '''adjustment''') || '; ' || pg_temp.cut('N1'));
++SELECT pg_temp.refuses_at('D2p40 … one meant for a fee''s bill inside the notice''s', pg_temp.cons('sent', concat_ws('; ', pg_temp.kid('07', 'd5', 'general', 'sent'), pg_temp.bounced('1 day', p_bill => '07'), pg_temp.cutk())), '23514', '[R2o]');
++SELECT pg_temp.refuses_at('D2p41 … or for a fee''s line of its bill', concat_ws('; ', replace(pg_temp.waterline(), '''water''', '''general'''), pg_temp.cash(20, p_bill => '01', p_line => pg_temp.id('LW')), pg_temp.cut('N1')), '23514', '[R2o]');
++SELECT pg_temp.undone('D2p42 a notice of a corrected bill serves', pg_temp.rebilled(NULL));
++SELECT pg_temp.refuses_at('D2p43 … not once an agency''s payment meant for the bill it corrects is returned', pg_temp.rebilled(pg_temp.bounced('1 day', p_bill => '7a')), '23514', '[R2o]');
++SELECT pg_temp.refuses_at('D2p44 … the same of a bill inside a consolidated one', pg_temp.cons('sent', concat_ws('; ', pg_temp.corrects('05', '7a'), pg_temp.bounced('1 day', p_bill => '7a'), pg_temp.cutk())), '23514', '[R2o]');
++SELECT pg_temp.refuses_at('D2p45 … and of the one around it', pg_temp.inner5(pg_temp.corrects('04', '7a') || '; ' || pg_temp.bounced('1 day', p_bill => '7a')), '23514', '[R2o]');
+ SELECT pg_temp.refuses_at('D2p25 … nor one ended as reversed with the bank''s code', pg_temp.cash(20, 'reversed', p_code => 'R01') || '; ' || pg_temp.cut('N1'), '23514', '[R2o]');
+ SELECT pg_temp.undone('D2p26 … a refund to the agency that came back is not one', concat_ws('; ', pg_temp.cash(0), pg_temp.refund(), pg_temp.cut('N1')));
+ SELECT pg_temp.refuses_at('D2p27 … one meant for the consolidated bill around the notice''s', pg_temp.inner5(pg_temp.bounced('1 day', p_bill => '04')), '23514', '[R2o]');
+@@ -1325,6 +1367,8 @@
+ SELECT pg_temp.refuses_at('Q1b … nor before the day of a notice that went out under it', pg_temp.close('TA', pg_temp.today() - 15), '23514', 'cannot close on');
+ SELECT pg_temp.undone('Q1d … a copy to someone else holds nothing', concat_ws('; ', pg_temp.chk(pg_temp.com('NCOPY', 'c1', 'disconnection_notice', 'mail', '01', 'd1', 'DN', 'VAen', p_sha => pg_temp.h('N1'), p_contact => 'f1', p_copies => 'N1')), pg_temp.close('TA', pg_temp.today() - 3)));
+ SELECT pg_temp.undone('Q1g … nor does a notice to another class of customer', concat_ws('; ', replace(pg_temp.floored(now(), pg_temp.today() + 1), pg_temp.close('T1', pg_temp.today() + 1), 'SELECT 1'), pg_temp.close('TA', pg_temp.today() - 3)));
++SELECT pg_temp.undone('Q1h … nor one brought over from the old system', concat_ws('; ', 'RESET ROLE', format('UPDATE public.tenants SET cutover_date = %L WHERE id = %L; SET LOCAL ROLE tally_app', pg_temp.today() + 300, pg_temp.u('a1')),
++  pg_temp.chk(pg_temp.com('NL', 'c1', 'disconnection_notice', 'mail', '01', 'd1', 'DN', 'VAen', p_load => true) || '; ' || pg_temp.fact('NL', pg_temp.today() + 20)), pg_temp.close('TA', pg_temp.today() - 3)));
+ SELECT pg_temp.undone('Q1e … a rule ends on its last day after an evening''s sending', pg_temp.floored(date_trunc('day', now()) - interval '3 days' + interval '1 hour', pg_temp.today() - 3));
+ SELECT pg_temp.refuses_at('Q1f … not after one sent the next noon', pg_temp.floored(date_trunc('day', now()) - interval '3 days' + interval '18 hours', pg_temp.today() - 3), '23514', 'cannot close on');
+ SELECT pg_temp.refuses_at('Q1c … a decision whose notice never went out', concat_ws('; ', pg_temp.tar('T1', 'a1', 'other', pg_temp.city()),
