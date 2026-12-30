@@ -2,9 +2,9 @@ Folder: `~/code/tally-utility-scenarios`. If your working directory is not this 
 
 # Handoff: scenarios and test strategy (roadmap P2, gate step 2)
 
-**Generated**: 2026-12-29, during the twelfth scenarios session (written mid-session because the 2026-12-17 evening session never wrapped up and this file went stale).
+**Generated**: 2026-12-29, at the wrap-up of the twelfth scenarios session.
 **Branch**: `main`. `git pull --ff-only` first, and check GBM `HEAD..origin/main` for Kyle's answers.
-**Status**: 234 scenarios (SCN-0001 – 0234), next free **SCN-0235**. Three state-machine families done since the last handoff: **bills** (SCN-0193 – 0198, 2026-12-17 evening, rounds 15 – 17), **meters and readings** (SCN-0199 – 0205, 2026-12-29, rounds 18 – 21) **service orders** (SCN-0206 – 0213, 2026-12-29, rounds 22 – 26) the **account's life, parts 2 – 4** (SCN-0214 – 0230, 2026-12-29, rounds 27 – 37) and **collections part 1** (SCN-0231 – 0234, 2026-12-29, rounds 38 – 43: an unpaid bill to a cut-off and back, written against the -37 design), all three reviewers ready on each. Kyle's answers to batches 3 – 9 are **still not on GitHub** (checked 2026-12-21 and since: no commit, branch, PR or fork; Ryan thinks Kyle hit a git conflict he can't resolve). Nothing waits on Ryan.
+**Status**: 234 scenarios (SCN-0001 – 0234), next free **SCN-0235**. Three state-machine families done since the last handoff: **bills** (SCN-0193 – 0198, 2026-12-17 evening, rounds 15 – 17), **meters and readings** (SCN-0199 – 0205, 2026-12-29, rounds 18 – 21), **service orders** (SCN-0206 – 0213, 2026-12-29, rounds 22 – 26), the **account's life, parts 2 – 4** (SCN-0214 – 0230, 2026-12-29, rounds 27 – 37) and **collections part 1** (SCN-0231 – 0234, 2026-12-29, rounds 38 – 43: an unpaid bill to a cut-off and back, written against the -37 design), all three reviewers ready on each. Kyle's answers to batches 3 – 9 are **still not on GitHub** (checked 2026-12-21 and since: no commit, branch, PR or fork; Ryan thinks Kyle hit a git conflict he can't resolve). Nothing waits on Ryan.
 
 ## Goal
 
@@ -13,13 +13,14 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 ## Where things are
 
 - `scenarios/README.md`: shape, conventions, file index, next free ID.
-- `scenarios/cast.md`: utilities and customers (up to BB-46, PF-19, GP-27, PL-04); §6 now records each utility's reading settings (automatic approval, the run's handling of unreviewed readings, redeployment policy) and meters M-5101 – M-5104.
+- `scenarios/cast.md`: utilities and customers (up to BB-63, PF-26, GP-35, PL-04); §6 now records each utility's reading settings (automatic approval, the run's handling of unreviewed readings, redeployment policy) and meters M-5101 – M-5104; §7 each utility's cut-off rules and reconnection (**invented** settings; Gulf Plains provisional on K-29).
 - `scenarios/bills.md` (SCN-0193 – 0198): brought up to date 2026-12-29 with -34 (a bill is sent only by its record of sending; first sending time written once) and -35 (lateness read by `invoice_due_date_as_of`); Codex fact-check in `scenarios/review/2026-12-29-bills-after-34-35/`.
 - `scenarios/meters-and-readings.md` (SCN-0199 – 0205): a reading's review path, lock and void; exceptions; excluded, voided, born-approved; the second status; a meter tested, failed, removed, brought back, moved by edit, removed with a stale read; Gulf Plains' read cycle. Reviews: `scenarios/review/2026-12-29-meters-readings*/` (rounds 18 – 21).
 - Status inventories (2026-12-01, pointers only, verify in tu.sql): `scenarios/review/2026-12-01-account-lifecycle/sm-inventory-accounts.md` (§6 service orders is next), `sm-inventory-money.md`.
 - DECISION-LOG: 2026-12-17 (scenarios, bills) and 2026-12-29 (scenarios, meters and readings), both settled by rule.
 - `scenarios/service-orders.md` (SCN-0206 – 0213): an order's moves, its finding and follow-up, consequences naming the order, holds, cancels, supersession, an exception's order, Pecan Flat's re-read fee (on SCN-0140). Reviews: `scenarios/review/2026-12-29-service-orders*/`.
-- Board notes: scenarios → money (bills, 2026-12-17; item 5 closed by -34, item 3 narrowed; service orders, 2026-12-29, ten points), scenarios → rates (meters and readings, 2026-12-29, nine points).
+- `scenarios/account-lifecycle.md` parts 2 – 4 (SCN-0214 – 0230) and `scenarios/collections.md` (SCN-0231 – 0234, part 1; findings 1 – 12 and a "Not yet written" list at its end). Reviews: `scenarios/review/2026-12-29-account-lifecycle*/`, `2026-12-29-collections-1` … `-6`.
+- Board notes: scenarios → money (bills, 2026-12-17; item 5 closed by -34, item 3 narrowed; service orders, 2026-12-29, ten points; the account's life, parts 2 – 4; collections part 1, twelve points), scenarios → rates (meters and readings, 2026-12-29, nine points).
 
 ## Waiting on Kyle
 
@@ -32,7 +33,7 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 
 ## Not yet done (in order)
 
-1. [ ] **State machines: service orders and the account's life parts 2 – 4 done (2026-12-29).** The account's-life list left: the go-live load of accounts owing (needs opening balances, not built); reconnection after a cut-off (the collections family's); a landlord answering for its tenants' bills (money, Kyle); an owner going to court over a holding. Next: the bills and meters families' lists, or the collections family.
+1. [ ] **State machines: service orders and the account's life parts 2 – 4 done (2026-12-29).** The account's-life list left: the go-live load of accounts owing (needs opening balances, not built); reconnection after a cut-off (the collections family's); a landlord answering for its tenants' bills (money, Kyle); an owner going to court over a holding. Next: the bills and meters families' lists.
 2. [ ] The bills and meters families' own "Not yet written" lists.
 3. [ ] Gas family, round 10's small gaps; tax advisor questions (SCN-0163, 0182).
 4. [ ] Tax, not yet written (a rise past 2% with an overlapping district; disannexation; a premise with no city status; a use change mid-period; franchise fees after -31).
@@ -73,4 +74,5 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 
 1. `git pull --ff-only`; GBM fetch; check GitHub for Kyle's two decision files.
 2. If they are there, fold them in first (Waiting on Kyle).
-3. Otherwise the account's-life family's "Not yet written" list (Not yet done, 1).
+3. Ask Ryan whether to draft the Slack message for K-29 (four collections questions plus money's four ride-alongs; draft only, Ryan sends).
+4. Otherwise collections part 2 (Not yet done, 6).

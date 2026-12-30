@@ -6,6 +6,20 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-29 (scenarios) — four state-machine families and collections part 1 (SCN-0199 – 0234), rounds 18 – 43
+
+**What was done:**
+- **Meters and readings** (SCN-0199 – 0205, rounds 18 – 21), **service orders** (SCN-0206 – 0213, rounds 22 – 26), **the account's life, parts 2 – 4** (SCN-0214 – 0230, rounds 27 – 37) and **collections part 1** (SCN-0231 – 0234, rounds 38 – 43: an unpaid bill through late fee, notice, cut-off and reconnection at each utility, written against the -37 design), each with Opus, Fable and Codex ready on its last round. `bills.md` brought up to date with -34 and -35.
+- `cast.md` §6 (reading settings) and §7 (cut-off rules and reconnection, **invented**); new customers to BB-63, PF-26, GP-35.
+- Kyle: K-25, K-26, K-27 (one message) and K-28 sent by Ryan; K-29 (collections) drafted in `decisions.json`, not sent. His batch 3 – 9 rulings are still not on GitHub.
+- DECISION-LOG entries (scenarios: meters and readings; service orders; the account's life; collections part 1), all settled by rule with Kyle points provisional. Board notes to money (service orders, account's life, collections: twelve points) and rates (meters and readings). Roadmap decision queue re-uploaded to the dashboard.
+
+**Decisions (settled by rule):** a notice's days count the mailing day, not the named day; a notice too short when mailed serves no cut-off; a full payment records no decision and cancels the order; the latest forecast before a decision is read; each utility's cut-off rule is its own setting with no default.
+
+**Failed approaches:** settling Texas's start day and the notice overlap the less protective way (round 38: both now Kyle's, provisional protective); a cut-off charge citing its decision (refused as built); giving a scenario's customer a deposit history that contradicted an earlier family's.
+
+**Next:** draft K-29's Slack message if Ryan wants it; fold in Kyle's answers when they arrive; collections part 2 (a plan's life, late-fee changes, medical holds renewed and lapsed, the senior's later due date, referral and write-off).
+
 ## 2026-12-29 (rates) — v5.4.2-31 (franchise fees) built, reviewed three times and mirrored
 
 **What was done:**
