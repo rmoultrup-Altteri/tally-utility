@@ -160,6 +160,21 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 
 **Meters.** Pecan Flat's residential meters normally have a four-dial index in hundreds of cubic feet (Ccf), which rolls over after 9,999; PF-01's reads in Mcf to a tenth. Bluebonnet's and Gulf Plains' residential meters read in Mcf to a tenth. BB-19's and BB-21's meters have an index multiplier of 10 (BB-21's reads to hundredths).
 
+## 7. Cut-off rules and reconnection
+
+Used by `collections.md`. Each utility states its rule before it goes live (Ryan 2026-11-25), with at least one written notice that says how to dispute the bill (Ryan 2026-12-23). Written against the cut-off rule's design (v5.4.2-37, not yet built). Every value is **invented** unless a source is named.
+
+| Part | Pecan Flat | Bluebonnet | Gulf Plains |
+|---|---|---|---|
+| Notice | one, by mail, in English, saying how to dispute the bill, mailed at least 5 calendar days before the day it names (Stinnett states none) | one, by mail, in English and Spanish, saying how to dispute the bill, at least 10 calendar days before the day it names, good for 30 days (Brenham states none) | the Texas row: a "Termination Notice", mailed or hand-delivered at least 5 working days before the day it names, in English and Spanish (no exemption on file), with its required content and how to dispute the bill (16 TAC §7.45(4)(C)) |
+| Earliest day | the 10th, at 1:00 p.m. (Stinnett); read as "on or after the 10th" | none beyond the notice | more than 5 working days after the bill became delinquent (§7.45(4)(C)) |
+| Closed days | no cut-off on a day the office is closed (Saturday, Sunday, the city's holidays) or the day before one | the same; office 8:00 a.m. – 5:00 p.m. on workdays (§2) | staffed Monday to Friday; the Texas rule (§7.45(4)(F)) |
+| Weather | the Texas freeze words as its own, all year | the Texas freeze words as its own, all year | the Texas rule (16 TAC §7.460(b)(1)); the forecast read as the low until Kyle answers |
+| Medical hold | the Texas words as its own | the Texas words as its own | the Texas rule (§7.45(4)(H)) |
+| Pledge | the Texas words as its own | the Texas words as its own | the Texas rule (§7.460(b)(2)) |
+| Charge at the cut-off | $20.00 (Stinnett) | none | none |
+| Reconnection | once everything past due, the $20.00 and the reconnection fee are paid; $30.00 in office hours (8:00 a.m. – 5:00 p.m. on workdays), $45.00 after (Stinnett's fees) | not yet stated (its turn-on fee is "at the customer's request") | not yet stated (tariff not drafted) |
+
 ---
 
 ## Customers
@@ -261,6 +276,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | BB-60 | Bluebonnet | renter; phones Jun 21, 2027 for the same house as BB-59 | R-U | deposit $250 paid by card Jun 21, 2027; SCN-0227 |
 | BB-61 | Bluebonnet | renter inside the city, west of Main, read on the 15th; moves out Feb 5, 2027, gas off; disputes its final bill | R-U | deposit $250 posted Sep 15, 2026; SCN-0229 |
 | BB-62 | Bluebonnet | landlord living outside the service area; owns three rented houses inside the city, west of Main, read on the 15th; takes the gas between tenants from Jan 15, 2027 | R-U | landlord deposit $300 posted Jan 15, 2027; SCN-0230 |
+| BB-63 | Bluebonnet | renter inside the city, west of Main, read on the 15th; leaves its June 2027 bill unpaid | R-U | deposit $250 posted Oct 15, 2026; `collections.md` SCN-0232, 0234 |
 | PF-19 | Pecan Flat | residential | — | `meters-and-readings.md` SCN-0201 (c) |
 | PF-20 | Pecan Flat | residential, a four-dial Ccf meter; two re-reads in 2027 | — | `service-orders.md` SCN-0213 |
 | PF-21 | Pecan Flat | residential; $100 deposit; moves out Jun 8, 2027; its last check comes back | — | `account-lifecycle.md` SCN-0215 |
@@ -268,6 +284,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | PF-23 | Pecan Flat | residential; a disconnect order scheduled Jun 10, 2027; moves out Jun 9 | — | deposit $100; `account-lifecycle.md` SCN-0224 |
 | PF-24 | Pecan Flat | residential; its May check comes back after its deposit's refund was paid | — | deposit $100; `account-lifecycle.md` SCN-0225 |
 | PF-25 | Pecan Flat | residential; its May check comes back after the move-out, before or after its deposit's refund is started | — | deposit $100; `account-lifecycle.md` SCN-0228 |
+| PF-26 | Pecan Flat | residential; leaves its May 2027 bill unpaid and is cut off on Jun 10 | — | deposit $100; `collections.md` SCN-0231 |
 | GP-24 – GP-26 | Gulf Plains | residential, unincorporated area, on a short May 2027 route; GP-26 behind a locked gate | — | `meters-and-readings.md` SCN-0205 |
 | GP-27 | Gulf Plains | residential, unincorporated area; two estimates in a row and a third waiting | — | `meters-and-readings.md` SCN-0202 (e) |
 | GP-28 | Gulf Plains | residential, unincorporated area; a gas leak found and shut off Jun 1, 2027 | — | `service-orders.md` SCN-0211 |
@@ -277,6 +294,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 | GP-32 | Gulf Plains | residential; sells, notice to end Jun 15, 2027 | — | `account-lifecycle.md` SCN-0222 |
 | GP-33 | Gulf Plains | residential; buys GP-32's house, asks for gas from Jun 10, 2027 | — | `account-lifecycle.md` SCN-0222 |
 | GP-34 | Gulf Plains | residential, unincorporated; a deferred payment plan from Mar 1, 2027; moves out Jun 15 | — | $200 cash deposit posted Oct 1, 2026; `account-lifecycle.md` SCN-0223 |
+| GP-35 | Gulf Plains | residential, unincorporated; leaves its February 2027 bill unpaid | — | `collections.md` SCN-0233 |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
 | PL-03 | Prairie Line (Fremont) | homeowner in the City of Lakeview (invented) | — | `tax.md` SCN-0112 |
 | PL-04 | Prairie Line (Fremont) | residential | — | `disputes.md` SCN-0179 |
