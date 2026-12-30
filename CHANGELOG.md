@@ -6,6 +6,22 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-29 (rates, later) — v5.4.2-32 (Texas cities, districts and combined tax areas) inventoried, designed and built
+
+**What was done:**
+- **Sources inventoried** (`application/texas-places-build-2026-12-29/`): the Comptroller's fourth-quarter 2026 rate file and lists, the Census 2025 Gazetteer, the USGS codes.
+- **Tests first, then the patch**, written by `build-patch-32.py`: 1,227 cities, 10 transit authorities, 512 districts, 112 combined areas, and published rates (125 counties and the state too). A lookup of the places whose sales tax is charged at a premise; a report of premises over the state's limit.
+- **Fixed in passing:** the published-rate report (since -30) asked for taxes of places a premise is known to be outside.
+- Results: battery-32 78, load rules 9, published-figure checks 10, `ci.sh` 83 of 83 (before -37 joined the pending list). Over-limit report 13.7 s on 20,000 premises. Pushed as `2dd5865`; not frozen, reviewed or mirrored.
+
+**Decisions made (Ryan, DECISION-LOG):** combined tax areas go in with the cities; a bill whose local sales taxes pass the state's limit stops. By rule: cities come from the Census list, keyed by USGS number.
+
+**Failed approaches:** reading the combined-area tables by HTML row dropped rows with unclosed tags; the page text has them all. Battery -30's open-ended Texas rate overlapped the loaded one; it now ends on 2026-10-01.
+
+**Known limit of the tests:** the patch's lists and the expected rows share one reading of the files (`expected.py`); a reviewer should check it independently.
+
+**Next:** mutation tests, freeze, three reviews, on Ryan's word.
+
 ## 2026-12-29 (scenarios) — four state-machine families and collections part 1 (SCN-0199 – 0234), rounds 18 – 43
 
 **What was done:**

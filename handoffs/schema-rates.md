@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility-rates`. If your working directory is not this fold
 
 **Generated**: 2026-12-29, end of this stream's sixth session
 **Branch**: `main`. Run `git pull --ff-only` first.
-**Status**: Ready for the next patch. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **-32 (Texas cities and districts, data)** claimed 2026-12-29: source inventory written (`application/texas-places-build-2026-12-29/source-inventory.md`), combined areas are in (Ryan 2026-12-29); a bill whose local taxes pass the state's 2% stops (Ryan 2026-12-29); design draft 2 (`v5.4.2-32-design.md` there) and the tests (`tests/v5.4.2-32/`) are written; the patch is built by `build-patch-32.py` there (never edit the SQL by hand) and passes its battery (78) and load rules (9). Next: mutation tests, freeze, three reviews (ask a reviewer to check the published figures by their own route).
+**Status**: In progress. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **v5.4.2-32** (Texas cities, transit authorities, districts and combined tax areas, with the published rates) is **built and pushed (`2dd5865`), not frozen, not reviewed, not mirrored**. Ryan was asked whether to write its mutation tests next; the session ended before an answer.
 
 ## Goal
 
@@ -13,18 +13,26 @@ Close the rates half of the open invariants, beside the money stream (`~/code/ta
 ## How this stream differs from working alone
 
 - **The board** (`HANDOFF.md`): read it at session start and before every mirror. Edit only this stream's lines.
-- **Next free patch number:** -38 (-32 is claimed by this stream). Claim it on the board, commit and push before creating its file.
-- **`tests/ci.sh`:** one run at a time across clones (a lock). `PENDING` is empty. `--build` builds `tally` from **your** clone's tu.sql: pull first, or it puts `tally` back.
+- **Next free patch number:** -38 (-32 is this stream's, -37 money's). Claim it on the board, commit and push before creating its file.
+- **`tests/ci.sh`:** one run at a time across clones (a lock). `PENDING` holds -32 (this stream) and -37 (money). `--build` builds `tally` from **your** clone's tu.sql: pull first, or it puts `tally` back.
 - **Before replacing the container,** check with the money session (it clones `tally`).
 - **Law runners:** this clone has no `tools/law/.venv`. `ci.sh` finds the main checkout's venv by itself.
 
 ## Completed this session
 
 - [x] **-31 built, reviewed three rounds, mirrored.** `application/franchise-build-2026-12-29/` holds the inventory, design, round plans; AC-71 is the contract; DEPLOY-VERIFICATION -31 the record.
+- [x] **-32 inventoried, designed, tests first, built** (`application/texas-places-build-2026-12-29/`: `source-inventory.md`, `v5.4.2-32-design.md`, `sources/`). 1,227 cities, 10 transit authorities, 512 districts, 112 combined areas; rates of these, 125 counties and the state as of 2026-10-01; `sales_tax_places_as_of`, `sales_tax_over_limit`, `combined_area_admits`; `tax_levy_reference_gaps` leaves out what an area silences and places a premise is known to be outside.
+- [x] Results: battery-32 78, load rules 9, published-figure checks 10, `ci.sh` 83 of 83 (run before -37 was pulled in). Over-limit report 13.7 s on 20,000 premises; published-rate report 1.1 s.
 
 ## Not Yet Done
 
-1. [ ] **-32: Texas cities and districts as places,** with the Comptroller's rates as reference facts. Its load must follow PATCH-LESSONS `commit-checks-block-alter`: run the queued checks before altering `places`. The scenarios notes of 2026-11-24 (tax) on the board touch it.
+1. [ ] **-32, in order, each on Ryan's word:** mutation tests (`tests/v5.4.2-32/mutations-32.py`, not started; model `tests/v5.4.2-31/mutations-31.py`); freeze; three reviews (Opus, Fable, Codex); mirror, with an application contract: the core reads `sales_tax_places_as_of`, never the memberships, and stops a bill over the limit.
+   - **Ask one reviewer to check the published figures against `sources/` by their own route.** The patch's lists and the battery's expected rows both come from `expected.py`, so the tests prove the load, not the reading of the files.
+   - Not run together yet: -32 and money's -37, both pending in `ci.sh`.
+   - Still to read (a script could not fetch them): Tax Code §321.102, Health & Safety Code §775.0754.
+   - Open with the Comptroller or a tax adviser: whether a home in a combined area owes the city's rate or the area's; whether Itasca's area includes Hill County's 0.5% (loaded with it).
+   - After the mirror: the 2027-01-01 rate changes, from the Comptroller's first-quarter file.
+   - The scenarios notes of 2026-11-24 (tax) on the board touch it.
 2. [ ] Carried over: the gas-cost billing side; zones and factor tables; read ownership and replacement reads (Kyle batch 2, answer 15); dated history and the meter test fee; the backbilling tariff table (Kyle batch 2, answers 10–14; board notes of 2026-11-02 to 11-05); the meters-and-readings list (board, scenarios → rates 2026-12-29); retiring the `decimal` rate unit; retiring the old customer exempt columns (-30 L4).
 3. [ ] Left from -31, none blocking:
    - a credit memo, a copy or a late bill may cite a fee begun by its invoice date (L5); nothing reads a row on the invoice date, so ending every bill's days with its period is a one-line change with checks S12, S13 and K12 turned round (Fable for, Opus and Codex against; Ryan kept it);
@@ -35,6 +43,9 @@ Close the rates half of the open invariants, beside the money stream (`~/code/ta
 
 ## Failed Approaches (Don't Repeat These)
 
+- **Parsing the combined-area tables by HTML row:** some rows are never closed and were dropped; read the page's text (`sources/combined-areas.py`).
+- **Census place codes as a city's key:** they change on a rename; USGS numbers did not.
+- **An open-ended Texas rate planted in a test:** it overlaps the loaded one from 2026-10-01; end it there (battery -30).
 - **A fixture dated as no real record is:** -31's corrections carried the original's invoice date, and a weak check passed two rounds. A correction is dated the day it is written.
 - **A citation rule that forgets the date the row was read on:** a correction reads at its elected date (`valid_at`), not on the bill's own days (-31 r1).
 - **Comparing a correction's elected date with one period end:** compare with the cancelled bill's and the correction's own (AC-71).
@@ -55,24 +66,29 @@ Close the rates half of the open invariants, beside the money stream (`~/code/ta
 | A security deposit is in neither base | It is the customer's money, not a sale |
 | No fee row stops the bill, on the period's first day too | A missing city otherwise bills $0 and nobody is told |
 | A corrected bill cites only fees of its own period or its elected date | The audit record, not the charge, was open |
+| Combined tax areas go in with the cities (-32) | Leaving them out overcharges in an overlap |
+| A bill whose local sales taxes pass the state's 2% stops (-32) | More than the limit means a record is wrong |
 | Mirrored with credit memos and late bills left wide | Another round for a gap that changes no charge |
 
 ## Current State
 
-**Working:** `tally` holds everything through -36, -31 included. `ci.sh --build` 78/78, nothing pending.
+**Working:** `tally` holds everything through -36. -32 passes its tests on clones and in `ci.sh`.
 **Broken:** none known.
-**Uncommitted changes:** none after the mirror commit.
+**Uncommitted changes:** none.
 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM; read the board and this file.
-2. (Done 2026-12-29) -32 claimed.
-3. (Done 2026-12-29; next is the design) Inventory the sources for Texas cities and districts before drafting (what -16, -29 and -30 already load, what the Comptroller publishes, what the tax scenarios ask).
-   - Expected: conflicts settled by rule; ask Ryan only where money ends up differently.
-4. Tests first, then the patch; strict apply twice; then `ci.sh` PENDING once its battery passes alone.
+2. Ask Ryan whether to go on with -32's mutation tests (the open question above), unless Ryan has said.
+3. `tests/v5.4.2-32/try-32.sh`, `digests-32.sh` and `load-rules-32.sh`.
+   - Expected: 78, 10 and 9 passed, in seconds. If `tally` was rebuilt since, rerun them before trusting older results.
+4. Write the mutation tests: break each clause of the patch, name the check that catches it, at most two runs at once.
+   - A break nothing catches is a missing check: add it to `battery-32.sql`, then rerun every mutation.
 
 ## Warnings
 
+- **Never edit `sql/v5.4.2-32-texas-places.sql` by hand.** `build-patch-32.py` writes it from `patch-32.template.sql`, `expected.py` and -30's report function.
+- The Comptroller's rate locator exposes an access token in its public config file: do not use or store it.
 - `preconditions-31.sh` skips itself now; `mutations-31.py`, `try-31.sh`, `mutations-30.sh` and `preconditions-30.sh` clone `tally` and expect it without their patch: they no longer run as written.
 - Revoke TEMP after every TEMPLATE clone. At most two mutation runs at once.
 - Never edit the frozen review copies or `tu.sql`'s mirrored bodies.
