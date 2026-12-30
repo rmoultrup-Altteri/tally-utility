@@ -23,6 +23,7 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 - **This stream's readings, recorded, not asked** (each protects the customer): "any later cut-off needs a new notice" reaches a plan signed after the five working days as well as within them; no top-up is asked because of a wrongful cut-off, and the deposit held again keeps its age.
 - **No change:** Kyle's note that Jul 12 is a Sunday in 2026: SCN-0234 is dated 2027, a Monday, as they say.
 - **Open with Ryan (money asks):** where our freeze margin is recorded. **Not reviewed yet** by the three reviewers.
+- *Corrected the same day:* the freeze margin is settled (Ryan, the -37 r8 entry): it is each utility's own rule, ours as the standard setup. The scenarios say so.
 - *Where it lives:* `scenarios/collections.md`, `account-lifecycle.md` SCN-0217, `unmatched-cash-and-pledges.md` SCN-0124, 0125, `cast.md` §7; board note scenarios → money.
 
 ## 2026-12-30 (rates, -32 r2) — Ryan: what charges in Itasca's combined area is recorded as not known; an area whose list is not known gives no answer
