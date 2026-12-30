@@ -234,10 +234,11 @@ BEGIN
   ALTER TABLE public.collections_decisions ENABLE ALWAYS TRIGGER append_only;
 END $$;
 -- law(): the Texas gas law row for an owner type, class and ground.
-CREATE FUNCTION pg_temp.law(p_owner text, p_class text DEFAULT 'residential', p_ground text DEFAULT 'nonpayment') RETURNS uuid LANGUAGE sql STABLE AS $$
-  SELECT id FROM public.disconnect_rules WHERE state_code = 'TX' AND service_type = 'gas' AND customer_class = p_class AND ground = p_ground
-     AND p_owner = ANY (owner_types) AND daterange(effective_from, effective_to, '[)') @> pg_temp.today()
-$$;
+CREATE FUNCTION pg_temp.law(p_owner text, p_class text DEFAULT 'residential', p_ground text DEFAULT 'nonpayment') RETURNS uuid LANGUAGE plpgsql STABLE AS $$
+BEGIN
+  RETURN (SELECT id FROM public.disconnect_rules WHERE state_code = 'TX' AND service_type = 'gas' AND customer_class = p_class AND ground = p_ground
+             AND p_owner = ANY (owner_types) AND daterange(effective_from, effective_to, '[)') @> pg_temp.today());
+END $$;
 -- lawrow(): a law row, as SQL (the owner writes law).
 CREATE FUNCTION pg_temp.lawrow(p_name text, p_owner text, p_class text, p_ground text, p_doc jsonb, p_service text DEFAULT 'gas') RETURNS text LANGUAGE sql STABLE AS $$
   SELECT format($q$INSERT INTO public.disconnect_rules (id, state_code, service_type, owner_types, system_kinds, commission_jurisdiction, customer_class, ground,

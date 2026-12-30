@@ -149,6 +149,7 @@ INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_
 $BILLFN
 SELECT pg_temp.bill('$I1', 'R37-I1', '$C1', '$L1', DATE '2026-07-05'), pg_temp.bill('$I2', 'R37-I2', '$C2', '$L2', DATE '2026-07-05'), pg_temp.bill('$I3', 'R37-I3', '$C3', '$L3', DATE '2026-07-05');
 UPDATE public.invoices SET first_issued_at = now() - interval '100 days' WHERE tenant_id = '$T';
+SET LOCAL app.user_id = '$OP';
 INSERT INTO public.notice_templates (id, tenant_id, template_key, kind, title, answers_rule_ref) VALUES ('$TP', '$T', 'cutoff', 'disconnection_notice', 'race37', 'race37');
 COMMIT;
 SQL
