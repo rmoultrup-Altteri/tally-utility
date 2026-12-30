@@ -6,6 +6,21 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-30 (scenarios) — Kyle's nine answers on cut-offs and pledges, folded in
+
+- **What.** GBM `application/kyle-decisions-2026-12-30-cut-offs-and-pledges.md` (Section CK) holds Kyle's words. Those that change what the scenarios expected:
+  - **The termination notice may run beside Texas's five working days**; the day it names clears both (SCN-0233: mailed Jan 26, it names Feb 3; before, mailed Feb 3 naming Feb 10). *Why (Kyle's, and ours):* the notice now reaches the customer while the medical window is open.
+  - **A medical request is accepted until the gas is off**, beyond the rule (SCN-0233 (e); refused before).
+  - **The freeze rule means the forecast's high;** the low stays as our own margin, labeled ours, and the forecast is checked twice.
+  - **A mailed notice that comes back before the cut-off does not count;** after it, the cut-off stands (SCN-0233 (f), new).
+  - **A deposit applied at a wrongful cut-off is held again;** any part refunded stays refunded (SCN-0217 (c), new).
+  - **An accepted short pledge protects its own amount to the pay-by date and the rest to the end of the billing period** (SCN-0124 (e)); another bill's notice survives an agency's bounced payment if its day is still ahead (SCN-0125 (d)).
+  - Confirmed as provisional: the count's start; a plan or medical hold stops the notice; the full 20 days after a broken plan (replaces D9-2); a payment or plan made before a cut-off and keyed after it makes it wrongful; no old notice after a plan (SCN-0236 (e)).
+- **This stream's readings, recorded, not asked** (each protects the customer): "any later cut-off needs a new notice" reaches a plan signed after the five working days as well as within them; no top-up is asked because of a wrongful cut-off, and the deposit held again keeps its age.
+- **No change:** Kyle's note that Jul 12 is a Sunday in 2026: SCN-0234 is dated 2027, a Monday, as they say.
+- **Open with Ryan (money asks):** where our freeze margin is recorded. **Not reviewed yet** by the three reviewers.
+- *Where it lives:* `scenarios/collections.md`, `account-lifecycle.md` SCN-0217, `unmatched-cash-and-pledges.md` SCN-0124, 0125, `cast.md` §7; board note scenarios → money.
+
 ## 2026-12-30 (rates, -32 r2) — Ryan: what charges in Itasca's combined area is recorded as not known; an area whose list is not known gives no answer
 
 - **What else charges sales tax in Itasca's combined area (6109616) is recorded as not known, and a bill there stops, until the Comptroller answers (Ryan, 2026-12-30: "yes, mark Itasca as not known and build round two"; of three).** Both published lists name no other place, and the area's rate is 1.5%; round one had added Hill County's 0.5% by inference. Example, a business there with $100 of gas: with the county $2.00 of local tax, without it $1.50. *Why:* no customer is there, so waiting costs nothing; neither guess is billed; a fact can be added later but not withdrawn from its first day. *Not chosen:* keeping the county (strong evidence: Abbott's area with the same district and rate names it, and the other 111 areas add to exactly 2%; if wrong, 50 cents overcharged and owed back); leaving it out (if wrong, the utility owes the state 50 cents). *Known cost, stated to Ryan:* a utility there cannot bill addresses in the overlap until the answer comes; the rest of Itasca bills normally.
