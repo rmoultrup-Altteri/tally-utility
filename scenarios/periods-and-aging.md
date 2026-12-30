@@ -44,7 +44,7 @@ What the platform keeps for the utility's finance side. It is a customer receiva
 
 ### SCN-0034 — A late penalty already posted is reversed when the payment proves to have been on time
 
-*Status:* draft (2026-11-04); its question answered by Kyle 2026-11-05 (answer 5), and the penalty re-based to his answers 3a and 3b; figures not yet checked by Kyle. Written against the rulings: the late-penalty rules are not yet built (R-11); payments belong to the cash family (-23, mirrored). Reviewer gap (Fable, 2026-11-02, item 7).
+*Status:* draft (2026-11-04); its question answered by Kyle 2026-11-05 (answer 5), and the penalty re-based to his answers 3a and 3b; figures not yet checked by Kyle. Written against the rulings: the late-fee rules (R-11; since built, v5.4.2-35); payments belong to the cash family (-23, mirrored). Reviewer gap (Fable, 2026-11-02, item 7).
 *Rule:* whether a payment was on time is judged by the customer's date, by the method the tariff states, not by the day it was recorded. A penalty posted before an on-time payment was recorded is reversed in full, naming the penalty, with the customer's date as the reason, in the open period. A reversed penalty is not counted as a late penalty afterwards. Sources: SCN-0021; -19 (the customer's date and its method; CI-058); R-02 and CI-017 (a reversal names what it undoes, capped at it); Kyle 11-03, answer 3 (a penalty on the current bill only).
 
 **Given** SCN-0021's facts, plus: the September bill ($54.34, issued Fri Sep 18) was due Mon Oct 5; on Tue Oct 6, with no payment recorded, a penalty posted on the September bill's tariff-priced lines: 10% × $53.80 = 5.3800 → **$5.38**, with city sales tax on it, 1% × $5.38 = 0.0538 → **$0.05**: $5.43 in all (Kyle 11-05, answers 3a and 3b; SCN-0033). October is open.
@@ -193,7 +193,7 @@ What the platform keeps for the utility's finance side. It is a customer receiva
 *Status:* draft (2026-11-04), not yet sent to Kyle. Reviewer gap (Opus, 2026-11-02, A10).
 *Rule:* the aging shows each customer's balance; a debit balance is spread over the age buckets, newest first, and a credit balance is one row with no bucket. A zero balance is left out. Sources: v5.4.2-22 W1 (`receivables_aging_as_of`); Kyle 10-30 (one credit balance).
 
-**Given** SCN-0046: after the February 2027 bill, BB-02 holds a credit of $130.40. BB-01 owes $65.83 on a bill dated Jan 15, 2027 (**invented**; the crime-control district's tax from Jan 1 is left out, `tax.md` SCN-0108's open question on a bill that straddles a tax start; Kyle 12-02: by the utility's stated method, SCN-0108 (c)). A third customer, **BB-05 (invented)**, owes nothing.
+**Given** SCN-0046: after the February 2027 bill, BB-02 holds a credit of $130.40. BB-01 owes $65.83 on a bill dated Jan 15, 2027 (**invented**; the crime-control district's tax from Jan 1 is left out, because for that change Bluebonnet stated the method "by cycle", **invented**: the tax starts with the first cycle wholly after Jan 1; `tax.md` SCN-0108 (c), Kyle 12-02). A third customer, **BB-05 (invented)**, owes nothing.
 
 **When** the aging is read as of Feb 28, 2027.
 

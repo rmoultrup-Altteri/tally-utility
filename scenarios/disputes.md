@@ -1,6 +1,6 @@
 # Disputes
 
-A customer's dispute of a bill or a reading: which rule governs it, what it protects and for how long, what the customer must still pay, and what happens when it ends. Invariants: CI-074 (a dispute suspends collections on the disputed amount), CI-054 (the dispute side of the late fee), CI-017 (every reversal names what it undoes). Built by v5.4.2-25 (mirrored 2026-11-27). The collections acts a dispute stops (a late fee, ordering a disconnection, carrying one out) are gated by v5.4.2-26, **built**: what is said here about those gates may still change. Already written elsewhere: a dispute beside a voided bill's penalty (`cancel-rebill.md` SCN-0033). How a payment is applied while part of a bill is protected: SCN-0180.
+A customer's dispute of a bill or a reading: which rule governs it, what it protects and for how long, what the customer must still pay, and what happens when it ends. Invariants: CI-074 (a dispute suspends collections on the disputed amount), CI-054 (the dispute side of the late fee), CI-017 (every reversal names what it undoes). Built by v5.4.2-25 (mirrored 2026-11-27). The collections acts a dispute stops (a late fee, ordering a disconnection, carrying one out) are gated by v5.4.2-26, **built**. Already written elsewhere: a dispute beside a voided bill's penalty (`cancel-rebill.md` SCN-0033). How a payment is applied while part of a bill is protected: SCN-0180.
 
 **Common to every scenario here.**
 - **Three regimes, one per cast utility.** Where Texas law binds (Gulf Plains, investor-owned), the law's rule governs: 16 TAC §7.45(6)(D) for residential and small commercial customers, nothing for the rest. A city's own dispute rule wins where it has one (Bluebonnet, from Brenham's rules of service; Ryan 2026-11-07). A city with none takes the platform default (Pecan Flat; Ryan 2026-11-07, 2026-11-22). Fremont has no dispute rule yet (SCN-0179). Sources: `law/dispute/dispute_rules.yaml`, `dispute_platform_defaults.yaml`, `examples/dispute_tariff.brenham.yaml`; DECISION-LOG 2026-11-07 and 2026-11-22.
@@ -138,7 +138,7 @@ A customer's dispute of a bill or a reading: which rule governs it, what it prot
 ### SCN-0175 — Pecan Flat: the due date, the day after, and an unpaid undisputed rest
 
 *Status:* draft (2026-11-28). As SCN-0174.
-*Rule:* the default takes a dispute raised in time. With no amount recorded, the whole bill is treated as disputed (Ryan 2026-11-07). A dispute received too late protects nothing. Sources: as SCN-0174.
+*Rule:* the default takes a dispute raised in time. When the customer names no amount, the operator records the whole bill as disputed (Ryan 2026-11-07; Kyle 12-02). A dispute received too late protects nothing. Sources: as SCN-0174.
 
 **Given** PF-12, residential. November's bill, issued Fri Nov 20, due Tue Dec 1: 7.0 Mcf × $15.10 = **$105.70**. Unpaid.
 

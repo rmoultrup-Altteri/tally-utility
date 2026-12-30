@@ -146,7 +146,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 |---|---|---|
 | Pecan Flat | the city's purchase price per Mcf for the month before, entered when the supplier's invoice comes, by the 15th | November 2026 bills: $6.10; December 2026: $6.85 |
 | Bluebonnet | the gas cost adjustment per Mcf, locked at the end of a month for the bills of the next | September 2026 bills: $0.30; October and November: $0.42 (`cancel-rebill.md`); December: $0.58; January 2027: $0.71; February 2027: $0.62; March 2027: $0.49; June 2027: $0.40 (February and June: `account-lifecycle.md`) |
-| Gulf Plains | a gas cost factor per Mcf that it files by the last business day of a month for bills issued in the next, under its own tariff, which carries the factor in effect forward until a new one is filed (16 TAC §7.5519 lets a regulated utility have such a clause but leaves its terms to the Commission in each case) | $3.40 in every month of 2027 used here, until November 2027: $3.90 (SCN-0149) |
+| Gulf Plains | a gas cost factor per Mcf that it files by the last business day of a month for the next month's billing runs, under its own tariff, which carries the factor in effect forward until a new one is filed (16 TAC §7.5519 lets a regulated utility have such a clause but leaves its terms to the Commission in each case) | $3.40 in every month of 2027 used here, until November 2027: $3.90 (SCN-0149) |
 
 **Gulf Plains' rates** (until its tariff is drafted): customer charge $15.00 a month, delivery $4.10 per Mcf (GP-06's figures, `cash.md`), plus the gas cost factor; no tax line.
 

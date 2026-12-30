@@ -11,7 +11,7 @@ How one bill is assembled from its charges. Invariants: CI-016 (each line carrie
 - Bluebonnet City Gas (`cast.md` §2); customer BB-01, a homeowner inside the city, schedule R-U.
 - An ordinance effective Oct 1 raises R-U from $11.80 to $12.80 a month and from $2.75 to $2.96 per Mcf. The new rates are the cast's; **the old ones are invented**.
 - **Bluebonnet entered the Oct 1 rate change with the method "split by days" (invented; the source tariff is silent, so the city chooses at entry).**
-- Commodity charge $5.35 per Mcf; the gas cost adjustment is a charge of $0.42 per Mcf (invented), set and locked at the end of September, so it applies to bills issued in October (the cast's invented mapping); it applies to the whole bill and is never split (Kyle 11-03, answer 1).
+- Commodity charge $5.35 per Mcf; the gas cost adjustment is a charge of $0.42 per Mcf (invented), set and locked at the end of September, so it applies to October's billing runs (the cast's invented mapping); it applies to the whole bill and is never split (Kyle 11-03, answer 1).
 - City sales tax on residential gas inside the city at 1% (invented); BB-01's premise is inside the city limits, and Bluebonnet flags every gas line taxable (invented).
 - Billing period Sep 15 – Oct 14, 30 days. Reads 6.0 Mcf.
 

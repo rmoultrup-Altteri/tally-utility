@@ -109,16 +109,16 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 - Pecan Flat's service level is 10 days (`cast.md` §5). PF-07's $45.30 from the landlord's check of Fri Nov 27 is still held. Here, unlike SCN-0118, intake listed PF-07 as its candidate, by the landlord's name on PF-07's file.
 - PF-07's $45.30 bill is still unpaid on the books on the 10th, so Pecan Flat's cut-off at 1:00 p.m. on Thu Dec 10 applies (`cast.md` §1).
 
-**When** the cut-off list is drawn on Dec 10; or (b) the same, but intake listed no candidate; or (c) the same, but Pecan Flat has never set its service level.
+**When** the cut-off list is drawn on Dec 10; or (b) the same, but intake listed no candidate; or (c) the same, but Pecan Flat has never set its service level; or (d) the cut-off day falls earlier, between Nov 27 and Dec 8.
 
 **Then**
 - PF-07 is held off the cut-off list from Fri Nov 27. Day by day: the receipt is 10 days old on Mon Dec 7, not aged. It is 11 on Tue Dec 8, and aged from then: it goes on the aged list.
 - **(a)** On Dec 10 the receipt is aged and PF-07 is its candidate. PF-07 is held off the cut-off list, and the hold names the receipt. When the receipt is resolved to PF-07, the bill is paid, with customer's date Nov 27.
 - **(b)** Nothing links the receipt to PF-07. PF-07 is cut off, and the aged receipt is on the operator's list with no candidate. This is the known limit: the record cannot prevent it.
-- **(c)** The aged list refuses to run at Pecan Flat. PF-07 is held off as a listed candidate all the same, and other customers are not affected: the bar does not read the service level. **Built today:** it does, so it is unevaluable and **no** Pecan Flat customer is cut off until the setting is entered.
+- **(c)** The aged list refuses to run at Pecan Flat. PF-07 is held off as a listed candidate all the same, and other customers are not affected: the bar does not read the service level (*this stream's reading* of Kyle's 12-02 ruling). **Built today:** it does, so it is unevaluable and **no** Pecan Flat customer is cut off until the setting is entered.
 - **(d)** Had the cut-off day fallen between Nov 27 and Dec 8, PF-07 would be held off just the same. The service level drives only the aged list.
 - No $20.00 service charge posts on Dec 10: it goes with an actual cut-off, and while any hold stops one (held money, a pledge, an agency's review, a dispute) nothing is charged (Kyle 12-02, batch 6 question 5). A city whose tariff ties its charge to being unpaid states so at onboarding.
-- **Settled (Ryan, 2026-11-25, DECISION-LOG):** a utility cannot go live until its service level, its retention and its pledge rule are entered, so (c) is a safety net a live utility never meets. Onboarding that leaves any of them blank is refused by the core; the database keeps blocking if one is ever missing.
+- **Settled (Ryan, 2026-11-25, DECISION-LOG):** a utility cannot go live until its service level, its retention and its pledge rule are entered, so (c) is a safety net a live utility never meets. Onboarding that leaves any of them blank is refused by the core; the database today keeps blocking if one is ever missing.
 
 ---
 
