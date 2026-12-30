@@ -138,6 +138,10 @@ CREATE FUNCTION pg_temp.com(p_name text, p_customer text, p_kind text, p_channel
                 CASE WHEN p_loc IS NULL THEN NULL ELSE pg_temp.u(p_loc) END,
                 pg_temp.id(p_dec), pg_temp.id(p_var), p_lang, p_format,
                 's3://bat34/c/' || p_name, coalesce(p_sha, pg_temp.h(p_name)), coalesce(p_sent, now()), p_load)
+         -- v5.4.2-37 (R3): a disconnection notice names its day.
+      || CASE WHEN p_kind = 'disconnection_notice' AND p_copies IS NULL AND NOT p_load THEN
+           format('; INSERT INTO public.disconnect_notice_facts (communication_id, tenant_id, cutoff_date) VALUES (%L, %L, %L)', pg_temp.id(p_name), pg_temp.u(p_tenant), (coalesce(p_sent, now()) AT TIME ZONE 'UTC')::date + 10)
+         ELSE '' END
 $$;
 CREATE FUNCTION pg_temp.out(p_name text, p_com text, p_outcome text, p_reason text DEFAULT NULL, p_at timestamptz DEFAULT NULL) RETURNS text LANGUAGE sql STABLE AS $$
   SELECT format($q$INSERT INTO public.communication_events (id, tenant_id, communication_id, outcome, reason, occurred_at, source)
@@ -156,6 +160,8 @@ CREATE FUNCTION pg_temp.dec(p_name text, p_act text, p_customer text, p_invoice 
                 CASE WHEN p_loc IS NULL THEN NULL ELSE pg_temp.u(p_loc) END,
                 CASE WHEN p_meter IS NULL THEN NULL ELSE pg_temp.u(p_meter) END,
                 p_eval, CASE WHEN p_act = 'disconnect_execute' THEN p_eval ELSE p_eval + 30 END, pg_temp.id(p_sup), coalesce(p_fp, 'fp-' || p_name))
+         -- v5.4.2-37 (R1): and the two rows it cites.
+      || format($q$; INSERT INTO public.collections_decision_rules (tenant_id, decision_id, state_code, service_type, system_kind, customer_class, ground, disconnect_rule_id, disconnect_tariff_id) SELECT %L, %L, 'TX', 'gas', 'distribution', 'residential', 'dangerous_condition', v.r, v.t FROM (VALUES (md5('danger law/B34')::uuid, NULL::uuid), (NULL, (SELECT t.id FROM public.disconnect_tariffs t WHERE t.tenant_id = %L AND t.ground = 'dangerous_condition'))) v(r, t)$q$, pg_temp.u('a1'), pg_temp.id(p_name), pg_temp.u('a1'))
 $$;
 CREATE FUNCTION pg_temp.dun(p_name text, p_invoice text, p_customer text, p_type text, p_dec text, p_com text) RETURNS text LANGUAGE sql STABLE AS $$
   SELECT format($q$INSERT INTO public.dunning_events (id, tenant_id, invoice_id, customer_id, event_type, event_date, collections_decision_id, communication_id)
@@ -236,6 +242,8 @@ END $$;
 -- decision moved back; -34 r3's notice check reads decisions as of sent_at).
 CREATE FUNCTION pg_temp.backdate_dec(p_dec text, p_by interval) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
+  SET CONSTRAINTS ALL IMMEDIATE;    -- v5.4.2-37: the decisions' commit checks run first, or the ALTER is refused
+  SET CONSTRAINTS ALL DEFERRED;
   ALTER TABLE public.collections_decisions DISABLE TRIGGER append_only;
   UPDATE public.collections_decisions SET created_at = created_at - p_by WHERE id = pg_temp.id(p_dec);
   ALTER TABLE public.collections_decisions ENABLE ALWAYS TRIGGER append_only;
@@ -289,6 +297,24 @@ INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_
   (pg_temp.u('e1'), pg_temp.u('a1'), 'B34-M1', 'SN-E1', pg_temp.u('d1'), 'gas', DATE '2020-01-01'),
   (pg_temp.u('e2'), pg_temp.u('a1'), 'B34-M2', 'SN-E2', pg_temp.u('d2'), 'gas', DATE '2020-01-01'),
   (pg_temp.u('e7'), pg_temp.u('a3'), 'B34-M7', 'SN-E7', pg_temp.u('d7'), 'gas', DATE '2020-01-01');
+INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+SELECT md5('place/B34')::uuid, 'municipality', 'TX', 'TX-B34', 'Fixture city B34', s.id, DATE '2000-01-01', 'test fixture'
+  FROM public.places s WHERE s.kind_code = 'state' AND s.state_code = 'TX';
+INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)
+VALUES (pg_temp.u('a1'), 'gas', 'distribution', 'TX', 'municipal', false, md5('place/B34')::uuid, DATE '2000-01-01', 'Fixture charter', DATE '2000-01-01');
+-- v5.4.2-37 (R1): the cut-offs here are for a known danger, which this city's rule
+-- cuts off with no notice (its own notices are battery-37's); each cites the two rows.
+INSERT INTO public.disconnect_rules (id, state_code, service_type, owner_types, system_kinds, commission_jurisdiction, customer_class, ground, effective_from, source_note, terms_kind, terms_version, terms_source)
+VALUES (md5('danger law/B34')::uuid, 'TX', 'gas', '{municipal}', '{distribution}', NULL, 'residential', 'dangerous_condition', DATE '2020-01-01', 'test fixture', 'disconnect', 1, '{"governs": "law", "citation": "Fixture law", "notices": {"kind": "delegated", "note": "fixture"}, "earliest": {"kind": "delegated", "note": "fixture"}, "closed_days": {"kind": "delegated", "note": "fixture"}, "weather": {"kind": "delegated", "note": "fixture"}, "medical": {"kind": "delegated", "note": "fixture"}, "pledge": {"kind": "delegated", "note": "fixture"}, "debts": {"kind": "delegated", "note": "fixture"}, "stops": {"kind": "delegated", "note": "fixture"}, "floor": {"kind": "delegated", "note": "fixture"}, "charge": {"kind": "delegated", "note": "fixture"}}');
+INSERT INTO public.disconnect_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, ground, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
+VALUES (md5('danger tariff/B34')::uuid, pg_temp.u('a1'), 'TX', 'gas', 'distribution', 'residential', 'dangerous_condition', DATE '2020-01-01', 'Fixture tariff', 'disconnect_tariff', 1, '{"citation": "Fixture tariff", "notices": {"kind": "none"}, "earliest": {"kind": "none"}, "closed_days": {"kind": "none"}, "weather": {"kind": "none"}, "medical": {"kind": "none"}, "pledge": {"kind": "none"}, "debts": {"codes": []}, "stops": {"notice": [], "disconnect_order": [], "disconnect_execute": []}, "floor": {"kind": "none"}, "charge": {"kind": "none"}}');
+INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+SELECT md5('place/B34b')::uuid, 'municipality', 'TX', 'TX-B34B', 'Fixture city B34b', s.id, DATE '2000-01-01', 'test fixture'
+  FROM public.places s WHERE s.kind_code = 'state' AND s.state_code = 'TX';
+INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)
+VALUES (pg_temp.u('a2'), 'gas', 'distribution', 'TX', 'municipal', false, md5('place/B34b')::uuid, DATE '2000-01-01', 'Fixture charter', DATE '2000-01-01');
+INSERT INTO public.disconnect_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, ground, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
+VALUES (md5('danger tariff/B34b')::uuid, pg_temp.u('a2'), 'TX', 'gas', 'distribution', 'residential', 'dangerous_condition', DATE '2020-01-01', 'Fixture tariff', 'disconnect_tariff', 1, '{"citation": "Fixture tariff", "notices": {"kind": "none"}, "earliest": {"kind": "none"}, "closed_days": {"kind": "none"}, "weather": {"kind": "none"}, "medical": {"kind": "none"}, "pledge": {"kind": "none"}, "debts": {"codes": []}, "stops": {"notice": [], "disconnect_order": [], "disconnect_execute": []}, "floor": {"kind": "none"}, "charge": {"kind": "none"}}');
 INSERT INTO public.meter_readings (id, tenant_id, meter_id, reading_date, reading_value, reading_purpose) VALUES
   (pg_temp.u('71'), pg_temp.u('a1'), pg_temp.u('e1'), pg_temp.today(), 50, 'final_read'),
   (pg_temp.u('72'), pg_temp.u('a1'), pg_temp.u('e2'), pg_temp.today(), 60, 'final_read'),
@@ -986,6 +1012,7 @@ VALUES (pg_temp.u('76'), pg_temp.u('a1'), pg_temp.u('e1'), pg_temp.today(), 52, 
 SET LOCAL ROLE tally_app;
 SELECT pg_temp.as_user('b1');
 SELECT pg_temp.refuses_at('R3-8a a turn-off read under review is not the final read', pg_temp.visit('VI11', 'SO2', 'DX', 'H4', '76'), '23514', '[N2b]');
+SET CONSTRAINTS public.z_enforce_disconnect_rules_cited DEFERRED;    -- v5.4.2-37: the decision's rules follow it
 SELECT pg_temp.refuses_at('R3-8b one door hanger is the notice left at one visit',
   pg_temp.dec('DX2', 'disconnect_execute', 'c1', NULL, 'd1', NULL, pg_temp.today(), 'DX', 'fp-DX2') || ';' || pg_temp.visit('VI12', 'SO2', 'DX2', 'H3', '71'),
   '23505', 'service_order_field_visits_one_per_notice_left');

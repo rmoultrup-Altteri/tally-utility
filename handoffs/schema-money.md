@@ -1,10 +1,10 @@
 Folder: `~/code/tally-utility`. If your working directory is not this folder, stop: this is not your stream's file (see the board, `HANDOFF.md`).
 
-# Handoff: schema stream "money": -36 (cancelling a bill) mirrored; the second collections patch (when service may be cut off) is next
+# Handoff: schema stream "money": -36 (cancelling a bill) mirrored; the second collections patch (-37, when service may be cut off) is built, reviews next
 
 **Generated**: 2026-12-29
 **Branch**: `main`, pushed.
-**Status**: **-36 is mirrored (2026-12-29). Nothing of this stream is pending.** Parity 100 of 135.
+**Status**: **-37 r1 is built and frozen; reviews running.** -36 is mirrored. Parity 100 of 135.
 
 ## Goal
 
@@ -23,19 +23,19 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **Next: -37, when service may be cut off** (claimed 2026-12-29). Ryan 2026-12-29: the rule in force on the day of the cut-off governs. Design draft 3: `application/collections-rules-build-2026-12-23/v5.4.2-37-design.md`. Tests written before the SQL: `tests/v5.4.2-37/` (`terms-37.py`, `battery-37.sql`, `races/disconnect-37.sh`), examples in `law/disconnect/examples` and `law/fixtures/disconnect-states`. Run on `tally` with -31: each fails for the right reason (terms T0; battery V1; races `--probe` passes, then exit 2 at the rules). The two rule formats are written and pass (130 checks), but are **not committed**: `python3 tests/v5.4.2-37/make-schemas.py` writes them, and they go in with the patch that registers them, or `ci.sh` fails for every stream (lawfiles W4). Next: the law-row file `disconnect_rules.yaml` and the patch; earlier batteries -26, -33, -34, -35 (and -24's pledges) need the new citations. Ask rates before replacing the `tally-pg` container.
+2. **Next: -37 r1 (when service may be cut off) is frozen and with its three reviewers** (Opus, Fable, Codex; `tests/v5.4.2-37/review/`); mirror only on Ryan's approval. Built 2026-12-29: `sql/v5.4.2-37-cutoffs.sql`, nine Texas rows in `law/disconnect/`, design in `application/collections-rules-build-2026-12-23/v5.4.2-37-design.md` (what building changed: "Settled in building"). Its tests: `tests/v5.4.2-37/` (battery, races, `terms-37.py`, `mutations-37.py`: 84 planted faults, each caught; the script takes ids, so split it over several `M37_DB`). After any edit to a function, run `tests/v5.4.2-37/fill-manifest.py`. The two format files are written by `make-schemas.py`; the patch embeds their text. Older fixtures (-19, -24, -26, -33, -34) now cite cut-off rows, hold terms and received days.
 3. Carried from -36 to a later patch: the application can re-point a held original after its copy went out, which moves the copy's day (also in -35); a bill sent 65 levels below its original stops its state's due-date law row from being closed (`invoice_lineage_root()`, also in -35; Fable r6 N5).
 4. Check that `tally` carries -36 before testing on it: `to_regprocedure('public.invoice_lineage_first_issued(uuid)')` is not null. A `ci.sh --build` from a clone that has not pulled puts it back to -35.
 
 ## Current State
 
-- **Working:** tu.sql is through -36 (66,121 lines, md5 `1a58cc077c280b00c96cd1ef8432fa6b`). `ci.sh`'s `PENDING` holds only -31 (rates); 80 steps; a failed step prints its failing lines first.
+- **Working:** tu.sql is through -31 (66,673 lines, md5 `afcfaf790af1d83d34dca22adbbd44c7`). `ci.sh`'s `PENDING` holds -37; a failed step prints its failing lines first.
 - **-36 r7 tests:** battery-36 67 (also under generic plans), breaks 58 of 58, `ci.sh` all pass in one run (82 of 82). On r6, whose functions are the same: battery-35 317, `chains-36.sql` with N=12000 (45,183 bills equal), `ci.sh` 82 of 82. By the application with 18,000 bills: a late-fee decision 7 ms (-35 6 ms, r5 3.1 s), 20 due dates 17 ms (-35 0.9 s).
 - **Uncommitted changes:** none. No scratch databases left; only `tally` and the suite's `ci_*`.
 
 ## Not Yet Done
 
-- [ ] The second collections patch: when service may be cut off. The notice sequence is never empty (Ryan 2026-12-23: at least one written notice saying how to dispute the bill).
+- [ ] -37: reviews, mirror. The law for the other cut-off grounds (a deposit not made, a broken rule, tampering, a known danger, the customer's request) is not read: until it is, no utility can cut off on them. The notice sequence is never empty (Ryan 2026-12-23: at least one written notice saying how to dispute the bill).
 - [ ] `law/dispute/dispute_rules.yaml` (-25, mirrored) cites 16 TAC 7.45(1) for whom the section covers; it is the unnumbered opening paragraph. Fix in the next patch that touches it.
 - [ ] Wave 7 leftovers from the last handoff: §7.45's medical-hold law row (CI-081), notice sequences and minimum days (CI-068), the Spanish-notice duty (CI-088).
 - [ ] For later money patches (unchanged): a bill's credit line (K-17); one charge part due later; a split check (SCN-0091 c); a pledge's received day; a penalty with no bill line (SCN-0092); SCN-0088 c; SCN-0101 b; a posting undone while pending; NaN and unpinned helpers in -23; the two -23 escheat gaps; `dunning_events`' plan events citing an enrollment event (-33 R4); whether a dispute's result must cite its letter (-34 R5).

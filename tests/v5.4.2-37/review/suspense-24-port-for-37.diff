@@ -1,0 +1,26 @@
+diff --git a/tests/v5.4.2-24/races/suspense-24.sh b/tests/v5.4.2-24/races/suspense-24.sh
+index f983a9e..8417171 100755
+--- a/tests/v5.4.2-24/races/suspense-24.sh
++++ b/tests/v5.4.2-24/races/suspense-24.sh
+@@ -99,9 +99,9 @@ $(rcpt ${P}0d R24-12 100)
+ $(rcpt ${P}0e R24-13 100)
+ $(rcpt ${P}0f R24-14 100)
+ INSERT INTO public.assistance_agencies (id, tenant_id, name, program_kind, recorded_by) VALUES ('${P}a1', '$T', 'CEAP', 'liheap_ceap', '$OP'), ('${P}a2', '$T', 'Charity', 'charity', '$OP');
+-INSERT INTO public.agency_pledges (id, tenant_id, customer_id, agency_id, amount, pledged_on, form, recorded_by) VALUES
+-  ('${P}11', '$T', '$C1', '${P}a1', 100, DATE '2026-03-10', 'written', '$OP'),
+-  ('${P}12', '$T', '$C1', '${P}a1', 100, DATE '2026-03-10', 'written', '$OP');
++INSERT INTO public.agency_pledges (id, tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by) VALUES
++  ('${P}11', '$T', '$C1', '${P}a1', 100, DATE '2026-03-10', DATE '2026-03-10', 'written', '$OP'),
++  ('${P}12', '$T', '$C1', '${P}a1', 100, DATE '2026-03-10', DATE '2026-03-10', 'written', '$OP');
+ COMMIT;
+ SQL
+ 
+@@ -169,7 +169,7 @@ two "$(inerror ${P}12)" "$(apay ${P}12 50)"
+ verdict "SU3b L2 recorded in error and a payment naming it: the payment waits, then is refused" "recorded in error"
+ 
+ two "UPDATE public.assistance_agencies SET status = 'retired', retired_by = '$OP', retired_reason = 'race' WHERE id = '${P}a2';" \
+-    "INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, form, recorded_by) VALUES ('$T', '$C1', '${P}a2', 10, DATE '2026-03-10', 'written', '$OP');"
++    "INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by) VALUES ('$T', '$C1', '${P}a2', 10, DATE '2026-03-10', DATE '2026-03-10', 'written', '$OP');"
+ verdict "SU4 an agency retired and a pledge from it: the pledge waits, then is refused" "is retired"
+ 
+ two "$(rcpt ${P}04 R24-4 25 pi_race_1)" \

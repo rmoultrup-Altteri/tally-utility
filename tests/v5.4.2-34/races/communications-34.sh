@@ -76,6 +76,9 @@ echo "INSERT INTO public.communications (id, tenant_id, customer_id, kind, chann
 }
 notice() {  # $1 id, $2 kind, $3 variant, $4 sent_at (SQL), $5 bill (or NULL), $6 location (or NULL), $7 decision (or NULL)
 echo "INSERT INTO public.communications (id, tenant_id, customer_id, kind, channel, invoice_id, location_id, collections_decision_id, template_variant_id, language, format, address_used, content_ref, content_sha256, sent_at) VALUES ('$1', '$T', '$C1', '$2', 'mail', ${5:-NULL}, ${6:-NULL}, ${7:-NULL}, '$3', 'en', 'standard', $ADDR, 's3://race34/$1', md5('$1') || md5('x$1'), $4);"
+# v5.4.2-37 (R3): a disconnection notice names its day.
+[ "$2" = disconnection_notice ] && echo "INSERT INTO public.disconnect_notice_facts (communication_id, tenant_id, cutoff_date) VALUES ('$1', '$T', (($4) AT TIME ZONE 'UTC')::date + 10);"
+return 0
 }
 outcome() {  # $1 id, $2 communication, $3 outcome, $4 occurred (SQL)
 echo "INSERT INTO public.communication_events (id, tenant_id, communication_id, outcome, occurred_at, source) VALUES ('$1', '$T', '$2', '$3', $4, 'race34 vendor');"
@@ -99,13 +102,18 @@ echo "INSERT INTO public.notice_template_variants (id, tenant_id, version_id, la
 approve() {  # $1 version (the session's user must be the supervisor)
 echo "UPDATE public.notice_template_versions SET status = 'approved' WHERE id = '$1';"
 }
+cite37() {  # $1 decision: v5.4.2-37 (R1), the two rows an eligible notice, order or cut-off cites
+echo "INSERT INTO public.collections_decision_rules (tenant_id, decision_id, state_code, service_type, system_kind, customer_class, ground, disconnect_rule_id, disconnect_tariff_id) SELECT '$T', '$1', 'TX', 'gas', 'distribution', 'residential', 'dangerous_condition', v.r, v.t FROM (VALUES (md5('danger law/R34')::uuid, NULL::uuid), (NULL, md5('danger tariff/R34')::uuid)) v(r, t);"
+}
 dec() {  # $1 id, $2 supersedes (or NULL)
 local sup="NULL"; [ "${2:-NULL}" != NULL ] && sup="'$2'"
 echo "INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, location_id, meter_id, evaluation_date, outcome, active_conditions, unevaluable_conditions, governing_condition, valid_until, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ('$1', '$T', '$C1', 'notice', '$I5', '$L', NULL, $TODAY, 'eligible', '{}'::text[], '{}'::text[], NULL, $TODAY + 30, $sup, '{\"race34\": true}', 'fp-$1', 'core race34');"
+echo "$(cite37 "$1")"
 }
 ddec() {  # $1 id, $2 act (disconnect_order|disconnect_execute), $3 supersedes (or NULL): about C1's service at L, no meter
 local sup="NULL"; [ "${3:-NULL}" != NULL ] && sup="'$3'"
 echo "INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, location_id, meter_id, evaluation_date, outcome, active_conditions, unevaluable_conditions, governing_condition, valid_until, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ('$1', '$T', '$C1', '$2', NULL, '$L', NULL, $TODAY, 'eligible', '{}'::text[], '{}'::text[], NULL, $TODAY, $sup, '{\"race34\": true}', 'fp-$1', 'core race34');"
+echo "$(cite37 "$1")"
 }
 visit() {  # $1 id, $2 order, $3 execute decision, $4 arrival (SQL): executed, no notice left, the turn-off read cited
 echo "INSERT INTO public.service_order_field_visits (id, tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number, outcome, collections_decision_id, evidence_refs, final_reading_id) VALUES ('$1', '$T', '$2', $4, 'SN-34', 'L', 'executed', '$3', '{photo-1}', '$R17');"
@@ -145,6 +153,17 @@ INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VAL
   ('$C4', '$T', 'R34-C4', 'residential'), ('$C5', '$T', 'R34-C5', 'residential'),
   ('$C6', '$T', 'R34-C6', 'residential'), ('$C7', '$T', 'R34-C7', 'residential'), ('$C8', '$T', 'R34-C8', 'residential');
 INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip) VALUES ('$L', '$T', '$C1', 'L', '1 Main', 'Brenham', 'TX', '77833');
+INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+SELECT md5('place/R34')::uuid, 'municipality', 'TX', 'TX-R34', 'Fixture city R34', s.id, DATE '2000-01-01', 'test fixture'
+  FROM public.places s WHERE s.kind_code = 'state' AND s.state_code = 'TX';
+INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)
+VALUES ('$T', 'gas', 'distribution', 'TX', 'municipal', false, md5('place/R34')::uuid, DATE '2000-01-01', 'Fixture charter', DATE '2000-01-01');
+-- v5.4.2-37 (R1): the cut-offs here are for a known danger, which this city's rule
+-- cuts off with no notice (its own notices are battery-37's); each cites the two rows.
+INSERT INTO public.disconnect_rules (id, state_code, service_type, owner_types, system_kinds, commission_jurisdiction, customer_class, ground, effective_from, source_note, terms_kind, terms_version, terms_source)
+VALUES (md5('danger law/R34')::uuid, 'TX', 'gas', '{municipal}', '{distribution}', NULL, 'residential', 'dangerous_condition', DATE '2020-01-01', 'test fixture', 'disconnect', 1, '{"governs": "law", "citation": "Fixture law", "notices": {"kind": "delegated", "note": "fixture"}, "earliest": {"kind": "delegated", "note": "fixture"}, "closed_days": {"kind": "delegated", "note": "fixture"}, "weather": {"kind": "delegated", "note": "fixture"}, "medical": {"kind": "delegated", "note": "fixture"}, "pledge": {"kind": "delegated", "note": "fixture"}, "debts": {"kind": "delegated", "note": "fixture"}, "stops": {"kind": "delegated", "note": "fixture"}, "floor": {"kind": "delegated", "note": "fixture"}, "charge": {"kind": "delegated", "note": "fixture"}}');
+INSERT INTO public.disconnect_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, ground, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
+VALUES (md5('danger tariff/R34')::uuid, '$T', 'TX', 'gas', 'distribution', 'residential', 'dangerous_condition', DATE '2020-01-01', 'Fixture tariff', 'disconnect_tariff', 1, '{"citation": "Fixture tariff", "notices": {"kind": "none"}, "earliest": {"kind": "none"}, "closed_days": {"kind": "none"}, "weather": {"kind": "none"}, "medical": {"kind": "none"}, "pledge": {"kind": "none"}, "debts": {"codes": []}, "stops": {"notice": [], "disconnect_order": [], "disconnect_execute": []}, "floor": {"kind": "none"}, "charge": {"kind": "none"}}');
 CREATE FUNCTION pg_temp.bill(p_id uuid, p_num text) RETURNS void LANGUAGE plpgsql AS \$f\$
 DECLARE i public.invoices%ROWTYPE;
 BEGIN
@@ -202,6 +221,7 @@ $(consent $G6 $C6 grant)
 $(consent $G7 $C7 grant)
 INSERT INTO public.customer_delivery_consents (id, tenant_id, customer_id, action, channel, scope, granted_via) VALUES ('$G8', '$T', '$C7', 'grant', 'email', 'all', 'portal');
 INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, location_id, meter_id, evaluation_date, outcome, active_conditions, unevaluable_conditions, governing_condition, valid_until, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ('$D5', '$T', '$C1', 'notice', '$I6', '$L', NULL, $TODAY, 'eligible', '{}'::text[], '{}'::text[], NULL, $TODAY + 30, NULL, '{"race34": true}', 'fp-$D5', 'core race34');
+$(cite37 $D5)
 COMMIT;
 SQL
 # The election in its own transaction, after its grants committed.

@@ -1,0 +1,1148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tally-utility/law/disconnect/disconnect.v1.schema.json",
+  "title": "When service may be cut off, version 1",
+  "description": "What the law requires before one customer class's service is cut off on one ground. Every part says its rule, that there is none, that nobody has read it (unverified), or that the law leaves it to the utility (delegated). A row that leaves the whole matter to the utility is refused by the table: a bankruptcy stops a cut-off of any customer.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/law"
+    },
+    {
+      "$ref": "#/$defs/left_to_utility"
+    }
+  ],
+  "$defs": {
+    "citation": {
+      "type": "string",
+      "pattern": "[A-Za-z0-9]"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "unverified": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "note"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "unverified"
+        },
+        "note": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "delegated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "note"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "delegated"
+        },
+        "note": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "unit"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "calendar_days",
+            "working_days"
+          ]
+        }
+      }
+    },
+    "good_no_limit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "no_limit"
+        }
+      }
+    },
+    "good_days": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "days"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "days"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "notice",
+        "channels",
+        "languages",
+        "contents",
+        "wait",
+        "good_for"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/code"
+        },
+        "notice": {
+          "type": "string",
+          "enum": [
+            "disconnection_notice",
+            "door_hanger"
+          ]
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "certified_mail",
+              "door_hanger",
+              "email",
+              "hand_delivery",
+              "mail",
+              "portal",
+              "text_message"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "ko",
+              "other",
+              "vi",
+              "zh"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "cutoff_date",
+              "dispute_route",
+              "emergency_relief",
+              "termination_words",
+              "where_to_pay"
+            ]
+          },
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "wait": {
+          "$ref": "#/$defs/span"
+        },
+        "good_for": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/good_no_limit"
+            },
+            {
+              "$ref": "#/$defs/good_days"
+            }
+          ]
+        }
+      }
+    },
+    "notices_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "steps",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "rule"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "notices_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "notices": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/notices_rule"
+        },
+        {
+          "$ref": "#/$defs/notices_none"
+        },
+        {
+          "$ref": "#/$defs/unverified"
+        },
+        {
+          "$ref": "#/$defs/delegated"
+        }
+      ]
+    },
+    "earliest_after_due": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "count",
+        "unit",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "after_due"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "calendar_days",
+            "working_days"
+          ]
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "earliest_day_of_month": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "day",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "day_of_month"
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 28
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "earliest_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "earliest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/earliest_after_due"
+        },
+        {
+          "$ref": "#/$defs/earliest_day_of_month"
+        },
+        {
+          "$ref": "#/$defs/earliest_none"
+        },
+        {
+          "$ref": "#/$defs/unverified"
+        },
+        {
+          "$ref": "#/$defs/delegated"
+        }
+      ]
+    },
+    "closed_days_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "staffed_that_day",
+        "staffed_next_day",
+        "barred_weekdays",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "rule"
+        },
+        "staffed_that_day": {
+          "type": "boolean"
+        },
+        "staffed_next_day": {
+          "type": "boolean"
+        },
+        "barred_weekdays": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "maxItems": 7,
+          "uniqueItems": true
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "closed_days_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "closed_days": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/closed_days_rule"
+        },
+        {
+          "$ref": "#/$defs/closed_days_none"
+        },
+        {
+          "$ref": "#/$defs/unverified"
+        },
+        {
+          "$ref": "#/$defs/delegated"
+        }
+      ]
+    },
+    "cold_at_or_below": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "day_before_high_f",
+        "forecast",
+        "forecast_f",
+        "forecast_hours"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "at_or_below"
+        },
+        "day_before_high_f": {
+          "type": "integer",
+          "minimum": -60,
+          "maximum": 130
+        },
+        "forecast": {
+          "type": "string",
+          "enum": [
+            "high",
+            "low"
+          ]
+        },
+        "forecast_f": {
+          "type": "integer",
+          "minimum": -60,
+          "maximum": 130
+        },
+        "forecast_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 240
+        }
+      }
+    },
+    "cold_forecast_only": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "forecast",
+        "forecast_f",
+        "forecast_hours"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "forecast_only"
+        },
+        "forecast": {
+          "type": "string",
+          "enum": [
+            "high",
+            "low"
+          ]
+        },
+        "forecast_f": {
+          "type": "integer",
+          "minimum": -60,
+          "maximum": 130
+        },
+        "forecast_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 240
+        }
+      }
+    },
+    "cold_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        }
+      }
+    },
+    "heat_advisory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "days_after"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "advisory"
+        },
+        "days_after": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        }
+      }
+    },
+    "heat_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        }
+      }
+    },
+    "season_all_year": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "all_year"
+        }
+      }
+    },
+    "season_window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "from_month",
+        "from_day",
+        "to_month",
+        "to_day"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "window"
+        },
+        "from_month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "from_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        },
+        "to_month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "to_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        }
+      }
+    },
+    "weather_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "cold",
+        "heat",
+        "season",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "rule"
+        },
+        "cold": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/cold_at_or_below"
+            },
+            {
+              "$ref": "#/$defs/cold_forecast_only"
+            },
+            {
+              "$ref": "#/$defs/cold_none"
+            }
+          ]
+        },
+        "heat": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/heat_advisory"
+            },
+            {
+              "$ref": "#/$defs/heat_none"
+            }
+          ]
+        },
+        "season": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/season_all_year"
+            },
+            {
+              "$ref": "#/$defs/season_window"
+            }
+          ]
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "weather_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "weather": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/weather_rule"
+        },
+        {
+          "$ref": "#/$defs/weather_none"
+        },
+        {
+          "$ref": "#/$defs/unverified"
+        },
+        {
+          "$ref": "#/$defs/delegated"
+        }
+      ]
+    },
+    "medical_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "file_within",
+        "hold",
+        "renewals",
+        "plan_required",
+        "on_plan_breach",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "rule"
+        },
+        "file_within": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "unit",
+            "from"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 365
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "calendar_days",
+                "working_days"
+              ]
+            },
+            "from": {
+              "type": "string",
+              "enum": [
+                "cutoff_date",
+                "due_date"
+              ]
+            }
+          }
+        },
+        "hold": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "days",
+            "from"
+          ],
+          "properties": {
+            "days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 366
+            },
+            "from": {
+              "type": "string",
+              "enum": [
+                "bill_issue",
+                "receipt"
+              ]
+            }
+          }
+        },
+        "renewals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "plan_required": {
+          "type": "boolean"
+        },
+        "on_plan_breach": {
+          "type": "string",
+          "enum": [
+            "hold_ends",
+            "hold_stands"
+          ]
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "medical_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "medical": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/medical_rule"
+        },
+        {
+          "$ref": "#/$defs/medical_none"
+        },
+        {
+          "$ref": "#/$defs/unverified"
+        },
+        {
+          "$ref": "#/$defs/delegated"
+        }
+      ]
+    },
+    "pledge_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "protects",
+        "part_award_counts",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "rule"
+        },
+        "protects": {
+          "type": "string",
+          "enum": [
+            "billing_period"
+          ]
+        },
+        "part_award_counts": {
+          "type": "boolean"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "pledge_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "pledge": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/pledge_rule"
+        },
+        {
+          "$ref": "#/$defs/pledge_none"
+        },
+        {
+          "$ref": "#/$defs/unverified"
+        },
+        {
+          "$ref": "#/$defs/delegated"
+        }
+      ]
+    },
+    "debts_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "codes",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "rule"
+        },
+        "codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "estimated_bill",
+              "faulty_meter",
+              "guarantor_unwritten",
+              "merchandise",
+              "other_service",
+              "previous_occupant",
+              "rate_error_over_six_months"
+            ]
+          },
+          "maxItems": 7,
+          "uniqueItems": true
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "debts": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/debts_rule"
+        },
+        {
+          "$ref": "#/$defs/unverified"
+        },
+        {
+          "$ref": "#/$defs/delegated"
+        }
+      ]
+    },
+    "stops_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "notice",
+        "disconnect_order",
+        "disconnect_execute",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "rule"
+        },
+        "notice": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/code"
+          },
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "disconnect_order": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/code"
+          },
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "disconnect_execute": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/code"
+          },
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "stops": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/stops_rule"
+        },
+        {
+          "$ref": "#/$defs/unverified"
+        },
+        {
+          "$ref": "#/$defs/delegated"
+        }
+      ]
+    },
+    "floor_amount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "amount",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "amount"
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "floor_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "floor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/floor_amount"
+        },
+        {
+          "$ref": "#/$defs/floor_none"
+        },
+        {
+          "$ref": "#/$defs/unverified"
+        },
+        {
+          "$ref": "#/$defs/delegated"
+        }
+      ]
+    },
+    "charge_flat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "amount",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "flat"
+        },
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "charge_none": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
+    "charge": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/charge_flat"
+        },
+        {
+          "$ref": "#/$defs/charge_none"
+        },
+        {
+          "$ref": "#/$defs/unverified"
+        },
+        {
+          "$ref": "#/$defs/delegated"
+        }
+      ]
+    },
+    "law": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "governs",
+        "citation",
+        "notices",
+        "earliest",
+        "closed_days",
+        "weather",
+        "medical",
+        "pledge",
+        "debts",
+        "stops",
+        "floor",
+        "charge"
+      ],
+      "properties": {
+        "governs": {
+          "type": "string",
+          "const": "law"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        },
+        "notices": {
+          "$ref": "#/$defs/notices"
+        },
+        "earliest": {
+          "$ref": "#/$defs/earliest"
+        },
+        "closed_days": {
+          "$ref": "#/$defs/closed_days"
+        },
+        "weather": {
+          "$ref": "#/$defs/weather"
+        },
+        "medical": {
+          "$ref": "#/$defs/medical"
+        },
+        "pledge": {
+          "$ref": "#/$defs/pledge"
+        },
+        "debts": {
+          "$ref": "#/$defs/debts"
+        },
+        "stops": {
+          "$ref": "#/$defs/stops"
+        },
+        "floor": {
+          "$ref": "#/$defs/floor"
+        },
+        "charge": {
+          "$ref": "#/$defs/charge"
+        }
+      }
+    },
+    "left_to_utility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "governs",
+        "citation"
+      ],
+      "properties": {
+        "governs": {
+          "type": "string",
+          "const": "delegated_to_utility"
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        },
+        "note": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    }
+  }
+}

@@ -430,8 +430,15 @@ SQL
 two "$(cutoff $D5 $R3)" "$(close notice_language_exemptions $X2 "$TODAY - 20")"
 verdict "DR5b an exemption ended while a cut-off rests on it: the end waits, then is refused" 1 "[R8a]" "$(closed notice_language_exemptions $X2)"
 
-one "DR7 rules cited in a later transaction than their decision" "BEGIN; $AS_OP $(cite $D1 small_commercial $TS) COMMIT;" "[R1g]" "SELECT count(*) - 2 FROM public.collections_decision_rules WHERE decision_id = '$D1'"
-one "DR7b notices cited in a later transaction than their decision" "BEGIN; $AS_OP $(cn $D1 $N2) COMMIT;" "[R1g]" "SELECT count(*) - 1 FROM public.collections_decision_notices WHERE decision_id = '$D1'"
+# A decision that stopped a cut-off, and so cites nothing: what is cited for it later would be new.
+"${PSQL[@]}" >/dev/null <<SQL || { echo "SETUP FAIL: the blocked decision"; exit 2; }
+BEGIN;
+$AS_OP
+INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, location_id, evaluation_date, outcome, active_conditions, governing_condition, inputs, inputs_fingerprint, calculated_by) VALUES ('$D7', '$T', '$C2', 'disconnect_execute', '$L2', $TODAY, 'blocked', '{dispute}', 'dispute', '{}', 'fp-$D7', 'core race37');
+COMMIT;
+SQL
+one "DR7 rules cited in a later transaction than their decision" "BEGIN; $AS_OP $(cite $D7 small_commercial $TS) COMMIT;" "[R1g]" "SELECT count(*) FROM public.collections_decision_rules WHERE decision_id = '$D7'"
+one "DR7b notices cited in a later transaction than their decision" "BEGIN; $AS_OP $(cn $D7 $N2) COMMIT;" "[R1g]" "SELECT count(*) FROM public.collections_decision_notices WHERE decision_id = '$D7'"
 one "DR8 a cut-off order under REPEATABLE READ" "BEGIN ISOLATION LEVEL REPEATABLE READ; $AS_OP $(dec $D6 disconnect_order $C1 $L1 NULL "$TODAY") $(cite $D6 residential $TR) $(cn $D6 $N1) COMMIT;" "25000" "$(cnt collections_decisions $D6)"
 
 [ "$fail" = 0 ] && echo "disconnect-37: all legs pass" || echo "disconnect-37: FAILED"

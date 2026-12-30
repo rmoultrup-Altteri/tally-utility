@@ -738,6 +738,14 @@ RESET ROLE;
 
 
 -- ================================================================= E. programs
+-- v5.4.2-37 (R6): a medical hold is granted under its city's cut-off rules.
+INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+SELECT md5('place/B19')::uuid, 'municipality', 'TX', 'TX-B19', 'Fixture city B19', s.id, DATE '2000-01-01', 'test fixture'
+  FROM public.places s WHERE s.kind_code = 'state' AND s.state_code = 'TX';
+INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)
+VALUES ('00000000-0000-4000-8000-0000000019a1', 'gas', 'distribution', 'TX', 'municipal', false, md5('place/B19')::uuid, DATE '2000-01-01', 'Fixture charter', DATE '2000-01-01');
+INSERT INTO public.disconnect_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, ground, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
+VALUES (md5('cut-off tariff/B19')::uuid, '00000000-0000-4000-8000-0000000019a1', 'TX', 'gas', 'distribution', 'residential', 'nonpayment', DATE '2020-01-01', 'Fixture tariff', 'disconnect_tariff', 1, '{"citation": "Fixture tariff", "notices": {"kind": "steps", "steps": [{"id": "n1", "notice": "disconnection_notice", "channels": ["mail"], "languages": ["en"], "contents": ["dispute_route"], "wait": {"count": 10, "unit": "calendar_days"}, "good_for": {"kind": "no_limit"}}]}, "earliest": {"kind": "none"}, "closed_days": {"kind": "none"}, "weather": {"kind": "none"}, "medical": {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "due_date"}, "hold": {"days": 20, "from": "receipt"}, "renewals": 0, "plan_required": false, "on_plan_breach": "hold_stands"}, "pledge": {"kind": "none"}, "debts": {"codes": ["previous_occupant"]}, "stops": {"notice": ["bankruptcy_stay"], "disconnect_order": ["bankruptcy_stay"], "disconnect_execute": ["bankruptcy_stay"]}, "floor": {"kind": "none"}, "charge": {"kind": "none"}}');
 SET ROLE tally_app;
 -- Ported at v5.4.2-33: an enrollment is born pending and moves by an event
 -- (customer_program_enrollment_events); -19's certificate rule now meets the
@@ -758,6 +766,9 @@ SELECT pg_temp.refuses('E3c verified before it was received',
 UPDATE public.customer_program_enrollments
    SET attestation_artifact_url = 's3://certs/c1.pdf', attestation_received_at = now()
  WHERE id = '00000000-0000-4000-8000-0000000019b4';
+INSERT INTO public.medical_hold_terms (enrollment_id, tenant_id, request_received_on, statement_received_on, hold_days, state_code, service_type, system_kind, customer_class, disconnect_rule_id, disconnect_tariff_id)
+SELECT '00000000-0000-4000-8000-0000000019b4', '00000000-0000-4000-8000-0000000019a1', DATE '2026-01-01', DATE '2026-01-01', 20, 'TX', 'gas', 'distribution', 'residential', r.id, md5('cut-off tariff/B19')::uuid
+  FROM public.disconnect_rules r WHERE r.state_code = 'TX' AND r.service_type = 'gas' AND r.customer_class = 'residential' AND r.ground = 'nonpayment' AND 'municipal' = ANY (r.owner_types) AND r.effective_to IS NULL;
 INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, effective_date, reason)
 VALUES ('00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019b4', 'active', DATE '2026-01-01', 'bat19');
 SELECT pg_temp.refuses('E4 the certificate removed from an active hold',

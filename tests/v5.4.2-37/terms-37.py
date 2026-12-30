@@ -130,7 +130,7 @@ LAW_REFUSE = SHARED + [
     ("a rule with no citation", drop(["closed_days", "citation"]), "/closed_days/citation: required"),
     ("an unread part that does not say what is unread", setv(["pledge"], {"kind": "unverified"}), "/pledge/note: required"),
     ("a part left to the utility, with terms", setv(["floor"], {"kind": "delegated", "note": "x", "amount": 5}), "/floor/amount: unknown key"),
-    ("a whole delegation (a bankruptcy stops a cut-off of any customer, so no row leaves everything to the utility)", setv(["governs"], "delegated_to_utility"), "/governs"),
+    ("a whole delegation that also has parts (one with none is a form every law format has; the table refuses it, battery-37 F1d2)", setv(["governs"], "delegated_to_utility"), "/charge: unknown key"),
 ]
 TARIFF_REFUSE = SHARED + [
     ("a governs key (a tariff is the utility's policy, not law)", setv(["governs"], "law"), "/governs: unknown key"),

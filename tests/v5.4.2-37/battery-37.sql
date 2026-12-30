@@ -240,11 +240,11 @@ BEGIN
              AND p_owner = ANY (owner_types) AND daterange(effective_from, effective_to, '[)') @> pg_temp.today());
 END $$;
 -- lawrow(): a law row, as SQL (the owner writes law).
-CREATE FUNCTION pg_temp.lawrow(p_name text, p_owner text, p_class text, p_ground text, p_doc jsonb, p_service text DEFAULT 'gas') RETURNS text LANGUAGE sql STABLE AS $$
+CREATE FUNCTION pg_temp.lawrow(p_name text, p_owner text, p_class text, p_ground text, p_doc jsonb, p_service text DEFAULT 'gas', p_from date DEFAULT DATE '2026-01-01') RETURNS text LANGUAGE sql STABLE AS $$
   SELECT format($q$INSERT INTO public.disconnect_rules (id, state_code, service_type, owner_types, system_kinds, commission_jurisdiction, customer_class, ground,
                      effective_from, source_note, terms_kind, terms_version, terms_source)
-                   VALUES (%L, 'TX', %L, %L, '{distribution}', NULL, %L, %L, DATE '2026-01-01', 'battery rule', 'disconnect', 1, %L)$q$,
-                pg_temp.id(p_name), p_service, ARRAY[p_owner], p_class, p_ground, p_doc::text)
+                   VALUES (%L, 'TX', %L, %L, '{distribution}', NULL, %L, %L, %L, 'battery rule', 'disconnect', 1, %L)$q$,
+                pg_temp.id(p_name), p_service, ARRAY[p_owner], p_class, p_ground, p_from, p_doc::text)
 $$;
 -- tar(): a tariff row, as SQL.
 CREATE FUNCTION pg_temp.tar(p_name text, p_tenant text, p_class text, p_doc jsonb, p_ground text DEFAULT 'nonpayment', p_from date DEFAULT DATE '2026-01-01',
@@ -378,6 +378,16 @@ $$;
 CREATE FUNCTION pg_temp.exempt(p_name text, p_from date, p_to date, p_tenant text DEFAULT 'a2') RETURNS text LANGUAGE sql STABLE AS $$
   SELECT format($q$INSERT INTO public.notice_language_exemptions (id, tenant_id, language, effective_from, effective_to, regulator_reference) VALUES (%L, %L, 'es', %L, %L, 'RRC letter bat37')$q$,
                 pg_temp.id(p_name), pg_temp.u(p_tenant), p_from, p_to)
+$$;
+-- oth(): a1 writes a nonpayment rule for class 'other', the city's changed by p_over, and cuts c1 off at d1 under it.
+CREATE FUNCTION pg_temp.oth(p_over jsonb, p_more text) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT pg_temp.chk(concat_ws('; ', pg_temp.tar('TO', 'a1', 'other', pg_temp.city(p_over)), pg_temp.dec('x', 'disconnect_execute', 'c1', 'd1', pg_temp.today()),
+                               pg_temp.cite('x', pg_temp.law('municipal', 'other'), pg_temp.id('TO'), 'other'), p_more))
+$$;
+-- high(): a freeze rule on the forecast high alone.
+CREATE FUNCTION pg_temp.high(p_season jsonb DEFAULT '{"kind": "all_year"}') RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
+  SELECT jsonb_build_object('weather', jsonb_build_object('kind', 'rule', 'heat', '{"kind": "none"}'::jsonb, 'season', p_season,
+           'cold', '{"kind": "forecast_only", "forecast": "high", "forecast_f": 32, "forecast_hours": 24}'::jsonb))
 $$;
 -- icut(): the investor-owned system's cut-off at d3, resting on the English notice; p_more adds.
 CREATE FUNCTION pg_temp.icut(p_more text DEFAULT NULL) RETURNS text LANGUAGE sql STABLE AS $$
@@ -624,6 +634,7 @@ SELECT pg_temp.refuses_at('F1b ' || v.why, pg_temp.tar('x', 'a2', 'residential',
   ('protection only when yesterday''s high was 31 or less', 'weather', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 31, "forecast": "low", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}'),
   ('protection only when the forecast is 31 or less', 'weather', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 31, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}'),
   ('protection only when the forecast high, not the low, is 32 or less', 'weather', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "high", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}'),
+  ('protection only when the low of the next 12 hours, not 24, is 32 or less', 'weather', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 12}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}'),
   ('protection in winter months only', 'weather', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "window", "from_month": 11, "from_day": 1, "to_month": 3, "to_day": 31}}}'),
   ('no medical hold', 'medical', '{"medical": {"kind": "none"}}'),
   ('a medical hold of 19 days', 'medical', '{"medical": {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "due_date"}, "hold": {"days": 19, "from": "receipt"}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_stands"}}'),
@@ -638,7 +649,7 @@ SELECT pg_temp.undone('F1c ' || v.why, pg_temp.tar('x', 'a2', 'residential', pg_
   ('a second notice of the utility''s own', pg_temp.steps(pg_temp.istep(), pg_temp.step('{"id": "n2", "channels": ["email"]}'))),
   ('a notice good for 60 days, where the law sets no limit', pg_temp.steps(pg_temp.istep('{"good_for": {"kind": "days", "days": 60}}'))),
   ('no cut-off on Friday either', '{"closed_days": {"kind": "rule", "staffed_that_day": true, "staffed_next_day": true, "barred_weekdays": [5]}}'),
-  ('protection from 35 degrees, on a shorter forecast, and a heat advisory', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 35, "forecast": "low", "forecast_f": 35, "forecast_hours": 12}, "heat": {"kind": "advisory", "days_after": 2}, "season": {"kind": "all_year"}}}'),
+  ('protection from 35 degrees, on a longer forecast, and a heat advisory', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 35, "forecast": "low", "forecast_f": 35, "forecast_hours": 36}, "heat": {"kind": "advisory", "days_after": 2}, "season": {"kind": "all_year"}}}'),
   ('a medical hold of 21 days, no plan asked', '{"medical": {"kind": "rule", "file_within": {"count": 6, "unit": "working_days", "from": "due_date"}, "hold": {"days": 21, "from": "receipt"}, "renewals": 1, "plan_required": false, "on_plan_breach": "hold_stands"}}'),
   ('a part award counts', '{"pledge": {"kind": "rule", "protects": "billing_period", "part_award_counts": true}}'),
   ('no cut-off under $10', '{"floor": {"kind": "amount", "amount": 10}}')
@@ -647,7 +658,7 @@ SELECT pg_temp.as_user('b1');
 SELECT pg_temp.refuses_at('F1d a city''s nonpayment rule with no notice at all (Ryan 2026-12-23: a city too)', pg_temp.tar('x', 'a1', 'residential', pg_temp.city('{"notices": {"kind": "none"}}')), '23514', '[F1a]');
 SELECT pg_temp.refuses_at('F1e … or whose notice does not say how to dispute the bill', pg_temp.tar('x', 'a1', 'residential', pg_temp.city(pg_temp.steps(pg_temp.step('{"contents": ["cutoff_date"]}')))), '23514', '[F1a]');
 SELECT pg_temp.refuses_at('F1e2 … nor may it name something a notice cannot say', pg_temp.tar('x', 'a1', 'residential', pg_temp.city(pg_temp.steps(pg_temp.step('{"contents": ["dispute_route", "poem"]}')))), '23514', '/notices/steps/0/contents');
-SELECT pg_temp.refuses_at('F1e3 two steps under one name', pg_temp.tar('x', 'a1', 'residential', pg_temp.city(pg_temp.steps(pg_temp.step(), pg_temp.step()))), '23514', 'unique');
+SELECT pg_temp.refuses_at('F1e3 two steps under one name', pg_temp.tar('x', 'a1', 'residential', pg_temp.city(pg_temp.steps(pg_temp.step(), pg_temp.step('{"channels": ["mail"]}')))), '23514', 'component ids must be unique');
 SELECT pg_temp.refuses_at('F1f a city collecting a previous occupant''s debt', pg_temp.tar('x', 'a1', 'residential', pg_temp.city('{"debts": {"codes": []}}')), '23514', 'debts:');
 SELECT pg_temp.refuses_at('F1g a city cutting off through a bankruptcy', pg_temp.tar('x', 'a1', 'residential', pg_temp.city('{"stops": {"notice": ["bankruptcy_stay"], "disconnect_order": ["bankruptcy_stay"], "disconnect_execute": []}}')), '23514', 'stops:');
 SELECT pg_temp.refuses_at('F1h a stop that is not a condition', pg_temp.tar('x', 'a1', 'residential', pg_temp.city('{"stops": {"notice": ["bankruptcy_stay"], "disconnect_order": ["bankruptcy_stay"], "disconnect_execute": ["bankruptcy_stay", "full_moon"]}}')), '23514', 'full_moon');
@@ -666,8 +677,13 @@ SELECT pg_temp.ok('F1p a part in a form the comparison cannot read is refused, n
   array_to_string(public.disconnect_tariff_compare(jsonb_build_object('terms', pg_temp.iou('{"earliest": {"kind": "new_form"}}')),
     jsonb_build_array(jsonb_build_object('id', 'x', 'terms', (SELECT terms FROM public.disconnect_rules WHERE id = pg_temp.law('investor_owned'))))), '; ') ~ 'earliest:');
 
+SELECT pg_temp.ok('F1p2 … nor a law in a form it does not know',
+  array_to_string(public.disconnect_tariff_compare(jsonb_build_object('terms', pg_temp.iou()), jsonb_build_array(jsonb_build_object('id', 'x', 'terms', pg_temp.lawdoc('{"earliest": {"kind": "new_form"}}')))), '; ') ~ 'does not know');
+
 -- ============================================================== F2 law in other states' shapes (a district's, for a ground no seeded row takes)
 RESET ROLE;
+SELECT pg_temp.refuses_at('F1d2 a law row that leaves the whole matter to the utility (a bankruptcy stops a cut-off of any customer)',
+  pg_temp.lawrow('x', 'special_district', 'residential', 'tampering', '{"governs": "delegated_to_utility", "citation": "Battery law"}'), '23514', '[F1d]');
 SELECT pg_temp.admits('F2a a $25 floor and no cut-off Friday to Sunday (Pennsylvania''s)', pg_temp.lawrow('LP', 'special_district', 'residential', 'rule_violation', pg_temp.lawdoc(
   '{"floor": {"kind": "amount", "amount": 25, "citation": "x"}, "closed_days": {"kind": "rule", "staffed_that_day": true, "staffed_next_day": true, "barred_weekdays": [5, 6, 7], "citation": "x"}}')));
 SELECT pg_temp.admits('F2b a forecast-only test at 20 degrees (Illinois'')', pg_temp.lawrow('LI', 'special_district', 'small_commercial', 'rule_violation', pg_temp.lawdoc(
@@ -713,6 +729,12 @@ SELECT pg_temp.refuses_at('N3b a named day before the notice was sent', pg_temp.
 SELECT pg_temp.refuses_at('N3c a named day on a reminder', pg_temp.chk(pg_temp.com('x', 'c1', 'reminder', 'mail', '01', p_var => 'VRen') || '; ' || pg_temp.fact('x', pg_temp.today() + 9)), '23514', '[R3c]');
 SELECT pg_temp.admits('N3d the notice sent 12 days ago, naming the day before yesterday', pg_temp.chk(pg_temp.sent('N1', 12, pg_temp.today() - 2)));
 SELECT pg_temp.refuses_state('N3e one named day per notice', pg_temp.fact('N1', pg_temp.today()), '23505');
+RESET ROLE;
+-- An older notice with no day: written past the guards, as the owner alone can.
+SELECT pg_temp.refuses_at('N3e2 a day is written with its notice, never later', 'ALTER TABLE public.communications DISABLE TRIGGER USER; '
+  || regexp_replace(replace(pg_temp.com('x', 'c1', 'disconnection_notice', 'mail', '01', 'd1', 'DN', 'VAen'), 'is_load)', 'is_load, recorded_at, recorded_by)'), '\)$', format(', now() - interval ''1 day'', %L)', pg_temp.u('b1'))) || '; ' || pg_temp.fact('x', pg_temp.today() + 9), '23514', '[R3e]');
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
 SELECT pg_temp.refuses_at('N3f … never moved', format('UPDATE public.disconnect_notice_facts SET cutoff_date = cutoff_date - 1 WHERE communication_id = %L', pg_temp.id('N1')), '42501', 'disconnect_notice_facts');
 SELECT pg_temp.admits('N3g notices that each miss one thing', pg_temp.chk(concat_ws('; ',
   pg_temp.sent('NF', 12, pg_temp.today() + 1),                    -- names tomorrow
@@ -747,6 +769,10 @@ SELECT pg_temp.refuses_at('D1k both services at the premises, only gas cited', p
   pg_temp.cite('x', pg_temp.law('municipal'), pg_temp.id('TA')), pg_temp.cn('x', 'n1', 'N5'))), '23514', '[R1a]');
 SELECT pg_temp.undone('D1l … the gas meter alone is cut off under gas''s rules', pg_temp.chk(concat_ws('; ', pg_temp.dec('x', 'disconnect_execute', 'c1', 'd5', pg_temp.today(), p_meter => 'e5'),
   pg_temp.cite('x', pg_temp.law('municipal'), pg_temp.id('TA')), pg_temp.cn('x', 'n1', 'N5'))));
+SELECT pg_temp.refuses_at('D1l2 … the water meter alone is not', pg_temp.chk(concat_ws('; ', pg_temp.dec('x', 'disconnect_execute', 'c1', 'd5', pg_temp.today(), p_meter => 'e6'),
+  pg_temp.cite('x', pg_temp.law('municipal'), pg_temp.id('TA')), pg_temp.cn('x', 'n1', 'N5'))), '23514', '[R1e]');
+SELECT pg_temp.refuses_at('D1l3 a rule for premises in another state', pg_temp.chk(concat_ws('; ', pg_temp.dec('x', 'disconnect_execute', 'c1', 'd1', pg_temp.today()),
+  replace(pg_temp.cite('x', pg_temp.law('municipal'), pg_temp.id('TA')), '''TX''', '''OK'''))), '23514', '[R1e]');
 SELECT pg_temp.as_user('b7');
 SELECT pg_temp.refuses_at('D1m a city with no rule entered cuts nobody off', pg_temp.chk(pg_temp.dec('x', 'disconnect_execute', 'c4', 'd4', pg_temp.today(), p_tenant => 'a3') || '; '
   || pg_temp.cite('x', pg_temp.law('municipal'), NULL, p_tenant => 'a3')), '23514', '[R1b]');
@@ -764,7 +790,7 @@ SELECT pg_temp.undone('D2c … sent 10 days ago is enough', pg_temp.cut('N10'));
 SELECT pg_temp.undone('D2c2 the English notice stands with a Spanish one beside it', pg_temp.chk(concat_ws('; ', pg_temp.dec('x', 'disconnect_execute', 'c1', 'd1', pg_temp.today()),
   pg_temp.cite('x', pg_temp.law('municipal'), pg_temp.id('TA')), pg_temp.cn('x', 'n1', 'N1'), pg_temp.cn('x', 'n1', 'NS'))));
 SELECT pg_temp.refuses_at('D2d a step the rule does not have', pg_temp.chk(concat_ws('; ', pg_temp.dec('x', 'disconnect_execute', 'c1', 'd1', pg_temp.today()),
-  pg_temp.cite('x', pg_temp.law('municipal'), pg_temp.id('TA')), pg_temp.cn('x', 'n1', 'N1'), pg_temp.cn('x', 'n7', 'N1'))), '23514', '[R2a]');
+  pg_temp.cite('x', pg_temp.law('municipal'), pg_temp.id('TA')), pg_temp.cn('x', 'n1', 'N1'), pg_temp.cn('x', 'n7', 'N10'))), '23514', 'has no step n7');
 SELECT pg_temp.refuses_at('D2e a decision for a day before the notice went out', pg_temp.cut('N9', 'disconnect_order', 'TA', pg_temp.today() - 10), '23514', '[R2h]');
 SELECT pg_temp.refuses_at('D2f a notice that names tomorrow', pg_temp.cut('NF'), '23514', '[R3d]');
 SELECT pg_temp.undone('D2g … names today', pg_temp.cut('NT'));
@@ -772,6 +798,10 @@ SELECT pg_temp.undone('D2h … the order may be written the day before the day n
 SELECT pg_temp.refuses_at('D2i a notice cited by a late fee', pg_temp.chk(replace(pg_temp.dec('x', 'late_fee', 'c1', 'd1', pg_temp.today(), '01', p_outcome => 'unevaluable'), quote_literal(pg_temp.u('d1')), 'NULL')
   || '; ' || pg_temp.cn('x', 'n1', 'N1')), '23514', '[R2j]');
 SELECT pg_temp.refuses_at('D2k a citation is never edited', 'UPDATE public.collections_decision_notices SET step_id = ''n2''', '42501', 'collections_decision_notices');
+-- a rule of two notices (class 'other', which has no rule of its own yet)
+SELECT pg_temp.refuses_at('D2l one sending does not serve as two steps', pg_temp.oth(pg_temp.steps(pg_temp.step(), pg_temp.step('{"id": "n2"}')), pg_temp.cn('x', 'n1', 'N1') || '; ' || pg_temp.cn('x', 'n2', 'N1')), '23514', 'two steps');
+SELECT pg_temp.refuses_at('D2m … nor is the second left out', pg_temp.oth(pg_temp.steps(pg_temp.step(), pg_temp.step('{"id": "n2"}')), pg_temp.cn('x', 'n1', 'N1')), '23514', '[R2a]');
+SELECT pg_temp.undone('D2n … two sendings do', pg_temp.oth(pg_temp.steps(pg_temp.step(), pg_temp.step('{"id": "n2"}')), pg_temp.cn('x', 'n1', 'N1') || '; ' || pg_temp.cn('x', 'n2', 'N10')));
 
 -- the crew's visit, end to end
 SELECT pg_temp.undone('D3 order, execution, door hanger and final read', concat_ws('; ', pg_temp.cut('N1', 'disconnect_order'), replace(pg_temp.cut('N1'), pg_temp.id('x')::text, pg_temp.id('X2')::text),
@@ -787,6 +817,12 @@ SELECT pg_temp.undone('D4c a known danger is cut off without a notice', pg_temp.
   || pg_temp.cite('x', pg_temp.id('LD'), pg_temp.id('TK'), p_ground => 'dangerous_condition')));
 SELECT pg_temp.refuses_at('D4d … but nonpayment is not waved through on the danger''s law', pg_temp.chk(concat_ws('; ', pg_temp.dec('x', 'disconnect_execute', 'c1', 'd1', pg_temp.today()),
   pg_temp.cite('x', pg_temp.id('LD'), NULL, p_ground => 'dangerous_condition'), pg_temp.cite('x', NULL, pg_temp.id('TA')), pg_temp.cn('x', 'n1', 'N1'))), '23514', '[R1c]');
+RESET ROLE;
+SELECT pg_temp.admits('D4e law for a known danger to a large customer, left to the city', pg_temp.lawrow('LO', 'municipal', 'other', 'dangerous_condition', pg_temp.lawdoc()));
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.refuses_at('D4f a notice for nonpayment is no notice of a cut-off for a danger', pg_temp.chk(concat_ws('; ', pg_temp.tar('TO', 'a1', 'other', pg_temp.city(), 'dangerous_condition'),
+  pg_temp.dec('x', 'disconnect_execute', 'c1', 'd1', pg_temp.today()), pg_temp.cite('x', pg_temp.id('LO'), pg_temp.id('TO'), 'other', p_ground => 'dangerous_condition'), pg_temp.cn('x', 'n1', 'N1'))), '23514', '[R2b]');
 
 -- both languages, and the exemption (R8): the investor-owned system
 SELECT pg_temp.as_user('b3');
@@ -815,6 +851,9 @@ SELECT pg_temp.refuses_at('D5i an exemption with a blank reference', replace(pg_
 SELECT pg_temp.refuses_at('D5j English is never exempt', replace(pg_temp.exempt('EX', pg_temp.today() - 60, NULL), '''es''', '''en'''), '23514', 'notice_language_exemptions');
 SELECT pg_temp.refuses_at('D5k two exemptions over the same days', pg_temp.exempt('EX', pg_temp.today() - 60, NULL) || '; ' || pg_temp.exempt('EY', pg_temp.today() - 10, NULL), '23P01', 'notice_language_exemptions');
 SELECT pg_temp.refuses_at('D5l an exemption for another utility', pg_temp.exempt('EX', pg_temp.today() - 60, NULL, 'a1'), '42501', 'a utility writes its own rows only');
+SELECT pg_temp.refuses_at('D5m an end is given once', concat_ws('; ', pg_temp.exempt('EX', pg_temp.today() - 60, pg_temp.today() + 5),
+  format('UPDATE public.notice_language_exemptions SET effective_to = %L WHERE id = %L', pg_temp.today() + 9, pg_temp.id('EX'))), '23514', '[R8b]');
+SELECT pg_temp.refuses_at('D5n … and nothing else changes', pg_temp.exempt('EX', pg_temp.today() - 60, NULL) || '; UPDATE public.notice_language_exemptions SET language = ''vi''', '42501', 'notice_language_exemptions');
 
 -- ============================================================== W weather (R5)
 SELECT pg_temp.as_user('b1');
@@ -839,13 +878,26 @@ SELECT pg_temp.refuses_at('W2i a citation names one weather record, not two', pg
   pg_temp.u('a1'), pg_temp.id('x'), pg_temp.id('RI'), pg_temp.id('FI'))), '23514', 'collections_decision_weather_one_record_check');
 SELECT pg_temp.undone('W2j the order needs no weather; the day of the cut-off does', pg_temp.chk(concat_ws('; ', pg_temp.dec('x', 'disconnect_order', 'c2', 'd2', pg_temp.today()),
   pg_temp.cite('x', pg_temp.law('municipal', 'small_commercial'), pg_temp.id('TW'), 'small_commercial'), pg_temp.cn('x', 'n1', 'S1'))));
+SELECT pg_temp.refuses_at('W2k weather cited by a late fee', pg_temp.chk(replace(pg_temp.dec('x', 'late_fee', 'c1', 'd1', pg_temp.today(), '01', p_outcome => 'unevaluable'), quote_literal(pg_temp.u('d1')), 'NULL')
+  || '; ' || pg_temp.cw('x', 'reading_id', 'RI')), '23514', '[R5f]');
+-- a rule on the forecast high: more hours may hide that its own stay cold
+SELECT pg_temp.refuses_at('W2l a 48-hour forecast for a rule on the 24-hour high', pg_temp.oth(pg_temp.high(), pg_temp.cn('x', 'n1', 'N1') || '; ' || pg_temp.cw('x', 'forecast_id', 'F48')), '23514', '[R5c]');
+SELECT pg_temp.undone('W2m … the 24-hour one', pg_temp.oth(pg_temp.high(), pg_temp.cn('x', 'n1', 'N1') || '; ' || pg_temp.cw('x', 'forecast_id', 'FI')));
+SELECT pg_temp.undone('W2n out of season nothing is asked', pg_temp.oth(pg_temp.high(jsonb_build_object('kind', 'window', 'from_month', extract(month FROM pg_temp.today() + 40), 'from_day', 1,
+  'to_month', extract(month FROM pg_temp.today() + 40), 'to_day', 28)), pg_temp.cn('x', 'n1', 'N1')));
 RESET ROLE;
 SELECT pg_temp.admits('W3a yesterday''s high is corrected from 58 to 30', pg_temp.reading('RC', pg_temp.today() - 1, 30, 'RI'));
 SELECT pg_temp.refuses_at('W3b … a correction corrects the live entry only', pg_temp.reading('x', pg_temp.today() - 1, 31, 'RI'), '23514', '[R5d]');
 SELECT pg_temp.refuses_at('W3c … of the same day', pg_temp.reading('x', pg_temp.today() - 2, 31, 'RC'), '23514', '[R5d]');
+SELECT pg_temp.refuses_at('W3e a forecast not yet issued', pg_temp.forecast('x', now() + interval '1 hour', 24), '23514', '[R5e]');
+SELECT pg_temp.refuses_at('W3f a heat advisory for something that is not a county', format($q$INSERT INTO public.heat_advisories (county_place_id, starts_on, ends_on, source_ref)
+  VALUES (%L, %L, %L, 'nws bat37')$q$, pg_temp.u('a7'), pg_temp.today(), pg_temp.today() + 1), '23503', 'not a county');
+SELECT pg_temp.admits('W3g … for a county', format($q$INSERT INTO public.heat_advisories (id, county_place_id, starts_on, ends_on, source_ref)
+  SELECT %L, id, %L, %L, 'nws bat37' FROM public.places WHERE kind_code = 'county' AND state_code = 'TX' ORDER BY place_code LIMIT 1$q$, pg_temp.id('HA'), pg_temp.today(), pg_temp.today() + 1));
 SET ROLE tally_app;
 SELECT pg_temp.as_user('b1');
 SELECT pg_temp.refuses_at('W3d a decision no longer rests on the corrected reading', pg_temp.shop(pg_temp.cw('x', 'reading_id', 'RI') || '; ' || pg_temp.cw('x', 'forecast_id', 'FI')), '23514', '[R5b]');
+SELECT pg_temp.undone('W3h a decision may cite the advisory it read', pg_temp.shop(concat_ws('; ', pg_temp.cw('x', 'reading_id', 'RC'), pg_temp.cw('x', 'forecast_id', 'FI'), pg_temp.cw('x', 'heat_advisory_id', 'HA'))));
 
 -- ============================================================== M medical holds (R6)
 SELECT pg_temp.refuses_at('M1a a hold activated with no terms', pg_temp.hold('EM') || '; ' || pg_temp.act('EM'), '23514', '[R6a]');
@@ -857,6 +909,10 @@ SELECT pg_temp.refuses_at('M1f a hold''s terms on something else', pg_temp.hold(
 SELECT pg_temp.undone('M1g the hold with its terms: 20 days from the statement', concat_ws('; ', pg_temp.hold('EM'), pg_temp.holdterms('EM'), pg_temp.act('EM')));
 SELECT pg_temp.refuses_at('M1h … written once', concat_ws('; ', pg_temp.hold('EM'), pg_temp.holdterms('EM'), 'UPDATE public.medical_hold_terms SET hold_days = 5'), '42501', 'medical_hold_terms');
 SELECT pg_temp.refuses_at('M1i a rule cannot close before a hold granted under it', concat_ws('; ', pg_temp.hold('EM'), pg_temp.holdterms('EM'), pg_temp.act('EM'), pg_temp.close('TA', pg_temp.today() - 3)), '23514', 'cannot close on');
+SELECT pg_temp.refuses_at('M1j a hold already granted takes no terms', concat_ws('; ', pg_temp.hold('EM'), pg_temp.holdterms('EM'), pg_temp.act('EM'), pg_temp.holdterms('EM')), '23514', '[R6b]');
+SELECT pg_temp.refuses_at('M1k a hold with terms is not made something else', concat_ws('; ', pg_temp.hold('EM'), pg_temp.holdterms('EM'),
+  format('UPDATE public.customer_program_enrollments SET program_type = ''elderly_disabled'' WHERE id = %L', pg_temp.id('EM'))), '23514', '[R6b]');
+SELECT pg_temp.undone('M1l a rule closes past a hold never granted', concat_ws('; ', pg_temp.hold('EM'), pg_temp.holdterms('EM', p_tariff => 'TW'), pg_temp.close('TW', pg_temp.today() - 3)));
 
 -- ============================================================== L a pledge's day (R7)
 SELECT pg_temp.refuses_at('L1a a pledge with no received day', pg_temp.pledge('PX', pg_temp.today() - 3, NULL), '23514', '[R7a]');
@@ -875,6 +931,14 @@ SELECT pg_temp.refuses_at('Q5 … under today''s rule, that notice has not run i
 SELECT pg_temp.undone('Q6 … a notice sent 12 days ago has', pg_temp.cut('N1', p_tariff => 'TB'));
 SELECT pg_temp.admits('Q8 a notice sent 13 days ago', pg_temp.chk(pg_temp.sent('N13', 13, pg_temp.today())));
 SELECT pg_temp.refuses_at('Q9 … is a day past the 12 it stays good', pg_temp.cut('N13', p_tariff => 'TB'), '23514', '[R2i]');
+-- The law for a known danger tightens today; the city's rule, written under the old law, is not yet changed.
+RESET ROLE;
+SELECT pg_temp.admits('Q10 the law now bars a cut-off under $50', format('UPDATE public.disconnect_rules SET effective_to = %L WHERE id = %L', pg_temp.today(), pg_temp.id('LD')) || '; '
+  || pg_temp.lawrow('LE', 'municipal', 'residential', 'dangerous_condition', pg_temp.lawdoc('{"floor": {"kind": "amount", "amount": 50, "citation": "x"}}'), p_from => pg_temp.today()));
+SET ROLE tally_app;
+SELECT pg_temp.as_user('b1');
+SELECT pg_temp.refuses_at('Q11 a cut-off under the city''s older, now looser rule', pg_temp.chk(pg_temp.dec('x', 'disconnect_execute', 'c1', 'd1', pg_temp.today()) || '; '
+  || pg_temp.cite('x', pg_temp.id('LE'), pg_temp.id('TK'), p_ground => 'dangerous_condition')), '23514', '[R1h]');
 
 -- ============================================================== H history, tenancy, invariants
 SELECT pg_temp.as_user('b3');

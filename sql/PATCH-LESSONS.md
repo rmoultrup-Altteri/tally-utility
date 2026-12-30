@@ -67,6 +67,7 @@ Lessons from writing, testing and reviewing the `sql/v5.4.x-NN-*.sql` patches, e
 - [check-names-its-own-guard](#check-names-its-own-guard) — when two guards share a tag (a BEFORE guard and its commit-time backup), a battery check matching the tag alone still passes with either guard gone; match wording only one writes. A mutation that empties an already-empty list changes nothing
 
 **Review process**
+- [reissue-from-tu-sql](#reissue-from-tu-sql) — a function reissued from an older patch's file silently undoes a later patch's fix to it; copy the body from the end of tu.sql
 - [carried-invariant-shares-list-names](#carried-invariant-shares-list-names) — a patch that carries another invariant forward (the seal's, to add a role) now holds two `c_triggers`; a generator that fills "the first list of that name" overwrites the carried one. Anchor the generator inside its own function, and diff the carried body against its source
 - [freeze-hash-before-reviews](#freeze-hash-before-reviews) — Do not edit the patch file while the two reviewers are testing it — freeze the hash at launch, batch all fixes into the next round
 - [commit-checks-block-alter](#commit-checks-block-alter) — a table with deferred checks queued cannot be altered: a migration or battery that closes a place and then alters `places` runs `SET CONSTRAINTS ALL IMMEDIATE` first
@@ -600,3 +601,10 @@ v5.4.2-25 r2 (2026-11-25) carried `assert_seal_role_invariants()` forward from -
 -31 added a second deferred check on `places`. Battery -30 closed a place, ran only -30's check by name, then ran `ALTER TABLE public.places DISABLE TRIGGER …`: PostgreSQL refused it ("pending trigger events"), because -31's check was still queued.
 
 **How to apply:** before altering a table in a transaction that has written to it, run `SET CONSTRAINTS ALL IMMEDIATE; SET CONSTRAINTS ALL DEFERRED;`, never one constraint by name: a later patch may add another. This runs the checks; it does not skip them. A data patch that closes places and alters the table (Texas cities, -32) needs the same.
+
+<a id="reissue-from-tu-sql"></a>
+## reissue-from-tu-sql
+
+-37 extends `enforce_collections_decision_rule()`. Its first draft copied the body from -35's file, where the function was born, though -36 had since replaced it: the late fee would again have followed a bill that was never sent. Nothing in -37's own battery saw it; battery-36 did.
+
+**How to apply:** take a reissued body from its LAST definition in `tu.sql`, never from the patch that created it, and diff the two before editing. Run every earlier battery against the new patch, not only those whose tables it touches.

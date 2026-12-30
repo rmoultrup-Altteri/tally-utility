@@ -64,12 +64,16 @@ def build(law):
     part("floor",{"amount":{"kind":const("amount"),"amount":money},"none":none})
     part("charge",{"flat":{"kind":const("flat"),"amount":money},"none":none})
     top={"citation":ref("citation"),**{p:ref(p) for p in("notices","earliest","closed_days","weather","medical","pledge","debts","stops","floor","charge")}}
-    if law: top={"governs":const("law"),**top}
+    root=obj(top)
+    if law:   # the template's rule: a law format can say the law leaves it all to the utility; disconnect_rules' own check refuses such a row
+        D["law"]=obj({"governs":const("law"),**top})
+        D["left_to_utility"]=obj({"governs":const("delegated_to_utility"),"citation":ref("citation"),"note":ref("citation")},("note",))
+        root={"oneOf":[ref("law"),ref("left_to_utility")]}
     kind="disconnect" if law else "disconnect_tariff"
     return {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":f"https://tally-utility/law/disconnect/{kind}.v1.schema.json",
       "title":"When service may be cut off, version 1" if law else "When a utility cuts off service, version 1",
-      "description":("What the law requires before one customer class's service is cut off on one ground. Every part says its rule, that there is none, that nobody has read it (unverified), or that the law leaves it to the utility (delegated)."
+      "description":("What the law requires before one customer class's service is cut off on one ground. Every part says its rule, that there is none, that nobody has read it (unverified), or that the law leaves it to the utility (delegated). A row that leaves the whole matter to the utility is refused by the table: a bankruptcy stops a cut-off of any customer."
         if law else "A utility's own rule for cutting off one customer class on one ground. Every part is stated; where there is none, it says none. It is refused where looser than the law that binds the utility."),
-      **obj(top),"$defs":D}
+      **root,"$defs":D}
 for law,n in((True,"disconnect"),(False,"disconnect_tariff")):
     open(f"law/disconnect/{n}.v1.schema.json","w").write(json.dumps(build(law),indent=2)+"\n")

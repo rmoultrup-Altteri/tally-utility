@@ -1,0 +1,53 @@
+diff --git a/tests/v5.4.2-26/races/collections-26.sh b/tests/v5.4.2-26/races/collections-26.sh
+index a6f08f6..3b761b0 100644
+--- a/tests/v5.4.2-26/races/collections-26.sh
++++ b/tests/v5.4.2-26/races/collections-26.sh
+@@ -180,6 +180,9 @@ echo "INSERT INTO public.invoice_line_items (tenant_id, invoice_id, line_order,
+ echo "INSERT INTO public.invoice_calculation_snapshots (tenant_id, invoice_id, valid_at, recorded_at, snapshot_schema_version, formula_version, rate_inputs, gas_factors, wna_inputs, tax_inputs, read_inputs, customer_inputs, period_inputs, line_items) VALUES ('$T', '${I[$1]}', DATE '2026-02-28', now(), 'v1', 'race26', $SNAP_INPUTS, jsonb_build_object('customer_id', '$C'::uuid, 'customer_class', null, 'location_id', '$LOC'::uuid, 'premise_zones', '{}'::jsonb), jsonb_build_object('period_start', DATE '2026-02-01', 'period_end', DATE '2026-02-28', 'days_in_period', 28, 'proration_policy', null), (SELECT jsonb_agg(jsonb_build_object('invoice_line_item_id', l.id, 'charge_type', l.charge_type, 'amount', l.amount)) FROM public.invoice_line_items l WHERE l.invoice_id = '${I[$1]}'));"
+ echo "UPDATE public.invoices SET status = 'pending' WHERE id = '${I[$1]}';"
+ }
++cite37() {  # $1 customer, $2 fingerprint: the decision this transaction has just recorded
++echo "INSERT INTO public.collections_decision_rules (tenant_id, decision_id, state_code, service_type, system_kind, customer_class, ground, disconnect_rule_id, disconnect_tariff_id) SELECT '$T', d.id, 'TX', 'gas', 'distribution', 'residential', 'dangerous_condition', v.r, v.t FROM public.collections_decisions d, (VALUES (md5('danger law/R26')::uuid, NULL::uuid), (NULL, md5('danger tariff/R26')::uuid)) v(r, t) WHERE d.customer_id = '$1' AND d.inputs_fingerprint = '$2' AND d.recorded_txid = txid_current();"
++}
+ dec() {  # $1 id (or DEFAULT), $2 act, $3 invoice (or NULL), $4 location (or NULL), $5 eval, $6 until, $7 supersedes (or NULL), $8 fingerprint
+ local id="DEFAULT" inv="NULL" loc="NULL" sup="NULL"
+ [ "$1" != DEFAULT ] && id="'$1'"
+@@ -189,6 +192,8 @@ local id="DEFAULT" inv="NULL" loc="NULL" sup="NULL"
+ echo "INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, location_id, evaluation_date, outcome, valid_until, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ($id, '$T', '$C', '$2', $inv, $loc, $5, 'eligible', $6, $sup, '{}', '$8', 'race-26');"
+ # v5.4.2-35 (R4): an eligible late fee cites its law and tariff rows in its own transaction.
+ [ "$2" = late_fee ] && echo "INSERT INTO public.collections_decision_rules (tenant_id, decision_id, state_code, service_type, system_kind, customer_class, late_fee_rule_id, late_fee_tariff_id) SELECT d.tenant_id, d.id, 'TX', 'gas', 'distribution', 'residential', v.rule_id, v.tariff_id FROM public.collections_decisions d, (VALUES ((SELECT r.id FROM public.late_fee_rules r WHERE r.state_code = 'TX' AND r.service_type = 'gas' AND r.customer_class = 'residential' AND 'municipal' = ANY (r.owner_types) AND r.effective_to IS NULL), NULL::uuid), (NULL, md5('tariff/R26')::uuid)) v(rule_id, tariff_id) WHERE d.tenant_id = '$T' AND d.inputs_fingerprint = '$8';"
++# v5.4.2-37 (R1): an eligible notice, order or cut-off cites its two rows, for a known danger.
++case "$2" in notice|disconnect_order|disconnect_execute) echo "$(cite37 "$C" "$8")" ;; esac
+ return 0
+ }
+ latefee() {  # $1 invoice, $2 decision, $3 number
+@@ -254,6 +259,12 @@ INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kin
+ VALUES ('$T', 'gas', 'distribution', 'TX', 'municipal', false, md5('place/R26')::uuid, DATE '2000-01-01', 'Fixture charter', DATE '2000-01-01');
+ INSERT INTO public.late_fee_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
+ VALUES (md5('tariff/R26')::uuid, '$T', 'TX', 'gas', 'distribution', 'residential', DATE '2020-01-01', 'Fixture tariff', 'late_fee_tariff', 1, '{"citation": "Fixture tariff, late charge", "charged": "yes", "type": "penalty", "amount": {"kind": "percent", "percent": 5}, "base": {"kind": "current_bill"}, "attaches": {"kind": "days_after_due", "days": 1}, "exempt_programs": {"codes": []}}');
++-- v5.4.2-37 (R1): the cut-offs here are for a known danger, which this city's rule
++-- cuts off with no notice (its own notices are battery-37's); each cites the two rows.
++INSERT INTO public.disconnect_rules (id, state_code, service_type, owner_types, system_kinds, commission_jurisdiction, customer_class, ground, effective_from, source_note, terms_kind, terms_version, terms_source)
++VALUES (md5('danger law/R26')::uuid, 'TX', 'gas', '{municipal}', '{distribution}', NULL, 'residential', 'dangerous_condition', DATE '2020-01-01', 'test fixture', 'disconnect', 1, '{"governs": "law", "citation": "Fixture law", "notices": {"kind": "delegated", "note": "fixture"}, "earliest": {"kind": "delegated", "note": "fixture"}, "closed_days": {"kind": "delegated", "note": "fixture"}, "weather": {"kind": "delegated", "note": "fixture"}, "medical": {"kind": "delegated", "note": "fixture"}, "pledge": {"kind": "delegated", "note": "fixture"}, "debts": {"kind": "delegated", "note": "fixture"}, "stops": {"kind": "delegated", "note": "fixture"}, "floor": {"kind": "delegated", "note": "fixture"}, "charge": {"kind": "delegated", "note": "fixture"}}');
++INSERT INTO public.disconnect_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, ground, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
++VALUES (md5('danger tariff/R26')::uuid, '$T', 'TX', 'gas', 'distribution', 'residential', 'dangerous_condition', DATE '2020-01-01', 'Fixture tariff', 'disconnect_tariff', 1, '{"citation": "Fixture tariff", "notices": {"kind": "none"}, "earliest": {"kind": "none"}, "closed_days": {"kind": "none"}, "weather": {"kind": "none"}, "medical": {"kind": "none"}, "pledge": {"kind": "none"}, "debts": {"codes": []}, "stops": {"notice": [], "disconnect_order": [], "disconnect_execute": []}, "floor": {"kind": "none"}, "charge": {"kind": "none"}}');
+ $(for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do bill $n; done)
+ $(draft $DRA R26-DA)
+ $(draft $DRB R26-DB)
+@@ -608,6 +619,7 @@ expect "CR8d … the order stays open with its execution" \
+ # CR9
+ two "INSERT INTO public.collections_decisions (tenant_id, customer_id, act, location_id, evaluation_date, outcome, active_conditions, governing_condition, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ('$T', '$C', 'disconnect_order', '$LOC6', $TODAY, 'blocked', '{medical_hold}', 'medical_hold', '$DO6', '{}', 'o6b', 'race-26');" \
+     "INSERT INTO public.collections_decisions (tenant_id, customer_id, act, location_id, meter_id, evaluation_date, outcome, valid_until, inputs, inputs_fingerprint, calculated_by) VALUES ('$T', '$C', 'disconnect_order', '$LOC6', '$MTR6', $TODAY, 'eligible', $TODAY + 7, '{}', 'o6m', 'race-26');
++     $(cite37 $C o6m)
+      INSERT INTO public.service_orders (tenant_id, order_number, order_type, description, customer_id, location_id, meter_id, collections_decision_id)
+      SELECT '$T', 'R26-SO6M', 'disconnect', 'race', '$C', '$LOC6', '$MTR6', id FROM public.collections_decisions WHERE inputs_fingerprint = 'o6m';"
+ verdict "CR9 an order under a meter's eligible decision while the location's decision turns blocked: it waits, then is refused" 1 "[A10]" \
+@@ -621,7 +633,7 @@ sleep 1
+ if [ "$7" = blocked ]; then
+   succ="INSERT INTO public.collections_decisions (tenant_id, customer_id, act, location_id, evaluation_date, outcome, active_conditions, governing_condition, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ('$T', '$C', 'disconnect_execute', '$2', $TODAY, 'blocked', '{payment_pending}', 'payment_pending', '$4', '{}', 's$4', 'race-26');"
+ else
+-  succ="INSERT INTO public.collections_decisions (tenant_id, customer_id, act, location_id, evaluation_date, outcome, valid_until, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ('$T', '$C', 'disconnect_execute', '$2', $TODAY, 'eligible', $TODAY, '$4', '{}', 's$4', 'race-26');"
++  succ="INSERT INTO public.collections_decisions (tenant_id, customer_id, act, location_id, evaluation_date, outcome, valid_until, supersedes_id, inputs, inputs_fingerprint, calculated_by) VALUES ('$T', '$C', 'disconnect_execute', '$2', $TODAY, 'eligible', $TODAY, '$4', '{}', 's$4', 'race-26'); $(cite37 $C "s$4")"
+ fi
+ OUT=$("${PSQL[@]}" 2>&1 <<SQL
+ BEGIN;

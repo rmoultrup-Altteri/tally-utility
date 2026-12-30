@@ -1,0 +1,45 @@
+diff --git a/tests/v5.4.2-26/battery-26.sql b/tests/v5.4.2-26/battery-26.sql
+index 4d1f53c..ec6a5a0 100644
+--- a/tests/v5.4.2-26/battery-26.sql
++++ b/tests/v5.4.2-26/battery-26.sql
+@@ -106,6 +106,9 @@ CREATE FUNCTION pg_temp.dec(p_name text, p_act text, p_customer text, p_invoice
+                     SELECT %L, %L, 'TX', 'gas', 'distribution', 'residential', v.rule_id, v.tariff_id
+                       FROM (VALUES ((SELECT r.id FROM public.late_fee_rules r WHERE r.state_code = 'TX' AND r.service_type = 'gas' AND r.customer_class = 'residential' AND 'municipal' = ANY (r.owner_types) AND r.effective_to IS NULL), NULL::uuid),
+                                    (NULL, md5('tariff/B26')::uuid)) v(rule_id, tariff_id)$q$, pg_temp.u(p_tenant), pg_temp.id(p_name))
++         -- v5.4.2-37 (R1): an eligible notice, order or cut-off cites its two rows.
++         WHEN p_act IN ('notice', 'disconnect_order', 'disconnect_execute') AND p_outcome = 'eligible' THEN
++           format($q$; INSERT INTO public.collections_decision_rules (tenant_id, decision_id, state_code, service_type, system_kind, customer_class, ground, disconnect_rule_id, disconnect_tariff_id) SELECT %L, %L, 'TX', 'gas', 'distribution', 'residential', 'dangerous_condition', v.r, v.t FROM (VALUES (md5('danger law/B26')::uuid, NULL::uuid), (NULL, md5('danger tariff/B26')::uuid)) v(r, t)$q$, pg_temp.u(p_tenant), pg_temp.id(p_name))
+          ELSE '' END
+ $$;
+ -- ev(): a dunning event, as SQL.
+@@ -261,6 +264,12 @@ INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kin
+ VALUES (pg_temp.u('a1'), 'gas', 'distribution', 'TX', 'municipal', false, md5('place/B26')::uuid, DATE '2000-01-01', 'Fixture charter', DATE '2000-01-01');
+ INSERT INTO public.late_fee_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
+ VALUES (md5('tariff/B26')::uuid, pg_temp.u('a1'), 'TX', 'gas', 'distribution', 'residential', DATE '2020-01-01', 'Fixture tariff', 'late_fee_tariff', 1, '{"citation": "Fixture tariff, late charge", "charged": "yes", "type": "penalty", "amount": {"kind": "percent", "percent": 5}, "base": {"kind": "current_bill"}, "attaches": {"kind": "days_after_due", "days": 1}, "exempt_programs": {"codes": []}}');
++-- v5.4.2-37 (R1): the cut-offs here are for a known danger, which this city's rule
++-- cuts off with no notice (its own notices are battery-37's); each cites the two rows.
++INSERT INTO public.disconnect_rules (id, state_code, service_type, owner_types, system_kinds, commission_jurisdiction, customer_class, ground, effective_from, source_note, terms_kind, terms_version, terms_source)
++VALUES (md5('danger law/B26')::uuid, 'TX', 'gas', '{municipal}', '{distribution}', NULL, 'residential', 'dangerous_condition', DATE '2020-01-01', 'test fixture', 'disconnect', 1, '{"governs": "law", "citation": "Fixture law", "notices": {"kind": "delegated", "note": "fixture"}, "earliest": {"kind": "delegated", "note": "fixture"}, "closed_days": {"kind": "delegated", "note": "fixture"}, "weather": {"kind": "delegated", "note": "fixture"}, "medical": {"kind": "delegated", "note": "fixture"}, "pledge": {"kind": "delegated", "note": "fixture"}, "debts": {"kind": "delegated", "note": "fixture"}, "stops": {"kind": "delegated", "note": "fixture"}, "floor": {"kind": "delegated", "note": "fixture"}, "charge": {"kind": "delegated", "note": "fixture"}}');
++INSERT INTO public.disconnect_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, ground, effective_from, tariff_reference, terms_kind, terms_version, terms_source)
++VALUES (md5('danger tariff/B26')::uuid, pg_temp.u('a1'), 'TX', 'gas', 'distribution', 'residential', 'dangerous_condition', DATE '2020-01-01', 'Fixture tariff', 'disconnect_tariff', 1, '{"citation": "Fixture tariff", "notices": {"kind": "none"}, "earliest": {"kind": "none"}, "closed_days": {"kind": "none"}, "weather": {"kind": "none"}, "medical": {"kind": "none"}, "pledge": {"kind": "none"}, "debts": {"codes": []}, "stops": {"notice": [], "disconnect_order": [], "disconnect_execute": []}, "floor": {"kind": "none"}, "charge": {"kind": "none"}}');
+ SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('01'), 'B26-I1', pg_temp.u('c1'), pg_temp.u('d1'), true);
+ SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('02'), 'B26-I2', pg_temp.u('c1'), NULL, true);
+ SELECT pg_temp.bill(pg_temp.u('a1'), pg_temp.u('03'), 'B26-I3', pg_temp.u('c2'), pg_temp.u('d2'), true);
+@@ -764,8 +773,8 @@ SELECT pg_temp.refuses_at('H8 the owner deletes an approval', format($q$DELETE F
+ -- v5.4.2-35 (R4): the late fees above meet their commit check here (each cites
+ -- its rules); a table with a check pending is not truncated (55006), which
+ -- would hide the refusal under test.
+-SET CONSTRAINTS public.z_enforce_late_fee_rules_cited IMMEDIATE;
+-SET CONSTRAINTS public.z_enforce_late_fee_rules_cited DEFERRED;
++SET CONSTRAINTS public.z_enforce_late_fee_rules_cited, public.z_enforce_disconnect_rules_cited IMMEDIATE;
++SET CONSTRAINTS public.z_enforce_late_fee_rules_cited, public.z_enforce_disconnect_rules_cited DEFERRED;
+ SELECT pg_temp.refuses_at('H9 a decision is never truncated, even with CASCADE', 'TRUNCATE public.collections_decisions CASCADE', '23001', 'collections_decisions');
+ SELECT pg_temp.admits('H10 tenant isolation holds over the new tables', $q$SELECT public.assert_tenant_isolation_invariants()$q$);
+ SELECT pg_temp.admits('H11 the retention invariants hold: no new table can be deleted from', $q$SELECT public.assert_no_hard_delete_invariants()$q$);
+@@ -1568,5 +1577,5 @@ SELECT pg_temp.admits('R11e the earlier patches'' invariants hold with -26', $q$
+ 
+ SELECT 'battery-26: all checks passed' AS result;
+ -- v5.4.2-35 (R4): and every later late fee, at the end.
+-SET CONSTRAINTS public.z_enforce_late_fee_rules_cited IMMEDIATE;
++SET CONSTRAINTS public.z_enforce_late_fee_rules_cited, public.z_enforce_disconnect_rules_cited IMMEDIATE;
+ ROLLBACK;

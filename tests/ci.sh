@@ -45,6 +45,7 @@ P29_PENDING="(SELECT count(*) FROM public.places WHERE kind_code = 'county' AND 
 P32_PENDING="NOT EXISTS (SELECT 1 FROM public.place_kinds WHERE kind_code = 'combined_tax_area')"
 PENDING=(
   "sql/v5.4.2-32-texas-places.sql:?$P32_PENDING"
+  sql/v5.4.2-37-cutoffs.sql:disconnect_rules
 )
 BASE=ci_base
 # A pending patch with a migration test gets the base as it stood just before it applied.
@@ -138,7 +139,7 @@ battery() {  # $1 file
   q "$BASE" -qc "VACUUM public.account_ledger, public.payments, public.customer_credits" &&
   docker cp "$1" tally-pg:/tmp/battery.sql && q "$BASE" -o /dev/null -f /tmp/battery.sql
 }
-for n in 09 10 11 12 13 14 16 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36; do
+for n in 09 10 11 12 13 14 16 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37; do
   step "battery v5.4.2-$n" battery "tests/v5.4.2-$n/battery-$n.sql"
 done
 # The batteries that act as tally_void, tally_seal, tally_close or tally_dispute,
@@ -150,7 +151,7 @@ battery_generic() {  # $1 file
   docker cp "$1" tally-pg:/tmp/battery.sql &&
   docker exec -i -e PGOPTIONS="-c plan_cache_mode=force_generic_plan" tally-pg psql -U tally -d "$BASE" -v ON_ERROR_STOP=1 -q -At -o /dev/null -f /tmp/battery.sql
 }
-for n in 10 11 19 20 21 22 23 25 26 34 35; do
+for n in 10 11 19 20 21 22 23 25 26 34 35 37; do
   step "battery v5.4.2-$n, generic plans" battery_generic "tests/v5.4.2-$n/battery-$n.sql"
 done
 # -36: random families of bills against -35's own body; replaces a function, so it runs in one transaction, rolled back.
@@ -208,8 +209,10 @@ cstep ci_r24 "races v5.4.2-24" tests/v5.4.2-24/races/suspense-24.sh ci_r24
 cstep ci_r33 "races v5.4.2-33" bash tests/v5.4.2-33/races/enrollments-33.sh ci_r33
 cstep ci_r34 "races v5.4.2-34" bash tests/v5.4.2-34/races/communications-34.sh ci_r34
 cstep ci_r35 "races v5.4.2-35" bash tests/v5.4.2-35/races/lateness-35.sh ci_r35
+cstep ci_r37 "races v5.4.2-37" bash tests/v5.4.2-37/races/disconnect-37.sh ci_r37
 step "law format v5.4.2-25" env LAWC_DB="$BASE" "$LAWC_PYTHON" tests/v5.4.2-25/terms-25.py
 step "law format v5.4.2-35" env LAWC_DB="$BASE" "$LAWC_PYTHON" tests/v5.4.2-35/terms-35.py
+step "law format v5.4.2-37" env LAWC_DB="$BASE" "$LAWC_PYTHON" tests/v5.4.2-37/terms-37.py
 # The migration runs on the base as it stood before -25 (PRE25, cloned in the pending loop); once -25 is
 # mirrored the clone is never made and this is skipped.
 if [ "$(q postgres -c "SELECT 1 FROM pg_database WHERE datname = '$PRE25'")" = "1" ]; then

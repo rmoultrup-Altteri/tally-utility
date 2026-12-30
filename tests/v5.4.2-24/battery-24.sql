@@ -145,8 +145,8 @@ $$;
 -- pledge(): a pledge of T1 (agency p_ag, customer p_cust).
 CREATE FUNCTION pg_temp.pledge(p_id uuid, p_cust uuid, p_ag uuid, p_amount numeric, p_on date) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
-  INSERT INTO public.agency_pledges (id, tenant_id, customer_id, agency_id, amount, pledged_on, form, agency_reference, recorded_by)
-  VALUES (p_id, pg_temp.t1(), p_cust, p_ag, p_amount, p_on, 'written', 'PL-' || right(p_id::text, CASE WHEN p_id::text LIKE '00000000-0000-4000-8000-0000000%' THEN 4 ELSE 12 END), pg_temp.op());
+  INSERT INTO public.agency_pledges (id, tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, agency_reference, recorded_by)
+  VALUES (p_id, pg_temp.t1(), p_cust, p_ag, p_amount, p_on, p_on, 'written', 'PL-' || right(p_id::text, CASE WHEN p_id::text LIKE '00000000-0000-4000-8000-0000000%' THEN 4 ELSE 12 END), pg_temp.op());
 END $$;
 -- apay(): an agency payment of p_cust from p_ag, naming pledge p_pl; posted.
 CREATE FUNCTION pg_temp.apay(p_id uuid, p_entry uuid, p_cust uuid, p_ag uuid, p_pl uuid, p_amount numeric, p_on date, p_post boolean DEFAULT true) RETURNS void LANGUAGE plpgsql AS $$
@@ -801,12 +801,12 @@ SELECT pg_temp.admits('L2 a pledge on 2026-09-05 takes the new agreement: pay by
 SELECT pg_temp.ok('L2b agreement 44, pay_by 2026-10-05',
   (SELECT agreement_id = pg_temp.k('44') AND pay_by = DATE '2026-10-05' FROM public.agency_pledges WHERE id = pg_temp.k('52')));
 SELECT pg_temp.refuses_at('L3 the app does not choose the pay-by date',
-  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, pay_by, form, recorded_by)
-     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('41'), 10, DATE '2026-03-10', DATE '2027-01-01', 'written', pg_temp.op())$q$,
+  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, received_on, pay_by, form, recorded_by)
+     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('41'), 10, DATE '2026-03-10', DATE '2026-03-10', DATE '2027-01-01', 'written', pg_temp.op())$q$,
   '23514', 'written by the database');
 SELECT pg_temp.refuses_at('L3b nor the agreement',
-  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, agreement_id, form, recorded_by)
-     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('41'), 10, DATE '2026-03-10', pg_temp.k('44'), 'written', pg_temp.op())$q$,
+  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, received_on, agreement_id, form, recorded_by)
+     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('41'), 10, DATE '2026-03-10', DATE '2026-03-10', pg_temp.k('44'), 'written', pg_temp.op())$q$,
   '23514', 'written by the database');
 -- PL3 (53): the charity (no agreement on file) pledges 50 for C1.
 SELECT pg_temp.admits('L4 a pledge with no agreement on file is still recorded (fail toward protection)',
@@ -826,8 +826,8 @@ SELECT pg_temp.refuses_at('L6b a pledge dated after today (UTC+14)',
   $q$SELECT pg_temp.pledge(gen_random_uuid(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('41'), 10, (now() AT TIME ZONE 'Etc/GMT-14')::date + 1)$q$,
   '23514', 'no later than today');
 SELECT pg_temp.refuses_at('L6c the form is written, verbal or portal',
-  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, form, recorded_by)
-     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('41'), 10, DATE '2026-03-10', 'telepathy', pg_temp.op())$q$,
+  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by)
+     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('41'), 10, DATE '2026-03-10', DATE '2026-03-10', 'telepathy', pg_temp.op())$q$,
   '23514', 'agency_pledges_form_check');
 SELECT pg_temp.refuses_at('L6d a pledge is never edited',
   $q$UPDATE public.agency_pledges SET amount = 250 WHERE id = pg_temp.k('51')$q$,
@@ -875,13 +875,13 @@ SELECT pg_temp.ok('L9b after the bounce it is open again from 04-15 (the bank to
   pg_temp.pst(pg_temp.k('51'), DATE '2026-04-16') = 'open/120.00/80.00'
   AND pg_temp.pst(pg_temp.k('51'), DATE '2026-04-25') = 'overdue/120.00/80.00');
 -- PL6 (56): CEAP pledges 25 for C2 today (UTC): its pay-by is 30 days on.
-INSERT INTO public.agency_pledges (id, tenant_id, customer_id, agency_id, amount, pledged_on, form, recorded_by)
-VALUES (pg_temp.k('56'), pg_temp.t1(), :c2, pg_temp.k('41'), 25, (now() AT TIME ZONE 'UTC')::date, 'portal', pg_temp.op());
+INSERT INTO public.agency_pledges (id, tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by)
+VALUES (pg_temp.k('56'), pg_temp.t1(), :c2, pg_temp.k('41'), 25, (now() AT TIME ZONE 'UTC')::date, (now() AT TIME ZONE 'UTC')::date, 'portal', pg_temp.op());
 -- PL7 (57): pledged 30 days before today at UTC-12, so its pay-by is that
 -- day: dated after it at UTC+14, a lapse is still refused until the day has
 -- ended everywhere.
-INSERT INTO public.agency_pledges (id, tenant_id, customer_id, agency_id, amount, pledged_on, form, recorded_by)
-VALUES (pg_temp.k('57'), pg_temp.t1(), :c4, pg_temp.k('41'), 15, public.suspense_today_earliest() - 30, 'written', pg_temp.op());
+INSERT INTO public.agency_pledges (id, tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by)
+VALUES (pg_temp.k('57'), pg_temp.t1(), :c4, pg_temp.k('41'), 15, public.suspense_today_earliest() - 30, public.suspense_today_earliest() - 30, 'written', pg_temp.op());
 SELECT pg_temp.ok('L10 (PL7''s pay-by is today at UTC-12)',
   (SELECT pay_by = public.suspense_today_earliest() FROM public.agency_pledges WHERE id = pg_temp.k('57')));
 SELECT pg_temp.refuses_at('L10a a lapse is recorded only once pay_by has passed everywhere',
@@ -977,8 +977,8 @@ INSERT INTO public.service_locations (id, tenant_id, customer_id, location_numbe
 VALUES (pg_temp.k('df'), pg_temp.t1(), :c2, 'L24', '1 Main', 'Austin', 'TX', '78701');
 INSERT INTO public.invoices (id, tenant_id, invoice_number, customer_id, location_id, invoice_date, billing_period, period_start, period_end, due_date, amount_due)
 VALUES (pg_temp.k('bf'), pg_temp.t1(), 'B24-I1', :c2, pg_temp.k('df'), DATE '2026-03-01', '2026-02', DATE '2026-02-01', DATE '2026-02-28', DATE '2026-03-20', 90.00);
-INSERT INTO public.agency_pledges (id, tenant_id, customer_id, agency_id, amount, pledged_on, form, recorded_by, toward_invoice_id)
-VALUES (pg_temp.k('58'), pg_temp.t1(), :c2, pg_temp.k('41'), 40, DATE '2026-03-15', 'written', pg_temp.op(), pg_temp.k('bf'));
+INSERT INTO public.agency_pledges (id, tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by, toward_invoice_id)
+VALUES (pg_temp.k('58'), pg_temp.t1(), :c2, pg_temp.k('41'), 40, DATE '2026-03-15', DATE '2026-03-15', 'written', pg_temp.op(), pg_temp.k('bf'));
 SELECT pg_temp.refuses_at('L18 a pledge toward a bill is paid by a payment restricted to that bill (D7-1)',
   $q$SELECT pg_temp.apay(gen_random_uuid(), NULL, '00000000-0000-4000-8000-0000000a24c2', pg_temp.k('41'), pg_temp.k('58'), 40, DATE '2026-03-20', false)$q$,
   '23514', 'restricted to that bill');
@@ -1682,21 +1682,21 @@ SELECT pg_temp.refuses_at('O2e or at -infinity (it would read as known before ev
      VALUES (pg_temp.t1(), pg_temp.k('0b'), '00000000-0000-4000-8000-0000000a24c1', 'operator', pg_temp.op(), '-infinity')$q$,
   '23514', 'a finite time already reached');
 SELECT pg_temp.refuses_at('O2b or in the future',
-  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, form, recorded_by, created_at)
-     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('41'), 5, DATE '2026-04-02', 'written', pg_temp.op(), clock_timestamp() + interval '1 day')$q$,
+  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by, created_at)
+     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('41'), 5, DATE '2026-04-02', DATE '2026-04-02', 'written', pg_temp.op(), clock_timestamp() + interval '1 day')$q$,
   '23514', 'a finite time already reached');
 SELECT pg_temp.refuses_at('O2c a receipt dated -infinity (tally_app could reach it with no closed period)',
   $q$INSERT INTO public.suspense_receipts (tenant_id, receipt_number, amount, received_on, channel, source_system, check_number, recorded_by)
      VALUES (pg_temp.t2(), 'R24-O2c', 5, '-infinity', 'mail', 'internal', '1', '00000000-0000-4000-8000-0000000a24b2')$q$,
   '23514', 'suspense_receipts_dates_check');
 SELECT pg_temp.refuses_at('O2d a pledge dated -infinity',
-  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, form, recorded_by)
-     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('41'), 5, '-infinity', 'written', pg_temp.op())$q$,
+  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by)
+     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('41'), 5, '-infinity', '-infinity', 'written', pg_temp.op())$q$,
   '22004', 'a finite date');
 SELECT pg_temp.refuses_at('O3 a superuser''s pledge for another tenant''s customer (Opus N2)',
   $q$SET LOCAL session_replication_role = replica;
-     INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, form, recorded_by)
-     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c9', pg_temp.k('41'), 5, DATE '2026-04-02', 'written', pg_temp.op())$q$,
+     INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by)
+     VALUES (pg_temp.t1(), '00000000-0000-4000-8000-0000000a24c9', pg_temp.k('41'), 5, DATE '2026-04-02', DATE '2026-04-02', 'written', pg_temp.op())$q$,
   '23503', 'not visible in this tenant');
 
 SELECT pg_temp.refuses_at('O3b a superuser''s disposition of another tenant''s receipt, foreign keys off (Opus r2 N)',
@@ -1749,16 +1749,16 @@ SELECT pg_temp.refuses_at('T2 nor writes one under T1',
 INSERT INTO public.assistance_agencies (id, tenant_id, name, program_kind, recorded_by)
 VALUES (pg_temp.k('49'), pg_temp.t2(), 'T2 Agency', 'charity', '00000000-0000-4000-8000-0000000a24b2');
 SELECT pg_temp.refuses_at('T3 a T2 pledge naming T1''s customer',
-  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, form, recorded_by)
-     VALUES (pg_temp.t2(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('49'), 10, DATE '2026-04-01', 'written', '00000000-0000-4000-8000-0000000a24b2')$q$,
+  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by)
+     VALUES (pg_temp.t2(), '00000000-0000-4000-8000-0000000a24c1', pg_temp.k('49'), 10, DATE '2026-04-01', DATE '2026-04-01', 'written', '00000000-0000-4000-8000-0000000a24b2')$q$,
   '23503', 'agency_pledges_customer_fkey');
 SELECT pg_temp.refuses_at('T4 a T2 payment naming T1''s agency',
   $q$INSERT INTO public.payments (tenant_id, payment_number, customer_id, payment_date, amount, payment_method, payer_class, agency_id)
      VALUES (pg_temp.t2(), 'T24-4', '00000000-0000-4000-8000-0000000a24c9', DATE '2026-04-01', 1, 'check', 'agency', pg_temp.k('41'))$q$,
   '23503', 'payments_agency_fkey');
 SELECT pg_temp.refuses_at('T5 a T2 pledge naming T1''s agency',
-  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, form, recorded_by)
-     VALUES (pg_temp.t2(), '00000000-0000-4000-8000-0000000a24c9', pg_temp.k('41'), 10, DATE '2026-04-01', 'written', '00000000-0000-4000-8000-0000000a24b2')$q$,
+  $q$INSERT INTO public.agency_pledges (tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by)
+     VALUES (pg_temp.t2(), '00000000-0000-4000-8000-0000000a24c9', pg_temp.k('41'), 10, DATE '2026-04-01', DATE '2026-04-01', 'written', '00000000-0000-4000-8000-0000000a24b2')$q$,
   '23503', 'agency_pledges_agency_fkey');
 SELECT pg_temp.refuses_at('T6 a receipt recorded by another tenant''s user',
   $q$INSERT INTO public.suspense_receipts (tenant_id, receipt_number, amount, received_on, channel, source_system, check_number, recorded_by)
