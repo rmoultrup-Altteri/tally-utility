@@ -6,6 +6,18 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-30 (scenarios, collections, part 2) — A payment plan's life (settled by rule; four points provisional with Kyle, one with Ryan)
+
+- **What.** `scenarios/collections.md` SCN-0235 – 0239, written against -33 and -35 as mirrored and the -37 cut-off patch (built, not mirrored). Settled by rule:
+  - **The core never records a payment plan as expired**; it ends completed, broken, replaced or cancelled. *Why:* the plan's end date falls on its last installment, so an expiry would end the protection inside that installment's grace, against Kyle's D8-1.
+  - **Only money put toward the plan's debt pays an installment.** *Why not every payment since the plan began:* the current bill's payment would make a missed installment look paid.
+  - **A break recorded in error (a payment received in time, found late) is put right by a new plan on the same dates, and the core never uses the notice sent on it.** *Why:* a break and a sending are both final as built.
+  - **An amount a dispute protects breaks no plan until it falls due.** *Why:* 16 TAC §7.45(6)(D)(ii); CI-060.
+- **Provisional, with Kyle (K-30, not sent):** a notice sent before a plan does not serve after it breaks; a due installment and the current bill are paid, by due day, before installments not yet due; a down payment that comes back does not end the plan at once; a signed plan's grace governs over the tariff in force when it was keyed. The last goes against the 2026-12-23 rule and AC-70, which stand unchanged unless he agrees.
+- **Open, with Ryan (R-36):** a paid-off plan not yet recorded completed goes on blocking cut-offs (provisional).
+- **Reviews:** rounds 44 – 46 (`scenarios/review/2026-12-30-collections-7/` – `-9/`). By reading only; nothing was run against a database.
+- *Where it lives:* `scenarios/collections.md`; `scenarios/cast.md`; board note scenarios → money (2026-12-30).
+
 ## 2026-12-29 (money, -37 r2) — What the first reviews of the cut-off patch settled (by rule; told to Ryan)
 
 - **A notice that named a day too soon never serves a cut-off, measured by the rule it was sent under.** Example: the rule is 10 days, a notice sent June 3 names June 8; waiting until June 15 does not cure it. *Why:* the customer was told a day the rule did not allow. *Why not the rule of the day of the cut-off:* a notice good when sent, under a rule since lengthened, would be lost, against Ryan's ruling of the same day; that rule decides only how many days must have passed.
