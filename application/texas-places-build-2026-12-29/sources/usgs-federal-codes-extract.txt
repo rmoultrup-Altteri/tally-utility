@@ -1,0 +1,4 @@
+﻿feature_id|feature_name|feature_class|census_code|census_class_code|gsa_code|opm_code|state_name|state_numeric|county_sequence|county_name|county_numeric|date_created|date_edited|bgn_type|bgn_authority|bgn_date|prim_lat_dms|prim_long_dms|prim_lat_dec|prim_long_dec
+1378050|Brock|Populated Place|10468|U6|||Texas|48|1|Parker|367|11/30/1979|06/07/2022||||324034N|0975627W|32.6762432|-97.9408718
+2413030|Town of Mustang|Civil|50184|C9|||Texas|48|1|Navarro|349|05/22/2023|08/10/2023||||320049N|0962549W|32.0135312|-96.4303092
+2832593|City of Bloomington|Civil|08800|C1|||Texas|48|1|Victoria|469|07/02/2025|07/02/2025||||283826N|0965408W|28.640419|-96.902195

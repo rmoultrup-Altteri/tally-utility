@@ -3,10 +3,10 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'  # compares each combined area 
 R=[[x.strip() for x in l.split('\t')] for l in open(D+'comptroller-taxrates-2026q4.txt',encoding='latin-1').read().splitlines()[1:]]
 R=[f for f in R if not re.match(r'^\d{5,6}$',f[0])]
 city={f[0].lower().replace('.',''):float(f[2]) for f in R if f[1][:1]=='2'}
-frac={'½':.5,'1/2':.5,'1/4':.25,'3/4':.75,'3/8':.375,'1/8':.125,'5/8':.625,'7/8':.875}
+frac={'¼':.25,'¾':.75,'½':.5,'1/2':.5,'1/4':.25,'3/4':.75,'3/8':.375,'1/8':.125,'5/8':.625,'7/8':.875}
 def pc(s):
     s=s.replace('%','').strip(); t=0
-    for p in s.split(): t+=frac.get(p) if p in frac else float(p)
+    for p in s.split(): t+=frac.get(p) if p in frac else float(p) if '/' not in p else 0
     return round(t,4)
 A=[]
 for l in open(D+'comptroller-combined-area-2026-12-29.tsv',encoding='utf-8').read().splitlines():
@@ -22,7 +22,7 @@ for a,comp in A:
     except Exception as e: print('PARSE',a,comp); continue
     n=a[0].split('/')[0].strip().lower(); cr=city.get(n)
     if a[1] in edi and abs(float(edi[a[1]][2])*100-r)>1e-9: print('rate differs page/edi',a,edi[a[1]][2])
-    if abs(tot-2)>1e-9: print('total not 2%',a[0],tot,comp)
+    if abs(tot-2)>1e-9: print('total not 2% (page alone)',a[0],tot,comp)
     if cr is None: unk.append(a[0])
     elif abs(cr*100-r)>1e-9: diff.append((a[0],cr*100,r))
     else: same+=1

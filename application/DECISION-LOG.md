@@ -6,6 +6,11 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-29 (rates, -32) — Ryan: a bill stops when its local sales taxes add to more than the state's limit
+
+- **When the local taxes that would be charged on a bill add to more than the state's limit (Texas: 2%), the bill stops until someone corrects the premise's places (Ryan, 2026-12-29: "yes, stop the bill, record it and write the tests"; of three).** Example: a business recorded in Amarillo and in a county assistance district, its combined area missed; $100 of gas would carry $2.50 of local tax; the bill waits, then goes out at $2.00 under the area's code. The database holds the limit and a report of these premises to run before billing; the core does the stopping. *Why:* more than the limit means a record is wrong; it matches the franchise fee, where a missing city row stops the bill. *Not chosen:* trimming the tax to 2% (the right total under the wrong codes, and nobody learns the record is wrong); billing it and only reporting it (overcharges until someone reads the report, then owes a refund).
+- *Where it lives:* `application/texas-places-build-2026-12-29/v5.4.2-32-design.md`; an application contract at the mirror.
+
 ## 2026-12-29 (rates, -32) — Ryan: combined tax areas go in with the Texas cities
 
 - **The patch that loads Texas cities, transit authorities and districts also records the Comptroller's combined areas, as a kind of place with its own rate (Ryan, 2026-12-29: "yes, include the combined areas now and start the design"; of two).** Example: a business in Amarillo that is also in a Randall County assistance district, $100 of gas: adding both places bills $2.50 of local tax; the law's limit is 2%, $2.00, reported under the area's own code. *Why:* leaving them out overcharges customers in an overlap, no single rate per city can be right in the areas whose rate differs from their city's, and adding them later means moving customers' tax records. *Not chosen:* loading the plain cities and districts first, which keeps the patch to data only.
