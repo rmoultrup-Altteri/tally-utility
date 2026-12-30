@@ -32,6 +32,7 @@ Lessons from writing, testing and reviewing the `sql/v5.4.x-NN-*.sql` patches, e
 - [two-fields-both-the-money](#two-fields-both-the-money) — invoices.amount_due and the line-item sum are both "the money" and nothing ties them; measure over both
 - [blank-checks-whitelist-alnum](#blank-checks-whitelist-alnum) — Never use btrim() as a blank/evidence check — it strips ASCII space only (a tab or NBSP passes); require >= 1 :alnum: char instead, and coalesce the NULL leg
 - [jsonpath-check-must-reparse](#jsonpath-check-must-reparse) — A CHECK must reparse from the text the catalogue prints (pg_dump writes that text): PG 16 prints `(@ * 10000).floor()` as `@ * 10000.floor()`, which does not parse, and the whole table is lost on restore; test with a reparse round-trip and a real dump/restore
+- [empty-set-means-two-things](#empty-set-means-two-things) — an empty intersection means "nobody says" or "the sources disagree"; give the two different answers, and refuse the second
 - [check-passes-null](#check-passes-null) — A CHECK accepts a NULL result, so `reason ~ '[[:alnum:]]'` admits a NULL reason; name the NULL leg (`reason IS NOT NULL AND ...`); NaN likewise equals its own `round()` in numeric
 - [early-return-branches-skip-fences](#early-return-branches-skip-fences) — A trigger's status-transition branches that RETURN NEW early skip every fence below them; fence derived columns first and compare the whole row
 - [rules-bind-every-displacing-path](#rules-bind-every-displacing-path) — A rule about what may replace a fact must bind every path that can displace it — the linked correction AND a parallel row the readers rank above it
@@ -250,6 +251,14 @@ v5.4.2-28 r1 (Opus B1): the tier-rate CHECK used `(@ * 10000).floor()`. PostgreS
 **How to apply:** don't call a jsonpath method on a parenthesised expression (`@ * 10000 % 1 != 0` reparses). In the battery, feed every CHECK's `pg_get_constraintdef` back through `ALTER TABLE <scratch copy> ADD CONSTRAINT` (battery-28 R6). For any patch that adds a CHECK or an expression index, `pg_dump -Fc` a clone and `pg_restore` it into a fresh database, then compare object counts.
 
 <a id="check-passes-null"></a>
+### empty-set-means-two-things
+
+A helper that crosses two sources (the services on a bill, the services of the meters at the premises) returned an empty list both when neither source said anything and when they contradicted each other. Its callers read empty as "unknown, take what is cited", so a water meter with a gas bill was given a gas cut-off notice (v5.4.2-37 r1, Codex B2 and Opus S2, independently).
+
+**Why:** the fallback for missing evidence was reached by contradictory evidence, which is the case a guard exists for.
+
+**How to apply:** when a function intersects sources, return a different value (NULL here) for "they disagree", refuse it in every caller, and test both cases.
+
 ### check-passes-null
 
 v5.4.2-28 r1 (Codex B1): `closed_reason ~ '[[:alnum:]]'` inside a CHECK let a close with no reason through. The pattern test on NULL is NULL, and a CHECK refuses only on false. -21's trigger had required a reason; the move to a CHECK lost it. Fable S2 in the same round found the numeric version: `'NaN' = round('NaN', 4)` is true, so NaN passed the four-decimal check.

@@ -9,6 +9,6 @@ weather: {kind: delegated, note: No weather law read binds a Texas city; its tar
 medical: {kind: delegated, note: The city's tariff.}
 pledge: {kind: delegated, note: The city's tariff.}
 debts: {kind: rule, codes: [previous_occupant], citation: Tex. Loc. Gov't Code 552.0025(a)}
-stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay], disconnect_execute: [bankruptcy_stay], citation: 11 U.S.C. 366}
+stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay, non_disconnectable_debt], disconnect_execute: [bankruptcy_stay, non_disconnectable_debt], citation: 11 U.S.C. 366; Tex. Loc. Gov't Code 552.0025(a)}
 floor: {kind: delegated, note: The city's tariff.}
 charge: {kind: delegated, note: The city's tariff.}

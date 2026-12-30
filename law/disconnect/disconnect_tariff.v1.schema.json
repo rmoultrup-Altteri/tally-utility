@@ -666,7 +666,8 @@
           "additionalProperties": false,
           "required": [
             "days",
-            "from"
+            "from",
+            "shorter_by_agreement"
           ],
           "properties": {
             "days": {
@@ -680,6 +681,9 @@
                 "bill_issue",
                 "receipt"
               ]
+            },
+            "shorter_by_agreement": {
+              "type": "boolean"
             }
           }
         },
@@ -785,13 +789,14 @@
               "estimated_bill",
               "faulty_meter",
               "guarantor_unwritten",
+              "late_charge_alone",
               "merchandise",
               "other_service",
               "previous_occupant",
               "rate_error_over_six_months"
             ]
           },
-          "maxItems": 7,
+          "maxItems": 8,
           "uniqueItems": true
         }
       }

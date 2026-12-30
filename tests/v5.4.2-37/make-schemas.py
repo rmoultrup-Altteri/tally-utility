@@ -53,9 +53,9 @@ def build(law):
     part("weather",{"rule":{"kind":const("rule"),"cold":{"oneOf":[ref("cold_at_or_below"),ref("cold_forecast_only"),ref("cold_none")]},
         "heat":{"oneOf":[ref("heat_advisory"),ref("heat_none")]},"season":{"oneOf":[ref("season_all_year"),ref("season_window")]}},"none":none})
     part("medical",{"rule":{"kind":const("rule"),"file_within":obj({"count":integer(0,365),"unit":enum("working_days","calendar_days"),"from":enum("due_date","cutoff_date")}),
-        "hold":obj({"days":integer(1,366),"from":enum("receipt","bill_issue")}),"renewals":integer(0,24),"plan_required":boolean,"on_plan_breach":enum("hold_stands","hold_ends")},"none":none})
+        "hold":obj({"days":integer(1,366),"from":enum("receipt","bill_issue"),"shorter_by_agreement":boolean}),"renewals":integer(0,24),"plan_required":boolean,"on_plan_breach":enum("hold_stands","hold_ends")},"none":none})
     part("pledge",{"rule":{"kind":const("rule"),"protects":enum("billing_period"),"part_award_counts":boolean},"none":none})
-    debts=arr(enum("previous_occupant","merchandise","other_service","guarantor_unwritten","rate_error_over_six_months","faulty_meter","estimated_bill"),7)
+    debts=arr(enum("previous_occupant","merchandise","other_service","guarantor_unwritten","rate_error_over_six_months","faulty_meter","estimated_bill","late_charge_alone"),8)
     stops={a:arr(ref("code"),64) for a in ACTS}
     if law:
         part("debts",{"rule":{"kind":const("rule"),"codes":debts}}); part("stops",{"rule":{"kind":const("rule"),**stops}})

@@ -1,0 +1,76 @@
+# Codex — v5.4.2-37, round 1
+
+**Verdict: not yet.** Three predicted blocking findings below need resolution. No database result in this review was executed. The author must run the probes and distinguish an expected acceptance from a setup error before treating a finding as reproduced.
+
+**N1 — executed (source checks): scope and provenance.** Checked the brief against `review-brief-37-r1.md5`, then every entry in both tables: **34/34 matched**, with no mismatch. Rechecked all 34 after inspection; still matched. Reviewed frozen r1, the in-place law files, the design, source inventory, relevant DECISION-LOG entries, saved legal texts, GBM rulings/invariants, relevant base guards and the eight port diffs. Did not read another reviewer's files. Did not run Docker, psql, CI, races, mutation runners or terms runners. Python AST parsing of the four frozen Python scripts and JSON parsing of the two schemas succeeded; these are syntax checks, not test results.
+
+Probe files, relative to this review:
+
+- `codex-r1-probes/01-review-probes.sql`: frozen battery with its assertions preserved, full SQLSTATE/message notices added to its exception handlers, and clearly labeled Codex observations. Connect as owner to a fresh clone with frozen r1 applied and clone TEMP revoked. Existing `SET ROLE` calls exercise app/core permissions; no roles are created or altered. Each Codex observation rolls back its own writes. The entire file ends in ROLLBACK. Fixture backdating is inherited from the frozen battery, not a proposed production path. COPY prints its own verbose server error; it does not use `LAST_ERROR_SQLSTATE`.
+- `codex-r1-probes/02-isolation-probes.sql`: owner calls to the isolation gate under REPEATABLE READ, SERIALIZABLE and READ UNCOMMITTED, each in a rolled-back transaction. These test the shared gate, not a complete multi-session schedule.
+
+`CODEX ACCEPTED` is an observation, **not** a passing assertion. Every database prediction below maps to those files. The original battery's closing success message concerns its original assertions; inspect Codex observations separately.
+
+**B1 — predicted: an originally invalid named cut-off day becomes usable merely by waiting.**
+
+Evidence: frozen patch lines 3034–3039 only require the named day to be on/after the sending day. Lines 3390–3406 check elapsed time against the *new decision's* evaluation day. Lines 3412–3420 only require the named day to have arrived. Neither check establishes that the notice's named day was possible under the rule when mailed.
+
+The first collections entry in `application/DECISION-LOG.md` (2026-12-29, collections part 1) explicitly settles that a notice naming a day too soon for its rule when mailed serves **no** cut-off, even after enough days pass or the rule is shortened. This is separate from the ruling that the execution-day rule governs the eventual act. The saved 7.45(4)(C) also ties its notice interval to the **stated** date.
+
+Probe `B1 prematurely named day remains usable`: the existing city tariff requires ten calendar days; send a notice twelve days ago naming eleven days ago, then cite it for today's eligible execution. Prediction: ACCEPTED at `SET CONSTRAINTS ALL IMMEDIATE`. Control `B1 control correctly named day` should also be accepted. The invalid case has only one day between mailing and the day promised, despite twelve days between mailing and execution.
+
+Fix: retain the execution-day comparison, and independently reject an impossible original named day using the applicable notice-time terms. At minimum enforce the calendar lower bound even for working-day waits; the exact working-day calculation can remain with the core. Add cases for an originally premature date both before and after a tariff is shortened. Do not repair this by permanently binding execution to the old tariff.
+
+**B2 — predicted: an empty bill/meter intersection is treated as unknown service, allowing the caller to choose unrelated citations.**
+
+Evidence: `disconnect_services`, lines 2866–2888, intersects metered and billed services for a notice. A gas-only bill paired with the premises' water meter produces `{}`. Line 2929 expressly skips the service-membership refusal for `{}`. Lines 3326–3329 then replace `{}` with the services the caller cited. This conflates “no meter and no bill supplies a service” with “the bill and selected meter disagree.”
+
+Probe `B2 gas citations for water-meter notice`: use battery premise d5, its gas-only bill 02, its deployed water meter e6, and the municipal gas law/tariff pair. Prediction: the eligible notice decision is ACCEPTED with only gas citations. The matching gas-meter control should be accepted too. The base -26 deployed-meter test does not reject the mismatch: the water meter really is deployed there.
+
+This violates R1's service identity check and L3's refusal to authorize water without its own rows. It is not proof that a later water execution also passes; the probe specifically demonstrates the false eligible **notice** record. Distinguish absent evidence from an empty intersection, and reject contradictory bill/meter subjects instead of authorizing caller-selected services. Preserve the documented truly unmetered fallback separately.
+
+**B3 — predicted: an ordered notice sequence is checked as an unordered set, and its waits cannot express the inventory's interval before the next step.**
+
+Evidence: lines 3362–3428 iterate tariff steps but maintain no timestamp boundary between them. Each step's wait is compared only with the final evaluation day. The later duplicate-sending check prevents one communication filling two steps, but does not establish their order.
+
+Probe `B3 reversed ordered steps`: for two ten-day steps, cite N10 (sent ten days ago) for n1 and N1 (sent twelve days ago) for n2. Prediction: ACCEPTED. The companion forward-order case has only two days between sendings and is also predicted accepted, despite a ten-day first-step wait under the inventory's before-next-step meaning.
+
+The design calls this an ordered sequence; source-inventory section 4 calls for the wait before the next step and its counting origin. GBM `canonical-invariants.md`, CI-068, requires completion in order with minimum elapsed time per step. The frozen battery's D2n positively accepts the two-day-gap case, so the battery does not resolve that requirement: it encodes the reduced behavior. F's ordered *tariff-to-law matching* is a different property and does not check actual sending order.
+
+Fix the sequencing check and settle the wait's meaning in the schema/design together. If each wait intentionally means only “before execution,” represent any required inter-step wait separately and explicitly assign its enforcement. Do not call the current record/check sufficient for the inventory's ordered pipeline. Working-day counting being delegated does not explain accepting reversed timestamps.
+
+**S1 — predicted: the forecast date/length check accepts a completely elapsed forecast window.**
+
+Evidence: the weather table's comment defines the forecast as covering the hours **after issue** (line 2643); the commit filter at lines 3449–3453 tests issue date and nominal hours, not the end of that interval. Probe `S1 forecast horizon ended before today decision` supplies a 24-hour forecast issued yesterday at 00:00 UTC. Its window ended at today's 00:00 UTC, but it satisfies the issue-day and hours predicates. Prediction: ACCEPTED for today's execution.
+
+The design deliberately permits yesterday's issue, and the latest decision-log entry assigns selection of the latest suitable issue to the core. Accordingly I classify this as a should-fix boundary/documentation gap, not an additional independent blocker: the current database test does not establish that a forecast “covers” the required future hours. Specify the required temporal coverage and test expired, partially overlapping, future-issued and adequate windows. Document which checks are the core's. Do not infer adequate coverage from `hours >= required_hours` alone. A two-session forecast published after an earlier-started decision transaction also needs an explicit L7/core policy; I have not reproduced that schedule.
+
+**N2 — executed (source comparison), with predicted database checks: earlier properties and ports.**
+
+I compared the four carried invariant bodies with the latest definitions in `sql/tu.sql`, normalizing their constant manifest arrays. All four matched outside those arrays. The reissued `enforce_collections_decision_rule()` retains the entire late-fee tail, including `invoice_lineage_first_issued`, service/state checking, future-day refusal and `lateness_rules_cite`. The new early-return branches still have table CHECKs on the invalid citation shapes. This is source evidence, not a claim that every -35/-36 execution path passed.
+
+The eight port diffs preserve their original assertions. -24's changes supply `received_on`; -19 adds a tariff/profile and medical terms; -26/-33/-34 and their race ports add synthetic dangerous-condition law/tariff citations, named notice days where needed, and broader constraint flushing. I found no removed assertion or weakened expected rejection. The dangerous-condition fixtures isolate earlier guards from the new nonpayment notice requirements; they consequently do not establish nonpayment integration. Battery-37 D3 is the separate end-to-end nonpayment path.
+
+Leaving -24's invariant uncarried is consistent with its source: it checks named required triggers/columns rather than an exhaustive list that forbids the new trigger/column. The new received-day invariant belongs to -37. Probe 01 H5/H6 requests the new and inherited catalog checks, including -17, -24, -26, -33, -34 and -35; D3 requests the integrated execution. No result is asserted here for running the complete older batteries or -36's behavioral suite.
+
+**N3 — predicted: role, statement-shape, medical and history-load controls.**
+
+Probe 01 preserves the original comparison, notices, exemptions, weather, pledge, medical, close-floor, tenancy and invariant cases. Its added controls cover owner/app/core insertion, owner replica mode, INSERT SELECT, CTE insertion, ON CONFLICT DO NOTHING, COPY FROM STDIN, explicit savepoint rollback and deferred-check flushing. The missing-rule cases should reject; the core case should reject on permissions. No claim is made that every possible statement shape has been exhausted.
+
+The post-activation date edit should reject through -33 F1, and an owner history-load activation on the already-live fixture tenant should reject through -33 M2. The new medical check runs on activation after the existing event guard; the live/loaded distinction is not simply trusted without that inherited gate. The original M1 cases cover missing/short terms, wrong rows, premature end and close floors. Probe 02 should print 25000 for all three non-READ-COMMITTED settings. These are predictions pending author execution, not evidence of a successful runtime security review.
+
+**N4 — executed (lock-path inspection); concurrency outcomes remain unverified.**
+
+The source places rule citation behind -17's shared advisory lock and close behind its exclusive counterpart; the floor includes decision dates and activated medical statement dates. Notice citation holds open exemption rows FOR SHARE, while ending one uses UPDATE and an after-update reliance check. Weather citation shares the observation-key lock; correction takes it exclusively and checks the live predecessor. Medical-term insertion and activation lock the enrollment before rule citation. The READ COMMITTED gates are visible in these paths. These are observations about code placement, not a claim that waiting transactions see the right rows in every schedule.
+
+The frozen race source contains the close/cite, correction/cite, correction/correction, exemption and medical-close schedules, a waiting barrier and readback-based classification. Its distinction between BROKEN infrastructure/scheduling outcomes and caught damage is appropriate. It does not establish every multi-key lock order or the forecast-hour case above. I found no additional definite lock-order defect from source; I cannot certify deadlock freedom or the reported race passes. Retain the existing retry requirements for serialization/deadlock failures. The supplied probes test single-session floors and isolation gates, **not** the race results; no concurrent database outcome is claimed.
+
+**N5 — executed (requirements/source assessment): law rows, tests and limits.**
+
+The saved Texas 7.45/7.460 texts, inventory and seeded documents are consistent on the principal one-notice requirement, staffing predicates, residential-only freeze/pledge/medical parts, debt-code list and class split. The conservative forecast-low and hold-survives-breach choices are disclosed unresolved readings, not silently attributed as literal statutory text. Residential IOU/cooperative coverage starts 2023-12-05 as instructed; no governmental or other-ground law row is seeded. The district/county `other` row is delegated except bankruptcy, unlike its unverified residential/small-commercial rows; that exception is explicit in the seed and battery K1. Municipal historical dating carries the seed's own caveat about the unread history of section 552.0025. This is comparison with the saved sources, not verification of current law or that unverified historical date.
+
+The comparison source fails closed on mixed wait units, unknown binding forms and missing required matches; its low/low longer-window and high/high shorter-window inequalities have the stated protective direction. Schema validation supplies the nonempty arrays and known shapes on the write path. Probe 01's inherited F1/F2 cases request the runtime checks. The reported “84 caught” does not test an omitted rule for which no mutation/check exists; B1–B3 are precisely such coverage gaps. I did not reproduce 84/84, strict apply twice, generic-plan runs or the 84-step CI result. The frozen Python files also retain their original relative-path assumptions; their copies in `review/` are source artifacts, not automatically runnable at that relocated path.
+
+None of L1–L7 independently requires rejecting this patch **within the stated database/core division**: UTC versus local days (L1), calendar lower bounds for working waits (L2), deliberately absent services/grounds (L3), resend of unusable loaded notices (L4), core assertion of absent advisory (L5), bill-issue medical duration without a bill key (L6), and transaction-start stamping (L7) are disclosed limits. L3 is an operational launch restriction, not permission to use gas citations for a known water subject. L6 must remain an explicit core obligation. L7 does not establish forecast coverage. None of these limits explains an originally impossible named day becoming valid or reversed notice steps being treated as a completed ordered sequence.
+
+Resolve B1–B3, run the supplied probes on the frozen clone to confirm or disprove the predictions, and add corresponding regression assertions before a ready verdict. If the intended allocation puts a disputed check entirely in the core, reconcile that allocation with the cited inventory/ruling and state the remaining database guarantee precisely.

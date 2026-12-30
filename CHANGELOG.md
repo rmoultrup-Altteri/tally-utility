@@ -6,6 +6,21 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-29 (money) — v5.4.2-37 (when service may be cut off) built and reviewed once; second version built, not yet frozen
+
+**What was done:**
+- **r1 built, tests first, and frozen** (`b454433`): an eligible notice, order or cut-off cites the law and the utility's rule of that day, its notices and the weather it read; a cut-off notice names its day; a medical hold carries its terms; a pledge its received day; nine Texas gas rows, nonpayment only. Eight older test files ported.
+- **r1 reviewed: Opus, Fable and Codex all "not yet".** Codex's probes run by the author; its three blocking findings and the expired-forecast one reproduced.
+- **r2 built** (`application/collections-rules-build-2026-12-23/v5.4.2-37-r2-plan.md` lists each finding): a notice that named too early a day never serves; steps run in order; a notice of a paid or void bill, one already used for a cut-off, or one from the old system is refused; a bill and a meter that disagree are refused; a forecast must reach far enough and share the reading's station; a shorter medical hold by agreement; a rule must list the protections it states; the senior's delay in the city and district rows; a code for "a late charge alone".
+
+**Tests on r2:** battery-37 256 checks (also under generic plans), `terms-37.py` 0 failures, two-session legs all pass, planted faults 104 of 109. `ci.sh` with -32 and -37 pending: 88 of 89; "races v5.4.2-25" missed a lock wait (DR10) and passed three times of three alone.
+
+**Decisions made (Ryan, DECISION-LOG):** the rule in force on the day of the cut-off governs the wait. Settled by rule: see the r2 entry there.
+
+**Failed approaches:** r1 was first reported to Ryan as passing every older test; battery -19 failed in `ci.sh` (a medical hold without terms) and was fixed. Opus's fix for early-named notices would have broken Ryan's ruling. Terms copied through the YAML loader came out as text and failed the pinned-row check. New clauses hid older checks from their planted faults.
+
+**Next:** settle the five faults, freeze r2, second reviews; mirror only on Ryan's approval.
+
 ## 2026-12-29 (rates, later) — v5.4.2-32 (Texas cities, districts and combined tax areas) inventoried, designed and built
 
 **What was done:**

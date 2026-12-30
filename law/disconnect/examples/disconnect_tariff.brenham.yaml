@@ -7,6 +7,6 @@ weather: {kind: none}
 medical: {kind: none}
 pledge: {kind: none}
 debts: {codes: [previous_occupant]}
-stops: {notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay, dispute, notice_sequence_incomplete], disconnect_execute: [bankruptcy_stay, dispute, notice_sequence_incomplete]}
+stops: {notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay, dispute, elderly_due_date_delay, non_disconnectable_debt, notice_sequence_incomplete], disconnect_execute: [bankruptcy_stay, closed_day, dispute, elderly_due_date_delay, non_disconnectable_debt, notice_sequence_incomplete]}
 floor: {kind: none}
 charge: {kind: none}

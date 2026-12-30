@@ -1,9 +1,10 @@
 # Texas gas: when service may be cut off for nonpayment (v5.4.2-37).
 # 16 TAC 7.45(4) and 7.460 bind investor-owned and cooperative systems. 7.45 protects residential and small commercial
 # customers; its medical rule and all of 7.460 protect residential customers only. A city's system is bound by neither: its
-# tariff decides, except a previous occupant's debt (Tex. Loc. Gov't Code 552.0025(a)) and a bankruptcy (11 U.S.C. 366).
+# tariff decides, except a previous occupant's debt (Tex. Loc. Gov't Code 552.0025(a)), a senior's delayed due date (homes;
+# Tex. Util. Code 182.002) and a bankruptcy (11 U.S.C. 366).
 # Whether 7.45 reaches a district's or county's system has not been read, so those parts are written unverified, never none,
-# and no tariff can be written under them; a larger customer of any owner is outside 7.45 whichever way that is answered.
+# and no tariff can be written under them, for a larger customer either: 7.45 not reaching one does not say what does.
 # Read as the protective side until Kyle answers: the freeze forecast is the LOW (the rule's words read as the high), and a
 # medical hold keeps its 20 days though its plan is broken. Spanish on every notice is Kyle's ruling (Q-8).
 # No governmental row (Gov't Code ch. 2251 has not been read) and no row for another ground: those are the next law to read.
@@ -23,7 +24,7 @@ rows:
     customer_class: residential
     ground: nonpayment
     effective_from: "2023-12-05"
-    source_note: "16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E), illness (H); 16 TAC 7.460: freezes and agency pledges. In force from 7.460's latest amendment (effective December 5, 2023), the only text read; earlier days have no row. Two readings await Kyle: the freeze forecast as the low, and a hold that outlives a broken plan. A bankruptcy: 11 U.S.C. 366. The senior delay: Tex. Util. Code 182.002."
+    source_note: "16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E), illness (H); 16 TAC 7.460: freezes and agency pledges. In force from 7.460's latest amendment (effective December 5, 2023), the only text read; earlier days have no row. Two readings await Kyle: the freeze forecast as the low, and a hold that outlives a broken plan. A bankruptcy: 11 U.S.C. 366. The senior delay: Tex. Util. Code 182.002. Inside a city 7.45 yields to standards the city has set (its opening paragraph); the row binds everywhere, the protective reading."
     terms:
       governs: law
       citation: 16 TAC 7.45(4); 16 TAC 7.460
@@ -40,7 +41,7 @@ rows:
         heat: {kind: none}
         season: {kind: all_year}
         citation: 16 TAC 7.460(b)(1)
-      medical: {kind: rule, file_within: {count: 5, unit: working_days, from: due_date}, hold: {days: 20, from: receipt}, renewals: 0, plan_required: true, on_plan_breach: hold_stands, citation: 16 TAC 7.45(4)(H)}
+      medical: {kind: rule, file_within: {count: 5, unit: working_days, from: due_date}, hold: {days: 20, from: receipt, shorter_by_agreement: true}, renewals: 0, plan_required: true, on_plan_breach: hold_stands, citation: 16 TAC 7.45(4)(H)}
       pledge: {kind: rule, protects: billing_period, part_award_counts: false, citation: 16 TAC 7.460(b)(2)}
       debts: {kind: rule, codes: [previous_occupant, merchandise, other_service, guarantor_unwritten, rate_error_over_six_months, faulty_meter, estimated_bill], citation: 16 TAC 7.45(4)(E)}
       stops:
@@ -115,10 +116,10 @@ rows:
     customer_class: residential
     ground: nonpayment
     effective_from: "1997-09-01"
-    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility, so 16 TAC 7.45 and 7.460 do not bind it; its own tariff decides (K-07). Two rules still bind it: no cut-off for a previous occupant's debt (Tex. Loc. Gov't Code 552.0025(a)), and none through a bankruptcy (11 U.S.C. 366). Dated, as the other city rows, from the Utilities Code; when 552.0025 took its present number has not been read."
+    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility, so 16 TAC 7.45 and 7.460 do not bind it; its own tariff decides (K-07). Three rules still bind it: no cut-off for a previous occupant's debt (Tex. Loc. Gov't Code 552.0025(a)); none before a senior's delayed due date (Tex. Util. Code 182.002: a public or private entity); and none through a bankruptcy (11 U.S.C. 366). Dated, as the other city rows, from the Utilities Code; the previous occupant's rule is older (Acts 1989, ch. 304, in force August 28, 1989; numbered 402.0025 until April 1, 2009)."
     terms:
       governs: law
-      citation: Tex. Util. Code 101.003(7); Tex. Loc. Gov't Code 552.0025(a); 11 U.S.C. 366
+      citation: Tex. Util. Code 101.003(7), 182.002; Tex. Loc. Gov't Code 552.0025(a); 11 U.S.C. 366
       notices: {kind: delegated, note: The city's tariff. The platform requires one written notice that says how to dispute the bill (Ryan 2026-12-23).}
       earliest: {kind: delegated, note: The city's tariff.}
       closed_days: {kind: delegated, note: The city's tariff.}
@@ -126,7 +127,7 @@ rows:
       medical: {kind: delegated, note: The city's tariff.}
       pledge: {kind: delegated, note: The city's tariff.}
       debts: {kind: rule, codes: [previous_occupant], citation: Tex. Loc. Gov't Code 552.0025(a)}
-      stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay], disconnect_execute: [bankruptcy_stay], citation: 11 U.S.C. 366}
+      stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay, elderly_due_date_delay, non_disconnectable_debt], disconnect_execute: [bankruptcy_stay, elderly_due_date_delay, non_disconnectable_debt], citation: 11 U.S.C. 366; Tex. Util. Code 182.002; Tex. Loc. Gov't Code 552.0025(a)}
       floor: {kind: delegated, note: The city's tariff.}
       charge: {kind: delegated, note: The city's tariff.}
   - name: tx_gas_municipal_small_commercial
@@ -138,7 +139,7 @@ rows:
     customer_class: small_commercial
     ground: nonpayment
     effective_from: "1997-09-01"
-    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility, so 16 TAC 7.45 and 7.460 do not bind it; its own tariff decides (K-07). Two rules still bind it: no cut-off for a previous occupant's debt (Tex. Loc. Gov't Code 552.0025(a)), and none through a bankruptcy (11 U.S.C. 366). Dated, as the other city rows, from the Utilities Code; when 552.0025 took its present number has not been read."
+    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility, so 16 TAC 7.45 and 7.460 do not bind it; its own tariff decides (K-07). Two rules still bind it: no cut-off for a previous occupant's debt (Tex. Loc. Gov't Code 552.0025(a)), and none through a bankruptcy (11 U.S.C. 366). Dated, as the other city rows, from the Utilities Code; the previous occupant's rule is older (Acts 1989, ch. 304, in force August 28, 1989; numbered 402.0025 until April 1, 2009)."
     terms:
       governs: law
       citation: Tex. Util. Code 101.003(7); Tex. Loc. Gov't Code 552.0025(a); 11 U.S.C. 366
@@ -149,7 +150,7 @@ rows:
       medical: {kind: delegated, note: The city's tariff.}
       pledge: {kind: delegated, note: The city's tariff.}
       debts: {kind: rule, codes: [previous_occupant], citation: Tex. Loc. Gov't Code 552.0025(a)}
-      stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay], disconnect_execute: [bankruptcy_stay], citation: 11 U.S.C. 366}
+      stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay, non_disconnectable_debt], disconnect_execute: [bankruptcy_stay, non_disconnectable_debt], citation: 11 U.S.C. 366; Tex. Loc. Gov't Code 552.0025(a)}
       floor: {kind: delegated, note: The city's tariff.}
       charge: {kind: delegated, note: The city's tariff.}
   - name: tx_gas_municipal_other
@@ -161,7 +162,7 @@ rows:
     customer_class: other
     ground: nonpayment
     effective_from: "1997-09-01"
-    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility, so 16 TAC 7.45 and 7.460 do not bind it; its own tariff decides (K-07). Two rules still bind it: no cut-off for a previous occupant's debt (Tex. Loc. Gov't Code 552.0025(a)), and none through a bankruptcy (11 U.S.C. 366). Dated, as the other city rows, from the Utilities Code; when 552.0025 took its present number has not been read."
+    source_note: "Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility, so 16 TAC 7.45 and 7.460 do not bind it; its own tariff decides (K-07). Two rules still bind it: no cut-off for a previous occupant's debt (Tex. Loc. Gov't Code 552.0025(a)), and none through a bankruptcy (11 U.S.C. 366). Dated, as the other city rows, from the Utilities Code; the previous occupant's rule is older (Acts 1989, ch. 304, in force August 28, 1989; numbered 402.0025 until April 1, 2009)."
     terms:
       governs: law
       citation: Tex. Util. Code 101.003(7); Tex. Loc. Gov't Code 552.0025(a); 11 U.S.C. 366
@@ -172,7 +173,7 @@ rows:
       medical: {kind: delegated, note: The city's tariff.}
       pledge: {kind: delegated, note: The city's tariff.}
       debts: {kind: rule, codes: [previous_occupant], citation: Tex. Loc. Gov't Code 552.0025(a)}
-      stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay], disconnect_execute: [bankruptcy_stay], citation: 11 U.S.C. 366}
+      stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay, non_disconnectable_debt], disconnect_execute: [bankruptcy_stay, non_disconnectable_debt], citation: 11 U.S.C. 366; Tex. Loc. Gov't Code 552.0025(a)}
       floor: {kind: delegated, note: The city's tariff.}
       charge: {kind: delegated, note: The city's tariff.}
   - name: tx_gas_district_county_residential
@@ -184,18 +185,18 @@ rows:
     customer_class: residential
     ground: nonpayment
     effective_from: "1997-09-01"
-    source_note: "Whether 16 TAC 7.45 and 7.460 bind a district's or county's gas system has not been read, so no cut-off tariff can be written under this row until it is. A bankruptcy stops a cut-off by any owner: 11 U.S.C. 366."
+    source_note: "Whether 16 TAC 7.45 and 7.460 bind a district's or county's gas system has not been read, so no cut-off tariff can be written under this row until it is. Two rules bind any owner: a bankruptcy (11 U.S.C. 366) and a senior's delayed due date (Tex. Util. Code 182.002)."
     terms:
       governs: law
-      citation: 11 U.S.C. 366
-      notices: {kind: unverified, note: Whether 16 TAC 7.45 binds a district or county gas system has not been read.}
+      citation: 11 U.S.C. 366; Tex. Util. Code 182.002
+      notices: {kind: unverified, note: What law governs a cut-off by a district's or county's gas system has not been read.}
       earliest: {kind: unverified, note: Not read.}
       closed_days: {kind: unverified, note: Not read.}
       weather: {kind: unverified, note: Not read.}
       medical: {kind: unverified, note: Not read.}
       pledge: {kind: unverified, note: Not read.}
       debts: {kind: unverified, note: Not read.}
-      stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay], disconnect_execute: [bankruptcy_stay], citation: 11 U.S.C. 366}
+      stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay, elderly_due_date_delay], disconnect_execute: [bankruptcy_stay, elderly_due_date_delay], citation: 11 U.S.C. 366; Tex. Util. Code 182.002}
       floor: {kind: unverified, note: Not read.}
       charge: {kind: unverified, note: Not read.}
   - name: tx_gas_district_county_small_commercial
@@ -211,7 +212,7 @@ rows:
     terms:
       governs: law
       citation: 11 U.S.C. 366
-      notices: {kind: unverified, note: Whether 16 TAC 7.45 binds a district or county gas system has not been read.}
+      notices: {kind: unverified, note: What law governs a cut-off by a district's or county's gas system has not been read.}
       earliest: {kind: unverified, note: Not read.}
       closed_days: {kind: unverified, note: Not read.}
       weather: {kind: unverified, note: Not read.}
@@ -230,17 +231,17 @@ rows:
     customer_class: other
     ground: nonpayment
     effective_from: "1997-09-01"
-    source_note: "16 TAC 7.45, opening paragraph: the section reaches residential and small commercial customers; a larger customer's cut-off is the utility's tariff. A bankruptcy still stops it: 11 U.S.C. 366."
+    source_note: "16 TAC 7.45 reaches residential and small commercial customers only (its opening paragraph); what else governs a district's or county's gas system has not been read, so no cut-off tariff can be written under this row until it is. A bankruptcy stops a cut-off by any owner: 11 U.S.C. 366."
     terms:
       governs: law
-      citation: 16 TAC 7.45 (opening paragraph); 11 U.S.C. 366
-      notices: {kind: delegated, note: The utility's tariff. The platform requires one written notice that says how to dispute the bill (Ryan 2026-12-23).}
-      earliest: {kind: delegated, note: The utility's tariff.}
-      closed_days: {kind: delegated, note: The utility's tariff.}
-      weather: {kind: delegated, note: The utility's tariff.}
-      medical: {kind: delegated, note: The utility's tariff.}
-      pledge: {kind: delegated, note: The utility's tariff.}
-      debts: {kind: delegated, note: The utility's tariff.}
+      citation: 11 U.S.C. 366
+      notices: {kind: unverified, note: What law governs a cut-off by a district's or county's gas system has not been read.}
+      earliest: {kind: unverified, note: Not read.}
+      closed_days: {kind: unverified, note: Not read.}
+      weather: {kind: unverified, note: Not read.}
+      medical: {kind: unverified, note: Not read.}
+      pledge: {kind: unverified, note: Not read.}
+      debts: {kind: unverified, note: Not read.}
       stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay], disconnect_execute: [bankruptcy_stay], citation: 11 U.S.C. 366}
-      floor: {kind: delegated, note: The utility's tariff.}
-      charge: {kind: delegated, note: The utility's tariff.}
+      floor: {kind: unverified, note: Not read.}
+      charge: {kind: unverified, note: Not read.}

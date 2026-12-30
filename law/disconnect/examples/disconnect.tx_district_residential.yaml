@@ -1,0 +1,14 @@
+# A district's or county's gas system: what governs its cut-offs has not been read. "unverified" is not
+# "none": no cut-off tariff can be written under it until it is. Homes: a senior's delayed due date binds any owner.
+governs: law
+citation: 11 U.S.C. 366; Tex. Util. Code 182.002
+notices: {kind: unverified, note: What law governs a cut-off by a district's or county's gas system has not been read.}
+earliest: {kind: unverified, note: Not read.}
+closed_days: {kind: unverified, note: Not read.}
+weather: {kind: unverified, note: Not read.}
+medical: {kind: unverified, note: Not read.}
+pledge: {kind: unverified, note: Not read.}
+debts: {kind: unverified, note: Not read.}
+stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay, elderly_due_date_delay], disconnect_execute: [bankruptcy_stay, elderly_due_date_delay], citation: 11 U.S.C. 366; Tex. Util. Code 182.002}
+floor: {kind: unverified, note: Not read.}
+charge: {kind: unverified, note: Not read.}

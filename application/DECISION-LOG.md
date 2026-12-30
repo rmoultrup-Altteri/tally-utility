@@ -6,6 +6,15 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-29 (money, -37 r2) — What the first reviews of the cut-off patch settled (by rule; told to Ryan)
+
+- **A notice that named a day too soon never serves a cut-off, measured by the rule it was sent under.** Example: the rule is 10 days, a notice sent June 3 names June 8; waiting until June 15 does not cure it. *Why:* the customer was told a day the rule did not allow. *Why not the rule of the day of the cut-off:* a notice good when sent, under a rule since lengthened, would be lost, against Ryan's ruling of the same day; that rule decides only how many days must have passed.
+- **One notice supports one carried-out cut-off of a meter, and none once its bill is void or, for nonpayment, paid.** *Why:* the notice was about that bill.
+- **Where a rule has several notices, each one's days run before the next goes out.** *Why:* two notices a day apart are one warning.
+- **A medical hold may be shorter than the rule's days only where the law and the utility's rule both allow it and the customer agreed on a recorded day.** *Why:* 16 TAC 7.45(4)(H) allows a lesser agreed time. The hold counts from the day both the request and the physician's statement are in.
+- **City and district rows for homes name the senior's later due date (Util. Code 182.002).** A district's rule for large customers waits until its law is read.
+- *Where it lives:* `application/collections-rules-build-2026-12-23/v5.4.2-37-r2-plan.md`. Not yet reviewed again.
+
 ## 2026-12-29 (scenarios, collections, part 1) — From an unpaid bill to a cut-off and back (settled by rule; four points provisional with Kyle)
 
 - **What.** The collections family (`scenarios/collections.md`, SCN-0231 – 0234; Ryan 2026-12-29: "start the collections family"), written against -26, -34, -35, -36 as mirrored and the -37 cut-off design (not yet built). Settled by rule: (1) a notice's days count the mailing day and not the named day (Ryan's own -37 example; the design's calendar check; the ordinary reading of §7.45(4)(C) on working days), and the core names a day the rule allows as known at mailing; (2) a notice that named a day too soon for its own rule when mailed serves no cut-off, even once enough days pass or the rule is shortened (fail toward protection; beside, not instead of, Ryan's cut-off-day ruling); (3) a payment that clears what a cut-off rested on records no new decision (no condition means "paid"), and the order's cancellation stops the crew; (4) where two forecasts cover a day the core reads the latest issued before its decision. Each utility's cut-off rule and Pecan Flat's reconnection terms are **invented** settings stated before go-live (`cast.md` §7); a late penalty alone grounding no cut-off is each city's own setting. *Why:* bookkeeping and each utility's own policy, per the standing rules.
