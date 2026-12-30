@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility-rates`. If your working directory is not this fold
 
 **Generated**: 2026-12-29, end of this stream's sixth session
 **Branch**: `main`. Run `git pull --ff-only` first.
-**Status**: Ready for the next patch. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **-32 (Texas cities and districts, data)** claimed 2026-12-29: source inventory written (`application/texas-places-build-2026-12-29/source-inventory.md`), design not started; waits on Ryan: combined areas in or out.
+**Status**: Ready for the next patch. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **-32 (Texas cities and districts, data)** claimed 2026-12-29: source inventory written (`application/texas-places-build-2026-12-29/source-inventory.md`), combined areas are in (Ryan 2026-12-29); design draft 1 written (`v5.4.2-32-design.md` there); waits on Ryan: what a bill does when recorded places add to more than 2% with no combined area recorded.
 
 ## Goal
 

@@ -6,6 +6,12 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-29 (rates, -32) — Ryan: combined tax areas go in with the Texas cities
+
+- **The patch that loads Texas cities, transit authorities and districts also records the Comptroller's combined areas, as a kind of place with its own rate (Ryan, 2026-12-29: "yes, include the combined areas now and start the design"; of two).** Example: a business in Amarillo that is also in a Randall County assistance district, $100 of gas: adding both places bills $2.50 of local tax; the law's limit is 2%, $2.00, reported under the area's own code. *Why:* leaving them out overcharges customers in an overlap, no single rate per city can be right in the areas whose rate differs from their city's, and adding them later means moving customers' tax records. *Not chosen:* loading the plain cities and districts first, which keeps the patch to data only.
+- **Settled by rule, told to Ryan the same day:** cities are loaded from the Census list, not the Comptroller's rate file (which mixes in unincorporated communities and gives no code to the 52 cities with no sales tax), and a city's code is its permanent USGS number (it survived every rename; Census codes changed for four cities).
+- *Where it lives:* `application/texas-places-build-2026-12-29/`.
+
 ## 2026-12-29 (money, -37) — Ryan: a cut-off follows the rule in force on the day of the cut-off, not the day its notice went out
 
 - **When a utility changes its notice period after a notice has gone out, the rule in force on the day of the cut-off decides (Ryan, 2026-12-29: "go with the day of the cut-off"; of two).** Example: a city requires 5 days; a notice goes out June 8 naming June 15; on June 10 the rule becomes 10 days: the cut-off waits until June 18. If the period is shortened instead, the notice's own day still holds, since nobody is cut off before the day their notice names. *Why:* the rule is a condition for cutting someone off, so it is read when that happens, as the freeze and medical protections are; a wrongful cut-off is much worse than a few days' wait. It differs from the late fee, which follows the bill's issue day because it is a term of the bill (2026-12-23). *Not chosen:* the rule on the notice's day, which keeps mailed dates right but can cut a customer off with less notice than the rule then in force. *Cost accepted:* notices in the mail when a utility lengthens its period may name a day that no longer holds.

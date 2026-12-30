@@ -46,5 +46,5 @@ What is published, what the schema already holds, and what does not line up. Not
 
 ## 5. Open
 
-- **Combined areas:** in this patch as a kind of place, or left out (Ryan).
+- **Combined areas:** in this patch as a kind of place (Ryan, 2026-12-29).
 - The scenarios notes of 2026-11-24 on the board: a district's residential reach against its city's; which cities may tax residential gas. The lists above answer both as data.
