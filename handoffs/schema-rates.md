@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility-rates`. If your working directory is not this fold
 
 **Generated**: 2026-12-29, end of this stream's sixth session
 **Branch**: `main`. Run `git pull --ff-only` first.
-**Status**: In progress. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **v5.4.2-32** (Texas cities, transit authorities, districts and combined tax areas, with the published rates): **r2 built 2026-12-30** after all three r1 reviews said not yet (plan and what was built: `application/texas-places-build-2026-12-29/v5.4.2-32-r2-plan.md`; Ryan: "yes, mark Itasca as not known and build round two"). Battery 146, mutations 142 of 142, load rules 16, published-figure checks 11, `ci.sh` 89 of 89 on the third run (two runs before it failed on money's two-session tests, -23, then -26 and -34, on a busy machine; each passes alone). **r2 frozen and reviewed 2026-12-30: all three not yet, one blocking item each** (plan: `v5.4.2-32-r3-plan.md`; one question with Ryan, what happens after the loaded quarter; round three not built).
+**Status**: In progress. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **v5.4.2-32** (Texas cities, transit authorities, districts and combined tax areas, with the published rates): **r2 built 2026-12-30** after all three r1 reviews said not yet (plan and what was built: `application/texas-places-build-2026-12-29/v5.4.2-32-r2-plan.md`; Ryan: "yes, mark Itasca as not known and build round two"). Battery 146, mutations 142 of 142, load rules 16, published-figure checks 11, `ci.sh` 89 of 89 on the third run (two runs before it failed on money's two-session tests, -23, then -26 and -34, on a busy machine; each passes alone). **r2 frozen and reviewed 2026-12-30: all three not yet, one blocking item each** (plan: `v5.4.2-32-r3-plan.md`). **r3 built, frozen and out for review 2026-12-30** (Ryan: the areas' lists end with each quarter; "once the suite passes, freeze it and start the three reviews"): battery 181, mutations 162 of 162, load rules 18, `ci.sh` 89 of 89 on the first run.
 
 ## Goal
 
@@ -26,11 +26,11 @@ Close the rates half of the open invariants, beside the money stream (`~/code/ta
 
 ## Not Yet Done
 
-1. [ ] **-32, in order, each on Ryan's word:** (done: r1 frozen and reviewed, r2 built, tested, frozen) read r2's three reviews and answer them; then the mirror, with the contract in `contract-draft.md`: the core reads `sales_tax_places_as_of`, never the memberships, and stops a bill over the limit.
+1. [ ] **-32, in order, each on Ryan's word:** (done: r1 frozen and reviewed, r2 built, tested, frozen) r3 built and frozen; read r3's three reviews and answer them; then the mirror, with the contract in `contract-draft.md`: the core reads `sales_tax_places_as_of`, never the memberships, and stops a bill over the limit.
    - **Ask one reviewer to check the published figures against `sources/` by their own route.** The patch's lists and the battery's expected rows both come from `expected.py`, so the tests prove the load, not the reading of the files.
    - Still to read (a script could not fetch them): Tax Code §321.102, Health & Safety Code §775.0754.
    - Open with the Comptroller or a tax adviser: whether a home in a combined area owes the city's rate or the area's; whether Itasca's area includes Hill County's 0.5% (recorded as not known, bills there stop: Ryan 2026-12-30); whether Shoreacres still levies its 2%.
-   - After the mirror: the 2027-01-01 rate changes, from the Comptroller's first-quarter file.
+   - After the mirror: the 2027-01-01 rate changes, from the Comptroller's first-quarter file. **Every quarter from then:** the areas' lists end with their quarter, and bills in every combined area stop until the next file is loaded (Ryan 2026-12-30).
    - The scenarios notes of 2026-11-24 (tax) on the board touch it.
 2. [ ] Carried over: the gas-cost billing side; zones and factor tables; read ownership and replacement reads (Kyle batch 2, answer 15); dated history and the meter test fee; the backbilling tariff table (Kyle batch 2, answers 10–14; board notes of 2026-11-02 to 11-05); the meters-and-readings list (board, scenarios → rates 2026-12-29); retiring the `decimal` rate unit; retiring the old customer exempt columns (-30 L4).
 3. [ ] Left from -31, none blocking:

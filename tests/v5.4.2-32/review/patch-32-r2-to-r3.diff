@@ -1,0 +1,331 @@
+--- tests/v5.4.2-32/review/patch-32-frozen-r2.sql	2026-12-30 15:29:19
++++ tests/v5.4.2-32/review/patch-32-frozen-r3.sql	2026-12-30 17:52:48
+@@ -1,14 +1,15 @@
+ -- ============================================================================
+ -- PATCH v5.4.2-32 — Texas cities, transit authorities, special districts and
+ --                    combined tax areas as places, with the published rates
+---                    (r2, 2026-12-30)
++--                    (r3, 2026-12-30)
+ -- ============================================================================
+ -- Authority:   Kyle 2026-10-14 (answer 1: a tax jurisdiction is a place; rates
+ --              from the Comptroller's files); Ryan 2026-09-30 (the utility's
+ --              own row bills, the published rate is the reference); Ryan
+ --              2026-12-29 (combined areas go in with the cities; a bill whose
+ --              local taxes pass the state's limit stops); Ryan 2026-12-30 (what
+---              charges in Itasca's area is recorded as not known). Board claim -32
++--              charges in Itasca's area is recorded as not known; every area's
++--              list ends with the quarter it was read for). Board claim -32
+ --              (rates stream).
+ -- Design:      application/texas-places-build-2026-12-29/v5.4.2-32-design.md;
+ --              sources and what does not line up: source-inventory.md, both
+@@ -23,13 +24,17 @@
+ --      own code and rate, reported instead of the city's). Tax axis only, in
+ --      the city's exclusive group: a premise is in the city or in the area.
+ --      It levies sales tax and carries a published rate. Five kinds of fact.
++--      Transit authorities leave their exclusive group: San Antonio has two.
+ --   2. The load: 1,227 cities, 10 transit authorities, 512 districts, 112
+ --      combined areas; the published rates of these, of 125 counties and of
+ --      the state, as of the fourth quarter of 2026; which cities and districts
+ --      tax residential gas; what still charges in each combined area, and that
+---      this is known; the Comptroller's code of each city and county.
++--      this is known, to the end of the quarter; the Comptroller's code of
++--      each city and county.
+ --   3. sales_tax_places_as_of(): the places whose sales tax is charged at a
+---      premise. In an area whose list is not known on the date it refuses.
++--      premise. In an area it refuses when the list is not known on the date,
++--      or names a place the premise is not recorded within: the bill would be
++--      short.
+ --      It reads combined_area_admits() and combined_area_list_known().
+ --   4. sales_tax_premise_gaps(): premises whose local taxes pass the limit, or
+ --      whose sales tax cannot be told or is short as recorded.
+@@ -44,7 +49,11 @@
+ --     that day, and every fact of the loaded kinds on any Texas place that
+ --     day, are exactly the lists, in both directions, read back from the
+ --     tables; and every area's rate with the rates still charged there adds
+---     to exactly the state's limit, where the list is known.
++--     to exactly the state's limit, where the list is known, and names no
++--     two places that one premise cannot be recorded in.
++--   * "Must match" compares a place's name, start and parent and a fact's
++--     value. A fact there already with another start is kept (load rule P8);
++--     the word that a list is known must also end with the quarter.
+ --   * Re-applying changes nothing, also after a later migration closes,
+ --     succeeds or adds places and facts from a later day. One that adds a
+ --     place or fact in force on 2026-10-01 makes a re-apply refuse.
+@@ -58,8 +67,14 @@
+ --       in force as far back as any bill reads, not their incorporation. The
+ --       newer ones are dated 2025-01-01.
+ --   L3. Rates are the fourth quarter's. The changes of 2027-01-01 are the next
+---       load. Nothing earlier than 2026-10-01 is claimed: for an earlier date
+---       the lookup refuses in a combined area, and the premise is reported.
++--       load. Nothing earlier than 2026-10-01 is claimed, and no list from
++--       2027-01-01 (Ryan 2026-12-30): for such a date the lookup refuses in
++--       every combined area, and the premises are reported, until that
++--       quarter's file is loaded. Outside the areas the published rates stay
++--       open and may be out of date. Until then the published-rate report may
++--       also ask for a tax an area silences: a false alarm, never a missed one.
++--       A premise recorded in a city that becomes a new area is not caught
++--       before the load, except by the limit.
+ --   L4. Itasca's combined area: both published lists name no other place, and
+ --       its rate is 1.5%, 0.5% short of the limit all the others reach. Hill
+ --       County's 0.5% may be what is missing (Abbott's area with the same
+@@ -85,6 +100,20 @@
+ --   L10. Forney's crime district (5129612) is on no district list. Its name is
+ --       the city page's; its start is the first quarter whose rate file has
+ --       it (2025-07-01), read 2026-12-29 and not saved.
++--   L11. A premise in San Antonio itself, recorded in one of its two transit
++--       authorities and not the other, is charged one, and nothing reports it:
++--       outside a combined area no list says what must be recorded.
++--   L12. An area's list may name a district that has closed: the lookup then
++--       refuses, as no premise can be recorded in it. The platform corrects
++--       the list.
++--   L13. The lookup refuses a home too where a place its area names is not
++--       recorded, though that place's tax may not reach homes: the record is
++--       wrong either way.
++--   L14. The reports answer for the session's own utility: with no user set
++--       they return no rows, which looks clean.
++--   L15. The word that a list is known is born with its end, and a fact is
++--       closed once: it cannot be ended sooner. A list found wrong inside the
++--       quarter is corrected in its own sales_tax_also_charged facts.
+ -- ============================================================================
+ 
+ BEGIN;
+@@ -105,12 +134,12 @@
+      'The city''s or county''s code at the state tax authority, used when its sales tax is reported. One that levies none has none. (An authority''s, district''s or combined area''s place code is that code already.)', 'Comptroller rate file (v5.4.2-32).'),
+     ('census_place_code', 'text', false, NULL, NULL, ARRAY['municipality'],
+      'The city''s five-digit Census place code. It can change when a city is renamed; the place''s own code does not.', 'Census Gazetteer (v5.4.2-32).'),
+-    ('local_sales_tax_limit', 'number', false, 0, 100, ARRAY['state'],
++    ('local_sales_tax_limit', 'number', false, 0, 101, ARRAY['state'],
+      'The most all local sales taxes together may charge at one location, in percent. A state that sets no limit is recorded with 100: none recorded means not known.', 'Comptroller rule 34 TAC 3.334(a)(27) (v5.4.2-32).'),
+     ('sales_tax_also_charged', 'boolean', true, NULL, NULL, ARRAY['combined_tax_area'],
+      'Whether another taxing place still charges its sales tax in this combined area, keyed by that place''s kind and code (county:48217). A place not named does not charge there, though a premise may be recorded in it; but only while sales_tax_also_charged_known says the list is complete.', 'Comptroller combined-area list (v5.4.2-32).'),
+     ('sales_tax_also_charged_known', 'boolean', false, NULL, NULL, ARRAY['combined_tax_area'],
+-     'True while the area''s sales_tax_also_charged facts are known to be the whole list of what else charges there, an empty list included. With no such fact, or false, what charges there is not known and the lookup refuses.', 'Comptroller combined-area list (v5.4.2-32; Ryan 2026-12-30).')
++     'True while the area''s sales_tax_also_charged facts are known to be the whole list of what else charges there, an empty list included. It ends with the quarter the list was read for; the next quarter''s load adds its successor. With no such fact, or false, what charges there is not known and the lookup refuses.', 'Comptroller combined-area list (v5.4.2-32; Ryan 2026-12-30).')
+   ) AS v(c, t, k, lo, hi, pk, d, src)
+  WHERE NOT EXISTS (SELECT 1 FROM public.place_fact_kinds x WHERE x.fact_code = v.c);
+ 
+@@ -121,6 +150,20 @@
+ UPDATE public.place_fact_kinds SET place_kinds = place_kinds || 'combined_tax_area'::text
+  WHERE fact_code = 'sales_tax_rate' AND NOT ('combined_tax_area' = ANY (place_kinds));
+ ALTER TABLE public.place_fact_kinds ENABLE ALWAYS TRIGGER a_enforce_place_vocabulary_immutable;
++-- And one row was wrong from its first day: transit authorities overlap (San
++-- Antonio's two both charge in the city), so they stack, as districts do. A
++-- membership copies its group when recorded, so none may exist already.
++ALTER TABLE public.place_kinds DISABLE TRIGGER a_enforce_place_vocabulary_immutable;
++UPDATE public.place_kinds SET exclusivity_group = NULL, description = description || ' Authorities can overlap: they stack.'
++ WHERE kind_code = 'transit_authority' AND exclusivity_group IS NOT NULL;
++ALTER TABLE public.place_kinds ENABLE ALWAYS TRIGGER a_enforce_place_vocabulary_immutable;
++DO $stack32$
++BEGIN
++    IF EXISTS (SELECT 1 FROM public.premise_place_memberships m WHERE m.place_kind = 'transit_authority' AND m.exclusivity_group IS NOT NULL) THEN
++        RAISE EXCEPTION 'v5.4.2-32: a premise is already recorded for a transit authority, under the group that allowed only one; repair those rows first';
++    END IF;
++END
++$stack32$;
+ UPDATE public.tax_kinds SET place_kinds = place_kinds || 'combined_tax_area'::text
+  WHERE tax_kind = 'sales_tax' AND NOT ('combined_tax_area' = ANY (place_kinds));
+ 
+@@ -134,6 +177,7 @@
+ DO $load32$
+ DECLARE
+     c_on   CONSTANT date := DATE '2026-10-01';
++    c_end  CONSTANT date := DATE '2027-01-01';  -- the quarter's lists are known to here (Ryan 2026-12-30)
+     c_rate CONSTANT text := 'Comptroller sales tax rate file, 4th quarter 2026 (taxrates.txt, md5 f150543e27b91227e6126a882aaa3c41; v5.4.2-32).';
+     c_area CONSTANT text := 'Comptroller combined-area list, read 2026-12-29 (v5.4.2-32).';
+     v_tx   uuid;
+@@ -2172,31 +2216,31 @@
+       FROM regexp_split_to_table(btrim(c_areas, E'\n'), E'\n') l, string_to_array(l, '|') a;
+ 
+     CREATE TEMP TABLE p32_facts ON COMMIT DROP AS
+-    SELECT 'state'::text AS kind, 'TX'::text AS code, 'sales_tax_rate'::text AS fact, NULL::text AS key, '6.25'::jsonb AS value, c_on AS since, c_rate AS note
+-    UNION ALL SELECT 'state', 'TX', 'local_sales_tax_limit', NULL, '2', c_on, 'Comptroller rule 34 TAC 3.334(a)(27), two percent cap (v5.4.2-32).'
+-    UNION ALL SELECT 'county', a[1], f.fact, NULL, f.value, c_on, c_rate
++    SELECT 'state'::text AS kind, 'TX'::text AS code, 'sales_tax_rate'::text AS fact, NULL::text AS key, '6.25'::jsonb AS value, c_on AS since, c_rate AS note, NULL::date AS until
++    UNION ALL SELECT 'state', 'TX', 'local_sales_tax_limit', NULL, '2', c_on, 'Comptroller rule 34 TAC 3.334(a)(27), two percent cap (v5.4.2-32).', NULL
++    UNION ALL SELECT 'county', a[1], f.fact, NULL, f.value, c_on, c_rate, NULL
+       FROM regexp_split_to_table(btrim(c_counties, E'\n'), E'\n') l, string_to_array(l, '|') a,
+            LATERAL (VALUES ('sales_tax_rate', a[2]::jsonb), ('tax_authority_code', to_jsonb(a[3]))) f(fact, value)
+-    UNION ALL SELECT 'municipality', a[1], f.fact, NULL, f.value, c_on, f.note
++    UNION ALL SELECT 'municipality', a[1], f.fact, NULL, f.value, c_on, f.note, NULL
+       FROM regexp_split_to_table(btrim(c_cities, E'\n'), E'\n') l, string_to_array(l, '|') a,
+            LATERAL (VALUES ('census_place_code', to_jsonb(a[2]), CASE WHEN a[1] IN ('01378050', '02832593', '02413030') THEN 'USGS federal codes file (v5.4.2-32).' ELSE 'US Census Bureau 2025 Gazetteer, places of Texas (v5.4.2-32).' END),
+                            ('tax_authority_code', to_jsonb(NULLIF(a[5], '')), c_rate),
+                            ('sales_tax_rate', NULLIF(a[6], '')::jsonb, c_rate),
+                            ('residential_gas_taxable', NULLIF(a[7], '')::jsonb, 'Comptroller list of cities taxing residential gas, read 2026-12-29; a city not on it does not (v5.4.2-32).')) f(fact, value, note)
+      WHERE f.value IS NOT NULL
+-    UNION ALL SELECT 'transit_authority', a[1], 'sales_tax_rate', NULL, a[4]::jsonb, c_on, c_rate
++    UNION ALL SELECT 'transit_authority', a[1], 'sales_tax_rate', NULL, a[4]::jsonb, c_on, c_rate, NULL
+       FROM regexp_split_to_table(btrim(c_transit, E'\n'), E'\n') l, string_to_array(l, '|') a
+-    UNION ALL SELECT 'special_purpose_district', a[1], f.fact, NULL, f.value, f.since, f.note
++    UNION ALL SELECT 'special_purpose_district', a[1], f.fact, NULL, f.value, f.since, f.note, NULL
+       FROM regexp_split_to_table(btrim(c_districts, E'\n'), E'\n') l, string_to_array(l, '|') a,
+            LATERAL (VALUES ('special_district_type', to_jsonb(a[4]), a[3]::date, 'Comptroller special purpose district list: read from the district''s name (v5.4.2-32).'),
+                            ('sales_tax_rate', a[5]::jsonb, c_on, c_rate),
+                            ('residential_gas_taxable', a[6]::jsonb, c_on, 'Comptroller list of districts taxing residential gas, read 2026-12-29; a district not on it does not (v5.4.2-32).')) f(fact, value, since, note)
+     UNION ALL SELECT 'combined_tax_area', a[1], 'sales_tax_rate', NULL, a[5]::jsonb, c_on,
+-                     CASE a[1] WHEN '6016627' THEN 'Comptroller combined-area list, read 2026-12-29; not in the rate file (v5.4.2-32).' ELSE c_rate END
++                     CASE a[1] WHEN '6016627' THEN 'Comptroller combined-area list, read 2026-12-29; not in the rate file (v5.4.2-32).' ELSE c_rate END, NULL
+       FROM regexp_split_to_table(btrim(c_areas, E'\n'), E'\n') l, string_to_array(l, '|') a
+-    UNION ALL SELECT 'combined_tax_area', a[1], 'sales_tax_also_charged', k, 'true', c_on, c_area
++    UNION ALL SELECT 'combined_tax_area', a[1], 'sales_tax_also_charged', k, 'true', c_on, c_area, NULL
+       FROM regexp_split_to_table(btrim(c_areas, E'\n'), E'\n') l, string_to_array(l, '|') a, unnest(string_to_array(a[6], ',')) k WHERE a[6] <> ''
+-    UNION ALL SELECT 'combined_tax_area', a[1], 'sales_tax_also_charged_known', NULL, 'true', c_on, c_area
++    UNION ALL SELECT 'combined_tax_area', a[1], 'sales_tax_also_charged_known', NULL, 'true', c_on, c_area, c_end
+       FROM regexp_split_to_table(btrim(c_areas, E'\n'), E'\n') l, string_to_array(l, '|') a WHERE a[7] = 'known';
+ 
+     -- What is there already must match; it is never overwritten.
+@@ -2234,8 +2278,8 @@
+      ORDER BY n.code;
+     GET DIAGNOSTICS v_nf = ROW_COUNT;
+     v_np := v_np + v_nf;
+-    INSERT INTO public.place_facts (place_id, fact_code, fact_key, value, effective_from, source_note)
+-    SELECT p.id, n.fact, n.key, n.value, n.since, n.note FROM p32_facts n
++    INSERT INTO public.place_facts (place_id, fact_code, fact_key, value, effective_from, effective_to, source_note)
++    SELECT p.id, n.fact, n.key, n.value, n.since, n.until, n.note FROM p32_facts n
+       JOIN public.places p ON p.kind_code = n.kind AND p.state_code = 'TX' AND p.place_code = n.code AND daterange(p.effective_from, p.effective_to, '[)') @> c_on
+      WHERE NOT EXISTS (SELECT 1 FROM public.place_facts f WHERE f.place_id = p.id AND f.fact_code = n.fact AND f.fact_key IS NOT DISTINCT FROM n.key
+                                                             AND daterange(f.effective_from, f.effective_to, '[)') @> c_on)
+@@ -2254,10 +2298,10 @@
+                             WHERE p.kind_code = n.kind AND p.state_code = 'TX' AND p.place_code = n.code AND p.name = n.name AND p.effective_from = n.since
+                               AND q.place_code = coalesce(n.city, 'TX') AND daterange(p.effective_from, p.effective_to, '[)') @> c_on)
+         UNION ALL
+-        SELECT format('%s %s has no %s %s of %s', n.kind, n.code, n.fact, n.key, n.value) FROM p32_facts n
++        SELECT format('%s %s has no %s %s of %s%s', n.kind, n.code, n.fact, n.key, n.value, ' to ' || n.until) FROM p32_facts n
+          WHERE NOT EXISTS (SELECT 1 FROM public.places p JOIN public.place_facts f ON f.place_id = p.id
+                             WHERE p.kind_code = n.kind AND p.state_code = 'TX' AND p.place_code = n.code AND daterange(p.effective_from, p.effective_to, '[)') @> c_on
+-                              AND f.fact_code = n.fact AND f.fact_key IS NOT DISTINCT FROM n.key AND f.value = n.value
++                              AND f.fact_code = n.fact AND f.fact_key IS NOT DISTINCT FROM n.key AND f.value = n.value AND (n.until IS NULL OR f.effective_to = n.until)
+                               AND daterange(f.effective_from, f.effective_to, '[)') @> c_on)
+         UNION ALL
+         SELECT format('%s %s (%s): %s %s of %s is not on the published lists', p.kind_code, p.place_code, p.name, f.fact_code, f.fact_key, f.value)
+@@ -2278,6 +2322,15 @@
+              WHERE p.kind_code = 'combined_tax_area' AND p.state_code = 'TX' AND daterange(p.effective_from, p.effective_to, '[)') @> c_on) t
+          WHERE t.total IS DISTINCT FROM (SELECT (f.value #>> '{}')::numeric FROM public.place_facts f
+                                           WHERE f.place_id = v_tx AND f.fact_code = 'local_sales_tax_limit' AND daterange(f.effective_from, f.effective_to, '[)') @> c_on)
++        UNION ALL
++        SELECT format('combined area %s names %s, which one premise cannot all be recorded in', t.code, string_agg(t.key, ' and ' ORDER BY t.key)) FROM (
++            SELECT p.place_code AS code, k.fact_key AS key, g.exclusivity_group AS grp FROM public.places p
++              JOIN public.place_facts k ON k.place_id = p.id AND k.fact_code = 'sales_tax_also_charged' AND k.value = 'true'::jsonb AND daterange(k.effective_from, k.effective_to, '[)') @> c_on
++              JOIN public.place_kinds g ON g.kind_code = split_part(k.fact_key, ':', 1)
++             WHERE p.kind_code = 'combined_tax_area' AND p.state_code = 'TX' AND daterange(p.effective_from, p.effective_to, '[)') @> c_on) t
++         WHERE t.grp IS NOT NULL
++         GROUP BY t.code, t.grp
++        HAVING count(*) > 1 OR t.grp = (SELECT g.exclusivity_group FROM public.place_kinds g WHERE g.kind_code = 'combined_tax_area')
+         LIMIT 20) x;
+     IF v_bad IS NOT NULL THEN
+         RAISE EXCEPTION 'v5.4.2-32 postcondition: %', v_bad;
+@@ -2354,24 +2407,49 @@
+     LANGUAGE plpgsql STABLE
+     SET search_path = public, pg_temp
+     AS $$
++DECLARE
++    v_ids     uuid[];
++    v_area    uuid;
++    v_missing text;
+ BEGIN
+     IF p_service_location_id IS NULL OR p_on IS NULL OR p_recorded_at IS NULL THEN
+         RAISE EXCEPTION USING
+             MESSAGE = 'sales_tax_places_as_of: the premise, the date and the recorded-at instant are required (v5.4.2-32)',
+             ERRCODE = 'null_value_not_allowed';
+     END IF;
++    SELECT array_agg(w.place_id) INTO v_ids
++      FROM public.premise_places_as_of(p_service_location_id, p_on, 'tax', p_recorded_at) w
++      JOIN public.tax_kinds t ON t.tax_kind = 'sales_tax' AND w.kind_code = ANY (t.place_kinds)
++     WHERE w.relation = 'within';
++    v_area := (SELECT p.id FROM public.places p WHERE p.id = ANY (v_ids) AND p.kind_code = 'combined_tax_area');  -- one at most: its exclusive group
++    -- A list that is known, and a place on it the premise is not recorded
++    -- within as known at the instant: a bill read then would leave that tax
++    -- off, and once the record is put right no report would say so. An area
++    -- whose list is not known is refused below.
++    IF v_area IS NOT NULL THEN
++        IF public.combined_area_list_known(v_area, p_on, p_recorded_at) THEN
++            SELECT string_agg(f.fact_key, ', ' ORDER BY f.fact_key) INTO v_missing FROM public.place_facts f
++             WHERE f.place_id = v_area AND f.fact_code = 'sales_tax_also_charged' AND f.value = 'true'::jsonb
++               AND f.created_at <= p_recorded_at
++               AND daterange(f.effective_from, public.end_as_known(f.effective_to, f.closed_at, p_recorded_at), '[)') @> p_on
++               AND NOT EXISTS (SELECT 1 FROM public.places p WHERE p.id = ANY (v_ids) AND p.kind_code || ':' || p.place_code = f.fact_key);
++            IF v_missing IS NOT NULL THEN
++                RAISE EXCEPTION USING
++                    MESSAGE = format('sales_tax_places_as_of: premise %s is in a combined tax area where other places charge too, and is not recorded within %s on %s (as recorded by %s) (v5.4.2-32)', p_service_location_id, v_missing, p_on, p_recorded_at),
++                    ERRCODE = 'no_data_found',
++                    HINT = 'The sales tax there would be short: the bill stops until the premise is recorded in each, or its area or the area''s list is corrected.';
++            END IF;
++        END IF;
++    END IF;
+     RETURN QUERY
+-    WITH inside AS MATERIALIZED (
+-        SELECT w.* FROM public.premise_places_as_of(p_service_location_id, p_on, 'tax', p_recorded_at) w
+-          JOIN public.tax_kinds t ON t.tax_kind = 'sales_tax' AND w.kind_code = ANY (t.place_kinds)
+-         WHERE w.relation = 'within')
+-    SELECT i.place_id, i.kind_code, i.state_code, i.place_code, i.name FROM inside i
+-     WHERE NOT EXISTS (SELECT 1 FROM inside a WHERE a.kind_code = 'combined_tax_area'
+-                          AND NOT public.combined_area_admits(a.place_id, i.kind_code, i.place_code, p_on, p_recorded_at));
++    SELECT p.id, p.kind_code, p.state_code, p.place_code, p.name FROM public.places p
++     WHERE p.id = ANY (v_ids)
++       AND CASE WHEN v_area IS NULL THEN true
++                ELSE public.combined_area_admits(v_area, p.kind_code, p.place_code, p_on, p_recorded_at) END;
+ END;
+ $$;
+ COMMENT ON FUNCTION public.sales_tax_places_as_of(uuid, date, timestamp with time zone) IS
+-    'v5.4.2-32 (Ryan 2026-12-29; 34 TAC 3.334(g)(2)). The places whose sales tax is charged at a premise on a date, as known at an instant: the state and each place of a kind that levies sales tax that the premise is recorded within on the tax axis; but in a combined tax area only the state, the area, and the places its facts say still charge there. A place the area silences stays recorded and is left out here, so the core reads this and never the memberships. It names places, not rates: the utility''s own levy bills (tax_levy_as_of). Refuses what premise_places_as_of refuses, and (P0002) a premise in a combined tax area whose list is not known on the date: never read as "nothing else charges". A place the area names and the premise is not recorded in is not added (sales_tax_premise_gaps reports it); every argument required; invoker rights, RLS applies.';
++    'v5.4.2-32 (Ryan 2026-12-29; 34 TAC 3.334(g)(2)). The places whose sales tax is charged at a premise on a date, as known at an instant: the state and each place of a kind that levies sales tax that the premise is recorded within on the tax axis; but in a combined tax area only the state, the area, and the places its facts say still charge there. A place the area silences stays recorded and is left out here, so the core reads this and never the memberships. It names places, not rates: the utility''s own levy bills (tax_levy_as_of). Refuses what premise_places_as_of refuses, and (P0002) a premise in a combined tax area whose list is not known on the date, never read as "nothing else charges", or whose list names a place the premise is not recorded within on the date, as known at the instant: the answer would be short (sales_tax_premise_gaps lists both, as recorded now); every argument required; invoker rights, RLS applies.';
+ 
+ -- ----------------------------------------------------------------------------
+ -- 4. Premises whose sales tax passes the limit, cannot be told, or is short
+@@ -2402,8 +2480,18 @@
+           FROM public.service_locations l
+           JOIN public.customers c ON c.id = l.customer_id
+          WHERE l.tenant_id = p_tenant_id AND EXISTS (SELECT 1 FROM recorded r WHERE r.id = l.id)
++    ), missing AS MATERIALIZED (
++        -- In an area, and not in a place its list says still charges there.
++        -- Known to be outside it is no excuse: the area or that record is wrong.
++        SELECT a.id, coalesce(q.name, f.fact_key) AS name
++          FROM area a
++          JOIN public.place_facts f ON f.place_id = a.pid AND f.fact_code = 'sales_tax_also_charged' AND f.value = 'true'::jsonb
++                                   AND daterange(f.effective_from, f.effective_to, '[)') @> p_on
++          LEFT JOIN public.places q ON q.state_code = a.state AND q.kind_code || ':' || q.place_code = f.fact_key AND daterange(q.effective_from, q.effective_to, '[)') @> p_on
++         WHERE a.known AND NOT EXISTS (SELECT 1 FROM recorded o WHERE o.id = a.id AND o.kind || ':' || o.code = f.fact_key)
+     ), answerable AS MATERIALIZED (   -- picked first: the lookup refuses the others, and one refusal would end the report
+         SELECT r.* FROM premise r WHERE NOT EXISTS (SELECT 1 FROM area a WHERE a.id = r.id AND NOT a.known)
++                                    AND NOT EXISTS (SELECT 1 FROM missing n WHERE n.id = r.id)
+     ), charged AS (
+         SELECT r.id, r.ctype, r.state, t.service_type AS service, t.system_kind AS system, w.name, (t.terms ->> 'rate_percent')::numeric AS rate
+           FROM answerable r
+@@ -2428,22 +2516,14 @@
+       FROM premise r JOIN area a ON a.id = r.id AND NOT a.known
+      GROUP BY r.id, r.ctype
+     UNION ALL
+-    -- In an area, and not in a place its list says still charges there: that
+-    -- place's tax is left off the bill. Known to be outside it is no excuse:
+-    -- then the area or that record is wrong.
+-    SELECT r.id, 'area_place_not_recorded', NULL, NULL, r.ctype, NULL, NULL, array_agg(coalesce(q.name, f.fact_key) ORDER BY coalesce(q.name, f.fact_key))
+-      FROM premise r
+-      JOIN area a ON a.id = r.id AND a.known
+-      JOIN public.place_facts f ON f.place_id = a.pid AND f.fact_code = 'sales_tax_also_charged' AND f.value = 'true'::jsonb
+-                               AND daterange(f.effective_from, f.effective_to, '[)') @> p_on
+-      LEFT JOIN public.places q ON q.state_code = a.state AND q.kind_code || ':' || q.place_code = f.fact_key AND daterange(q.effective_from, q.effective_to, '[)') @> p_on
+-     WHERE NOT EXISTS (SELECT 1 FROM recorded o WHERE o.id = r.id AND o.kind || ':' || o.code = f.fact_key)
++    SELECT r.id, 'area_place_not_recorded', NULL, NULL, r.ctype, NULL, NULL, array_agg(n.name ORDER BY n.name)
++      FROM premise r JOIN missing n ON n.id = r.id
+      GROUP BY r.id, r.ctype
+      ORDER BY 1, 2, 3, 4;
+ END;
+ $$;
+ COMMENT ON FUNCTION public.sales_tax_premise_gaps(uuid, date) IS
+-    'v5.4.2-32. Premises whose sales tax is wrong or cannot be told as recorded, on p_on. problem = over_limit (Ryan 2026-12-29: such a bill stops): for a service and system, the utility''s own local sales tax rows that would be charged (sales_tax_places_as_of; the state''s own tax left out) add to more than the state''s limit (local_sales_tax_limit), with the total, the limit and the places; a record is wrong, usually a combined tax area nobody recorded, sometimes a levy or a published fact. limit_not_known: local rows would be charged and no limit is recorded for the date. area_list_not_known (Ryan 2026-12-30): the premise is in a combined tax area and what else charges there is not known on the date; places names the area. area_place_not_recorded: the premise is in a combined tax area and not recorded within a place its facts say still charges there, so that tax would be left off; places names them. A residential customer counts only rows that reach homes; the customer type is as it stands now. A place with no row of the utility''s counts nothing here (tax_levy_reference_gaps finds it). It reads what is committed now, so a clean report never replaces the bill''s own stop. Run it before billing, for the date the bills read; both arguments required; invoker rights, RLS applies.';
++    'v5.4.2-32. Premises whose sales tax is wrong or cannot be told as recorded, on p_on. problem = over_limit (Ryan 2026-12-29: such a bill stops): for a service and system, the utility''s own local sales tax rows that would be charged (sales_tax_places_as_of; the state''s own tax left out) add to more than the state''s limit (local_sales_tax_limit), with the total, the limit and the places; a record is wrong, usually a combined tax area nobody recorded, sometimes a levy or a published fact. limit_not_known: local rows would be charged and no limit is recorded for the date. area_list_not_known (Ryan 2026-12-30): the premise is in a combined tax area and what else charges there is not known on the date; places names the area. area_place_not_recorded: the premise is in a combined tax area and not recorded within a place its facts say still charges there, so the lookup refuses; places names them, and the limit is not judged until they are recorded. A residential customer counts only rows that reach homes; the customer type is as it stands now. A place with no row of the utility''s counts nothing here (tax_levy_reference_gaps finds it). It reads what is committed now, so a clean report never replaces the bill''s own stop. Run it before billing, for the date the bills read; both arguments required; invoker rights, RLS applies: with no user set it returns no rows, which is not a clean report.';
+ 
+ -- ----------------------------------------------------------------------------
+ -- 5. The published-rate report reads the combined areas
+@@ -2488,8 +2568,9 @@
+                        -- one whose list is not known silences nothing (a false alarm, never a missed one)
+                        AND NOT EXISTS (SELECT 1 FROM public.premise_place_memberships a
+                                         WHERE a.service_location_id = m.service_location_id AND a.axis = 'tax' AND a.relation = 'within' AND a.voided_at IS NULL
+-                                          AND a.place_kind = 'combined_tax_area' AND daterange(a.valid_from, a.valid_to, '[)') @> p_on
+-                                          AND CASE WHEN public.combined_area_list_known(a.place_id, p_on, 'infinity'::timestamptz)
++                                          AND daterange(a.valid_from, a.valid_to, '[)') @> p_on
++                                          AND CASE WHEN a.place_kind <> 'combined_tax_area' THEN false  -- first: the two below refuse any other place
++                                                   WHEN public.combined_area_list_known(a.place_id, p_on, 'infinity'::timestamptz)
+                                                    THEN NOT public.combined_area_admits(a.place_id, p.kind_code, p.place_code, p_on, 'infinity'::timestamptz) ELSE false END))
+             OR (p.kind_code = 'state'
+                 AND EXISTS (SELECT 1 FROM public.service_locations l

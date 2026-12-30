@@ -129,6 +129,7 @@ for l in lines('comptroller-combined-area-2026-12-29.tsv'):
 if set(A) != set(area_rows): die(f'areas on one list only: {set(A) ^ set(area_rows)}')
 cn = {norm(places[k][0].replace('Town of ', '')): k for c, k in code_of.items()}
 UNKNOWN, page_only = '6109616', set()
+UNTIL = '2027-01-01'                       # the lists are the quarter's: known to its end (Ryan 2026-12-30)
 for c, (n, r, d, also) in A.items():
     if abs(r - float(rate[c]) * 100) > 1e-9: die(f'area {n}: page {r}, file {rate[c]}')
     also = set(also)
@@ -139,7 +140,7 @@ for c, (n, r, d, also) in A.items():
     if c == UNKNOWN:                                           # Itasca: what still charges is not known (Ryan 2026-12-30); neither list names a place, and the rate falls short of the limit
         if also or abs(tot - .015) > 1e-9: die(f'area {n}: the lists now say {sorted(also)}, {tot}')
     elif abs(tot - .02) > 1e-9: die(f'area {n}: {tot} with {sorted(also)}')
-    else: out['list_known'].append((c,))
+    else: out['list_known'].append((c, UNTIL))
     par = cn.get(norm(n.split('/')[0]))
     if not par: die(f'area {n}: no city')
     out['area'].append((c, n, par, d)); out['rate'].append(('combined_tax_area', c, pct(rate[c])))
