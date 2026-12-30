@@ -6,6 +6,19 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-30 (scenarios) — Kyle's twelve answers on bills, fees, and moving in and out, folded in
+
+- **What.** Kyle answered both of Ryan's messages of 2026-12-29 by Slack; the answers are filed in GBM (`application/kyle-decisions-2026-12-30-bills-fees-and-moving-out.md`, Section CJ) with his words. Those that change what the scenarios expected:
+  - **A bill sent late is due counted from the day it was sent, for everything, and the customer is told** (SCN-0196). Before, the printed due date stayed and only the penalty waited.
+  - **A refund whose money has not left is stopped** when a check comes back or a move-out is cancelled; once sent it stands (SCN-0226, 0228). Before, a started refund always went out.
+  - **The deposit's share of a disputed charge is held at a move-out**, not applied; a payment plan's remaining installments are paid (SCN-0220, 0223).
+  - **Twelve good months are billed months** (SCN-0230: the landlord's $300.00 stays held at five of twelve; it was returned before).
+  - **A fee a tariff fixes cannot be forgiven unless the tariff or ordinance allows it**, that authority on file (service orders).
+  - Confirmed as provisional: a corrected write-off stays written off; a non-payment cut-off settles the deposit; an unserved applicant is refunded in full; a plan keeps its dates.
+- **This stream's readings, to confirm with Kyle (K-32):** billed months at Bluebonnet, whose tariff says "after 12 months"; the final bill before a plan's later installments; a tariff that wants a disputed bill paid governs (SCN-0218); Pecan Flat's deposit survives a cut-off; the 2026-12-02 waiver of a returned-payment fee is not an exception. *Why:* his standing rule that the tariff governs, and otherwise his later or literal words.
+- **For counsel (C-04):** two applicants with leases for one house.
+- **Not reviewed** by the outside reviewers yet; figures recomputed here only.
+
 ## 2026-12-30 (scenarios) — Ryan: Kyle's dispute rule replaces the 60-day limit at a city with no rule of its own
 
 - **At a city with no dispute rule, a disputed amount stays protected until a decision is recorded; day 60 sends it to a supervisor and ends nothing (Ryan, 2026-12-30: "go with Kyle's rule").** *Why:* the city controls how long the investigation takes, so the customer does not pay for the delay; the supervisor's list deals with a forgotten dispute, which was the reason for the 60-day limit. *Why not* a hard limit: in SCN-0176's case it charges $6.04 on Feb 2 and allows a cut-off from Feb 10 while the meter test is still running. *Known cost, stated to Ryan:* a city that ignores its supervisor list waits longer for its money. *Replaces* the 60-day end of 2026-11-07 and the next-bill rule at day 60 of 2026-11-22. Where 16 TAC §7.45 binds, its 60 days stand. *Schema:* the -25 default rows and AC-46 change (money; the board). *Where it lives:* `scenarios/disputes.md` SCN-0174, 0176.
