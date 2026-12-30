@@ -10,7 +10,7 @@ Already elsewhere, not repeated here: a void and its rebill (SCN-0002, 0003), a 
 
 ### SCN-0069 — A rate keyed wrong is corrected by a new record: the bill already issued keeps the old rate until it is rebilled
 
-*Status:* draft (2026-11-05), not yet sent to Kyle. Built (CI-001 and CI-002 for rate versions, REP+PROT; v5.4.2-03).
+*Status:* draft (2026-11-05), its question ruled by Kyle 2026-12-02 (batch 3 question 2), figures not checked (K-31). Built (CI-001 and CI-002 for rate versions, REP+PROT; v5.4.2-03).
 *Rule:* a rate version records when it is in force and when it was recorded. A wrong value is corrected by recording a successor, which names the version it supersedes, and closing the wrong version as superseded, with a reason; both stay readable. A lookup names both dates, and its answer depends on both. An issued bill is not changed by a correction; rebilling it is a separate act. Sources: CI-001, CI-002; Kyle 10-15 (R-12: closings of the record, not in-place edits); CI-005 (a rebill uses the original period's rates, as now known).
 
 **Given** Bluebonnet's Oct 1, 2026 rate change was entered on Sep 20 with the distribution rate keyed **$2.69** per Mcf instead of the tariff's $2.96 (**invented**). The November bill was issued at the keyed rate:

@@ -8,7 +8,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 - BB-01's November bill is the reference bill of `cancel-rebill.md`: **$65.83**, issued Mon Nov 16, 2026, due Tue Dec 1.
 - GP-06's rates are SCN-0027's (**invented**): $15.00 a month and $4.10 per Mcf, no tax line. Gulf Plains charges no late penalty here (**invented**).
 - Each scenario stands alone unless it says it continues another; the same customer may be on different facts elsewhere. New customers (**invented**; GP-06 and BB-09 are also in `unmatched-cash-and-pledges.md` and the cast): **GP-06** (Gulf Plains, residential, unincorporated area), **BB-09** (Bluebonnet, renter outside the city, R-R, deposit $250) and **PL-02** (Prairie Line, Fremont, residential). Dates are 2026 unless stated.
-- A balance after a bounce is **before any late penalty** for the bill it reopens: whether one posts is SCN-0084's Open.
+- A balance after a bounce is **before any late penalty** for the bill it reopens: one posts on the day the return is recorded where the due date has passed (Kyle 12-02; SCN-0084).
 - Within one bill, every utility here pays the fixed charge, then usage, then riders, then taxes, then fees (**invented**; each utility enters its own order at setup, Kyle 10-15, K-05).
 
 ---
@@ -38,7 +38,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ---
 
-### SCN-0082 — A customer pays more than is owed: the extra is not taken, or is held with the customer's approval
+### SCN-0082 — A customer pays more than is owed: the extra is not taken, or is refunded or held by the utility's setting
 
 *Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (v5.4.2-23: a held overpayment names its approval, once, for exactly its amount).
 *Rule:* what a payment leaves after every open bill is either not taken, or held as a credit when the customer approves applying it to later bills (at a counter; otherwise the utility's hold-or-refund setting decides, (c)); the approval records the amount, who recorded it and when, and is never edited. Sources: Kyle 10-15, R-06; a customer's credits are one pot (Kyle 10-30).
@@ -73,7 +73,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0084 — A check comes back unpaid: the bill reopens at its own age, and the tariff's fees are charged
 
-*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). The reversal is built (v5.4.2-23); the fee is a one-off charge the tariff allows (Kyle 10-15, R-01); the late-penalty rules are not built (R-11).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). The reversal is built (v5.4.2-23); the fee is a one-off charge the tariff allows (Kyle 10-15, R-01); the late-fee rules are built (v5.4.2-35), and the cast's tariffs are not entered as their rows.
 *Rule:* a returned payment is reversed in full by an entry that names it, after the bills it was paying are opened again. The bill keeps its own date and age. A returned-payment fee is charged only where the utility's tariff states one, with no default. Sources: R-02 and CI-017; Kyle 10-15 (R-05: money is add-only; a status names the entry behind it); CI-052; Pecan Flat's tariff (`cast.md` §1, from Stinnett).
 
 **Given** PF-01's bill, issued Nov 20, 2026, due Dec 1 (issue date **invented**): 5.0 Mcf × $9.00 = $45.00, plus gas 5.0 Mcf × $6.10 (**invented**) = $30.50: **$75.50**. PF-01 pays it by check on Mon Nov 30.
@@ -301,7 +301,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 **Then**
 - **(a)** Refused as a second posting, and recognized as a repeat: the same payer and amount. One payment of $65.83.
 - **(b)** Refused, and not treated as a repeat: the amounts differ, so it goes to an operator.
-- **(c)** The app's own token stops the second press before it reaches the processor. If both were taken, both really arrived: two payments, the second left over (SCN-0082's Open).
+- **(c)** The app's own token stops the second press before it reaches the processor. If both were taken, both really arrived: two payments, the second left over (SCN-0082).
 - **(d)** The second is refused as the first refund's number again; under its own number it is accepted ($50.83 of T-101 left).
 - **(f)** Declined: no payment, and no confirmation. Timed out: none until the processor answers; if it had accepted, the retry with the same token posts once, and the confirmation follows. The app's, not the database's.
 - **(e)** The database does not catch it, since the source differs; the core matches the two and posts one.
@@ -328,7 +328,7 @@ And for BB-09, also on draft, with a C01 notice of its own on Nov 30 and not yet
 - **(f)** The draft failed inside the window, before there was reasonable opportunity to act: reversed as (a), and no late penalty posts on the $60.00 (CI-057).
 - **(g)** The window ended Dec 8 with the notice not acted on, so the failure is the utility's, and no late penalty posts on the $60.00.
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** no late penalty in (g). The rule on a corrected account number (CI-057) does not say, so the default protects the customer, because the failure is the utility's (Kyle 11-03, answer 12: "protect the customer"). Whether the penalty is never charged, or charged and reversed, is bookkeeping, the stream's to settle: the customer ends in the same place, and a reversed penalty never counts against them (Kyle 11-05, answer 5).
-- Where a tariff has a returned-payment fee (Kyle 12-02, batch 4 question 4): charged in (a), and in (f), where the account number was wrong and the utility had no reasonable time to act; not in (b), unauthorized, nor in (g), the utility's own failure.
+- Where a tariff has a returned-payment fee (Kyle 12-02, batch 4 question 4): charged in (a); not in (b), unauthorized, nor in (g), the utility's own failure. **Open (Kyle):** in (f) his table charges R04, but BB-09's bank had sent the right number and nobody was at fault. *Provisional (customer-protective):* no fee, as no late penalty.
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** when the second presentment in (a) fails too, or the account is closed (R02), the return is reversed with its code and sent to an operator, with no new debit, as already built (see (c)). The bill is then simply unpaid under the ordinary payment and tariff rules, and any fee follows the tariff (Kyle 11-03; the question above, for a return the bank caused).
 
 ---
@@ -344,7 +344,7 @@ And for BB-09, also on draft, with a C01 notice of its own on Nov 30 and not yet
 
 **Then**
 - **(a)** Refused.
-- **(b)** Refused while the $56.83 is applied to the bill: the application is undone first, then the payment reversed, then $65.83 recorded (customer's date Dec 1, method lockbox or office receipt) and applied. $65.83 − $56.83 + $56.83 − $65.83 = **$0.00**. The November bill was paid on time: no penalty; had one posted for the $9.00 on Dec 2 (its base is SCN-0033's Open), it is reversed as in SCN-0034. The reversal names the $56.83 payment; both payments stay on record.
+- **(b)** Refused while the $56.83 is applied to the bill: the application is undone first, then the payment reversed, then $65.83 recorded (customer's date Dec 1, method lockbox or office receipt) and applied. $65.83 − $56.83 + $56.83 − $65.83 = **$0.00**. The November bill was paid on time: no penalty; had one posted for the $9.00 on Dec 2 (10% of the unpaid part, SCN-0033), it is reversed as in SCN-0034. The reversal names the $56.83 payment; both payments stay on record.
 - **(c)** The pending payment is voided; nothing was on the ledger to reverse. A posted payment cannot be voided, and a reversed one cannot be reopened.
 - Where only part is wrong, a partial reversal is also possible (SCN-0101); full reversal and re-entry is this stream's reading of the usual workflow.
 
@@ -361,8 +361,8 @@ And for BB-09, also on draft, with a C01 notice of its own on Nov 30 and not yet
 
 **Then**
 - **(a)** Refused: November is closed. **(b)** Accepted, once the application to the bill is undone; the undo is dated in December too, and one dated in November is refused.
-- November's closed figures still show $0.00. On Dec 15 BB-01 owes **$65.83**, aged 29 days, from Nov 16: in 0–30 days.
-- **(c)** As above, but BB-01 also has a payment of Nov 24, $20.00, unapplied (**invented**), so November closed at −$20.00. After the Dec 14 return BB-01 owes $45.83. A refund of the $20.00 dated Nov 30 is refused, and the same refund dated Dec 14 accepted: **$65.83**.
+- November's closed figures still show $0.00. On Dec 15 BB-01 owes **$65.83** on the bill, before the late penalty the return posts on Dec 14 (10% gross, $6.59: $72.42 in all; SCN-0084), aged 29 days, from Nov 16: in 0–30 days.
+- **(c)** As above, but BB-01 also has a payment of Nov 24, $20.00, unapplied (**invented**), so November closed at −$20.00. After the Dec 14 return BB-01 owes $45.83, before that penalty. A refund of the $20.00 dated Nov 30 is refused, and the same refund dated Dec 14 accepted: **$65.83**.
 
 ---
 

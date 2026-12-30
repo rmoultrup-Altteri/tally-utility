@@ -285,18 +285,18 @@ How far back a correction may reach, and what is given up. Invariants: CI-008 (t
 
 ### SCN-0039 — A refund reaching before the utility went live, for bills it never loaded, is held, not declined
 
-*Status:* draft (2026-11-04), not yet sent to Kyle. Reviewer gap (Codex, Opus, 2026-11-02). How the held stretch's refund posts after the rest was delivered is the delivery patch's (v5.4.2-14).
+*Status:* draft (2026-11-04); its question ruled by Kyle 2026-12-02 (batch 3 question 3), figures not checked by him. Reviewer gap (Codex, Opus, 2026-11-02). How the held stretch's refund posts after the rest was delivered is the delivery patch's (v5.4.2-14).
 *Rule:* a fast meter's refund over the whole window is mandatory. A stretch of the window for which the platform holds no bill cannot be computed, so it is held with a validated reason; the rest of the correction goes ahead. A "legacy records not loaded" hold covers only days before the utility went live, and it closes by a record or by a supervisor's estimate from a recorded basis, never as unrecoverable (Kyle 12-02, batch 3 question 3: §7.45(7)(B)(v)(I) makes the correction mandatory). The case cannot freeze while any day of the window is neither billed nor held. Sources: R-37(c); a2-rules §10.1, §10.2, §11.3 (H2, H7, H10).
 
 **Given** the common facts, except the meter is **fast** and Gulf Plains' bills from before going live on Jan 15, 2026 were not loaded: the platform's first bill on this meter covers Jan 15–31 (**invented**: the cycle restarted at go-live), with an error of $4.50 (**invented**); the bills from February are the common table's. No earlier test.
 
-**When** the correction is evaluated and frozen (a) with no hold; (b) after a "legacy records not loaded" hold for Dec 15, 2025 – Jan 14, 2026; then (c) a supervisor tries to close that hold as unrecoverable.
+**When** the correction is evaluated and frozen (a) with no hold; (b) after a "legacy records not loaded" hold for Dec 15, 2025 – Jan 14, 2026; then (c) a supervisor tries to close that hold as unrecoverable; (d) the supervisor closes it from the old system's record and an estimate.
 
 **Then**
 - The window starts Dec 15, 2025. The bills on the platform give a refund of **$24.10** (Jan 15–31 $4.50, Feb $7.90, Mar $5.10, Apr $3.30, May $2.10, Jun 1–14 $1.20).
 - **(a)** The freeze is refused: 31 days of the window (Dec 15 – Jan 14) are neither billed nor held.
 - **(b)** The hold is accepted (it ends before go-live). The case freezes, and the $24.10 is refunded now. The hold stays on the open-holds list.
-- **(c)** Refused: this kind of hold never closes as unrecoverable. A supervisor releases it month by month with the old system's record attached, or, for a month with no record, sets the refund from a stated basis, never zero. No full load of the old bills is needed. The case is then re-evaluated to include it. **Built otherwise:** the hold closes only when the bills are loaded (board, rates).
+- **(c)** Refused: this kind of hold never closes as unrecoverable. A supervisor releases it month by month with the old system's record attached, or, for a month with no record, sets the refund from a stated basis, never zero. No full load of the old bills is needed. The case is then re-evaluated to include it. The database accepts either close; the limit on how the hold closes is the core's, and its written rule allows loaded records or billed units entered by hand, not yet a supervisor's estimate (`a2-rules-for-the-core.md` §11.3; board, rates).
 - A hold on any day from Jan 15 is refused: the platform billed those days.
 - **(d)** The old system's record shows a January bill but none for December. The supervisor sets the refund for Jan 1 – 14 from the record, and for Dec 15 – 31 from the meter's error applied to the usage at the address in December of the year before (**invented** basis), recording it. At a city that states no rule, answer 12 of 11-05 stands instead: a month with no surviving record is refunded nothing (SCN-0019 a′).
 

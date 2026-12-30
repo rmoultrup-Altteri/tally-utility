@@ -104,7 +104,7 @@ Taking, holding, refunding and applying a customer's deposit. Invariants: CI-125
 **Then**
 - **(a)** The deposit is **$40.00**, category senior, law class residential, citing Pecan Flat's tariff record.
 - **(b)** The deposit is **$100.00**, category residential. When PF-02 later proves a date of birth, the $60.00 difference is returned right away, as a correction of the deposit, not a deposit refund: on the next bill as a credit, or by check if PF-02 asks. Pecan Flat's no-refund-while-service-continues rule does not apply to it (Kyle 11-05, answer 7). The deposit is then $40.00, category senior.
-- **Settled by rule (2026-11-25, triage of Kyle's questions):** the proof is the same date-of-birth check as at sign-up, which Kyle already uses as proof of age (Kyle 11-05, answer 18). The $60.00 correction has no time limit unless the tariff states one: Kyle calls it a correction returned right away (Kyle 11-05, answer 7), and a missing rule never holds back money owed to the customer (Kyle 11-03, answer 8).
+- **Provisional (2026-11-25, from Kyle's earlier answers; he lists it as still open, 12-02):** the proof is the same date-of-birth check as at sign-up, which Kyle already uses as proof of age (Kyle 11-05, answer 18). The $60.00 correction has no time limit unless the tariff states one: Kyle calls it a correction returned right away (Kyle 11-05, answer 7), and a missing rule never holds back money owed to the customer (Kyle 11-03, answer 8).
 
 ---
 
