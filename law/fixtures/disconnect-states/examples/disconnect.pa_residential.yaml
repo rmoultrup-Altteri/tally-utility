@@ -5,7 +5,7 @@ citation: 52 Pa. Code 56.82-56.116
 notices:
   kind: rule
   steps:
-    - {id: n1, notice: disconnection_notice, channels: [mail, hand_delivery], languages: [en], contents: [cutoff_date, dispute_route], wait: {count: 10, unit: calendar_days}, good_for: {kind: days, days: 60}}
+    - {id: n1, notice: disconnection_notice, channels: [mail, hand_delivery], languages: [en], contents: [cutoff_date, dispute_route], wait: {count: 10, unit: calendar_days}, wait_until: cutoff, good_for: {kind: days, days: 60}}
   citation: 52 Pa. Code 56.91
 earliest: {kind: none, citation: 52 Pa. Code 56.91}
 closed_days: {kind: rule, staffed_that_day: true, staffed_next_day: true, barred_weekdays: [5, 6, 7], citation: 52 Pa. Code 56.82}
@@ -13,6 +13,6 @@ weather: {kind: none, citation: 52 Pa. Code 56.100}
 medical: {kind: rule, file_within: {count: 0, unit: calendar_days, from: cutoff_date}, hold: {days: 30, from: receipt, shorter_by_agreement: false}, renewals: 2, plan_required: false, on_plan_breach: hold_stands, citation: 52 Pa. Code 56.111-56.116}
 pledge: {kind: none, citation: 52 Pa. Code 56.100}
 debts: {kind: rule, codes: [previous_occupant], citation: 52 Pa. Code 56.83}
-stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay, dispute, medical_hold], disconnect_execute: [bankruptcy_stay, dispute, medical_hold], citation: 52 Pa. Code 56.98}
+stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [arrears_below_floor, bankruptcy_stay, dispute, medical_hold, non_disconnectable_debt, notice_sequence_incomplete], disconnect_execute: [arrears_below_floor, bankruptcy_stay, closed_day, dispute, medical_hold, non_disconnectable_debt, notice_sequence_incomplete], citation: 52 Pa. Code 56.98}
 floor: {kind: amount, amount: 25, citation: 52 Pa. Code 56.83(10)}
 charge: {kind: delegated, note: The utility's tariff.}

@@ -7,7 +7,7 @@ citation: 16 TAC 7.45(4); 16 TAC 7.460
 notices:
   kind: rule
   steps:
-    - {id: n1, notice: disconnection_notice, channels: [mail, certified_mail, hand_delivery], languages: [en, es], contents: [termination_words, cutoff_date, where_to_pay, emergency_relief], wait: {count: 5, unit: working_days}, good_for: {kind: no_limit}}
+    - {id: n1, notice: disconnection_notice, channels: [mail, certified_mail, hand_delivery], languages: [en, es], contents: [termination_words, cutoff_date, where_to_pay, emergency_relief], wait: {count: 5, unit: working_days}, wait_until: cutoff, good_for: {kind: no_limit}}
   citation: 16 TAC 7.45(4)(C)
 earliest: {kind: after_due, count: 5, unit: working_days, citation: 16 TAC 7.45(4)(C)}
 closed_days: {kind: rule, staffed_that_day: true, staffed_next_day: true, barred_weekdays: [], citation: 16 TAC 7.45(4)(F)}

@@ -1,6 +1,6 @@
 # No notice step in the text we hold: as Stinnett, the notice is the platform's requirement.
 citation: City of Brenham gas tariff
-notices: {kind: steps, steps: [{id: n1, notice: disconnection_notice, channels: [mail], languages: [en, es], contents: [dispute_route, cutoff_date], wait: {count: 10, unit: calendar_days}, good_for: {kind: days, days: 60}}]}
+notices: {kind: steps, steps: [{id: n1, notice: disconnection_notice, channels: [mail], languages: [en, es], contents: [dispute_route, cutoff_date], wait: {count: 10, unit: calendar_days}, wait_until: cutoff, good_for: {kind: days, days: 60}}]}
 earliest: {kind: after_due, count: 1, unit: calendar_days}
 closed_days: {kind: rule, staffed_that_day: true, staffed_next_day: true, barred_weekdays: [6, 7]}
 weather: {kind: none}

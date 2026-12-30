@@ -7,7 +7,7 @@ and function-body checking on) to a fresh clone of a base without -37
 named check:
 
   battery check (V K F N D W M L Q H)  battery-37.sql
-  DR1-DR8                          races/disconnect-37.sh
+  DR1-DR9                          races/disconnect-37.sh
   APPLY:<phrase>                   the patch itself must refuse, with that phrase
 
 CAUGHT only when the FIRST failure printed is the named check's (the -21
@@ -110,13 +110,13 @@ MUTATIONS = [
     ("M35", "wording that lacks what the step requires", "D2b", infn("enforce_disconnect_rules_cited", "IF v_bad IS NOT NULL THEN\n                    RAISE EXCEPTION USING\n                        MESSAGE = format('%s: the wording", "IF false THEN\n                    RAISE EXCEPTION USING\n                        MESSAGE = format('%s: the wording")),
     ("M36", "a day short of the wait", "D2b", infn("enforce_disconnect_rules_cited", "v_day < (s #>> '{wait,count}')", "v_day + 1 < (s #>> '{wait,count}')")),
     ("M37", "a day more than the wait", "D2c", infn("enforce_disconnect_rules_cited", "v_day < (s #>> '{wait,count}')", "v_day <= (s #>> '{wait,count}')")),
-    ("M38", "a step the rule does not have", "D2d", infn("enforce_disconnect_rules_cited", "AND NOT x.step_id = ANY (v_known);", "AND false;")),
+    ("M38", "a step the rule does not have", "D2d", infn("enforce_disconnect_rules_cited", "AND NOT (x.service_type || '/' || x.step_id) = ANY (v_known);", "AND false;")),
     ("M39", "a sending after the day decided", "D2e", infn("enforce_disconnect_rules_cited", "IF v_day > NEW.evaluation_date THEN", "IF false THEN")),
     ("M40", "a cut-off before the day the notice names", "D2f", infn("enforce_disconnect_rules_cited", "v_named IS NULL OR (NEW.act = 'disconnect_execute' AND v_named > NEW.evaluation_date)", "v_named IS NULL")),
     ("M41", "… nor on that day", "D1k", infn("enforce_disconnect_rules_cited", "v_named > NEW.evaluation_date", "v_named >= NEW.evaluation_date")),
     ("M42", "the order held to the day named too", "D2h", infn("enforce_disconnect_rules_cited", "(NEW.act = 'disconnect_execute' AND v_named > NEW.evaluation_date)", "v_named > NEW.evaluation_date")),
     ("M43", "a notice cited by a late fee", "D2i", infn("enforce_collections_decision_notice", "d.act NOT IN ('disconnect_order', 'disconnect_execute')", "d.act IS NULL")),
-    ("M44", "one sending for two steps, or no days between them", "D2l", infn("enforce_disconnect_rules_cited", "IF v_first - v_gone < (v_prior", "IF false AND v_first - v_gone < (v_prior")),
+    ("M44", "no days between two steps", "D2n2", infn("enforce_disconnect_rules_cited", "IF v_prior ->> 'wait_until' = 'next_step' AND v_first - v_gone < (v_prior", "IF false AND v_first - v_gone < (v_prior")),
     ("M45", "a nonpayment notice for a cut-off for danger", "D4f", infn("enforce_disconnect_rules_cited", "AND nr.service_type = v_service AND nr.ground = v_tariff.ground", "AND nr.service_type = v_service")),
     ("M46", "an exemption judged on the day decided, not sent", "D5f", infn("disconnect_languages_missing", "@> (c.sent_at AT TIME ZONE 'UTC')::date", "@> (now() AT TIME ZONE 'UTC')::date")),
     ("M47", "an exemption ended under a decision", "D5h2", infn("enforce_notice_exemption_unrelied", "IF cardinality(v_missing) > 0 THEN", "IF false THEN")),
@@ -149,7 +149,7 @@ MUTATIONS = [
     ("M72", "a pledge received before it was made", "L1b", infn("enforce_agency_pledge_received", "NEW.received_on < NEW.pledged_on OR", "")),
     # ---- the rule of the day (Q)
     ("M73", "a rule closed under a decision", "Q1", infn("disconnect_tariff_close_floor", "WHERE c.disconnect_tariff_id = p_tariff_id", "WHERE false")),
-    ("M74", "the rule of the day the notice went out", "Q1", infn("enforce_collections_decision_rule", "NEW.governing_date := d.evaluation_date;\n        PERFORM", "NEW.governing_date := d.evaluation_date - 10;\n        PERFORM")),
+    ("M74", "the rule of the day the notice went out", "D2o3", infn("enforce_collections_decision_rule", "NEW.governing_date := d.evaluation_date;\n        PERFORM", "NEW.governing_date := d.evaluation_date - 10;\n        PERFORM")),
     ("M75", "a notice past its days", "Q9", infn("enforce_disconnect_rules_cited", "s #>> '{good_for,kind}' = 'days'", "s #>> '{good_for,kind}' = 'weeks'")),
     ("M76", "a tariff the law has overtaken", "Q11", infn("enforce_disconnect_rules_cited", "IF cardinality(v_loose) > 0 THEN", "IF false THEN")),
     # ---- the invariant (H)
@@ -169,16 +169,16 @@ MUTATIONS = [
     ("M88", "a hold any customer may shorten, against a law that lets none", "F2i", infn("disconnect_tariff_compare", "AND ((l #> '{hold,shorter_by_agreement}') = 'true'::jsonb OR (t #> '{hold,shorter_by_agreement}') = 'false'::jsonb)", "")),
     ("M89", "the Texas city row silent on a senior's delay", "K1", rep(r'\"disconnect_execute\":[\"bankruptcy_stay\",\"elderly_due_date_delay\",\"non_disconnectable_debt\"]', r'\"disconnect_execute\":[\"bankruptcy_stay\",\"non_disconnectable_debt\"]')),
     ("M90", "a notice whose bill and meter disagree, with nothing cited", "N4b", infn("enforce_disconnect_rules_cited", "IF v_services IS NULL THEN", "IF false THEN")),
-    ("M91", "a bill and a meter that disagree read as nobody knowing", "N4a", infn("disconnect_services", "WHEN NOT EXISTS (SELECT 1 FROM charged) THEN '{}'::text[] END", "ELSE '{}'::text[] END")),
+    ("M91", "a bill and a meter that disagree read as nobody knowing", "N4a", infn("disconnect_services", "WHEN EXISTS (SELECT 1 FROM silent) THEN '{}'::text[] END", "ELSE '{}'::text[] END")),
     ("M92", "a consolidated bill's gas at another premises", "N4d", infn("disconnect_services", "coalesce(b.location_id = p_decision.location_id, true) AS here", "true AS here")),
-    ("M93", "a notice that named too early a day", "D2o", infn("enforce_disconnect_rules_cited", "IF v_named - v_day < v_wait THEN", "IF false THEN")),
-    ("M94", "… measured by the rule of the day of the cut-off", "Q7", infn("enforce_disconnect_rules_cited", "IF v_named - v_day < v_wait THEN", "IF v_named - v_day < (s #>> '{wait,count}')::integer THEN")),
-    ("M95", "a notice of a paid bill", "D2p", infn("enforce_disconnect_rules_cited", "(b.status = 'void' OR (b.status = 'paid' AND v_tariff.ground = 'nonpayment'))", "b.status = 'void'")),
-    ("M96", "a notice of a voided bill", "D2p", infn("enforce_disconnect_rules_cited", "(b.status = 'void' OR (b.status = 'paid' AND", "((b.status = 'paid' AND")),
+    ("M93", "a notice that named too early a day", "D2o", infn("enforce_disconnect_rules_cited", "IF (v_named - v_day + CASE WHEN (n.sent_at AT TIME ZONE 'UTC')::time < '10:00' THEN 1 ELSE 0 END) < v_wait THEN", "IF false THEN")),
+    ("M94", "… measured by the rule of the day of the cut-off", "Q7", infn("enforce_disconnect_rules_cited", "END) < v_wait THEN", "END) < (s #>> '{wait,count}')::integer THEN")),
+    ("M95", "a notice of a paid bill", "D2p", infn("enforce_disconnect_rules_cited", "WHERE b.id = n.invoice_id AND (b.status = 'void' OR (b.status = 'paid' AND v_tariff.ground = 'nonpayment'))", "WHERE b.id = n.invoice_id AND b.status = 'void'")),
+    ("M96", "a notice of a voided bill", "D2p", infn("enforce_disconnect_rules_cited", "WHERE b.id = n.invoice_id AND (b.status = 'void' OR (b.status = 'paid' AND", "WHERE b.id = n.invoice_id AND ((b.status = 'paid' AND")),
     ("M97", "a notice from the old system", "D2q", infn("enforce_disconnect_rules_cited", "IF n.is_load THEN", "IF false THEN")),
     ("M98", "a notice that names no day", "D2r", infn("enforce_disconnect_rules_cited", "v_named IS NULL OR (NEW.act", "(NEW.act")),
     ("M99", "a notice about another meter", "D2s", infn("enforce_disconnect_rules_cited", " AND (nd.meter_id IS NULL OR nd.meter_id = NEW.meter_id)", "")),
-    ("M100", "one notice for a second cut-off", "D3b", infn("enforce_disconnect_rules_cited", "WHERE u.communication_id = n.id AND u.decision_id <> NEW.id", "WHERE false")),
+    ("M100", "one notice for a second cut-off", "D3b", infn("enforce_disconnect_rules_cited", "IF public.disconnect_notice_used(n.id, NEW.id, NEW.meter_id) THEN", "IF false THEN")),
     ("M101", "a forecast whose hours have ended", "W2h2", infn("enforce_disconnect_rules_cited", "OR w.issued_at + make_interval(hours => w.hours) <", "OR w.issued_at + make_interval(hours => w.hours + 6) <")),
     ("M102", "a reading and a forecast of two places", "W2h4", infn("enforce_disconnect_rules_cited", "WHERE x.decision_id = NEW.id) > 1 THEN", "WHERE x.decision_id = NEW.id) > 2 THEN")),
     ("M103", "a hold shortened with nobody's agreement", "M1b", infn("require_medical_hold_terms", "AND (t.shorter_agreed_on IS NULL OR", "AND (")),
@@ -190,6 +190,34 @@ MUTATIONS = [
     ("M109", "a rule closed before the later request", "M1i2", infn("disconnect_tariff_close_floor", "max(greatest(t.request_received_on, t.statement_received_on))", "max(t.statement_received_on)")),
     ("M110", "a notice about another service", "D2t", infn("enforce_disconnect_rules_cited", "AND nr.service_type = v_service AND nr.ground", "AND nr.ground")),
     ("M111", "a rule cited where the bill and the meter disagree", "N4a", infn("enforce_collections_decision_rule", "IF v_services IS NULL OR (", "IF (")),
+    # ---- r3
+    ("M112", "a step renamed since: no wait found", "D2n", infn("enforce_disconnect_rules_cited", ", max((o.step #>> '{wait,count}')::integer)) INTO v_wait", ", NULL) INTO v_wait")),
+    ("M113", "… the shortest of its kind", "D2o5", infn("enforce_disconnect_rules_cited", ", max((o.step #>> '{wait,count}')::integer)) INTO v_wait", ", min((o.step #>> '{wait,count}')::integer)) INTO v_wait")),
+    ("M114", "… though its own name is there", "D2o6", infn("enforce_disconnect_rules_cited", " FILTER (WHERE o.step ->> 'id' = s ->> 'id')", "")),
+    ("M115", "… of any kind", "D2o4", infn("enforce_disconnect_rules_cited", "\n                       AND o.step ->> 'notice' = n.kind;", ";")),
+    ("M116", "a notice measured by the rule it was decided under", "D2o7", infn("enforce_disconnect_rules_cited", "AND daterange(nt.effective_from, nt.effective_to, '[)') @> v_day", "AND nt.id = nr.disconnect_tariff_id")),
+    ("M117", "a notice sent when there was no rule", "D2o9", infn("enforce_disconnect_rules_cited", "IF v_wait IS NULL THEN", "IF false THEN")),
+    ("M118", "an evening's sending counted a day short", "D2o11", infn("enforce_disconnect_rules_cited", "< '10:00' THEN 1 ELSE 0 END", "< '10:00' THEN 0 ELSE 0 END")),
+    ("M119", "a day given to a sending at noon", "D2o10", infn("enforce_disconnect_rules_cited", "< '10:00' THEN 1 ELSE 0 END", "< '10:00' THEN 1 ELSE 1 END")),
+    ("M120", "one sending for two steps", "D2n6", infn("enforce_disconnect_rules_cited", "IF n.id = ANY (v_used) THEN", "IF false THEN")),
+    ("M121", "steps out of order, both waiting for the cut-off", "D2n5", infn("enforce_disconnect_rules_cited", "IF v_first < v_gone THEN", "IF false THEN")),
+    ("M122", "the next step counted from the first sending", "D2n7", infn("enforce_disconnect_rules_cited", "v_gone := v_last;", "v_gone := v_first;")),
+    ("M123", "every step waits for the next", "D2n4", infn("enforce_disconnect_rules_cited", "IF v_prior ->> 'wait_until' = 'next_step' AND ", "IF ")),
+    ("M124", "a second visit on one notice, decided before the first", "D3e", infn("enforce_visit_notice_unused", "IF FOUND THEN", "IF false THEN")),
+    ("M125", "an order refused for its own cut-off", "D3d", infn("disconnect_notice_used", "AND o.collections_decision_id IS DISTINCT FROM p_decision_id", "")),
+    ("M126", "a meter set the day of the cut-off", "D3f", infn("disconnect_notice_used", "m.install_date <", "m.install_date <=")),
+    ("M127", "one notice for all the meters at the premises", "D3g", infn("disconnect_notice_used", "AND (p_meter_id IS NULL OR", "AND (true OR p_meter_id IS NULL OR")),
+    ("M128", "a consolidated bill's notice after the bill inside it is void or paid", "D2p3", infn("enforce_disconnect_rules_cited", "OR (SELECT count(*) > 0 AND", "OR (SELECT false AND")),
+    ("M129", "a new notice of a bill voided inside a consolidated one", "N4f", infn("disconnect_services", " AND NOT EXISTS (SELECT 1 FROM child WHERE status = 'void')", "")),
+    ("M130", "a consolidated bill's own line charges every premises", "N4d", infn("disconnect_services", "THEN b.id IN (SELECT c.id FROM child c WHERE c.status <> 'void')", "THEN b.id = p_decision.invoice_id OR b.id IN (SELECT c.id FROM child c WHERE c.status <> 'void')")),
+    ("M131", "a paid bill ends its notice on every ground", "D2p4", infn("enforce_disconnect_rules_cited", "WHERE b.id = n.invoice_id AND (b.status = 'void' OR (b.status = 'paid' AND v_tariff.ground = 'nonpayment'))", "WHERE b.id = n.invoice_id AND (b.status = 'void' OR (b.status = 'paid'))")),
+    ("M132", "another service's sending taken for this one's step", "D2t2", infn("enforce_disconnect_rules_cited", "AND x.service_type = v_service AND x.step_id", "AND x.step_id")),
+    ("M133", "a hold shortened before it was asked for", "M1b7", infn("enforce_medical_hold_terms", "IF NEW.shorter_agreed_on < least(", "IF false AND NEW.shorter_agreed_on < least(")),
+    ("M134", "a last notice that waits for a next one", "F1s", infn("disconnect_terms_check", "IF jsonb_path_query_first(", "IF false AND jsonb_path_query_first(")),
+    ("M135", "a wait until the cut-off against a law's until the next notice", "F2j", infn("disconnect_tariff_compare", "AND (s ->> 'wait_until' = 'cutoff' OR o.step ->> 'wait_until' = 'next_step')", "")),
+    ("M136", "a hold shortened where only the law forbids it", "Q12", infn("require_medical_hold_terms", "(v_law ->> 'kind' = 'rule' AND (v_law #> '{hold,shorter_by_agreement}') IS DISTINCT FROM 'true'::jsonb)", "false")),
+    ("M137", "another service's Spanish notice", "D2t3", infn("disconnect_languages_missing", "AND n.service_type = r.service_type ", "")),
+    ("M138", "two crews at once on one notice", "DR9", infn("enforce_visit_notice_unused", "IF FOUND THEN", "IF false THEN")),
 ]
 
 

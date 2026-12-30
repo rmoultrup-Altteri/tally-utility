@@ -1,0 +1,11 @@
+--- tests/v5.4.2-37/review/fill-manifest-37-frozen-r2.py	2026-12-30 10:01:34
++++ tests/v5.4.2-37/review/fill-manifest-37-frozen-r3.py	2026-12-30 10:54:44
+@@ -34,7 +34,7 @@
+ RULE_TABLES = ["disconnect_rules", "disconnect_tariffs"]
+ # -37's triggers on older tables (pinned by name; those tables' other triggers are other patches').
+ OLD_TRIGGERS = ["b_enforce_notice_contents", "zz_require_disconnect_notice_fact", "z_enforce_disconnect_rules_cited", "b_enforce_medical_hold_type",
+-                "e_require_medical_hold_terms", "enforce_agency_pledge_received"]
++                "e_require_medical_hold_terms", "enforce_agency_pledge_received", "c_enforce_visit_notice_unused"]
+ OLD_CONSTRAINTS = ["disconnect_rules_customer_class_fkey", "disconnect_rules_ground_fkey", "disconnect_tariffs_ground_fkey",
+                    "disconnect_tariffs_id_tenant_key"]
+ OLD_COLS = ["notice_template_versions.contents", "agency_pledges.received_on"]

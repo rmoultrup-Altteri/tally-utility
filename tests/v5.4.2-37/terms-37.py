@@ -46,7 +46,7 @@ AREA = LAW / "disconnect"
 STATES = LAW / "fixtures" / "disconnect-states" / "examples"
 
 STEP = {"id": "n1", "notice": "disconnection_notice", "channels": ["mail", "hand_delivery"], "languages": ["en", "es"],
-        "contents": ["cutoff_date", "dispute_route"], "wait": {"count": 5, "unit": "working_days"}, "good_for": {"kind": "no_limit"}}
+        "contents": ["cutoff_date", "dispute_route"], "wait": {"count": 5, "unit": "working_days"}, "wait_until": "cutoff", "good_for": {"kind": "no_limit"}}
 COLD = {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 24}
 MEDICAL = {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "due_date"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": False},
            "renewals": 0, "plan_required": True, "on_plan_breach": "hold_stands"}

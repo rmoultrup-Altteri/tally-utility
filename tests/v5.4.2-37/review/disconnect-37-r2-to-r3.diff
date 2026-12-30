@@ -1,0 +1,124 @@
+--- tests/v5.4.2-37/review/disconnect-37-frozen-r2.sh	2026-12-30 10:01:34
++++ tests/v5.4.2-37/review/disconnect-37-frozen-r3.sh	2026-12-30 10:54:44
+@@ -19,6 +19,9 @@
+ #   DR7  rules, and DR7b notices, cited in a later transaction than their decision
+ #        are refused [R1g].
+ #   DR8  a decision citing its rules under REPEATABLE READ is refused (25000).
++#   DR9  two cut-offs of one meter, decided on one notice before either visit: A
++#        records its crew's visit and holds; B records the other's: waits, then is
++#        refused [R2m].
+ # The design's list also had "a pledge received while an execution is recorded".
+ # The database does not referee that: whether a pledge protects is the core's to
+ # judge, and a new decision that finds one supersedes the old (-26's races).
+@@ -41,6 +44,7 @@
+ TP=${P}11; TV=${P}12; TA=${P}13; N1=${P}21; N2=${P}22; N3=${P}23; DN1=${P}31; DN2=${P}32; DN3=${P}33
+ R1=${P}41; R2=${P}42; R3=${P}43; R4=${P}44; F1=${P}45; X1=${P}51; X2=${P}52; EN=${P}61
+ D1=${P}71; D2=${P}72; D3=${P}73; D4=${P}74; D5=${P}75; D6=${P}76; D7=${P}77
++C4=${P}c4; L4=${P}d4; M4=${P}e4; I4=${P}b4; N4=${P}24; DN4=${P}34; RF4=${P}46; O1=${P}81; O2=${P}82; E1=${P}83; E2=${P}84; S1=${P}91; S2=${P}92
+ A_OUT=$(mktemp); B_OUT=$(mktemp)
+ trap 'rm -f "$A_OUT" "$B_OUT" "$FAKE_NF"' EXIT
+ BILLFN="CREATE FUNCTION pg_temp.bill(p_id uuid, p_num text, p_customer uuid, p_loc uuid, p_date date) RETURNS void LANGUAGE plpgsql AS \$f\$
+@@ -70,17 +74,18 @@
+ law() {  # $1 class: the city's Texas gas law row for nonpayment (SQL)
+ echo "(SELECT id FROM public.disconnect_rules WHERE state_code = 'TX' AND service_type = 'gas' AND customer_class = '$1' AND ground = 'nonpayment' AND 'municipal' = ANY (owner_types) AND effective_to IS NULL)"
+ }
+-dec() {  # $1 id, $2 act, $3 customer, $4 premises, $5 bill or NULL, $6 day (SQL)
++dec() {  # $1 id, $2 act, $3 customer, $4 premises, $5 bill or NULL, $6 day (SQL), $7 meter (optional)
++local meter=NULL; [ -n "${7:-}" ] && meter="'$7'"
+ local bill=NULL; [ "$5" != NULL ] && bill="'$5'"
+ local until="$6 + 30"; [ "$2" = disconnect_execute ] && until="$6"
+-echo "INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, location_id, evaluation_date, outcome, active_conditions, unevaluable_conditions, governing_condition, valid_until, inputs, inputs_fingerprint, calculated_by) VALUES ('$1', '$T', '$3', '$2', $bill, '$4', $6, 'eligible', '{}', '{}', NULL, $until, '{\"race37\": true}', 'fp-$1', 'core race37');"
++echo "INSERT INTO public.collections_decisions (id, tenant_id, customer_id, act, invoice_id, location_id, meter_id, evaluation_date, outcome, active_conditions, unevaluable_conditions, governing_condition, valid_until, inputs, inputs_fingerprint, calculated_by) VALUES ('$1', '$T', '$3', '$2', $bill, '$4', $meter, $6, 'eligible', '{}', '{}', NULL, $until, '{\"race37\": true}', 'fp-$1', 'core race37');"
+ }
+ cite() {  # $1 decision, $2 class, $3 tariff
+ local c="INSERT INTO public.collections_decision_rules (tenant_id, decision_id, state_code, service_type, system_kind, customer_class, ground, disconnect_rule_id, disconnect_tariff_id) VALUES ('$T', '$1', 'TX', 'gas', 'distribution', '$2', 'nonpayment',"
+ echo "$c $(law "$2"), NULL); $c NULL, '$3');"
+ }
+ cn() {  # $1 decision, $2 notice
+-echo "INSERT INTO public.collections_decision_notices (tenant_id, decision_id, step_id, communication_id) VALUES ('$T', '$1', 'n1', '$2');"
++echo "INSERT INTO public.collections_decision_notices (tenant_id, decision_id, service_type, step_id, communication_id) VALUES ('$T', '$1', 'gas', 'n1', '$2');"
+ }
+ cw() {  # $1 decision, $2 reading: that and the forecast
+ echo "INSERT INTO public.collections_decision_weather (tenant_id, decision_id, reading_id) VALUES ('$T', '$1', '$2'); INSERT INTO public.collections_decision_weather (tenant_id, decision_id, forecast_id) VALUES ('$T', '$1', '$F1');"
+@@ -99,12 +104,18 @@
+ echo "UPDATE public.$1 SET effective_to = $3 WHERE id = '$2';"
+ }
+ tariff() {  # $1 id, $2 class, $3 languages, $4 weather
+-echo "INSERT INTO public.disconnect_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, ground, effective_from, tariff_reference, terms_kind, terms_version, terms_source) VALUES ('$1', '$T', 'TX', 'gas', 'distribution', '$2', 'nonpayment', DATE '2020-01-01', 'race37 tariff', 'disconnect_tariff', 1, '{\"citation\": \"race37\", \"notices\": {\"kind\": \"steps\", \"steps\": [{\"id\": \"n1\", \"notice\": \"disconnection_notice\", \"channels\": [\"mail\"], \"languages\": $3, \"contents\": [\"dispute_route\", \"cutoff_date\"], \"wait\": {\"count\": 10, \"unit\": \"calendar_days\"}, \"good_for\": {\"kind\": \"no_limit\"}}]}, \"earliest\": {\"kind\": \"none\"}, \"closed_days\": {\"kind\": \"none\"}, \"weather\": $4, \"medical\": {\"kind\": \"rule\", \"file_within\": {\"count\": 5, \"unit\": \"calendar_days\", \"from\": \"due_date\"}, \"hold\": {\"days\": 20, \"from\": \"receipt\", \"shorter_by_agreement\": false}, \"renewals\": 0, \"plan_required\": true, \"on_plan_breach\": \"hold_stands\"}, \"pledge\": {\"kind\": \"none\"}, \"debts\": {\"codes\": [\"previous_occupant\"]}, \"stops\": {\"notice\": [\"bankruptcy_stay\"], \"disconnect_order\": [\"bankruptcy_stay\", \"elderly_due_date_delay\", \"medical_hold\", \"non_disconnectable_debt\", \"notice_sequence_incomplete\"], \"disconnect_execute\": [\"bankruptcy_stay\", \"elderly_due_date_delay\", \"medical_hold\", \"non_disconnectable_debt\", \"notice_sequence_incomplete\", \"weather_moratorium\"]}, \"floor\": {\"kind\": \"none\"}, \"charge\": {\"kind\": \"none\"}}');"
++echo "INSERT INTO public.disconnect_tariffs (id, tenant_id, state_code, service_type, system_kind, customer_class, ground, effective_from, tariff_reference, terms_kind, terms_version, terms_source) VALUES ('$1', '$T', 'TX', 'gas', 'distribution', '$2', 'nonpayment', DATE '2020-01-01', 'race37 tariff', 'disconnect_tariff', 1, '{\"citation\": \"race37\", \"notices\": {\"kind\": \"steps\", \"steps\": [{\"id\": \"n1\", \"notice\": \"disconnection_notice\", \"channels\": [\"mail\"], \"languages\": $3, \"contents\": [\"dispute_route\", \"cutoff_date\"], \"wait\": {\"count\": 10, \"unit\": \"calendar_days\"}, \"wait_until\": \"cutoff\", \"good_for\": {\"kind\": \"no_limit\"}}]}, \"earliest\": {\"kind\": \"none\"}, \"closed_days\": {\"kind\": \"none\"}, \"weather\": $4, \"medical\": {\"kind\": \"rule\", \"file_within\": {\"count\": 5, \"unit\": \"calendar_days\", \"from\": \"due_date\"}, \"hold\": {\"days\": 20, \"from\": \"receipt\", \"shorter_by_agreement\": false}, \"renewals\": 0, \"plan_required\": true, \"on_plan_breach\": \"hold_stands\"}, \"pledge\": {\"kind\": \"none\"}, \"debts\": {\"codes\": [\"previous_occupant\"]}, \"stops\": {\"notice\": [\"bankruptcy_stay\"], \"disconnect_order\": [\"bankruptcy_stay\", \"elderly_due_date_delay\", \"medical_hold\", \"non_disconnectable_debt\", \"notice_sequence_incomplete\"], \"disconnect_execute\": [\"bankruptcy_stay\", \"elderly_due_date_delay\", \"medical_hold\", \"non_disconnectable_debt\", \"notice_sequence_incomplete\", \"weather_moratorium\"]}, \"floor\": {\"kind\": \"none\"}, \"charge\": {\"kind\": \"none\"}}');"
+ }
+ notice() {  # $1 id, $2 customer, $3 bill, $4 premises, $5 its decision: sent 12 days ago, naming today
+ echo "INSERT INTO public.communications (id, tenant_id, customer_id, kind, channel, invoice_id, location_id, collections_decision_id, template_variant_id, language, format, address_used, content_ref, content_sha256, sent_at) VALUES ('$1', '$T', '$2', 'disconnection_notice', 'mail', '$3', '$4', '$5', '$TA', 'en', 'standard', '1 Main', 's3://race37/$1', md5('$1') || md5('x$1'), now() - interval '12 days');
+ INSERT INTO public.disconnect_notice_facts (communication_id, tenant_id, cutoff_date) VALUES ('$1', '$T', $TODAY);"
+ }
++order() {  # $1 id, $2 its decision: a disconnect order for c4's meter
++echo "INSERT INTO public.service_orders (id, tenant_id, order_number, order_type, status, description, customer_id, location_id, meter_id, collections_decision_id) VALUES ('$1', '$T', 'R37-$1', 'disconnect', 'open', 'race37', '$C4', '$L4', '$M4', '$2');"
++}
++visit() {  # $1 order, $2 decision: the crew cuts c4 off
++echo "INSERT INTO public.service_order_field_visits (tenant_id, service_order_id, arrived_at, captured_meter_serial, captured_location_number, outcome, collections_decision_id, evidence_refs, final_reading_id) VALUES ('$T', '$1', now(), 'SN-4', 'L4', 'executed', '$2', '{photo-1}', '$RF4');"
++}
+ cnt() {  # $1 table, $2 id
+ echo "SELECT count(*) FROM public.$1 WHERE id = '$2'"
+ }
+@@ -135,19 +146,20 @@
+ 
+ [ "$SELFTEST" = 1 ] || "${PSQL[@]}" >/dev/null <<SQL || { echo "SETUP FAIL: fixtures"; exit 2; }
+ BEGIN;
+-INSERT INTO public.tenants (id, name, slug, cutover_date) VALUES ('$T', 'Race37', 'race37', DATE '2025-01-01');
++INSERT INTO public.tenants (id, name, slug, cutover_date, settings) VALUES ('$T', 'Race37', 'race37', DATE '2025-01-01', '{"disconnect_notice_left_required": false}');
+ INSERT INTO public.users (id, tenant_id, display_name, email, role) VALUES ('$OP', '$T', 'Op', 'op@race37.test', 'operator'), ('$SUP', '$T', 'Sup', 'sup@race37.test', 'tenant_admin');
+ INSERT INTO public.places (id, kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
+ SELECT '$PL', 'municipality', 'TX', 'TX-RACE37', 'Race City 37', s.id, DATE '2000-01-01', 'race-37 fixture' FROM public.places s WHERE s.kind_code = 'state' AND s.state_code = 'TX';
+ INSERT INTO public.utility_service_profiles (tenant_id, service_type, system_kind, state_code, owner_type, commission_jurisdiction, owning_place_id, effective_from, evidence_reference, evidence_date)
+ VALUES ('$T', 'gas', 'distribution', 'TX', 'municipal', false, '$PL', DATE '2000-01-01', 'Race charter', DATE '2000-01-01');
+-INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES ('$C1', '$T', 'R37-C1', 'residential'), ('$C2', '$T', 'R37-C2', 'small_commercial'), ('$C3', '$T', 'R37-C3', 'residential');
++INSERT INTO public.customers (id, tenant_id, customer_number, customer_type) VALUES ('$C1', '$T', 'R37-C1', 'residential'), ('$C2', '$T', 'R37-C2', 'small_commercial'), ('$C3', '$T', 'R37-C3', 'residential'), ('$C4', '$T', 'R37-C4', 'small_commercial');
+ INSERT INTO public.service_locations (id, tenant_id, customer_id, location_number, address_line1, city, state, zip) VALUES
+-  ('$L1', '$T', '$C1', 'L1', '1 Main', 'Brenham', 'TX', '77833'), ('$L2', '$T', '$C2', 'L2', '2 Main', 'Brenham', 'TX', '77833'), ('$L3', '$T', '$C3', 'L3', '3 Main', 'Brenham', 'TX', '77833');
++  ('$L1', '$T', '$C1', 'L1', '1 Main', 'Brenham', 'TX', '77833'), ('$L2', '$T', '$C2', 'L2', '2 Main', 'Brenham', 'TX', '77833'), ('$L3', '$T', '$C3', 'L3', '3 Main', 'Brenham', 'TX', '77833'), ('$L4', '$T', '$C4', 'L4', '4 Main', 'Brenham', 'TX', '77833');
+ INSERT INTO public.meters (id, tenant_id, meter_number, serial_number, location_id, service_type, start_date) VALUES
+-  ('$M1', '$T', 'R37-M1', 'SN-1', '$L1', 'gas', DATE '2020-01-01'), ('$M2', '$T', 'R37-M2', 'SN-2', '$L2', 'gas', DATE '2020-01-01'), ('$M3', '$T', 'R37-M3', 'SN-3', '$L3', 'gas', DATE '2020-01-01');
++  ('$M1', '$T', 'R37-M1', 'SN-1', '$L1', 'gas', DATE '2020-01-01'), ('$M2', '$T', 'R37-M2', 'SN-2', '$L2', 'gas', DATE '2020-01-01'), ('$M3', '$T', 'R37-M3', 'SN-3', '$L3', 'gas', DATE '2020-01-01'), ('$M4', '$T', 'R37-M4', 'SN-4', '$L4', 'gas', DATE '2020-01-01');
++INSERT INTO public.meter_readings (id, tenant_id, meter_id, reading_date, reading_value, reading_purpose) VALUES ('$RF4', '$T', '$M4', $TODAY, 50, 'final_read');
+ $BILLFN
+-SELECT pg_temp.bill('$I1', 'R37-I1', '$C1', '$L1', DATE '2026-07-05'), pg_temp.bill('$I2', 'R37-I2', '$C2', '$L2', DATE '2026-07-05'), pg_temp.bill('$I3', 'R37-I3', '$C3', '$L3', DATE '2026-07-05');
++SELECT pg_temp.bill('$I1', 'R37-I1', '$C1', '$L1', DATE '2026-07-05'), pg_temp.bill('$I2', 'R37-I2', '$C2', '$L2', DATE '2026-07-05'), pg_temp.bill('$I3', 'R37-I3', '$C3', '$L3', DATE '2026-07-05'), pg_temp.bill('$I4', 'R37-I4', '$C4', '$L4', DATE '2026-07-05');
+ UPDATE public.invoices SET first_issued_at = now() - interval '100 days' WHERE tenant_id = '$T';
+ SET LOCAL app.user_id = '$OP';
+ INSERT INTO public.notice_templates (id, tenant_id, template_key, kind, title, answers_rule_ref) VALUES ('$TP', '$T', 'cutoff', 'disconnection_notice', 'race37', 'race37');
+@@ -170,6 +182,7 @@
+ $(dec $DN1 notice $C1 $L1 $I1 "$TODAY - 20") $(cite $DN1 residential $TR)
+ $(dec $DN2 notice $C2 $L2 $I2 "$TODAY - 20") $(cite $DN2 small_commercial $TS)
+ $(dec $DN3 notice $C3 $L3 $I3 "$TODAY - 20") $(cite $DN3 other $TO)
++$(dec $DN4 notice $C4 $L4 $I4 "$TODAY - 20") $(cite $DN4 small_commercial $TS)
+ COMMIT;
+ -- the owner dates the approval and the decisions back, so a notice may be 12 days old
+ BEGIN;
+@@ -185,6 +198,7 @@
+ $(notice $N1 $C1 $I1 $L1 $DN1)
+ $(notice $N2 $C2 $I2 $L2 $DN2)
+ $(notice $N3 $C3 $I3 $L3 $DN3)
++$(notice $N4 $C4 $I4 $L4 $DN4)
+ $(reading $R1 58 NULL)
+ INSERT INTO public.weather_forecasts (id, station_code, issued_at, hours, high_f, low_f, source_ref) VALUES ('$F1', 'KCLL', date_trunc('day', now()), 24, 61, 44, 'race37');
+ INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date, effective_end_date, expiry_type, attestation_artifact_url, attestation_received_at)
+@@ -441,5 +455,19 @@
+ one "DR7b notices cited in a later transaction than their decision" "BEGIN; $AS_OP $(cn $D7 $N2) COMMIT;" "[R1g]" "SELECT count(*) FROM public.collections_decision_notices WHERE decision_id = '$D7'"
+ one "DR8 a cut-off order under REPEATABLE READ" "BEGIN ISOLATION LEVEL REPEATABLE READ; $AS_OP $(dec $D6 disconnect_order $C1 $L1 NULL "$TODAY") $(cite $D6 residential $TR) $(cn $D6 $N1) COMMIT;" "25000" "$(cnt collections_decisions $D6)"
+ 
++# Two cut-offs of one meter, for the premises and for the meter, both decided on one notice before either crew arrives.
++"${PSQL[@]}" >/dev/null <<SQL || { echo "SETUP FAIL: the two orders"; exit 2; }
++BEGIN;
++$AS_OP
++$(dec $O1 disconnect_order $C4 $L4 NULL "$TODAY") $(cite $O1 small_commercial $TS) $(cn $O1 $N4)
++$(dec $O2 disconnect_order $C4 $L4 NULL "$TODAY" $M4) $(cite $O2 small_commercial $TS) $(cn $O2 $N4)
++$(dec $E1 disconnect_execute $C4 $L4 NULL "$TODAY") $(cite $E1 small_commercial $TS) $(cn $E1 $N4)
++$(dec $E2 disconnect_execute $C4 $L4 NULL "$TODAY" $M4) $(cite $E2 small_commercial $TS) $(cn $E2 $N4)
++$(order $S1 $O1) $(order $S2 $O2)
++COMMIT;
++SQL
++two "$(visit $S1 $E1)" "$(visit $S2 $E2)"
++verdict "DR9 two crews at once on one notice: the second waits, then is refused" 1 "[R2m]" "SELECT count(*) FROM public.service_order_field_visits WHERE service_order_id = '$S2'"
++
+ [ "$fail" = 0 ] && echo "disconnect-37: all legs pass" || echo "disconnect-37: FAILED"
+ exit $fail

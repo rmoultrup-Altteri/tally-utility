@@ -37,7 +37,7 @@ def build(law):
         "channels":arr(enum("mail","certified_mail","hand_delivery","door_hanger","email","text_message","portal"),7,1),
         "languages":arr(enum("en","es","vi","zh","ko","other"),6,1),
         "contents":arr(enum("cutoff_date","dispute_route","emergency_relief","termination_words","where_to_pay"),5),
-        "wait":ref("span"),"good_for":{"oneOf":[ref("good_no_limit"),ref("good_days")]}})
+        "wait":ref("span"),"wait_until":enum("cutoff","next_step"),"good_for":{"oneOf":[ref("good_no_limit"),ref("good_days")]}})
     steps={"type":"array","items":ref("step"),"minItems":1,"maxItems":12}
     none={"kind":const("none")}
     part("notices",{"rule" if law else "steps":{"kind":const("rule" if law else "steps"),"steps":steps},"none":none})

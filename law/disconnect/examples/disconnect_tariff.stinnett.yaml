@@ -1,7 +1,7 @@
 # Cut off at 1:00 p.m. on the 10th, with a $20 charge. The text we hold states no notice; the notice here is the platform's
 # requirement (Ryan 2026-12-23), its days the city's to choose. The hour is not a term. What the text leaves out is written none.
 citation: City of Stinnett fee schedule A7.000, ordinance 339-26
-notices: {kind: steps, steps: [{id: n1, notice: disconnection_notice, channels: [mail, hand_delivery], languages: [en], contents: [dispute_route, cutoff_date, where_to_pay], wait: {count: 8, unit: calendar_days}, good_for: {kind: no_limit}}]}
+notices: {kind: steps, steps: [{id: n1, notice: disconnection_notice, channels: [mail, hand_delivery], languages: [en], contents: [dispute_route, cutoff_date, where_to_pay], wait: {count: 8, unit: calendar_days}, wait_until: cutoff, good_for: {kind: no_limit}}]}
 earliest: {kind: day_of_month, day: 10}
 closed_days: {kind: none}
 weather: {kind: none}

@@ -6,8 +6,8 @@ citation: CPS Energy Terms and Conditions III.C.4
 notices:
   kind: steps
   steps:
-    - {id: n1, notice: disconnection_notice, channels: [mail], languages: [en, es], contents: [dispute_route, cutoff_date], wait: {count: 10, unit: calendar_days}, good_for: {kind: no_limit}}
-    - {id: n2, notice: disconnection_notice, channels: [certified_mail], languages: [en], contents: [cutoff_date], wait: {count: 10, unit: calendar_days}, good_for: {kind: no_limit}}
+    - {id: n1, notice: disconnection_notice, channels: [mail], languages: [en, es], contents: [dispute_route, cutoff_date], wait: {count: 10, unit: calendar_days}, wait_until: cutoff, good_for: {kind: no_limit}}
+    - {id: n2, notice: disconnection_notice, channels: [certified_mail], languages: [en], contents: [cutoff_date], wait: {count: 10, unit: calendar_days}, wait_until: cutoff, good_for: {kind: no_limit}}
 earliest: {kind: after_due, count: 1, unit: calendar_days}
 closed_days: {kind: rule, staffed_that_day: false, staffed_next_day: false, barred_weekdays: [6, 7]}
 weather:
@@ -15,7 +15,7 @@ weather:
   cold: {kind: at_or_below, day_before_high_f: 32, forecast: high, forecast_f: 32, forecast_hours: 24}
   heat: {kind: advisory, days_after: 2}
   season: {kind: all_year}
-medical: {kind: rule, file_within: {count: 0, unit: calendar_days, from: cutoff_date}, hold: {days: 63, from: bill_issue, shorter_by_agreement: false}, renewals: 0, plan_required: true, on_plan_breach: hold_ends}
+medical: {kind: rule, file_within: {count: 0, unit: calendar_days, from: cutoff_date}, hold: {days: 63, from: bill_issue, shorter_by_agreement: true}, renewals: 0, plan_required: true, on_plan_breach: hold_ends}
 pledge: {kind: rule, protects: billing_period, part_award_counts: true}
 debts: {codes: [previous_occupant]}
 stops: {notice: [bankruptcy_stay], disconnect_order: [agency_pledge, bankruptcy_stay, elderly_due_date_delay, medical_hold, non_disconnectable_debt, notice_sequence_incomplete], disconnect_execute: [agency_pledge, bankruptcy_stay, closed_day, elderly_due_date_delay, medical_hold, non_disconnectable_debt, notice_sequence_incomplete, weather_moratorium]}

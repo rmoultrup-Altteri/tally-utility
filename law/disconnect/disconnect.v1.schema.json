@@ -118,6 +118,7 @@
         "languages",
         "contents",
         "wait",
+        "wait_until",
         "good_for"
       ],
       "properties": {
@@ -183,6 +184,13 @@
         },
         "wait": {
           "$ref": "#/$defs/span"
+        },
+        "wait_until": {
+          "type": "string",
+          "enum": [
+            "cutoff",
+            "next_step"
+          ]
         },
         "good_for": {
           "oneOf": [
