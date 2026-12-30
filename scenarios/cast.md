@@ -34,6 +34,7 @@ Modelled on **Stinnett** (fee schedule A7.000, ordinance 339-26 of 2/11/2026). A
 | Senior deposit | $40 for a customer aged 65 or over; $100 until a date of birth is on file (Kyle 11-03, answer 16) | borrowed from **Sealy** |
 | Local sales tax | **city 1.5%, adopted in 1987 (invented)**, so it may not reach residential gas (Tax Code §321.105(a)); business gas carries it with the state's 6.25% | `scenarios/tax.md` SCN-0111 |
 | County sales tax | **none (invented)**: Pecan Flat's county levies no sales tax | `scenarios/tax.md` |
+| Payment plans | not stated in the source. **(invented)** One missed installment breaks a plan after 5 days' grace; current bills are not a trigger; the whole balance then falls due; no one-time penalty; a balance under a plan takes no late penalty while the plan is kept (`collections.md` SCN-0239) | — |
 | Pipeline safety fee | **not billed (invented)**: the city absorbs it, so it never appears on a bill (Kyle 11-03, answer 2) | 16 TAC §8.201 lets the operator recover it; the source is silent |
 | Rate change partway through a period | **not stated in the source**; the city states the method (split by days, by read date, or by cycle) each time it enters a rate change, with no default (Kyle 11-03, answer 1) | — |
 | Bill disputes | **not stated in the source**: the platform default applies (Ryan 2026-11-07, 2026-11-22; `disputes.md`). `disputes.md` SCN-0177 alone supposes an ordinance of its own from Feb 26, 2027 (**invented**) | — |
@@ -90,7 +91,7 @@ An investor-owned gas utility regulated by the Railroad Commission, serving the 
 
 **Field work (invented, until the tariff is drafted):** no charge for a leak check or for restoring service after a safety shut-off (`service-orders.md` SCN-0211).
 
-**Payment plans (invented, until the tariff is drafted):** Gulf Plains' plan tariff: a plan breaks on one missed installment or on any new arrears (a current bill unpaid after its due date), once 10 days' grace have run; a current bill paid late but within the grace is not a break of its own; on a break the whole balance falls due; no one-time penalty (`account-lifecycle.md` SCN-0223).
+**Payment plans (invented, until the tariff is drafted):** Gulf Plains' plan tariff: a plan breaks on one missed installment or on any new arrears (a current bill unpaid after its due date), once 10 days' grace have run; a current bill paid late but within the grace is not a break of its own; on a break the whole balance falls due; no one-time penalty (`account-lifecycle.md` SCN-0223). An installment paid only in part when the grace ends is missed (`collections.md` SCN-0236).
 
 **A final balance left unpaid (invented, stated before go-live as Ryan ruled 2026-12-17):** sent to collections 60 days after the final bill's due date. Gulf Plains' write-off threshold, for any receivable, is 180 days from the receivable's own date (as SCN-0052), the core proposing and a supervisor approving (**invented**; `bills.md` SCN-0198).
 
@@ -173,8 +174,8 @@ Used by `collections.md`. Each utility states its rule before it goes live (Ryan
 | Medical hold | the Texas words as its own | the Texas words as its own | the Texas rule (§7.45(4)(H)), but filed within 6 working days of the due date (provisional, Kyle; the Texas row 5) |
 | Pledge | the Texas words as its own | the Texas words as its own | the Texas rule (§7.460(b)(2)) |
 | Floor | none | none | none (the Texas row states none) |
-| Debts that cannot ground it | a previous occupant's (Local Gov't Code §552.0025(a), binding); a late penalty alone, its bill paid (no code in the -37 row yet, `collections.md` finding 9) | the same | the seven of §7.45(4)(E) |
-| What stops each act | a notice: a bankruptcy; a senior's later due date not yet passed (Util. Code ch. 182). An order: those, and a pledge, a medical hold, a plan kept, a debt that cannot ground it, a notice sequence not complete, and a dispute (the platform default, `disputes.md`). A cut-off: all of those, and the freeze rule and a closed day (the weather is read for the cut-off, not the order). A bankruptcy, the senior's date and the previous occupant's debt bind; the rest are the city's own. (The -37 city law row's stops carry only the bankruptcy, and its debts part the previous occupant's; not the senior's date: `collections.md` finding 11.) (A late fee's stops are the late-fee and dispute rules', not this row's.) | the same, a dispute by Bluebonnet's own rule (§2: no disconnection while it is investigated) | the Texas row's list, plus a plan kept and a medical hold stopping the notice (provisional, Kyle) |
+| Debts that cannot ground it | a previous occupant's (Local Gov't Code §552.0025(a), binding); a late penalty alone, its bill paid (a code since -37's second round, `collections.md` finding 9) | the same | the seven of §7.45(4)(E) |
+| What stops each act | a notice: a bankruptcy; a senior's later due date not yet passed (Util. Code ch. 182). An order: those, and a pledge, a medical hold, a plan kept, a debt that cannot ground it, a notice sequence not complete, and a dispute (the platform default, `disputes.md`). A cut-off: all of those, and the freeze rule and a closed day (the weather is read for the cut-off, not the order). A bankruptcy, the senior's date and the previous occupant's debt bind; the rest are the city's own. (Since -37's second round the city law row for homes has the senior's date stop the order and the cut-off, not the notice: `collections.md` finding 11.) (A late fee's stops are the late-fee and dispute rules', not this row's.) | the same, a dispute by Bluebonnet's own rule (§2: no disconnection while it is investigated) | the Texas row's list, plus a plan kept and a medical hold stopping the notice (provisional, Kyle) |
 | Charge at the cut-off | $20.00 (Stinnett); *provisionally* only with a cut-off, not for being unpaid (Kyle, `account-lifecycle.md` SCN-0183) | none | none |
 | Reconnection | once everything past due, the $20.00 and the reconnection fee are paid; $30.00 in office hours (8:00 a.m. – 5:00 p.m. on workdays), $45.00 after, judged by the time the customer asks the gas back for (Stinnett's fees) | not yet stated (its turn-on fee is "at the customer's request") | not yet stated (tariff not drafted) |
 
@@ -288,6 +289,7 @@ Used by `collections.md`. Each utility states its rule before it goes live (Ryan
 | PF-24 | Pecan Flat | residential; its May check comes back after its deposit's refund was paid | — | deposit $100; `account-lifecycle.md` SCN-0225 |
 | PF-25 | Pecan Flat | residential; its May check comes back after the move-out, before or after its deposit's refund is started | — | deposit $100; `account-lifecycle.md` SCN-0228 |
 | PF-26 | Pecan Flat | residential; leaves its May 2027 bill unpaid and is cut off on Jun 10 | — | deposit $100; `collections.md` SCN-0231 |
+| PF-27 | Pecan Flat | residential; a payment plan from May 4, 2027 | — | deposit $100; `collections.md` SCN-0239 |
 | GP-24 – GP-26 | Gulf Plains | residential, unincorporated area, on a short May 2027 route; GP-26 behind a locked gate | — | `meters-and-readings.md` SCN-0205 |
 | GP-27 | Gulf Plains | residential, unincorporated area; two estimates in a row and a third waiting | — | `meters-and-readings.md` SCN-0202 (e) |
 | GP-28 | Gulf Plains | residential, unincorporated area; a gas leak found and shut off Jun 1, 2027 | — | `service-orders.md` SCN-0211 |
@@ -298,6 +300,10 @@ Used by `collections.md`. Each utility states its rule before it goes live (Ryan
 | GP-33 | Gulf Plains | residential; buys GP-32's house, asks for gas from Jun 10, 2027 | — | `account-lifecycle.md` SCN-0222 |
 | GP-34 | Gulf Plains | residential, unincorporated; a deferred payment plan from Mar 1, 2027; moves out Jun 15 | — | $200 cash deposit posted Oct 1, 2026; `account-lifecycle.md` SCN-0223 |
 | GP-35 | Gulf Plains | residential, unincorporated, living permanently in a house with its own meter; leaves its January 2027 bill unpaid | — | no deposit; `collections.md` SCN-0233 |
+| GP-36 | Gulf Plains | residential, unincorporated; a payment plan from Mar 1, 2027, kept and paid off | — | `collections.md` SCN-0235 |
+| GP-37 | Gulf Plains | residential, unincorporated; the same plan, an installment missed | — | `collections.md` SCN-0236 |
+| GP-38 | Gulf Plains | residential, unincorporated; the same plan, a current bill unpaid or disputed; February usage 8.0 Mcf (2025), 8.0 (2026) | — | `collections.md` SCN-0237 |
+| GP-39 | Gulf Plains | residential, unincorporated; a plan signed Mar 12, 2027 and keyed Mar 16 | — | `collections.md` SCN-0238 |
 | PL-01 | Prairie Line (Fremont) | residential | — | deposit $200 |
 | PL-03 | Prairie Line (Fremont) | homeowner in the City of Lakeview (invented) | — | `tax.md` SCN-0112 |
 | PL-04 | Prairie Line (Fremont) | residential | — | `disputes.md` SCN-0179 |

@@ -49,10 +49,10 @@ The cases the C# core must pass, one file per family. Kyle checks the dollar fig
 | `bills.md` | a bill's life: drafted, held, issued, sent, paid, past due, written off, voided; which of those are stored and which are read; the pre-delivery check; the moves refused | SCN-0193 – 0198 |
 | `meters-and-readings.md` | a reading's and a meter's life: review, approval, release, the lock and the void; a reading's second status; a meter in and out of service and its installation record; a month's read cycle; which are stored and which read | SCN-0199 – 0205 |
 | `service-orders.md` | a field order's life: scheduled, sent out, worked, its charges and readings applied, completed; held, cancelled, superseded, followed up; a field order for a reading's exception | SCN-0206 – 0213 |
-| `collections.md` | what happens when a bill is not paid: the late fee, the notice, the cut-off and the gas brought back; later, payment plans, protections, referral and write-off | SCN-0231 – 0234 |
+| `collections.md` | what happens when a bill is not paid: the late fee, the notice, the cut-off and the gas brought back; a payment plan kept, broken, keyed late or changed; later, protections, referral and write-off | SCN-0231 – 0239 |
 | `tax.md` | tax by location: the stack of places, residential gas, exemptions, annexation, published rate changes, wrong jurisdictions, the liability | SCN-0104 – 0116 |
 | `periods-and-aging.md` | periods, the close, GL mapping, aging, write-off recovery | SCN-0020 – 0026, 0034, 0049 – 0052 |
 | `date-tracking-and-immutability.md` | two time axes, corrections and retractions, one time basis per bill, stale saves, issued bills and money never edited, nothing deleted, the bill snapshot, dated meter factors, dry runs | SCN-0069 – 0079 |
 | `tenant-isolation.md` | one utility's records kept from another's; shared platform data; identifiers, imports and billing runs not duplicated | SCN-0060 – 0068, 0080 |
 
-**Next free ID: SCN-0235.**
+**Next free ID: SCN-0240.**
