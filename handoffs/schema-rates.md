@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility-rates`. If your working directory is not this fold
 
 **Generated**: 2026-12-29, end of this stream's sixth session
 **Branch**: `main`. Run `git pull --ff-only` first.
-**Status**: In progress. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **v5.4.2-32** (Texas cities, transit authorities, districts and combined tax areas, with the published rates): **r1 frozen 2026-12-30, three reviews running** (`tests/v5.4.2-32/review/`, brief `review-brief-32-r1.md`; Ryan: "yes, write the mutation tests, then freeze it and start the reviews"). Mutations 96 of 96, battery 98, load rules 12, `ci.sh` 89 of 89 with -37 pending beside it.
+**Status**: In progress. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **v5.4.2-32** (Texas cities, transit authorities, districts and combined tax areas, with the published rates): **r1 reviewed 2026-12-30, all three not yet** (plan: `application/texas-places-build-2026-12-29/v5.4.2-32-r2-plan.md`; one question with Ryan, Itasca; round two not built; `tests/v5.4.2-32/review/`, brief `review-brief-32-r1.md`; Ryan: "yes, write the mutation tests, then freeze it and start the reviews"). Mutations 96 of 96, battery 98, load rules 12, `ci.sh` 89 of 89 with -37 pending beside it.
 
 ## Goal
 
@@ -78,9 +78,8 @@ Close the rates half of the open invariants, beside the money stream (`~/code/ta
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM; read the board and this file.
-2. Read `tests/v5.4.2-32/review/{opus,fable,codex}-r1.md`; one missing means that reviewer did not finish: start it again from the brief.
-3. Run Codex's probes (`review/codex-r1-probes/*.sql`) each on a fresh clone with the frozen patch; save the output as `codex-r1-probe-results.txt`.
-4. Reproduce each blocking item, write the round plan, and take to Ryan only what changes where money ends up.
+2. (Done 2026-12-30: reviews read, probes run, plan written.) Get Ryan's answer on Itasca; record it in the DECISION-LOG.
+3. Build round two from the plan, tests first; mutations, `ci.sh`, freeze r2, three reviews.
    - Tests: `DB=<own name>` before `try-32.sh` and `load-rules-32.sh` while another stream runs `ci.sh`, which uses `lr32`.
 
 ## Warnings

@@ -1,0 +1,111 @@
+Codex r1 probes, run by the author 2026-12-30, each on a fresh clone of tally + frozen r1
+
+=== 01-extra-facts-load
+NOTICE:  v5.4.2-32: 0 places and 0 facts loaded
+NOTICE:  load accepted
+
+
+NOTICE:  B1 expected r1: accepts extra district; actual sum 2.5, limit 2: [{"admits": true, "actual_sum": 2.5}]
+NOTICE:  v5.4.2-32: 0 places and 0 facts loaded
+
+NOTICE:  load accepted
+
+NOTICE:  B1 additional case: unexpected Shoreacres rate survives: [{"value": "67688", "fact_code": "census_place_code"}, {"value": 2, "fact_code": "sales_tax_rate"}]
+NOTICE:  v5.4.2-32: 0 places and 0 facts loaded
+NOTICE:  load accepted
+
+
+=== 02-historical-mask
+c0de0032-0000-4000-8000-0000000000b1
+
+
+
+
+
+
+NOTICE:  B3 September: r1 returns area and state only, no unknown-coverage error: [{"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "b740e50e-8a5e-4fed-87c2-4a856f6c5903", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}, {"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}]
+
+NOTICE:  B3 October control: adds recorded Hill County and ESD1: [{"name": "Hill County Emergency Services District No. 1", "place_id": "285e9316-025f-4e9a-ac5d-64ce8003e87e", "kind_code": "special_purpose_district", "place_code": "5109536", "state_code": "TX"}, {"name": "Hill County", "place_id": "537a4e56-e82c-4cd7-bd8f-dbc458aecec6", "kind_code": "county", "place_code": "48217", "state_code": "TX"}, {"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "b740e50e-8a5e-4fed-87c2-4a856f6c5903", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}, {"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}]
+
+
+NOTICE:  B3 bill path: utility has 2 percent in September but lookup selects 1: [{"on_date": "2026-09-15", "selected_local_percent": 1}, {"on_date": "2026-10-15", "selected_local_percent": 2.0}]
+
+NOTICE:  B3 September reference gaps: expected empty, no earlier reference facts: []
+
+NOTICE:  B3 as-of before facts: again area and state only: [{"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "b740e50e-8a5e-4fed-87c2-4a856f6c5903", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}, {"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}]
+
+=== 03-itasca
+c0de0032-0000-4000-8000-0000000000b1
+
+
+
+
+NOTICE:  B2 r1 admits county via the inferred fact: [{"rate": "1.5", "kind_code": "combined_tax_area", "place_code": "6109616"}, {"rate": "0.5", "kind_code": "county", "place_code": "48217"}]
+
+
+NOTICE:  B2 source note openly identifies the inference: [{"value": true, "fact_key": "county:48217", "source_note": "Comptroller combined-area list, read 2026-12-29, leaves out Hill County; its tax covers the whole county and brings the area to 2% (known limit L4; v5.4.2-32)."}]
+
+=== 04-behavior
+c0de0032-0000-4000-8000-0000000000b1
+
+
+
+
+
+
+
+
+
+NOTICE:  lookup: d1/d3 city+district+state; d2 area+state: [{"n": 1, "name": "Amarillo", "place_id": "cc3a94fc-8001-45e6-97e4-0cce47e29317", "kind_code": "municipality", "place_code": "02409694", "state_code": "TX"}, {"n": 1, "name": "Randall County Assistance District No. 1", "place_id": "e1724dd1-8ea3-481a-84fc-59a0d590a296", "kind_code": "special_purpose_district", "place_code": "5191508", "state_code": "TX"}, {"n": 1, "name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"n": 2, "name": "Amarillo/Randall County Assistance District No. 1", "place_id": "b3a4a3d0-7e87-4db6-9d22-c982ffc370b9", "kind_code": "combined_tax_area", "place_code": "6191606", "state_code": "TX"}, {"n": 2, "name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"},
+NOTICE:  second area on d2: exclusion expected: SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "premise_place_memberships_exclusive"
+
+NOTICE:  city tax membership on d2: exclusion expected: SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "premise_place_memberships_exclusive"
+
+NOTICE:  NULL premise: 22004 expected: SQLSTATE=22004 message=sales_tax_places_as_of: the premise, the date and the recorded-at instant are required (v5.4.2-32)
+
+
+NOTICE:  NULL date: 22004 expected: SQLSTATE=22004 message=sales_tax_places_as_of: the premise, the date and the recorded-at instant are required (v5.4.2-32)
+
+NOTICE:  NULL instant: 22004 expected: SQLSTATE=22004 message=sales_tax_places_as_of: the premise, the date and the recorded-at instant are required (v5.4.2-32)
+NOTICE:  NULL report tenant: 22004 expected: SQLSTATE=22004 message=sales_tax_over_limit: the utility and the date are required (v5.4.2-32)
+
+
+NOTICE:  NULL report date: 22004 expected: SQLSTATE=22004 message=sales_tax_over_limit: the utility and the date are required (v5.4.2-32)
+NOTICE:  NULL reference tenant: 22004 expected: SQLSTATE=22004 message=tax_levy_reference_gaps: the utility and the date are required (v5.4.2-30)
+
+
+NOTICE:  before levies: district remains a reference gap through d1/d3: [{"levy_id": null, "place_code": "6191606", "place_kind": "combined_tax_area", "reference_source": "Comptroller sales tax rate file, 4th quarter 2026 (taxrates.txt, md5 f150543e27b91227e6126a882aaa3c41; v5.4.2-32).", "levy_rate_percent": null, "reference_rate_percent": 2}, {"levy_id": null, "place_code": "02409694", "place_kind": "municipality", "reference_source": "Comptroller sales tax rate file, 4th quarter 2026 (taxrates.txt, md5 f150543e27b91227e6126a882aaa3c41; v5.4.2-32).", "levy_rate_percent": null, "reference_rate_percent": 2}, {"levy_id": null, "place_code": "5191508", "place_kind": "special_purpose_district", "reference_source": "Comptroller sales tax rate file, 4th quarter 2026 (taxrates.txt, md5 f150543e27b91227e6126a882aaa3c41; v5.4.2-32).", "levy_rate_percent": null, "reference_rate_percent": 0.5}, {"l
+
+
+
+
+NOTICE:  over limit: d1/d3 at 2.5; d2 absent: [{"places": ["Amarillo", "Randall County Assistance District No. 1"], "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+
+
+NOTICE:  reference gaps: none after correct levies: []
+
+NOTICE:  gap absent when remaining district membership is silenced at d2: []
+NOTICE:  guard restored ALWAYS: [{"tgname": "a_enforce_place_vocabulary_immutable", "tgenabled": "A"}]
+
+NOTICE:  ACL and invoker rights: [{"app": true, "core": true, "proacl": ["tally=X/tally", "tally_app=X/tally", "tally_core=X/tally"], "proname": "combined_area_admits", "prosecdef": false}, {"app": true, "core": true, "proacl": ["tally=X/tally", "tally_app=X/tally", "tally_core=X/tally"], "proname": "sales_tax_over_limit", "prosecdef": false}, {"app": true, "core": true, "proacl": ["tally=X/tally", "tally_app=X/tally", "tally_core=X/tally"], "proname": "sales_tax_places_as_of", "prosecdef": false}]
+
+NOTICE:  app own tenant: d1/d3: [{"places": ["Amarillo", "Randall County Assistance District No. 1"], "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+
+
+NOTICE:  app without identity: no tenant rows: SQLSTATE=22P02 message=invalid input syntax for type uuid: ""
+
+
+NOTICE:  app without identity: premise not found: SQLSTATE=22P02 message=invalid input syntax for type uuid: ""
+
+=== 05-report-snapshot
+c0de0032-0000-4000-8000-0000000000b1
+
+
+
+
+
+NOTICE:  control: current report says 2.5: [{"places": ["Amarillo", "Randall County Assistance District No. 1"], "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}]
+NOTICE:  S2 report reads current rows: expected empty: []
+
+NOTICE:  S2 fixed-instant bill still selects 2.5: independent bill stop required: [{"billed_local_percent": 2.5}]
+
