@@ -22,6 +22,8 @@
 #   DR9  two cut-offs of one meter, decided on one notice before either visit: A
 #        records its crew's visit and holds; B records the other's: waits, then is
 #        refused [R2m].
+#   DR10 a pledge withdrawn while the utility accepts it as enough: the acceptance
+#        waits, then is refused [R7c].
 # The design's list also had "a pledge received while an execution is recorded".
 # The database does not referee that: whether a pledge protects is the core's to
 # judge, and a new decision that finds one supersedes the old (-26's races).
@@ -44,7 +46,7 @@ I1=${P}b1; I2=${P}b2; I3=${P}b3; TR=${P}a1; TS=${P}a2; TO=${P}a3
 TP=${P}11; TV=${P}12; TA=${P}13; N1=${P}21; N2=${P}22; N3=${P}23; DN1=${P}31; DN2=${P}32; DN3=${P}33
 R1=${P}41; R2=${P}42; R3=${P}43; R4=${P}44; F1=${P}45; X1=${P}51; X2=${P}52; EN=${P}61
 D1=${P}71; D2=${P}72; D3=${P}73; D4=${P}74; D5=${P}75; D6=${P}76; D7=${P}77
-C4=${P}c4; L4=${P}d4; M4=${P}e4; I4=${P}b4; N4=${P}24; DN4=${P}34; RF4=${P}46; O1=${P}81; O2=${P}82; E1=${P}83; E2=${P}84; S1=${P}91; S2=${P}92
+C4=${P}c4; L4=${P}d4; M4=${P}e4; I4=${P}b4; N4=${P}24; DN4=${P}34; RF4=${P}46; O1=${P}81; O2=${P}82; E1=${P}83; E2=${P}84; S1=${P}91; S2=${P}92; AG=${P}a6; PLG=${P}a5
 A_OUT=$(mktemp); B_OUT=$(mktemp)
 trap 'rm -f "$A_OUT" "$B_OUT" "$FAKE_NF"' EXIT
 BILLFN="CREATE FUNCTION pg_temp.bill(p_id uuid, p_num text, p_customer uuid, p_loc uuid, p_date date) RETURNS void LANGUAGE plpgsql AS \$f\$
@@ -468,6 +470,17 @@ COMMIT;
 SQL
 two "$(visit $S1 $E1)" "$(visit $S2 $E2)"
 verdict "DR9 two crews at once on one notice: the second waits, then is refused" 1 "[R2m]" "SELECT count(*) FROM public.service_order_field_visits WHERE service_order_id = '$S2'"
+
+"${PSQL[@]}" >/dev/null <<SQL || { echo "SETUP FAIL: the pledge"; exit 2; }
+BEGIN;
+SELECT set_config('app.user_id', '$OP', true);
+INSERT INTO public.assistance_agencies (id, tenant_id, name, program_kind, recorded_by) VALUES ('$AG', '$T', 'Race agency 37', 'liheap_ceap', '$OP');
+INSERT INTO public.agency_pledges (id, tenant_id, customer_id, agency_id, amount, pledged_on, received_on, form, recorded_by) VALUES ('$PLG', '$T', '$C4', '$AG', 30, $TODAY - 2, $TODAY - 2, 'written', '$OP');
+COMMIT;
+SQL
+two "INSERT INTO public.agency_pledge_events (tenant_id, agency_pledge_id, event, event_on, reason, recorded_by) VALUES ('$T', '$PLG', 'withdrawn', $TODAY, 'race37', '$OP');" \
+    "INSERT INTO public.agency_pledge_acceptances (agency_pledge_id, tenant_id, accepted_on, reason) VALUES ('$PLG', '$T', $TODAY, 'race37');"
+verdict "DR10 a pledge withdrawn while it is accepted: the acceptance waits, then is refused" 1 "[R7c]" "SELECT count(*) FROM public.agency_pledge_acceptances WHERE agency_pledge_id = '$PLG'"
 
 [ "$fail" = 0 ] && echo "disconnect-37: all legs pass" || echo "disconnect-37: FAILED"
 exit $fail

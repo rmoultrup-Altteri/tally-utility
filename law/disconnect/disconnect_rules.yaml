@@ -42,7 +42,7 @@ rows:
         season: {kind: all_year}
         citation: 16 TAC 7.460(b)(1)
       medical: {kind: rule, file_within: {count: 5, unit: working_days, from: due_date}, hold: {days: 20, from: receipt, shorter_by_agreement: true}, renewals: 0, plan_required: true, on_plan_breach: hold_stands, citation: 16 TAC 7.45(4)(H)}
-      pledge: {kind: rule, protects: billing_period, part_award_counts: false, citation: 16 TAC 7.460(b)(2)}
+      pledge: {kind: rule, protects: later_of_billing_period_and_pay_by, short_pledge: when_made_up_or_accepted, citation: 16 TAC 7.460(b)(2)}
       debts: {kind: rule, codes: [previous_occupant, merchandise, other_service, guarantor_unwritten, rate_error_over_six_months, faulty_meter, estimated_bill], citation: 16 TAC 7.45(4)(E)}
       stops:
         kind: rule

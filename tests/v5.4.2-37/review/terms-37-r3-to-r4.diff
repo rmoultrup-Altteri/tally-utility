@@ -1,0 +1,30 @@
+--- tests/v5.4.2-37/review/terms-37-frozen-r3.py	2026-12-30 10:55:16
++++ tests/v5.4.2-37/review/terms-37-frozen-r4.py	2026-12-30 11:44:20
+@@ -59,7 +59,7 @@
+     "closed_days": {"kind": "rule", "staffed_that_day": True, "staffed_next_day": True, "barred_weekdays": [], "citation": "x"},
+     "weather": {"kind": "rule", "cold": COLD, "heat": {"kind": "none"}, "season": {"kind": "all_year"}, "citation": "x"},
+     "medical": {**MEDICAL, "citation": "x"},
+-    "pledge": {"kind": "rule", "protects": "billing_period", "part_award_counts": False, "citation": "x"},
++    "pledge": {"kind": "rule", "protects": "later_of_billing_period_and_pay_by", "short_pledge": "when_made_up_or_accepted", "citation": "x"},
+     "debts": {"kind": "rule", "codes": ["previous_occupant"], "citation": "x"},
+     "stops": {"kind": "rule", **STOPS, "citation": "x"},
+     "floor": {"kind": "none", "citation": "x"},
+@@ -72,7 +72,7 @@
+     "closed_days": {"kind": "rule", "staffed_that_day": True, "staffed_next_day": True, "barred_weekdays": [6, 7]},
+     "weather": {"kind": "rule", "cold": COLD, "heat": {"kind": "advisory", "days_after": 2}, "season": {"kind": "all_year"}},
+     "medical": MEDICAL,
+-    "pledge": {"kind": "rule", "protects": "billing_period", "part_award_counts": True},
++    "pledge": {"kind": "rule", "protects": "later_of_billing_period_and_pay_by", "short_pledge": "protects"},
+     "debts": {"codes": ["previous_occupant"]},
+     "stops": STOPS,
+     "floor": {"kind": "amount", "amount": 10},
+@@ -120,7 +120,8 @@
+     ("a medical hold silent on whether fewer days may be agreed", drop(["medical", "hold", "shorter_by_agreement"]), "/medical/hold/shorter_by_agreement: required"),
+     ("a medical hold silent on its filing time", drop(["medical", "file_within"]), "/medical/file_within: required"),
+     ("a medical hold silent on what a broken plan does", drop(["medical", "on_plan_breach"]), "/medical/on_plan_breach: required"),
+-    ("a pledge silent on a part award", drop(["pledge", "part_award_counts"]), "/pledge/part_award_counts: required"),
++    ("a pledge silent on a short one", drop(["pledge", "short_pledge"]), "/pledge/short_pledge: required"),
++    ("a pledge good until nobody knows when", setv(["pledge", "protects"], "forever"), "/pledge/protects"),
+     ("a debt that is not in the list", setv(["debts", "codes"], ["speeding_ticket"]), "/debts/codes/0"),
+     ("a debt named twice", setv(["debts", "codes"], ["merchandise", "merchandise"]), "/debts/codes"),
+     ("stops silent on an act", drop(["stops", "disconnect_execute"]), "/stops/disconnect_execute: required"),

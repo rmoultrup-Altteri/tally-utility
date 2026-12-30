@@ -1,0 +1,11 @@
+--- tests/v5.4.2-37/review/make-schemas-37-frozen-r3.py	2026-12-30 10:55:16
++++ tests/v5.4.2-37/review/make-schemas-37-frozen-r4.py	2026-12-30 11:44:20
+@@ -54,7 +54,7 @@
+         "heat":{"oneOf":[ref("heat_advisory"),ref("heat_none")]},"season":{"oneOf":[ref("season_all_year"),ref("season_window")]}},"none":none})
+     part("medical",{"rule":{"kind":const("rule"),"file_within":obj({"count":integer(0,365),"unit":enum("working_days","calendar_days"),"from":enum("due_date","cutoff_date")}),
+         "hold":obj({"days":integer(1,366),"from":enum("receipt","bill_issue"),"shorter_by_agreement":boolean}),"renewals":integer(0,24),"plan_required":boolean,"on_plan_breach":enum("hold_stands","hold_ends")},"none":none})
+-    part("pledge",{"rule":{"kind":const("rule"),"protects":enum("billing_period"),"part_award_counts":boolean},"none":none})
++    part("pledge",{"rule":{"kind":const("rule"),"protects":enum("billing_period","pay_by_date","later_of_billing_period_and_pay_by"),"short_pledge":enum("no_protection","when_made_up_or_accepted","protects")},"none":none})
+     debts=arr(enum("previous_occupant","merchandise","other_service","guarantor_unwritten","rate_error_over_six_months","faulty_meter","estimated_bill","late_charge_alone"),8)
+     stops={a:arr(ref("code"),64) for a in ACTS}
+     if law:

@@ -16,7 +16,7 @@ weather:
   heat: {kind: advisory, days_after: 2}
   season: {kind: all_year}
 medical: {kind: rule, file_within: {count: 0, unit: calendar_days, from: cutoff_date}, hold: {days: 63, from: bill_issue, shorter_by_agreement: true}, renewals: 0, plan_required: true, on_plan_breach: hold_ends}
-pledge: {kind: rule, protects: billing_period, part_award_counts: true}
+pledge: {kind: rule, protects: billing_period, short_pledge: protects}
 debts: {codes: [previous_occupant]}
 stops: {notice: [bankruptcy_stay], disconnect_order: [agency_pledge, bankruptcy_stay, elderly_due_date_delay, medical_hold, non_disconnectable_debt, notice_sequence_incomplete], disconnect_execute: [agency_pledge, bankruptcy_stay, closed_day, elderly_due_date_delay, medical_hold, non_disconnectable_debt, notice_sequence_incomplete, weather_moratorium]}
 floor: {kind: none}

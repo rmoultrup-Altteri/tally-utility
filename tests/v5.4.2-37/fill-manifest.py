@@ -29,7 +29,7 @@ DB = "fill37"
 SELF = "assert_disconnect_guard_invariants"
 LISTS = ["TRIGGERS", "CONSTRAINTS", "TABLES", "FUNCS", "POLICIES", "COLUMNS", "INDEXES"]
 NEW_TABLES = ["disconnect_grounds", "notice_contents", "disconnect_notice_facts", "collections_decision_notices", "weather_station_readings",
-              "weather_forecasts", "heat_advisories", "collections_decision_weather", "medical_hold_terms", "notice_language_exemptions"]
+              "weather_forecasts", "heat_advisories", "collections_decision_weather", "medical_hold_terms", "agency_pledge_acceptances", "notice_language_exemptions"]
 # The rule tables' own triggers are pinned by -17's and -21's invariants; their grants here.
 RULE_TABLES = ["disconnect_rules", "disconnect_tariffs"]
 # -37's triggers on older tables (pinned by name; those tables' other triggers are other patches').

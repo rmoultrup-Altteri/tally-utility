@@ -807,7 +807,7 @@
       "required": [
         "kind",
         "protects",
-        "part_award_counts",
+        "short_pledge",
         "citation"
       ],
       "properties": {
@@ -818,11 +818,18 @@
         "protects": {
           "type": "string",
           "enum": [
-            "billing_period"
+            "billing_period",
+            "later_of_billing_period_and_pay_by",
+            "pay_by_date"
           ]
         },
-        "part_award_counts": {
-          "type": "boolean"
+        "short_pledge": {
+          "type": "string",
+          "enum": [
+            "no_protection",
+            "protects",
+            "when_made_up_or_accepted"
+          ]
         },
         "citation": {
           "$ref": "#/$defs/citation"
