@@ -20,7 +20,7 @@ Taking, holding, refunding and applying a customer's deposit. Invariants: CI-125
 **When** the deposit reaches twelve months on Jan 5, 2027 (bills are dated the 15th; the twelve counted are Jan 15 – Dec 15, 2026), (a) with no request from BB-02; (b) BB-02 having asked for a check.
 
 **Then**
-- The core records that the return fell due on Jan 5, 2027, citing Bluebonnet's tariff record, the twelve bills, the two late penalties counted, and that no bill was past due. (Bluebonnet's tariff counts **months**, read here as the deposit's anniversary; the Texas rule counts twelve bills instead, and would fall due on the twelfth clean bill.)
+- The core records that the return fell due on Jan 5, 2027, citing Bluebonnet's tariff record, the twelve bills, the two late penalties counted, and that no bill was past due. (The twelve months are **billed** months, Kyle 12-30; whether Bluebonnet's "after 12 months" says otherwise is asked of him, K-32. BB-02 was billed every month, so both readings agree here: twelve billed months stand, and the deposit is twelve months old, on Jan 5, the date Kyle checked. They part only for a customer with unbilled months: `account-lifecycle.md` SCN-0230. The Texas rule falls due on the twelfth clean bill.)
 - **(a)** The next bill carries a credit of **$250.00**, with no interest line.
 - **(b)** A check for **$250.00** is issued to BB-02, recording the customer's request; no bill credit.
 - Had a bill been past due on Jan 5, 2027, no due record is written that day; the check runs again daily.
@@ -48,7 +48,7 @@ Taking, holding, refunding and applying a customer's deposit. Invariants: CI-125
 ### SCN-0009 — At move-out the deposit pays the final bill first, and the rest is refunded
 
 *Status:* draft (2026-11-02); figures checked by Kyle 2026-11-03.
-*Rule:* at disconnection the deposit is applied to the final bill first, and the remainder is refunded; if the deposit falls short, the customer owes the rest; the refund draws on the customer's net position. Sources: Kyle 11-03, answer 13 (the second route); Bluebonnet's tariff ("applied to the final bill at disconnection"); deposit rules for the core §4.4; a customer's credits are one balance (Kyle 10-30).
+*Rule:* at disconnection the deposit is applied to the final bill first, and the remainder is refunded; if the deposit falls short, the customer owes the rest; the refund draws on the customer's net position. Two exceptions (Kyle 12-30): the share matching a disputed charge is held, neither applied nor refunded (`account-lifecycle.md` SCN-0220), and a returned check's fees are collected apart while the rest of the deposit is refunded (SCN-0228). Sources: Kyle 11-03, answer 13 (the second route); Bluebonnet's tariff ("applied to the final bill at disconnection"); deposit rules for the core §4.4; a customer's credits are one balance (Kyle 10-30).
 
 **Given**
 - BB-01 holds a $150.00 homeowner deposit (no interest; city system).
@@ -86,7 +86,7 @@ Taking, holding, refunding and applying a customer's deposit. Invariants: CI-125
 - PF-01's one deposit balance after it is paid: **$225.00**.
 - Reconnection goes ahead whether or not the top-up has been paid: Pecan Flat's tariff doesn't make it a condition.
 - Had the first cut-off been on Jul 10, 2025 (more than twelve months before Aug 10, 2026), no top-up is required: only one disconnection falls in the window.
-- The same two cut-offs at Gulf Plains, where §7.45 binds: no additional deposit may be demanded for them.
+- The same two cut-offs at Gulf Plains, where §7.45 binds: no additional deposit may be demanded for them. (Each cut-off does settle the deposit held, and a full new one, within the cap, may be asked before the gas comes back: Kyle 12-30, `account-lifecycle.md` SCN-0217. That replaces the deposit used up; it is not an addition to one still held.)
 
 ---
 
@@ -274,7 +274,7 @@ Taking, holding, refunding and applying a customer's deposit. Invariants: CI-125
 
 **Then**
 - **(a)** Two penalties now fall in the twelve months. The deposit falls due on **Jan 5, 2027**, not Apr 1; one due record is written that day.
-- **(b)** The Jan 5 due record is withdrawn on Jan 10, with the reason citing the returned check; no credit is given on the Jan 15 bill. The deposit is held until the returned check is more than twelve months old: due **Nov 13, 2027**, on SCN-0045's reading, which is still open with Kyle. Nothing had been settled: the withdrawal comes before the Jan 15 credit. The withdrawn record stays readable beside the new one.
+- **(b)** The Jan 5 due record is withdrawn on Jan 10, with the reason citing the returned check; no credit is given on the Jan 15 bill. The deposit is held until the returned check is more than twelve months old: due **Nov 13, 2027**, on SCN-0045's reading, which Kyle confirmed 2026-11-05. Nothing had been settled: the withdrawal comes before the Jan 15 credit. The withdrawn record stays readable beside the new one.
 
 ---
 

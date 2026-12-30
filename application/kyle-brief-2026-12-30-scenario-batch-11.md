@@ -3,7 +3,7 @@ title: Cut-offs, payment plans, and the points left from Kyle's 2026-12-02 rulin
 type: brief
 status: first message (seven cut-off questions, K-29) SENT by Ryan 2026-12-30; second message (K-30, K-31, K-32) DRAFT
 created: 2026-12-30
-blocks: SCN-0033, 0095, 0174, 0228 and SCN-0231 – 0239 being marked checked
+blocks: SCN-0033, 0095, 0174, 0214, 0217, 0218, 0223, 0226, 0228, 0229, 0230 and SCN-0231 – 0239 being marked checked
 ---
 
 # To Kyle: cut-offs, payment plans, and what was left over
@@ -42,27 +42,29 @@ Your two questions:
 
 *Checking how we read this morning's answers*
 
-5. (SCN-0230) You said to count billed months, unless a city's tariff says otherwise. Bluebonnet's says "after 12 months" with no returned check, no disconnect notice and no more than two late penalties. Is that "otherwise"? We've said no and count billed months.
-6. (SCN-0228) In your bounced check example, $4.30 is refunded. The bounce also brings a 10% late penalty of $6.43. Do we collect that separately along with the bounced-check fee, or does the deposit pay it first? We've used your $4.30.
-7. (SCN-0228) If the deposit pays the bounced bill by the 10th, does that make the check good, so the $20 isn't owed? We've said yes.
-8. (SCN-0223) At a move-out the deposit is too small for both the final bill and a plan's later installments. We pay the final bill first. OK?
-9. (SCN-0218) You said to hold the deposit's share of a disputed charge. Bluebonnet's tariff says a disputed bill should still be paid, so there the deposit pays it. OK?
-10. (SCN-0217) Pecan Flat's tariff adds $125 to the deposit after a second cut-off. We read that as the deposit staying in place through a cut-off, not being used up by it. OK?
-11. (SCN-0084) On Dec 2 you said an operator can waive a returned-payment fee with a reason. Does this morning's rule now cover that fee too, so the tariff has to allow it? We've said yes.
+5. (SCN-0230) You said to count billed months, unless a city's tariff says otherwise. Bluebonnet's says "after 12 months" with no returned check, no disconnect notice and no more than two late penalties, and on Nov 3 you called it "12 consecutive months of good payment." Is that "otherwise"? We've said no and count billed months, so a landlord billed five times in a year waits longer than a year.
+6. (SCN-0226) A sale falls through and the move-out is cancelled. You said the final bill becomes an ordinary bill. May we void it and bill the whole month together instead? The customer then owes $57.94 on Jul 1, not $46.15 on Jun 28 plus $11.80 on Jul 1. We've used one bill.
+7. (SCN-0226) An applicant never gets service, and the deposit was held over 30 days. Does your interest answer apply at a city whose tariff pays no deposit interest? If so, at what rate? We have no answer in place for this one.
+8. (SCN-0228) In your bounced check example, $4.30 is refunded. The bounce also brings a 10% late penalty of $6.43. Do we collect that separately along with the bounced-check fee, or does the deposit pay it first? We've used your $4.30.
+9. (SCN-0228) If the deposit pays the bounced bill by the 10th, does that make the check good, so the $20 isn't owed? We've said yes.
+10. (SCN-0223) A customer moves out Jun 15. The deposit can't cover both the final bill ($98.40, due Jul 6) and the plan's three $50 installments (due Jul 1, Aug 1 and Sep 1). We pay the final bill first, then the installments in order, which leaves $44.62 due Sep 1. OK?
+11. (SCN-0218, 0229) You said to hold the deposit's share of a disputed charge. Bluebonnet's tariff says a disputed bill should still be paid, so there the deposit pays it. OK?
+12. (SCN-0217) You said a cut-off for non-payment settles the deposit unless a city's tariff says otherwise. Two to check: Bluebonnet's says the deposit is applied "to the final bill" at disconnection. We've said that doesn't change your answer. Pecan Flat's adds $125 after a second cut-off. We've said that does, so its deposit stays in place. OK?
+13. (SCN-0084, 0004) Does this morning's rule on forgiving fees also cover (a) the returned-payment fee you said on Dec 2 an operator can waive, and (b) a courtesy credit given against a tariff fee? We've said yes to both.
 
 *Left over from your Dec 2 rulings*
 
-12. (SCN-0095) A bank draft fails because the account number is wrong (R04). The bank had already sent us the right number, but we hadn't had time to use it. Does the returned-payment fee apply? We've said no.
-13. (SCN-0174) When a city dispute is decided against the customer, the amount goes on the next bill. Should we also let a city choose the original due date instead?
-14. Does an open dispute at a city with no rule of its own also stop notices, sending the debt to collections, and credit reporting? CI-074 says it does. We currently stop only the late fee and the cut-off.
-15. A senior who proves their age later: we use the same date-of-birth check as at sign-up, with no time limit. OK?
+14. (SCN-0095) A bank draft fails because the account number is wrong (R04). The bank had already sent us the right number, but we hadn't had time to use it. Does the returned-payment fee apply? We've said no.
+15. (SCN-0174) When a city dispute is decided against the customer, the amount goes on the next bill. Should we also let a city choose the original due date instead, which makes it past due right away? We allow it for now. You turned that date down where 7.45 applies.
+16. Does an open dispute at a city with no rule of its own also stop notices, sending the debt to collections, and credit reporting? CI-074 says it does. We currently stop only the late fee and the cut-off.
+17. A senior who proves their age later: we use the same date-of-birth check as at sign-up, with no time limit. OK?
 
-(14 and 15 are two of the four Nov 22 questions you couldn't find. The other two are settled: Pecan Flat charges its penalty every month, and a check returned by the bank's own mistake doesn't count against the customer's deposit refund.)
+(16 and 17 are two of the four Nov 22 questions you couldn't find. The other two are settled: Pecan Flat charges its penalty every month, and a check returned by the bank's own mistake doesn't count against the customer's deposit refund.)
 
 *Figures check*
 
 - Not covered in your batch 3 answers: SCN-0033, 0069, 0070, 0078 and the rest of batch 2's figures.
-- New figures from your rulings: SCN-0084, 0130, 0138, 0141, 0142, 0155, 0167, 0168, 0108, 0109, 0114, 0171, 0215, 0225 and 0228.
+- New figures from your rulings: SCN-0084, 0130, 0138, 0141, 0142, 0155, 0167, 0168, 0108, 0109, 0114, 0171, 0215 and 0225.
 - New scenarios: SCN-0231 to 0239.
 - Changed by this morning's answers: SCN-0220, 0223 (d), 0226, 0228 and 0230.
 
