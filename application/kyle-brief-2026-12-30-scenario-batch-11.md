@@ -36,21 +36,21 @@ Your two questions:
 *Payment plans*
 
 1. (SCN-0236) A termination notice goes out, then the customer signs a plan, then breaks it. Is the old notice still good? We've said no, send a new one.
-2. (SCN-0235) A customer owes a plan installment and the current bill, and sends one payment without saying what it's for. We pay whatever is already due first, by due date, before any later installment. OK?
-3. (SCN-0238) The check for a plan's down payment bounces. Does the plan end right away? We've said no: it breaks only if the customer then misses an installment and its grace period runs out.
+2. (SCN-0235) A customer owes a plan installment and the current bill, and sends one payment without saying what it's for. We pay the due installment and the current bill first, in order of due date, even if the bill isn't due yet, and only then any later installment. OK?
+3. (SCN-0238) The check for a plan's down payment bounces. Does the plan end right away? We've said no. Normally the down payment counts as a missed installment, so the plan breaks once its 10 days' grace run out. If the signed plan was keyed late, after the down payment was already due, the plan breaks only if the customer misses the next installment.
 4. (SCN-0238) A customer signs a plan with 10 days' grace. Before it's keyed, the tariff changes to 5 days. Which applies? We've used what the customer signed. Is this one for tariff counsel?
 
 *Checking how we read this morning's answers*
 
-5. (SCN-0230) You said to count billed months, unless a city's tariff says otherwise. Bluebonnet's says "after 12 months" with no returned check, no disconnect notice and no more than two late penalties, and on Nov 3 you called it "12 consecutive months of good payment." Is that "otherwise"? We've said no and count billed months, so a landlord billed five times in a year waits longer than a year.
+5. (SCN-0230) You said to count billed months, unless a city's tariff says otherwise. Bluebonnet's says "after 12 months" with no returned check, no disconnect notice and no more than two late penalties, and on Nov 3 you called it "12 consecutive months of good payment." Is that "otherwise"? We've said no and count billed months, so a landlord billed five times in a year waits longer than a year. The deposit must also be a year old. OK?
 6. (SCN-0226) A sale falls through and the move-out is cancelled. You said the final bill becomes an ordinary bill. May we void it and bill the whole month together instead? The customer then owes $57.94 on Jul 1, not $46.15 on Jun 28 plus $11.80 on Jul 1. We've used one bill.
 7. (SCN-0226) An applicant never gets service, and the deposit was held over 30 days. Does your interest answer apply at a city whose tariff pays no deposit interest? If so, at what rate? We have no answer in place for this one.
 8. (SCN-0228) In your bounced check example, $4.30 is refunded. The bounce also brings a 10% late penalty of $6.43. Do we collect that separately along with the bounced-check fee, or does the deposit pay it first? We've used your $4.30.
 9. (SCN-0228) If the deposit pays the bounced bill by the 10th, does that make the check good, so the $20 isn't owed? We've said yes.
-10. (SCN-0223) A customer moves out Jun 15. The deposit can't cover both the final bill ($98.40, due Jul 6) and the plan's three $50 installments (due Jul 1, Aug 1 and Sep 1). We pay the final bill first, then the installments in order, which leaves $44.62 due Sep 1. OK?
+10. (SCN-0223) A customer moves out Jun 15. The deposit can't cover both the final bill ($98.40, due Jul 6) and the plan's three $50 installments (due Jul 1, Aug 1 and Sep 1). We pay the final bill first, then the installments in order, which leaves $44.62 due Sep 1 (the deposit and interest come to $203.78). OK?
 11. (SCN-0218, 0229) You said to hold the deposit's share of a disputed charge. Bluebonnet's tariff says a disputed bill should still be paid, so there the deposit pays it. OK?
 12. (SCN-0217) You said a cut-off for non-payment settles the deposit unless a city's tariff says otherwise. Two to check: Bluebonnet's says the deposit is applied "to the final bill" at disconnection. We've said that doesn't change your answer. Pecan Flat's adds $125 after a second cut-off. We've said that does, so its deposit stays in place. OK?
-13. (SCN-0084, 0004) Does this morning's rule on forgiving fees also cover (a) the returned-payment fee you said on Dec 2 an operator can waive, and (b) a courtesy credit given against a tariff fee? We've said yes to both.
+13. (SCN-0084) Does this morning's rule on forgiving fees also cover (a) the returned-payment fee you said on Dec 2 an operator can waive, and (b) a courtesy credit given against a tariff fee? We've said yes to both.
 
 *Left over from your Dec 2 rulings*
 
