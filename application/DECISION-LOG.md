@@ -6,6 +6,10 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-30 (scenarios) — Ryan: Kyle's dispute rule replaces the 60-day limit at a city with no rule of its own
+
+- **At a city with no dispute rule, a disputed amount stays protected until a decision is recorded; day 60 sends it to a supervisor and ends nothing (Ryan, 2026-12-30: "go with Kyle's rule").** *Why:* the city controls how long the investigation takes, so the customer does not pay for the delay; the supervisor's list deals with a forgotten dispute, which was the reason for the 60-day limit. *Why not* a hard limit: in SCN-0176's case it charges $6.04 on Feb 2 and allows a cut-off from Feb 10 while the meter test is still running. *Known cost, stated to Ryan:* a city that ignores its supervisor list waits longer for its money. *Replaces* the 60-day end of 2026-11-07 and the next-bill rule at day 60 of 2026-11-22. Where 16 TAC §7.45 binds, its 60 days stand. *Schema:* the -25 default rows and AC-46 change (money; the board). *Where it lives:* `scenarios/disputes.md` SCN-0174, 0176.
+
 ## 2026-12-30 (scenarios) — Kyle's rulings of 2026-12-02 folded in (batches 3 to 9 and written-off late fees); one reverses Ryan's day-60 rule
 
 - **What.** Ryan handed over Kyle's two files on 2026-12-30; they are in GBM (`application/kyle-decisions-2026-12-02-*.md`, Section CI) and the scenarios now expect them. The rulings and their whys are there, not repeated here. Those that change an earlier decision or a built rule:
