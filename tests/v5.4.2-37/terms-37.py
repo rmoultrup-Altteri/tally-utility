@@ -39,7 +39,7 @@ def _load(name: str, rel: str):
 
 
 t35 = _load("terms35", "tests/v5.4.2-35/terms-35.py")
-t25, lawc, drop, setv, become, _plain = t35.t25, t35.lawc, t35.drop, t35.setv, t35.become, t35._plain
+t25, lawc, drop, setv, _plain = t35.t25, t35.lawc, t35.drop, t35.setv, t35._plain
 
 LAW = ROOT / "law"
 AREA = LAW / "disconnect"
@@ -130,7 +130,7 @@ LAW_REFUSE = SHARED + [
     ("a rule with no citation", drop(["closed_days", "citation"]), "/closed_days/citation: required"),
     ("an unread part that does not say what is unread", setv(["pledge"], {"kind": "unverified"}), "/pledge/note: required"),
     ("a part left to the utility, with terms", setv(["floor"], {"kind": "delegated", "note": "x", "amount": 5}), "/floor/amount: unknown key"),
-    ("a whole delegation with a part", become({"governs": "delegated_to_utility", "citation": "x", "note": "x", "floor": {"kind": "none", "citation": "x"}}), "/floor: unknown key"),
+    ("a whole delegation (a bankruptcy stops a cut-off of any customer, so no row leaves everything to the utility)", setv(["governs"], "delegated_to_utility"), "/governs"),
 ]
 TARIFF_REFUSE = SHARED + [
     ("a governs key (a tariff is the utility's policy, not law)", setv(["governs"], "law"), "/governs: unknown key"),
@@ -148,8 +148,14 @@ KINDS = [
 # battery-37 K1: (owners, class) -> the committed example it must equal
 PINNED = {
     ("{cooperative,investor_owned}", "residential"): "disconnect.tx_residential.yaml",
-    ("{municipal}", "residential"): "disconnect.tx_city_residential.yaml",
-    ("{political_subdivision,special_district}", "residential"): "disconnect.tx_district_residential.yaml",
+    ("{municipal}", "residential"): "disconnect.tx_city.yaml",
+    ("{political_subdivision,special_district}", "residential"): "disconnect.tx_district.yaml",
+    ("{cooperative,investor_owned}", "small_commercial"): "disconnect.tx_small_commercial.yaml",
+    ("{municipal}", "small_commercial"): "disconnect.tx_city.yaml",
+    ("{political_subdivision,special_district}", "small_commercial"): "disconnect.tx_district.yaml",
+    ("{cooperative,investor_owned}", "other"): "disconnect.tx_other.yaml",
+    ("{municipal}", "other"): "disconnect.tx_city.yaml",
+    ("{political_subdivision,special_district}", "other"): "disconnect.tx_other.yaml",
 }
 
 

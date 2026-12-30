@@ -1,0 +1,14 @@
+# 7.45 protects residential and small commercial customers only (its opening paragraph); the utility's tariff decides for a
+# larger one. It is not wholly delegated: a bankruptcy (11 U.S.C. 366) stops a cut-off of any customer.
+governs: law
+citation: 16 TAC 7.45 (opening paragraph); 11 U.S.C. 366
+notices: {kind: delegated, note: The utility's tariff. The platform requires one written notice that says how to dispute the bill (Ryan 2026-12-23).}
+earliest: {kind: delegated, note: The utility's tariff.}
+closed_days: {kind: delegated, note: The utility's tariff.}
+weather: {kind: delegated, note: The utility's tariff.}
+medical: {kind: delegated, note: The utility's tariff.}
+pledge: {kind: delegated, note: The utility's tariff.}
+debts: {kind: delegated, note: The utility's tariff.}
+stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay], disconnect_execute: [bankruptcy_stay], citation: 11 U.S.C. 366}
+floor: {kind: delegated, note: The utility's tariff.}
+charge: {kind: delegated, note: The utility's tariff.}

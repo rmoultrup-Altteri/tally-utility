@@ -1,0 +1,23 @@
+# 7.45 protects small commercial customers too: its notice, days, closed days and debts. The seriously-ill rule
+# (7.45(4)(H)), the freeze rule and the pledge rule (7.460(b)) protect residential customers only.
+governs: law
+citation: 16 TAC 7.45(4)
+notices:
+  kind: rule
+  steps:
+    - {id: n1, notice: disconnection_notice, channels: [mail, certified_mail, hand_delivery], languages: [en, es], contents: [termination_words, cutoff_date, where_to_pay, emergency_relief], wait: {count: 5, unit: working_days}, good_for: {kind: no_limit}}
+  citation: 16 TAC 7.45(4)(C)
+earliest: {kind: after_due, count: 5, unit: working_days, citation: 16 TAC 7.45(4)(C)}
+closed_days: {kind: rule, staffed_that_day: true, staffed_next_day: true, barred_weekdays: [], citation: 16 TAC 7.45(4)(F)}
+weather: {kind: none, citation: 16 TAC 7.460(b)}
+medical: {kind: none, citation: 16 TAC 7.45(4)(H)}
+pledge: {kind: none, citation: 16 TAC 7.460(b)(2)}
+debts: {kind: rule, codes: [previous_occupant, merchandise, other_service, guarantor_unwritten, rate_error_over_six_months, faulty_meter, estimated_bill], citation: 16 TAC 7.45(4)(E)}
+stops:
+  kind: rule
+  notice: [bankruptcy_stay]
+  disconnect_order: [bankruptcy_stay, dispute, non_disconnectable_debt, notice_sequence_incomplete]
+  disconnect_execute: [bankruptcy_stay, closed_day, dispute, non_disconnectable_debt, notice_sequence_incomplete]
+  citation: 16 TAC 7.45(4), (6)(D); 11 U.S.C. 366
+floor: {kind: none, citation: 16 TAC 7.45(4)}
+charge: {kind: delegated, note: A charge at the cut-off is the utility's filed tariff.}
