@@ -68,6 +68,15 @@ The r1 brief (`review-brief-37-r1.md`) describes the patch, its base and Ryan's 
 - **`collections_decision_notices.service_type`**: every reader of the table, and the fences on it.
 - **The tests:** does each new check fail without its fix, for the reason its label gives?
 
+## Known and not yet answered in r3
+
+Kyle's rulings of 2026-12-02 reached this repo after r3 was built (board, `HANDOFF.md`, scenarios to money, 2026-12-30; the files are GBM `application/kyle-decisions-2026-12-02-*.md`). The board note names three points for -37, to be weighed before the mirror:
+- a pledge protects to the later of the billing period's end and the agency's pay-by date moved to a business day, and an operator may accept a short pledge: r3's pledge terms cannot say either;
+- a candidate for held money is protected from the day the money arrives;
+- an agency's bounced payment calls for a fresh notice of five working days.
+
+Do not report these as new findings. Do say what else in -37 they touch, and what shape the pledge term should take if you see one.
+
 ## Results so far (reproduce them)
 
 - **`battery-37.sql`**: 286 checks pass, also with every plan generic. **`races/disconnect-37.sh`**: every leg passes, DR9 new. **`terms-37.py`**: 0 failures.
