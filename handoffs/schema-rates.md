@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility-rates`. If your working directory is not this fold
 
 **Generated**: 2026-12-29, end of this stream's sixth session
 **Branch**: `main`. Run `git pull --ff-only` first.
-**Status**: Ready for the next patch. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **-32 (Texas cities and districts, data)** is next: not claimed, not started.
+**Status**: Ready for the next patch. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **-32 (Texas cities and districts, data)** claimed 2026-12-29: source inventory written (`application/texas-places-build-2026-12-29/source-inventory.md`), design not started; waits on Ryan: combined areas in or out.
 
 ## Goal
 
@@ -13,7 +13,7 @@ Close the rates half of the open invariants, beside the money stream (`~/code/ta
 ## How this stream differs from working alone
 
 - **The board** (`HANDOFF.md`): read it at session start and before every mirror. Edit only this stream's lines.
-- **Next free patch number:** -32 is held for this stream, then -38. Claim it on the board, commit and push before creating its file.
+- **Next free patch number:** -38 (-32 is claimed by this stream). Claim it on the board, commit and push before creating its file.
 - **`tests/ci.sh`:** one run at a time across clones (a lock). `PENDING` is empty. `--build` builds `tally` from **your** clone's tu.sql: pull first, or it puts `tally` back.
 - **Before replacing the container,** check with the money session (it clones `tally`).
 - **Law runners:** this clone has no `tools/law/.venv`. `ci.sh` finds the main checkout's venv by itself.
@@ -66,8 +66,8 @@ Close the rates half of the open invariants, beside the money stream (`~/code/ta
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM; read the board and this file.
-2. Claim -32 on the board, push.
-3. Inventory the sources for Texas cities and districts before drafting (what -16, -29 and -30 already load, what the Comptroller publishes, what the tax scenarios ask).
+2. (Done 2026-12-29) -32 claimed.
+3. (Done 2026-12-29; next is the design) Inventory the sources for Texas cities and districts before drafting (what -16, -29 and -30 already load, what the Comptroller publishes, what the tax scenarios ask).
    - Expected: conflicts settled by rule; ask Ryan only where money ends up differently.
 4. Tests first, then the patch; strict apply twice; then `ci.sh` PENDING once its battery passes alone.
 
