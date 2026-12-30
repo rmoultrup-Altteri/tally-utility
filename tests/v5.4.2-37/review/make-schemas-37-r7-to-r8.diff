@@ -1,0 +1,21 @@
+--- tests/v5.4.2-37/review/make-schemas-37-frozen-r7.py	2026-12-30 15:48:21
++++ tests/v5.4.2-37/review/make-schemas-37-frozen-r8.py	2026-12-30 17:21:43
+@@ -41,7 +41,8 @@
+     steps={"type":"array","items":ref("step"),"minItems":1,"maxItems":12}
+     none={"kind":const("none")}
+     part("notices",{"rule" if law else "steps":{"kind":const("rule" if law else "steps"),"steps":steps},"none":none})
+-    part("earliest",{"after_due":{"kind":const("after_due"),"count":integer(1,365),"unit":enum("working_days","calendar_days")},
++    part("earliest",{"after_delinquent":{"kind":const("after_delinquent"),"count":integer(1,365),"unit":enum("working_days","calendar_days")},
++                     "after_due":{"kind":const("after_due"),"count":integer(1,365),"unit":enum("working_days","calendar_days")},
+                      "day_of_month":{"kind":const("day_of_month"),"day":integer(1,28)},"none":none})
+     part("closed_days",{"rule":{"kind":const("rule"),"staffed_that_day":boolean,"staffed_next_day":boolean,"barred_weekdays":arr(integer(1,7),7)},"none":none})
+     fc={"forecast":enum("high","low"),"forecast_f":integer(-60,130),"forecast_hours":integer(1,240)}
+@@ -52,7 +53,7 @@
+     D["season_window"]=obj({"kind":const("window"),"from_month":integer(1,12),"from_day":integer(1,31),"to_month":integer(1,12),"to_day":integer(1,31)})
+     part("weather",{"rule":{"kind":const("rule"),"cold":{"oneOf":[ref("cold_at_or_below"),ref("cold_forecast_only"),ref("cold_none")]},
+         "heat":{"oneOf":[ref("heat_advisory"),ref("heat_none")]},"season":{"oneOf":[ref("season_all_year"),ref("season_window")]}},"none":none})
+-    part("medical",{"rule":{"kind":const("rule"),"file_within":obj({"count":integer(0,365),"unit":enum("working_days","calendar_days"),"from":enum("due_date","cutoff_date")}),
++    part("medical",{"rule":{"kind":const("rule"),"file_within":obj({"count":integer(0,365),"unit":enum("working_days","calendar_days"),"from":enum("delinquent_day","due_date","cutoff_date")}),
+         "hold":obj({"days":integer(1,366),"from":enum("receipt","bill_issue"),"shorter_by_agreement":boolean}),"renewals":integer(0,24),"plan_required":boolean,"on_plan_breach":enum("hold_stands","hold_ends")},"none":none})
+     part("pledge",{"rule":{"kind":const("rule"),"protects":enum("billing_period","pay_by_date","later_of_billing_period_and_pay_by_date"),"short_pledge":enum("no_protection","when_made_up_or_accepted","protects")},"none":none})
+     debts=arr(enum("previous_occupant","merchandise","other_service","guarantor_unwritten","rate_error_over_six_months","faulty_meter","estimated_bill","late_charge_alone"),8)

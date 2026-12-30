@@ -5,8 +5,9 @@
 # Tex. Util. Code 182.002) and a bankruptcy (11 U.S.C. 366).
 # Whether 7.45 reaches a district's or county's system has not been read, so those parts are written unverified, never none,
 # and no tariff can be written under them, for a larger customer either: 7.45 not reaching one does not say what does.
-# Read as the protective side until Kyle answers: the freeze forecast is the LOW (the rule's words read as the high), and a
-# medical hold keeps its 20 days though its plan is broken. Spanish on every notice is Kyle's ruling (Q-8).
+# Kyle's readings of 2026-12-30 are in the rows. The freeze forecast is the HIGH, as the rule reads; the low is our own margin
+# and is kept in each utility's rule (Ryan 2026-12-30; examples/disconnect_tariff.tx_standard.yaml). Spanish on every notice is
+# Kyle's ruling (Q-8).
 # No governmental row (Gov't Code ch. 2251 has not been read) and no row for another ground: those are the next law to read.
 # Each document below is a committed example (law/disconnect/examples); battery-37 K1 and terms-37 T4 pin them.
 table: public.disconnect_rules
@@ -24,7 +25,7 @@ rows:
     customer_class: residential
     ground: nonpayment
     effective_from: "2023-12-05"
-    source_note: "16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E), illness (H); 16 TAC 7.460: freezes and agency pledges. In force from 7.460's latest amendment (effective December 5, 2023), the only text read; earlier days have no row. A pledge protects the amount pledged to the later of the billing period's end and the agency's pay-by date; what it does not cover, to the end of the billing period. A short pledge protects nothing, not even to the end of the billing period, until the customer pays the rest or the utility accepts it (Kyle, 2026-12-02). Four readings await Kyle: the freeze forecast as the low; a hold that outlives a broken plan; whether the five working days after the bill is due and the notice's five may overlap; and whether accepting a short pledge protects the amount it does not cover for longer than the billing period. A bankruptcy: 11 U.S.C. 366. The senior delay: Tex. Util. Code 182.002. Inside a city 7.45 yields to standards the city has set (its opening paragraph); the row binds everywhere, the protective reading."
+    source_note: "16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E), illness (H); 16 TAC 7.460: freezes and agency pledges. In force from 7.460's latest amendment (effective December 5, 2023), the only text read; earlier days have no row. A pledge protects the amount pledged to the later of the billing period's end and the agency's pay-by date; what it does not cover, to the end of the billing period. A short pledge protects nothing, not even to the end of the billing period, until the customer pays the rest or the utility accepts it (Kyle, 2026-12-02). The five working days, and the time to ask for a medical hold, are counted from the first working day after the bill becomes delinquent; the notice's five may run beside them, and the cut-off clears both. A payment plan or a medical hold stops the notice too. A broken plan does not shorten the hold's 20 days. The freeze forecast is the high: predicted to remain at or below 32 F over the 24 hours after the cut-off (all Kyle, 2026-12-30). A bankruptcy: 11 U.S.C. 366. The senior delay: Tex. Util. Code 182.002. Inside a city 7.45 yields to standards the city has set (its opening paragraph); the row binds everywhere, the protective reading."
     terms:
       governs: law
       citation: 16 TAC 7.45(4); 16 TAC 7.460
@@ -33,20 +34,20 @@ rows:
         steps:
           - {id: n1, notice: disconnection_notice, channels: [mail, certified_mail, hand_delivery], languages: [en, es], contents: [termination_words, cutoff_date, where_to_pay, emergency_relief], wait: {count: 5, unit: working_days}, wait_until: cutoff, good_for: {kind: no_limit}}
         citation: 16 TAC 7.45(4)(C)
-      earliest: {kind: after_due, count: 5, unit: working_days, citation: 16 TAC 7.45(4)(C)}
+      earliest: {kind: after_delinquent, count: 5, unit: working_days, citation: 16 TAC 7.45(4)(C)}
       closed_days: {kind: rule, staffed_that_day: true, staffed_next_day: true, barred_weekdays: [], citation: 16 TAC 7.45(4)(F)}
       weather:
         kind: rule
-        cold: {kind: at_or_below, day_before_high_f: 32, forecast: low, forecast_f: 32, forecast_hours: 24}
+        cold: {kind: at_or_below, day_before_high_f: 32, forecast: high, forecast_f: 32, forecast_hours: 24}
         heat: {kind: none}
         season: {kind: all_year}
         citation: 16 TAC 7.460(b)(1)
-      medical: {kind: rule, file_within: {count: 5, unit: working_days, from: due_date}, hold: {days: 20, from: receipt, shorter_by_agreement: true}, renewals: 0, plan_required: true, on_plan_breach: hold_stands, citation: 16 TAC 7.45(4)(H)}
+      medical: {kind: rule, file_within: {count: 5, unit: working_days, from: delinquent_day}, hold: {days: 20, from: receipt, shorter_by_agreement: true}, renewals: 0, plan_required: true, on_plan_breach: hold_stands, citation: 16 TAC 7.45(4)(H)}
       pledge: {kind: rule, protects: later_of_billing_period_and_pay_by_date, short_pledge: when_made_up_or_accepted, citation: 16 TAC 7.460(b)(2)}
       debts: {kind: rule, codes: [previous_occupant, merchandise, other_service, guarantor_unwritten, rate_error_over_six_months, faulty_meter, estimated_bill], citation: 16 TAC 7.45(4)(E)}
       stops:
         kind: rule
-        notice: [bankruptcy_stay]
+        notice: [bankruptcy_stay, medical_hold, payment_arrangement]
         disconnect_order: [agency_pledge, bankruptcy_stay, dispute, elderly_due_date_delay, medical_hold, non_disconnectable_debt, notice_sequence_incomplete, payment_arrangement]
         disconnect_execute: [agency_pledge, bankruptcy_stay, closed_day, dispute, elderly_due_date_delay, medical_hold, non_disconnectable_debt, notice_sequence_incomplete, payment_arrangement, weather_moratorium]
         citation: 16 TAC 7.45(4), (6)(D); 16 TAC 7.460; 11 U.S.C. 366; Tex. Util. Code 182.002
@@ -61,7 +62,7 @@ rows:
     customer_class: small_commercial
     ground: nonpayment
     effective_from: "2004-07-12"
-    source_note: "16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E). The illness rule (H) and 16 TAC 7.460 name residential customers only. A bankruptcy: 11 U.S.C. 366."
+    source_note: "16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E). The five working days are counted from the first working day after the bill becomes delinquent, and a payment plan entered stops the notice and the cut-off (C; Kyle, 2026-12-30). The illness rule (H) and 16 TAC 7.460 name residential customers only. A bankruptcy: 11 U.S.C. 366."
     terms:
       governs: law
       citation: 16 TAC 7.45(4)
@@ -70,7 +71,7 @@ rows:
         steps:
           - {id: n1, notice: disconnection_notice, channels: [mail, certified_mail, hand_delivery], languages: [en, es], contents: [termination_words, cutoff_date, where_to_pay, emergency_relief], wait: {count: 5, unit: working_days}, wait_until: cutoff, good_for: {kind: no_limit}}
         citation: 16 TAC 7.45(4)(C)
-      earliest: {kind: after_due, count: 5, unit: working_days, citation: 16 TAC 7.45(4)(C)}
+      earliest: {kind: after_delinquent, count: 5, unit: working_days, citation: 16 TAC 7.45(4)(C)}
       closed_days: {kind: rule, staffed_that_day: true, staffed_next_day: true, barred_weekdays: [], citation: 16 TAC 7.45(4)(F)}
       weather: {kind: none, citation: 16 TAC 7.460(b)}
       medical: {kind: none, citation: 16 TAC 7.45(4)(H)}
@@ -78,9 +79,9 @@ rows:
       debts: {kind: rule, codes: [previous_occupant, merchandise, other_service, guarantor_unwritten, rate_error_over_six_months, faulty_meter, estimated_bill], citation: 16 TAC 7.45(4)(E)}
       stops:
         kind: rule
-        notice: [bankruptcy_stay]
-        disconnect_order: [bankruptcy_stay, dispute, non_disconnectable_debt, notice_sequence_incomplete]
-        disconnect_execute: [bankruptcy_stay, closed_day, dispute, non_disconnectable_debt, notice_sequence_incomplete]
+        notice: [bankruptcy_stay, payment_arrangement]
+        disconnect_order: [bankruptcy_stay, dispute, non_disconnectable_debt, notice_sequence_incomplete, payment_arrangement]
+        disconnect_execute: [bankruptcy_stay, closed_day, dispute, non_disconnectable_debt, notice_sequence_incomplete, payment_arrangement]
         citation: 16 TAC 7.45(4), (6)(D); 11 U.S.C. 366
       floor: {kind: none, citation: 16 TAC 7.45(4)}
       charge: {kind: delegated, note: A charge at the cut-off is the utility's filed tariff.}

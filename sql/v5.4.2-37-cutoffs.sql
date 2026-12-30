@@ -1,8 +1,8 @@
 -- ============================================================================
 -- PATCH v5.4.2-37 — when service may be cut off (collections rules, wave 7,
--- second of two). r7, 2026-12-30 (the answers to six rounds of three reviews:
+-- second of two). r8, 2026-12-30 (Kyle's nine answers of 2026-12-30, and the answers to seven rounds of three reviews:
 -- application/collections-rules-build-2026-12-23/v5.4.2-37-r2-plan.md, -r3-plan.md,
--- -r4-plan.md to -r7-plan.md). Money stream.
+-- -r4-plan.md to -r8-plan.md). Money stream.
 --
 -- Authority: Ryan 2026-12-29 (the rule of the day of the cut-off governs),
 -- 2026-12-23 (at least one written notice that says how to dispute the bill,
@@ -47,7 +47,8 @@
 --   sent after the day decided; R2i too old; R2j the act rests on no notice; R2k
 --   steps out of order, or too close; R2l its bill is void or paid; R2m it has
 --   served a cut-off already; R2n brought over from the old system;
---   R2o an agency's payment was returned after it went out.
+--   R2o an agency's payment was returned after it went out; R2p a payment plan
+--   or a medical hold stood after it went out; R2q it came back.
 --   R3a no named day; R3b a day before the sending; R3c no such notice; R3d the
 --   named day has not come; R3e written later than its notice; R3f the day it
 --   names was too soon by the utility's rule of the day it was sent, or there
@@ -64,8 +65,9 @@
 --   which station answers for a premises; whether a pledge is enough; which
 --   debts are carved out; that the class is the customer's; the customer's
 --   local day; refusing go-live until each ground in use has a row; whether a
---   notice that came back undelivered counts (with Kyle), or one whose own
---   decision has since been overtaken; who may record a language exemption,
+--   notice stands whose own decision has since been overtaken, or whose day
+--   passed while a pledge protected the customer (Kyle 2026-12-30: it does
+--   not); who may record a language exemption,
 --   and how far back.
 --
 -- Limits
@@ -102,8 +104,8 @@
 --   L11. A visit is refused where another cut-off on its notice is already
 --       recorded, whichever came first on the clock.
 --   L12. R3f measures each step alone, by the step the decision says it was.
---   L13. A return being recorded while a cut-off is decided (R2o) is not waited
---       for: the decision reads what is there, and the core reads again on the day.
+--   L13. A return being recorded while a cut-off is decided (R2o), or a
+--       plan, a hold or a notice's return (R2p, R2q), is not waited for: the decision reads what is there, and the core reads again on the day.
 --
 -- Tests. battery-37 (tests/v5.4.2-37), terms-37.py, races/disconnect-37.sh.
 --   Invariant lists: tests/v5.4.2-37/fill-manifest.py.
@@ -450,6 +452,37 @@ BEGIN
         }
       ]
     },
+    "earliest_after_delinquent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "count",
+        "unit",
+        "citation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "after_delinquent"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "calendar_days",
+            "working_days"
+          ]
+        },
+        "citation": {
+          "$ref": "#/$defs/citation"
+        }
+      }
+    },
     "earliest_after_due": {
       "type": "object",
       "additionalProperties": false,
@@ -523,6 +556,9 @@ BEGIN
     },
     "earliest": {
       "oneOf": [
+        {
+          "$ref": "#/$defs/earliest_after_delinquent"
+        },
         {
           "$ref": "#/$defs/earliest_after_due"
         },
@@ -904,6 +940,7 @@ BEGIN
               "type": "string",
               "enum": [
                 "cutoff_date",
+                "delinquent_day",
                 "due_date"
               ]
             }
@@ -1615,6 +1652,33 @@ BEGIN
         }
       ]
     },
+    "earliest_after_delinquent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "count",
+        "unit"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "after_delinquent"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "calendar_days",
+            "working_days"
+          ]
+        }
+      }
+    },
     "earliest_after_due": {
       "type": "object",
       "additionalProperties": false,
@@ -1676,6 +1740,9 @@ BEGIN
     },
     "earliest": {
       "oneOf": [
+        {
+          "$ref": "#/$defs/earliest_after_delinquent"
+        },
         {
           "$ref": "#/$defs/earliest_after_due"
         },
@@ -2022,6 +2089,7 @@ BEGIN
               "type": "string",
               "enum": [
                 "cutoff_date",
+                "delinquent_day",
                 "due_date"
               ]
             }
@@ -2333,7 +2401,7 @@ CREATE TABLE public.disconnect_rules (
         REFERENCES public.collections_customer_classes (state_code, service_type, class_code)
 );
 COMMENT ON TABLE public.disconnect_rules IS
-    'v5.4.2-37 (F), on the rule-terms convention. What a state''s law requires before service is cut off, per (state, service, owner types, system kinds, jurisdiction, customer class, ground, dates): one law row of the kind disconnect, platform-held, never edited; the one change is a stamped close above the close floor (the latest day a decision or a medical hold rests on it). No row is unknown law, never permission. Seeded from law/disconnect/disconnect_rules.yaml. In a pledge rule, protects is the end for the amount pledged (pay_by_date: the agency agreement''s; without one, the billing period''s end); in Texas an amount the pledge does not cover is protected to the end of the billing period only (Kyle 2026-12-02). short_pledge says when a pledge smaller than what is owed protects at all: where it says never, or not yet, the pledge protects nothing. What accepting one does for the amount it does not cover awaits Kyle.';
+    'v5.4.2-37 (F), on the rule-terms convention. What a state''s law requires before service is cut off, per (state, service, owner types, system kinds, jurisdiction, customer class, ground, dates): one law row of the kind disconnect, platform-held, never edited; the one change is a stamped close above the close floor (the latest day a decision or a medical hold rests on it). No row is unknown law, never permission. Seeded from law/disconnect/disconnect_rules.yaml. In a pledge rule, protects is the end for the amount pledged (pay_by_date: the agency agreement''s; without one, the billing period''s end); in Texas an amount the pledge does not cover is protected to the end of the billing period only (Kyle 2026-12-02). short_pledge says when a pledge smaller than what is owed protects at all: where it says never, or not yet, the pledge protects nothing. What an accepted one does not cover is protected to the end of the billing period alone (Kyle 2026-12-30).';
 
 CREATE TABLE public.disconnect_tariffs (
     id               uuid DEFAULT public.uuid_generate_v4() NOT NULL,
@@ -2547,9 +2615,12 @@ BEGIN
                     v_at := v_next;
                 END LOOP;
 
-            ELSIF v_part = 'earliest' AND l ->> 'kind' = 'after_due' THEN
-                IF NOT coalesce(t ->> 'kind' = 'after_due' AND t ->> 'unit' = l ->> 'unit' AND (t ->> 'count')::numeric >= (l ->> 'count')::numeric, false) THEN
-                    v_why := format('no cut-off until %s %s after the due date; the tariff says %s', l ->> 'count', l ->> 'unit', t);
+            ELSIF v_part = 'earliest' AND l ->> 'kind' IN ('after_due', 'after_delinquent') THEN
+                -- A count from the day after delinquency starts at least a day later
+                -- than one from the due date: a tariff on the due date gives one more.
+                IF NOT coalesce(t ->> 'kind' IN ('after_due', 'after_delinquent') AND t ->> 'unit' = l ->> 'unit'
+                                AND (t ->> 'count')::numeric >= (l ->> 'count')::numeric + CASE WHEN l ->> 'kind' = 'after_delinquent' AND t ->> 'kind' = 'after_due' THEN 1 ELSE 0 END, false) THEN
+                    v_why := format('no cut-off until %s %s after %s; the tariff says %s', l ->> 'count', l ->> 'unit', CASE l ->> 'kind' WHEN 'after_due' THEN 'the due date' ELSE 'the bill becomes delinquent' END, t);
                 END IF;
             ELSIF v_part = 'earliest' AND l ->> 'kind' = 'day_of_month' THEN
                 IF NOT coalesce(t ->> 'kind' = 'day_of_month' AND (t ->> 'day')::numeric >= (l ->> 'day')::numeric, false) THEN
@@ -2595,10 +2666,14 @@ BEGIN
 
             ELSIF v_part = 'medical' AND l ->> 'kind' = 'rule' THEN
                 IF NOT coalesce(t ->> 'kind' = 'rule'
-                                AND t #>> '{file_within,from}' = l #>> '{file_within,from}' AND t #>> '{file_within,unit}' = l #>> '{file_within,unit}'
-                                -- days after the due date: more is more; days before the cut-off: fewer is more
-                                AND CASE l #>> '{file_within,from}' WHEN 'due_date' THEN (t #>> '{file_within,count}')::numeric >= (l #>> '{file_within,count}')::numeric
-                                                                    WHEN 'cutoff_date' THEN (t #>> '{file_within,count}')::numeric <= (l #>> '{file_within,count}')::numeric END
+                                -- until the cut-off itself is as long as any; else days after the due
+                                -- date or delinquency: more is more; days before the cut-off: fewer is more
+                                AND ((t #>> '{file_within,from}' = 'cutoff_date' AND (t #>> '{file_within,count}')::numeric = 0)
+                                     OR (t #>> '{file_within,unit}' = l #>> '{file_within,unit}'
+                                         AND (t #>> '{file_within,from}' = 'cutoff_date') = (l #>> '{file_within,from}' = 'cutoff_date')
+                                         AND CASE WHEN l #>> '{file_within,from}' = 'cutoff_date' THEN (t #>> '{file_within,count}')::numeric <= (l #>> '{file_within,count}')::numeric
+                                                  ELSE (t #>> '{file_within,count}')::numeric >= (l #>> '{file_within,count}')::numeric
+                                                       + CASE WHEN l #>> '{file_within,from}' = 'delinquent_day' AND t #>> '{file_within,from}' = 'due_date' THEN 1 ELSE 0 END END))
                                 AND t #>> '{hold,from}' = l #>> '{hold,from}' AND (t #>> '{hold,days}')::numeric >= (l #>> '{hold,days}')::numeric
                                 AND ((l #> '{hold,shorter_by_agreement}') = 'true'::jsonb OR (t #> '{hold,shorter_by_agreement}') = 'false'::jsonb)
                                 AND (t ->> 'renewals')::numeric >= (l ->> 'renewals')::numeric
@@ -2915,9 +2990,9 @@ $register$;
 -- The Texas rows (law/disconnect/disconnect_rules.seed.sql, embedded verbatim).
 -- Generated by tools/law/lawc.py emit — do not edit; edit the law file and re-emit.
 -- Each call inserts its law row, or finds it unchanged, or raises (public.rule_row_seed, v5.4.2-17).
--- source: law/disconnect/disconnect_rules.yaml sha256 3a943984bdae8bfae2e30c85cbfafc8fbd62f1cb7a13153346d761a56374fff6
-SELECT public.rule_row_seed('public.disconnect_rules', $law${"commission_jurisdiction":null,"customer_class":"residential","effective_from":"2023-12-05","effective_to":null,"ground":"nonpayment","owner_types":["cooperative","investor_owned"],"service_type":"gas","source_note":"16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E), illness (H); 16 TAC 7.460: freezes and agency pledges. In force from 7.460's latest amendment (effective December 5, 2023), the only text read; earlier days have no row. A pledge protects the amount pledged to the later of the billing period's end and the agency's pay-by date; what it does not cover, to the end of the billing period. A short pledge protects nothing, not even to the end of the billing period, until the customer pays the rest or the utility accepts it (Kyle, 2026-12-02). Four readings await Kyle: the freeze forecast as the low; a hold that outlives a broken plan; whether the five working days after the bill is due and the notice's five may overlap; and whether accepting a short pledge protects the amount it does not cover for longer than the billing period. A bankruptcy: 11 U.S.C. 366. The senior delay: Tex. Util. Code 182.002. Inside a city 7.45 yields to standards the city has set (its opening paragraph); the row binds everywhere, the protective reading.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"disconnect","terms_source":"{\"charge\":{\"kind\":\"delegated\",\"note\":\"A charge at the cut-off is the utility's filed tariff.\"},\"citation\":\"16 TAC 7.45(4); 16 TAC 7.460\",\"closed_days\":{\"barred_weekdays\":[],\"citation\":\"16 TAC 7.45(4)(F)\",\"kind\":\"rule\",\"staffed_next_day\":true,\"staffed_that_day\":true},\"debts\":{\"citation\":\"16 TAC 7.45(4)(E)\",\"codes\":[\"previous_occupant\",\"merchandise\",\"other_service\",\"guarantor_unwritten\",\"rate_error_over_six_months\",\"faulty_meter\",\"estimated_bill\"],\"kind\":\"rule\"},\"earliest\":{\"citation\":\"16 TAC 7.45(4)(C)\",\"count\":5,\"kind\":\"after_due\",\"unit\":\"working_days\"},\"floor\":{\"citation\":\"16 TAC 7.45(4)\",\"kind\":\"none\"},\"governs\":\"law\",\"medical\":{\"citation\":\"16 TAC 7.45(4)(H)\",\"file_within\":{\"count\":5,\"from\":\"due_date\",\"unit\":\"working_days\"},\"hold\":{\"days\":20,\"from\":\"receipt\",\"shorter_by_agreement\":true},\"kind\":\"rule\",\"on_plan_breach\":\"hold_stands\",\"plan_required\":true,\"renewals\":0},\"notices\":{\"citation\":\"16 TAC 7.45(4)(C)\",\"kind\":\"rule\",\"steps\":[{\"channels\":[\"mail\",\"certified_mail\",\"hand_delivery\"],\"contents\":[\"termination_words\",\"cutoff_date\",\"where_to_pay\",\"emergency_relief\"],\"good_for\":{\"kind\":\"no_limit\"},\"id\":\"n1\",\"languages\":[\"en\",\"es\"],\"notice\":\"disconnection_notice\",\"wait\":{\"count\":5,\"unit\":\"working_days\"},\"wait_until\":\"cutoff\"}]},\"pledge\":{\"citation\":\"16 TAC 7.460(b)(2)\",\"kind\":\"rule\",\"protects\":\"later_of_billing_period_and_pay_by_date\",\"short_pledge\":\"when_made_up_or_accepted\"},\"stops\":{\"citation\":\"16 TAC 7.45(4), (6)(D); 16 TAC 7.460; 11 U.S.C. 366; Tex. Util. Code 182.002\",\"disconnect_execute\":[\"agency_pledge\",\"bankruptcy_stay\",\"closed_day\",\"dispute\",\"elderly_due_date_delay\",\"medical_hold\",\"non_disconnectable_debt\",\"notice_sequence_incomplete\",\"payment_arrangement\",\"weather_moratorium\"],\"disconnect_order\":[\"agency_pledge\",\"bankruptcy_stay\",\"dispute\",\"elderly_due_date_delay\",\"medical_hold\",\"non_disconnectable_debt\",\"notice_sequence_incomplete\",\"payment_arrangement\"],\"kind\":\"rule\",\"notice\":[\"bankruptcy_stay\"]},\"weather\":{\"citation\":\"16 TAC 7.460(b)(1)\",\"cold\":{\"day_before_high_f\":32,\"forecast\":\"low\",\"forecast_f\":32,\"forecast_hours\":24,\"kind\":\"at_or_below\"},\"heat\":{\"kind\":\"none\"},\"kind\":\"rule\",\"season\":{\"kind\":\"all_year\"}}}","terms_version":1}$law$::jsonb);  -- tx_gas_iou_coop_residential
-SELECT public.rule_row_seed('public.disconnect_rules', $law${"commission_jurisdiction":null,"customer_class":"small_commercial","effective_from":"2004-07-12","effective_to":null,"ground":"nonpayment","owner_types":["cooperative","investor_owned"],"service_type":"gas","source_note":"16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E). The illness rule (H) and 16 TAC 7.460 name residential customers only. A bankruptcy: 11 U.S.C. 366.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"disconnect","terms_source":"{\"charge\":{\"kind\":\"delegated\",\"note\":\"A charge at the cut-off is the utility's filed tariff.\"},\"citation\":\"16 TAC 7.45(4)\",\"closed_days\":{\"barred_weekdays\":[],\"citation\":\"16 TAC 7.45(4)(F)\",\"kind\":\"rule\",\"staffed_next_day\":true,\"staffed_that_day\":true},\"debts\":{\"citation\":\"16 TAC 7.45(4)(E)\",\"codes\":[\"previous_occupant\",\"merchandise\",\"other_service\",\"guarantor_unwritten\",\"rate_error_over_six_months\",\"faulty_meter\",\"estimated_bill\"],\"kind\":\"rule\"},\"earliest\":{\"citation\":\"16 TAC 7.45(4)(C)\",\"count\":5,\"kind\":\"after_due\",\"unit\":\"working_days\"},\"floor\":{\"citation\":\"16 TAC 7.45(4)\",\"kind\":\"none\"},\"governs\":\"law\",\"medical\":{\"citation\":\"16 TAC 7.45(4)(H)\",\"kind\":\"none\"},\"notices\":{\"citation\":\"16 TAC 7.45(4)(C)\",\"kind\":\"rule\",\"steps\":[{\"channels\":[\"mail\",\"certified_mail\",\"hand_delivery\"],\"contents\":[\"termination_words\",\"cutoff_date\",\"where_to_pay\",\"emergency_relief\"],\"good_for\":{\"kind\":\"no_limit\"},\"id\":\"n1\",\"languages\":[\"en\",\"es\"],\"notice\":\"disconnection_notice\",\"wait\":{\"count\":5,\"unit\":\"working_days\"},\"wait_until\":\"cutoff\"}]},\"pledge\":{\"citation\":\"16 TAC 7.460(b)(2)\",\"kind\":\"none\"},\"stops\":{\"citation\":\"16 TAC 7.45(4), (6)(D); 11 U.S.C. 366\",\"disconnect_execute\":[\"bankruptcy_stay\",\"closed_day\",\"dispute\",\"non_disconnectable_debt\",\"notice_sequence_incomplete\"],\"disconnect_order\":[\"bankruptcy_stay\",\"dispute\",\"non_disconnectable_debt\",\"notice_sequence_incomplete\"],\"kind\":\"rule\",\"notice\":[\"bankruptcy_stay\"]},\"weather\":{\"citation\":\"16 TAC 7.460(b)\",\"kind\":\"none\"}}","terms_version":1}$law$::jsonb);  -- tx_gas_iou_coop_small_commercial
+-- source: law/disconnect/disconnect_rules.yaml sha256 323d73ceaac0d8f5a63732aacf11d63e8562aa6d3a3637571ca690e6c056a0af
+SELECT public.rule_row_seed('public.disconnect_rules', $law${"commission_jurisdiction":null,"customer_class":"residential","effective_from":"2023-12-05","effective_to":null,"ground":"nonpayment","owner_types":["cooperative","investor_owned"],"service_type":"gas","source_note":"16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E), illness (H); 16 TAC 7.460: freezes and agency pledges. In force from 7.460's latest amendment (effective December 5, 2023), the only text read; earlier days have no row. A pledge protects the amount pledged to the later of the billing period's end and the agency's pay-by date; what it does not cover, to the end of the billing period. A short pledge protects nothing, not even to the end of the billing period, until the customer pays the rest or the utility accepts it (Kyle, 2026-12-02). The five working days, and the time to ask for a medical hold, are counted from the first working day after the bill becomes delinquent; the notice's five may run beside them, and the cut-off clears both. A payment plan or a medical hold stops the notice too. A broken plan does not shorten the hold's 20 days. The freeze forecast is the high: predicted to remain at or below 32 F over the 24 hours after the cut-off (all Kyle, 2026-12-30). A bankruptcy: 11 U.S.C. 366. The senior delay: Tex. Util. Code 182.002. Inside a city 7.45 yields to standards the city has set (its opening paragraph); the row binds everywhere, the protective reading.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"disconnect","terms_source":"{\"charge\":{\"kind\":\"delegated\",\"note\":\"A charge at the cut-off is the utility's filed tariff.\"},\"citation\":\"16 TAC 7.45(4); 16 TAC 7.460\",\"closed_days\":{\"barred_weekdays\":[],\"citation\":\"16 TAC 7.45(4)(F)\",\"kind\":\"rule\",\"staffed_next_day\":true,\"staffed_that_day\":true},\"debts\":{\"citation\":\"16 TAC 7.45(4)(E)\",\"codes\":[\"previous_occupant\",\"merchandise\",\"other_service\",\"guarantor_unwritten\",\"rate_error_over_six_months\",\"faulty_meter\",\"estimated_bill\"],\"kind\":\"rule\"},\"earliest\":{\"citation\":\"16 TAC 7.45(4)(C)\",\"count\":5,\"kind\":\"after_delinquent\",\"unit\":\"working_days\"},\"floor\":{\"citation\":\"16 TAC 7.45(4)\",\"kind\":\"none\"},\"governs\":\"law\",\"medical\":{\"citation\":\"16 TAC 7.45(4)(H)\",\"file_within\":{\"count\":5,\"from\":\"delinquent_day\",\"unit\":\"working_days\"},\"hold\":{\"days\":20,\"from\":\"receipt\",\"shorter_by_agreement\":true},\"kind\":\"rule\",\"on_plan_breach\":\"hold_stands\",\"plan_required\":true,\"renewals\":0},\"notices\":{\"citation\":\"16 TAC 7.45(4)(C)\",\"kind\":\"rule\",\"steps\":[{\"channels\":[\"mail\",\"certified_mail\",\"hand_delivery\"],\"contents\":[\"termination_words\",\"cutoff_date\",\"where_to_pay\",\"emergency_relief\"],\"good_for\":{\"kind\":\"no_limit\"},\"id\":\"n1\",\"languages\":[\"en\",\"es\"],\"notice\":\"disconnection_notice\",\"wait\":{\"count\":5,\"unit\":\"working_days\"},\"wait_until\":\"cutoff\"}]},\"pledge\":{\"citation\":\"16 TAC 7.460(b)(2)\",\"kind\":\"rule\",\"protects\":\"later_of_billing_period_and_pay_by_date\",\"short_pledge\":\"when_made_up_or_accepted\"},\"stops\":{\"citation\":\"16 TAC 7.45(4), (6)(D); 16 TAC 7.460; 11 U.S.C. 366; Tex. Util. Code 182.002\",\"disconnect_execute\":[\"agency_pledge\",\"bankruptcy_stay\",\"closed_day\",\"dispute\",\"elderly_due_date_delay\",\"medical_hold\",\"non_disconnectable_debt\",\"notice_sequence_incomplete\",\"payment_arrangement\",\"weather_moratorium\"],\"disconnect_order\":[\"agency_pledge\",\"bankruptcy_stay\",\"dispute\",\"elderly_due_date_delay\",\"medical_hold\",\"non_disconnectable_debt\",\"notice_sequence_incomplete\",\"payment_arrangement\"],\"kind\":\"rule\",\"notice\":[\"bankruptcy_stay\",\"medical_hold\",\"payment_arrangement\"]},\"weather\":{\"citation\":\"16 TAC 7.460(b)(1)\",\"cold\":{\"day_before_high_f\":32,\"forecast\":\"high\",\"forecast_f\":32,\"forecast_hours\":24,\"kind\":\"at_or_below\"},\"heat\":{\"kind\":\"none\"},\"kind\":\"rule\",\"season\":{\"kind\":\"all_year\"}}}","terms_version":1}$law$::jsonb);  -- tx_gas_iou_coop_residential
+SELECT public.rule_row_seed('public.disconnect_rules', $law${"commission_jurisdiction":null,"customer_class":"small_commercial","effective_from":"2004-07-12","effective_to":null,"ground":"nonpayment","owner_types":["cooperative","investor_owned"],"service_type":"gas","source_note":"16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E). The five working days are counted from the first working day after the bill becomes delinquent, and a payment plan entered stops the notice and the cut-off (C; Kyle, 2026-12-30). The illness rule (H) and 16 TAC 7.460 name residential customers only. A bankruptcy: 11 U.S.C. 366.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"disconnect","terms_source":"{\"charge\":{\"kind\":\"delegated\",\"note\":\"A charge at the cut-off is the utility's filed tariff.\"},\"citation\":\"16 TAC 7.45(4)\",\"closed_days\":{\"barred_weekdays\":[],\"citation\":\"16 TAC 7.45(4)(F)\",\"kind\":\"rule\",\"staffed_next_day\":true,\"staffed_that_day\":true},\"debts\":{\"citation\":\"16 TAC 7.45(4)(E)\",\"codes\":[\"previous_occupant\",\"merchandise\",\"other_service\",\"guarantor_unwritten\",\"rate_error_over_six_months\",\"faulty_meter\",\"estimated_bill\"],\"kind\":\"rule\"},\"earliest\":{\"citation\":\"16 TAC 7.45(4)(C)\",\"count\":5,\"kind\":\"after_delinquent\",\"unit\":\"working_days\"},\"floor\":{\"citation\":\"16 TAC 7.45(4)\",\"kind\":\"none\"},\"governs\":\"law\",\"medical\":{\"citation\":\"16 TAC 7.45(4)(H)\",\"kind\":\"none\"},\"notices\":{\"citation\":\"16 TAC 7.45(4)(C)\",\"kind\":\"rule\",\"steps\":[{\"channels\":[\"mail\",\"certified_mail\",\"hand_delivery\"],\"contents\":[\"termination_words\",\"cutoff_date\",\"where_to_pay\",\"emergency_relief\"],\"good_for\":{\"kind\":\"no_limit\"},\"id\":\"n1\",\"languages\":[\"en\",\"es\"],\"notice\":\"disconnection_notice\",\"wait\":{\"count\":5,\"unit\":\"working_days\"},\"wait_until\":\"cutoff\"}]},\"pledge\":{\"citation\":\"16 TAC 7.460(b)(2)\",\"kind\":\"none\"},\"stops\":{\"citation\":\"16 TAC 7.45(4), (6)(D); 11 U.S.C. 366\",\"disconnect_execute\":[\"bankruptcy_stay\",\"closed_day\",\"dispute\",\"non_disconnectable_debt\",\"notice_sequence_incomplete\",\"payment_arrangement\"],\"disconnect_order\":[\"bankruptcy_stay\",\"dispute\",\"non_disconnectable_debt\",\"notice_sequence_incomplete\",\"payment_arrangement\"],\"kind\":\"rule\",\"notice\":[\"bankruptcy_stay\",\"payment_arrangement\"]},\"weather\":{\"citation\":\"16 TAC 7.460(b)\",\"kind\":\"none\"}}","terms_version":1}$law$::jsonb);  -- tx_gas_iou_coop_small_commercial
 SELECT public.rule_row_seed('public.disconnect_rules', $law${"commission_jurisdiction":null,"customer_class":"other","effective_from":"2004-07-12","effective_to":null,"ground":"nonpayment","owner_types":["cooperative","investor_owned"],"service_type":"gas","source_note":"16 TAC 7.45, opening paragraph: the section reaches residential and small commercial customers; a larger customer's cut-off is the utility's tariff. A bankruptcy still stops it: 11 U.S.C. 366.","state_code":"TX","system_kinds":["distribution"],"terms_kind":"disconnect","terms_source":"{\"charge\":{\"kind\":\"delegated\",\"note\":\"The utility's tariff.\"},\"citation\":\"16 TAC 7.45 (opening paragraph); 11 U.S.C. 366\",\"closed_days\":{\"kind\":\"delegated\",\"note\":\"The utility's tariff.\"},\"debts\":{\"kind\":\"delegated\",\"note\":\"The utility's tariff.\"},\"earliest\":{\"kind\":\"delegated\",\"note\":\"The utility's tariff.\"},\"floor\":{\"kind\":\"delegated\",\"note\":\"The utility's tariff.\"},\"governs\":\"law\",\"medical\":{\"kind\":\"delegated\",\"note\":\"The utility's tariff.\"},\"notices\":{\"kind\":\"delegated\",\"note\":\"The utility's tariff. The platform requires one written notice that says how to dispute the bill (Ryan 2026-12-23).\"},\"pledge\":{\"kind\":\"delegated\",\"note\":\"The utility's tariff.\"},\"stops\":{\"citation\":\"11 U.S.C. 366\",\"disconnect_execute\":[\"bankruptcy_stay\"],\"disconnect_order\":[\"bankruptcy_stay\"],\"kind\":\"rule\",\"notice\":[\"bankruptcy_stay\"]},\"weather\":{\"kind\":\"delegated\",\"note\":\"The utility's tariff.\"}}","terms_version":1}$law$::jsonb);  -- tx_gas_iou_coop_other
 SELECT public.rule_row_seed('public.disconnect_rules', $law${"commission_jurisdiction":null,"customer_class":"residential","effective_from":"1997-09-01","effective_to":null,"ground":"nonpayment","owner_types":["municipal"],"service_type":"gas","source_note":"Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility, so 16 TAC 7.45 and 7.460 do not bind it; its own tariff decides (K-07). Three rules still bind it: no cut-off for a previous occupant's debt (Tex. Loc. Gov't Code 552.0025(a)); none before a senior's delayed due date (Tex. Util. Code 182.002: a public or private entity); and none through a bankruptcy (11 U.S.C. 366). Dated, as the other city rows, from the Utilities Code; the previous occupant's rule is older (Acts 1989, ch. 304, in force August 28, 1989; numbered 402.0025 until April 1, 2009).","state_code":"TX","system_kinds":["distribution"],"terms_kind":"disconnect","terms_source":"{\"charge\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"citation\":\"Tex. Util. Code 101.003(7), 182.002; Tex. Loc. Gov't Code 552.0025(a); 11 U.S.C. 366\",\"closed_days\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"debts\":{\"citation\":\"Tex. Loc. Gov't Code 552.0025(a)\",\"codes\":[\"previous_occupant\"],\"kind\":\"rule\"},\"earliest\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"floor\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"governs\":\"law\",\"medical\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"notices\":{\"kind\":\"delegated\",\"note\":\"The city's tariff. The platform requires one written notice that says how to dispute the bill (Ryan 2026-12-23).\"},\"pledge\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"stops\":{\"citation\":\"11 U.S.C. 366; Tex. Util. Code 182.002; Tex. Loc. Gov't Code 552.0025(a)\",\"disconnect_execute\":[\"bankruptcy_stay\",\"elderly_due_date_delay\",\"non_disconnectable_debt\"],\"disconnect_order\":[\"bankruptcy_stay\",\"elderly_due_date_delay\",\"non_disconnectable_debt\"],\"kind\":\"rule\",\"notice\":[\"bankruptcy_stay\"]},\"weather\":{\"kind\":\"delegated\",\"note\":\"No weather law read binds a Texas city; its tariff says so or says none.\"}}","terms_version":1}$law$::jsonb);  -- tx_gas_municipal_residential
 SELECT public.rule_row_seed('public.disconnect_rules', $law${"commission_jurisdiction":null,"customer_class":"small_commercial","effective_from":"1997-09-01","effective_to":null,"ground":"nonpayment","owner_types":["municipal"],"service_type":"gas","source_note":"Tex. Util. Code 101.003(7): a municipal corporation is not a gas utility, so 16 TAC 7.45 and 7.460 do not bind it; its own tariff decides (K-07). Two rules still bind it: no cut-off for a previous occupant's debt (Tex. Loc. Gov't Code 552.0025(a)), and none through a bankruptcy (11 U.S.C. 366). Dated, as the other city rows, from the Utilities Code; the previous occupant's rule is older (Acts 1989, ch. 304, in force August 28, 1989; numbered 402.0025 until April 1, 2009).","state_code":"TX","system_kinds":["distribution"],"terms_kind":"disconnect","terms_source":"{\"charge\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"citation\":\"Tex. Util. Code 101.003(7); Tex. Loc. Gov't Code 552.0025(a); 11 U.S.C. 366\",\"closed_days\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"debts\":{\"citation\":\"Tex. Loc. Gov't Code 552.0025(a)\",\"codes\":[\"previous_occupant\"],\"kind\":\"rule\"},\"earliest\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"floor\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"governs\":\"law\",\"medical\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"notices\":{\"kind\":\"delegated\",\"note\":\"The city's tariff. The platform requires one written notice that says how to dispute the bill (Ryan 2026-12-23).\"},\"pledge\":{\"kind\":\"delegated\",\"note\":\"The city's tariff.\"},\"stops\":{\"citation\":\"11 U.S.C. 366; Tex. Loc. Gov't Code 552.0025(a)\",\"disconnect_execute\":[\"bankruptcy_stay\",\"non_disconnectable_debt\"],\"disconnect_order\":[\"bankruptcy_stay\",\"non_disconnectable_debt\"],\"kind\":\"rule\",\"notice\":[\"bankruptcy_stay\"]},\"weather\":{\"kind\":\"delegated\",\"note\":\"No weather law read binds a Texas city; its tariff says so or says none.\"}}","terms_version":1}$law$::jsonb);  -- tx_gas_municipal_small_commercial
@@ -3683,6 +3758,29 @@ BEGIN
                         MESSAGE = format('%s: an agency''s payment was returned after communication %s went out; the customer is given notice again [R2o] (v5.4.2-37; Kyle 2026-12-02)', v_what, n.id),
                         ERRCODE = 'check_violation';
                 END IF;
+                -- What stops a notice spends one already out (Kyle 2026-12-30): a
+                -- payment plan or a medical hold that stood at any time since it
+                -- went out, where the utility's rule has it stop a notice. A plan
+                -- stands until its end is recorded; a hold, until its last day too.
+                IF n.kind = 'disconnection_notice' AND EXISTS (
+                       SELECT 1 FROM public.customer_program_enrollments e
+                         JOIN public.customer_program_enrollment_events v ON v.enrollment_id = e.id AND v.to_status = 'active'
+                        WHERE e.tenant_id = NEW.tenant_id AND e.customer_id = NEW.customer_id
+                          AND (r_tariff.terms #> '{stops,notice}') ? CASE e.program_type WHEN 'medical_certificate' THEN 'medical_hold' WHEN 'payment_arrangement' THEN 'payment_arrangement' ELSE '' END
+                          AND NOT (e.program_type = 'medical_certificate' AND coalesce(e.effective_end_date < v_day, false))
+                          AND NOT EXISTS (SELECT 1 FROM public.customer_program_enrollment_events w
+                                           WHERE w.enrollment_id = e.id AND w.from_status = 'active' AND w.recorded_at >= v.recorded_at AND w.recorded_at <= n.sent_at)) THEN
+                    RAISE EXCEPTION USING
+                        MESSAGE = format('%s: a payment plan or a medical hold stood after communication %s went out; a later cut-off needs a new notice, with a new date [R2p] (v5.4.2-37; Kyle 2026-12-30)', v_what, n.id),
+                        ERRCODE = 'check_violation';
+                END IF;
+                -- One that came back told nobody. Back after the cut-off, it is
+                -- not in this decision, and the cut-off stands.
+                IF EXISTS (SELECT 1 FROM public.communication_events o WHERE o.communication_id = n.id AND o.outcome IN ('bounced', 'returned')) THEN
+                    RAISE EXCEPTION USING
+                        MESSAGE = format('%s: communication %s came back; correct the address and send a new notice, with a new date [R2q] (v5.4.2-37; Kyle 2026-12-30)', v_what, n.id),
+                        ERRCODE = 'check_violation';
+                END IF;
                 -- One warning, one cut-off (of a meter).
                 IF public.disconnect_notice_used(n.id, NEW.id, NEW.meter_id) THEN
                     RAISE EXCEPTION USING
@@ -3836,7 +3934,7 @@ BEGIN
 END;
 $fn$;
 COMMENT ON FUNCTION public.enforce_disconnect_rules_cited() IS
-    'v5.4.2-37 (R1, R2, R3, R5). At commit, on an eligible notice, cut-off order or cut-off (the trigger''s WHEN): for every service it would stop it cites one law row [R1a] and one tariff row [R1b], for one class, ground, system and state [R1c], the tariff no looser than the law [R1h]. An order or a cut-off also cites, for every step of each tariff, at least one sending [R2a], each of them the customer''s own and not a copy [R2c], sent by this system [R2n], of the step''s kind and channel [R2d], for this customer, premises, meter, service and ground [R2b], about a bill neither void nor, for nonpayment, paid [R2l], not one a cut-off has already rested on [R2m], sent by the day decided [R2h], long enough before [R2g] and not too long [R2i], in wording that says what the step requires [R2f], naming a day the utility''s rule in force when it went out allowed [R3f]; the steps in order, one sending to a step, and the days of a step that waits for the next run before it [R2k]; and each language is sent, or excused that day [R2e]. A cut-off comes no earlier than the day its notice names [R3d], and, where its tariff has a freeze rule in season, cites the high of the day before and a forecast of that day or the day before that covers the rule''s hours from that day [R5a, R5c], of one station [R5g]. A blocked or unevaluable decision may cite what it found.';
+    'v5.4.2-37 (R1, R2, R3, R5). At commit, on an eligible notice, cut-off order or cut-off (the trigger''s WHEN): for every service it would stop it cites one law row [R1a] and one tariff row [R1b], for one class, ground, system and state [R1c], the tariff no looser than the law [R1h]. An order or a cut-off also cites, for every step of each tariff, at least one sending [R2a], each of them the customer''s own and not a copy [R2c], sent by this system [R2n], of the step''s kind and channel [R2d], for this customer, premises, meter, service and ground [R2b], about a bill neither void nor, for nonpayment, paid [R2l], not one a cut-off has already rested on [R2m], none an agency''s payment was returned after [R2o] or a payment plan or medical hold that stops a notice stood after [R2p], none that came back [R2q], sent by the day decided [R2h], long enough before [R2g] and not too long [R2i], in wording that says what the step requires [R2f], naming a day the utility''s rule in force when it went out allowed [R3f]; the steps in order, one sending to a step, and the days of a step that waits for the next run before it [R2k]; and each language is sent, or excused that day [R2e]. A cut-off comes no earlier than the day its notice names [R3d], and, where its tariff has a freeze rule in season, cites the high of the day before and a forecast of that day or the day before that covers the rule''s hours from that day [R5a, R5c], of one station [R5g]. A blocked or unevaluable decision may cite what it found.';
 REVOKE ALL ON FUNCTION public.enforce_disconnect_rules_cited() FROM PUBLIC, tally_app, tally_core;
 CREATE CONSTRAINT TRIGGER z_enforce_disconnect_rules_cited AFTER INSERT ON public.collections_decisions
     DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (NEW.act IN ('notice', 'disconnect_order', 'disconnect_execute') AND NEW.outcome = 'eligible')
@@ -4252,7 +4350,7 @@ DECLARE
         'disconnect_rules_cite(text,text,text,uuid,uuid,uuid,text,text,text,text,text,date) | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 27f6d8a578baf080fde38dbb2ecdaf10',
         'disconnect_services(collections_decisions) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 3927b3fecb6ba1f414fd5436dbc73c9a',
         'disconnect_tariff_close_floor(uuid) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 2a1cddd3a8cbf89d1751ab58a23557f0',
-        'disconnect_tariff_compare(jsonb,jsonb) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 8e3cbe8a3ff6ad3a7e80b3a9b8b417d6',
+        'disconnect_tariff_compare(jsonb,jsonb) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | e41bb9254f70c5ecace37be464e3ee7b',
         'disconnect_tariff_insert_check(jsonb) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 1e34ed506f0bec7a0aff658397fb72db',
         'disconnect_terms_check(text,jsonb) | false | s | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | e56a359f67befdeddbdcf089d66268d9',
         'enforce_agency_pledge_acceptance() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 16b23a7e8337cc03621cd9685b67e6c9',
@@ -4264,7 +4362,7 @@ DECLARE
         'enforce_collections_decision_weather() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 94f23f278c32d3ba532a439acf9194f6',
         'enforce_communication() | false | v | false | search_path=public, pg_temp | {tally=X/tally,tally_app=X/tally} | 3736f2909db2cbea4e95be49cb569b5a',
         'enforce_disconnect_notice_fact() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | db3b928517429c9b29a25c7116af2c64',
-        'enforce_disconnect_rules_cited() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 43a0b1a6a1f0eec4f5127ff581504cad',
+        'enforce_disconnect_rules_cited() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 51f7f34d108ca05c3415a62ff0c03a5d',
         'enforce_medical_hold_terms() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | afb567fe2c03f6c3fa76d74a32801709',
         'enforce_medical_hold_type() | false | v | false | search_path=public, pg_temp | {tally=X/tally} | 2ba3fca419be845885a2fd5e6c6a1d8e',
         'enforce_no_hard_delete() | false | v | false | - | {=X/tally,tally=X/tally,tally_app=X/tally,tally_core=X/tally} | fc1ecc8886fea2127daec177a2142b24',

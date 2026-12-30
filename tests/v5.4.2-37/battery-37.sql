@@ -278,15 +278,15 @@ CREATE FUNCTION pg_temp.istep(p_over jsonb DEFAULT '{}') RETURNS jsonb LANGUAGE 
                         "wait": {"count": 5, "unit": "working_days"}}'::jsonb || p_over)
 $$;
 CREATE FUNCTION pg_temp.iou(p_over jsonb DEFAULT '{}') RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
-  SELECT pg_temp.city('{"earliest": {"kind": "after_due", "count": 5, "unit": "working_days"},
+  SELECT pg_temp.city('{"earliest": {"kind": "after_delinquent", "count": 5, "unit": "working_days"},
            "closed_days": {"kind": "rule", "staffed_that_day": true, "staffed_next_day": true, "barred_weekdays": []},
            "weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 24},
                        "heat": {"kind": "none"}, "season": {"kind": "all_year"}},
-           "medical": {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "due_date"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true},
+           "medical": {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "delinquent_day"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true},
                        "renewals": 0, "plan_required": true, "on_plan_breach": "hold_stands"},
            "pledge": {"kind": "rule", "protects": "later_of_billing_period_and_pay_by_date", "short_pledge": "when_made_up_or_accepted"},
            "debts": {"codes": ["previous_occupant", "merchandise", "other_service", "guarantor_unwritten", "rate_error_over_six_months", "faulty_meter", "estimated_bill"]},
-           "stops": {"notice": ["bankruptcy_stay"],
+           "stops": {"notice": ["bankruptcy_stay", "medical_hold", "payment_arrangement"],
              "disconnect_order": ["agency_pledge", "arrears_below_floor", "bankruptcy_stay", "dispute", "elderly_due_date_delay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement"],
              "disconnect_execute": ["agency_pledge", "arrears_below_floor", "bankruptcy_stay", "closed_day", "dispute", "elderly_due_date_delay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement", "weather_moratorium"]}}'::jsonb
          || pg_temp.steps(pg_temp.istep()) || p_over)
@@ -396,6 +396,27 @@ CREATE FUNCTION pg_temp.oth(p_over jsonb, p_more text) RETURNS text LANGUAGE sql
   SELECT pg_temp.chk(concat_ws('; ', pg_temp.tar('TO', 'a1', 'other', pg_temp.city(p_over)), pg_temp.dec('x', 'disconnect_execute', 'c1', 'd1', pg_temp.today()),
                                pg_temp.cite('x', pg_temp.law('municipal', 'other'), pg_temp.id('TO'), 'other'), p_more))
 $$;
+-- stopped(): c1's cut-off at d1 on N1, under a rule whose list of what stops a notice is p_list.
+CREATE FUNCTION pg_temp.stopped(p_list jsonb) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT pg_temp.oth(jsonb_build_object('stops', jsonb_set(pg_temp.city() -> 'stops', '{notice}', p_list)), pg_temp.cn('x', 'n1', 'N1'))
+$$;
+-- granted(): c1's medical hold, in force. planned(): c1's payment plan, brought over in force. ended(): either canceled today.
+CREATE FUNCTION pg_temp.granted() RETURNS text LANGUAGE sql STABLE AS $$ SELECT concat_ws('; ', pg_temp.hold('EM'), pg_temp.holdterms('EM'), pg_temp.act('EM')) $$;
+CREATE FUNCTION pg_temp.planned() RETURNS text LANGUAGE sql STABLE AS $f$
+  SELECT format($q$RESET ROLE; ALTER TABLE public.customer_program_enrollment_events DISABLE TRIGGER USER; ALTER TABLE public.customer_program_enrollments DISABLE TRIGGER USER;
+    INSERT INTO public.customer_program_enrollments (id, tenant_id, customer_id, program_type, effective_start_date, effective_end_date, status) VALUES (%1$L, %2$L, %3$L, 'payment_arrangement', %4$L, %4$L::date + 60, 'active');
+    INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, from_status, effective_date, reason, recorded_by) VALUES (%2$L, %1$L, 'active', 'pending_application', %4$L, 'bat37 plan', %5$L);
+    SET LOCAL ROLE tally_app$q$, pg_temp.id('EM'), pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.today(), pg_temp.u('b1'))
+$f$;
+-- past(): that hold or plan began p_on before now and, where given, was ended p_off before now, its last day p_end.
+CREATE FUNCTION pg_temp.past(p_on interval, p_off interval DEFAULT NULL, p_end date DEFAULT NULL) RETURNS text LANGUAGE sql STABLE AS $f$
+  SELECT format($q$RESET ROLE; ALTER TABLE public.customer_program_enrollment_events DISABLE TRIGGER USER; ALTER TABLE public.customer_program_enrollments DISABLE TRIGGER USER;
+    UPDATE public.customer_program_enrollment_events SET recorded_at = now() - %2$L::interval WHERE enrollment_id = %1$L;
+    INSERT INTO public.customer_program_enrollment_events (tenant_id, enrollment_id, to_status, from_status, effective_date, reason, recorded_by, recorded_at)
+      SELECT %3$L, %1$L, 'canceled', 'active', %6$L, 'bat37 ended', %4$L, now() - %5$L::interval WHERE %5$L IS NOT NULL;
+    UPDATE public.customer_program_enrollments SET effective_start_date = %6$L::date - 60, effective_end_date = coalesce(%7$L, effective_end_date) WHERE id = %1$L;
+    SET LOCAL ROLE tally_app$q$, pg_temp.id('EM'), p_on, pg_temp.u('a1'), pg_temp.u('b1'), p_off, pg_temp.today(), p_end)
+$f$;
 -- two(): a rule of two notices, the first's wait p_first, until the second or the cut-off, resting on one sending for each.
 CREATE FUNCTION pg_temp.two(p_first int, p_n1 text, p_n2 text, p_until text DEFAULT 'next_step') RETURNS text LANGUAGE sql STABLE AS $$
   SELECT pg_temp.oth(pg_temp.steps(pg_temp.step(jsonb_build_object('wait_until', p_until, 'wait', jsonb_build_object('count', p_first, 'unit', 'calendar_days'))), pg_temp.step('{"id": "n2"}')),
@@ -667,13 +688,13 @@ INSERT INTO k37 VALUES
    '{"governs": "law",
      "citation": "16 TAC 7.45(4); 16 TAC 7.460",
      "notices": {"kind": "rule", "steps": [{"id": "n1", "notice": "disconnection_notice", "channels": ["mail", "certified_mail", "hand_delivery"], "languages": ["en", "es"], "contents": ["termination_words", "cutoff_date", "where_to_pay", "emergency_relief"], "wait": {"count": 5, "unit": "working_days"}, "wait_until": "cutoff", "good_for": {"kind": "no_limit"}}], "citation": "16 TAC 7.45(4)(C)"},
-     "earliest": {"kind": "after_due", "count": 5, "unit": "working_days", "citation": "16 TAC 7.45(4)(C)"},
+     "earliest": {"kind": "after_delinquent", "count": 5, "unit": "working_days", "citation": "16 TAC 7.45(4)(C)"},
      "closed_days": {"kind": "rule", "staffed_that_day": true, "staffed_next_day": true, "barred_weekdays": [], "citation": "16 TAC 7.45(4)(F)"},
-     "weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}, "citation": "16 TAC 7.460(b)(1)"},
-     "medical": {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "due_date"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_stands", "citation": "16 TAC 7.45(4)(H)"},
+     "weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "high", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}, "citation": "16 TAC 7.460(b)(1)"},
+     "medical": {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "delinquent_day"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_stands", "citation": "16 TAC 7.45(4)(H)"},
      "pledge": {"kind": "rule", "protects": "later_of_billing_period_and_pay_by_date", "short_pledge": "when_made_up_or_accepted", "citation": "16 TAC 7.460(b)(2)"},
      "debts": {"kind": "rule", "codes": ["previous_occupant", "merchandise", "other_service", "guarantor_unwritten", "rate_error_over_six_months", "faulty_meter", "estimated_bill"], "citation": "16 TAC 7.45(4)(E)"},
-     "stops": {"kind": "rule", "notice": ["bankruptcy_stay"], "disconnect_order": ["agency_pledge", "bankruptcy_stay", "dispute", "elderly_due_date_delay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement"], "disconnect_execute": ["agency_pledge", "bankruptcy_stay", "closed_day", "dispute", "elderly_due_date_delay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement", "weather_moratorium"], "citation": "16 TAC 7.45(4), (6)(D); 16 TAC 7.460; 11 U.S.C. 366; Tex. Util. Code 182.002"},
+     "stops": {"kind": "rule", "notice": ["bankruptcy_stay", "medical_hold", "payment_arrangement"], "disconnect_order": ["agency_pledge", "bankruptcy_stay", "dispute", "elderly_due_date_delay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement"], "disconnect_execute": ["agency_pledge", "bankruptcy_stay", "closed_day", "dispute", "elderly_due_date_delay", "medical_hold", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement", "weather_moratorium"], "citation": "16 TAC 7.45(4), (6)(D); 16 TAC 7.460; 11 U.S.C. 366; Tex. Util. Code 182.002"},
      "floor": {"kind": "none", "citation": "16 TAC 7.45(4)"},
      "charge": {"kind": "delegated", "note": "A charge at the cut-off is the utility''s filed tariff."}}'),
   ('{municipal}', 'residential',
@@ -706,13 +727,13 @@ INSERT INTO k37 VALUES
    '{"governs": "law",
      "citation": "16 TAC 7.45(4)",
      "notices": {"kind": "rule", "steps": [{"id": "n1", "notice": "disconnection_notice", "channels": ["mail", "certified_mail", "hand_delivery"], "languages": ["en", "es"], "contents": ["termination_words", "cutoff_date", "where_to_pay", "emergency_relief"], "wait": {"count": 5, "unit": "working_days"}, "wait_until": "cutoff", "good_for": {"kind": "no_limit"}}], "citation": "16 TAC 7.45(4)(C)"},
-     "earliest": {"kind": "after_due", "count": 5, "unit": "working_days", "citation": "16 TAC 7.45(4)(C)"},
+     "earliest": {"kind": "after_delinquent", "count": 5, "unit": "working_days", "citation": "16 TAC 7.45(4)(C)"},
      "closed_days": {"kind": "rule", "staffed_that_day": true, "staffed_next_day": true, "barred_weekdays": [], "citation": "16 TAC 7.45(4)(F)"},
      "weather": {"kind": "none", "citation": "16 TAC 7.460(b)"},
      "medical": {"kind": "none", "citation": "16 TAC 7.45(4)(H)"},
      "pledge": {"kind": "none", "citation": "16 TAC 7.460(b)(2)"},
      "debts": {"kind": "rule", "codes": ["previous_occupant", "merchandise", "other_service", "guarantor_unwritten", "rate_error_over_six_months", "faulty_meter", "estimated_bill"], "citation": "16 TAC 7.45(4)(E)"},
-     "stops": {"kind": "rule", "notice": ["bankruptcy_stay"], "disconnect_order": ["bankruptcy_stay", "dispute", "non_disconnectable_debt", "notice_sequence_incomplete"], "disconnect_execute": ["bankruptcy_stay", "closed_day", "dispute", "non_disconnectable_debt", "notice_sequence_incomplete"], "citation": "16 TAC 7.45(4), (6)(D); 11 U.S.C. 366"},
+     "stops": {"kind": "rule", "notice": ["bankruptcy_stay", "payment_arrangement"], "disconnect_order": ["bankruptcy_stay", "dispute", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement"], "disconnect_execute": ["bankruptcy_stay", "closed_day", "dispute", "non_disconnectable_debt", "notice_sequence_incomplete", "payment_arrangement"], "citation": "16 TAC 7.45(4), (6)(D); 11 U.S.C. 366"},
      "floor": {"kind": "none", "citation": "16 TAC 7.45(4)"},
      "charge": {"kind": "delegated", "note": "A charge at the cut-off is the utility''s filed tariff."}}'),
   ('{municipal}', 'small_commercial',
@@ -792,7 +813,7 @@ SELECT pg_temp.ok('K3 no governmental row, until chapter 2251 is read', NOT EXIS
 -- ============================================================== F1 a tariff against the law
 SET ROLE tally_app;
 SELECT pg_temp.as_user('b3');
-SELECT pg_temp.undone('F1a an investor-owned system''s tariff exactly as 7.45 and 7.460 require, its order waiting for neither the weather nor an open office', pg_temp.tar('x', 'a2', 'residential', pg_temp.iou()));
+SELECT pg_temp.undone('F1a an investor-owned system''s tariff as 7.45 and 7.460 require, on the forecast low, its order waiting for neither the weather nor an open office', pg_temp.tar('x', 'a2', 'residential', pg_temp.iou()));
 -- each part, one step looser than the law, and at or past it
 SELECT pg_temp.refuses_at('F1b ' || v.why, pg_temp.tar('x', 'a2', 'residential', pg_temp.iou(v.over)), '23514', v.part || ':') FROM (VALUES
   ('4 working days'' notice against 5', 'notices', pg_temp.steps(pg_temp.istep('{"wait": {"count": 4, "unit": "working_days"}}'))),
@@ -800,25 +821,29 @@ SELECT pg_temp.refuses_at('F1b ' || v.why, pg_temp.tar('x', 'a2', 'residential',
   ('a notice in English only', 'notices', pg_temp.steps(pg_temp.istep('{"languages": ["en"]}'))),
   ('a notice by e-mail as well', 'notices', pg_temp.steps(pg_temp.istep('{"channels": ["mail", "email"]}'))),
   ('a notice without the words Termination Notice', 'notices', pg_temp.steps(pg_temp.istep('{"contents": ["cutoff_date", "where_to_pay", "emergency_relief", "dispute_route"]}'))),
-  ('4 working days after the due date against 5', 'earliest', '{"earliest": {"kind": "after_due", "count": 4, "unit": "working_days"}}'),
+  ('4 working days after delinquency against 5', 'earliest', '{"earliest": {"kind": "after_delinquent", "count": 4, "unit": "working_days"}}'),
+  ('5 working days from the due date, a day short of 5 after delinquency (Kyle 2026-12-30)', 'earliest', '{"earliest": {"kind": "after_due", "count": 5, "unit": "working_days"}}'),
+  ('6 calendar days after delinquency against 5 working days', 'earliest', '{"earliest": {"kind": "after_delinquent", "count": 6, "unit": "calendar_days"}}'),
   ('a fixed day of the month against 5 working days', 'earliest', '{"earliest": {"kind": "day_of_month", "day": 28}}'),
   ('no earliest day', 'earliest', '{"earliest": {"kind": "none"}}'),
   ('a cut-off the day before the office closes', 'closed_days', '{"closed_days": {"kind": "rule", "staffed_that_day": true, "staffed_next_day": false, "barred_weekdays": [5, 6, 7]}}'),
   ('no freeze protection', 'weather', '{"weather": {"kind": "none"}}'),
   ('protection only when yesterday''s high was 31 or less', 'weather', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 31, "forecast": "low", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}'),
   ('protection only when the forecast is 31 or less', 'weather', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 31, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}'),
-  ('protection only when the forecast high, not the low, is 32 or less', 'weather', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "high", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}'),
-  ('protection only when the low of the next 12 hours, not 24, is 32 or less', 'weather', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 12}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}'),
+  ('protection only when the high of the next 36 hours, not 24, is 32 or less', 'weather', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "high", "forecast_f": 32, "forecast_hours": 36}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}'),
   ('protection in winter months only', 'weather', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "window", "from_month": 11, "from_day": 1, "to_month": 3, "to_day": 31}}}'),
   ('no medical hold', 'medical', '{"medical": {"kind": "none"}}'),
-  ('a medical hold of 19 days', 'medical', '{"medical": {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "due_date"}, "hold": {"days": 19, "from": "receipt", "shorter_by_agreement": true}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_stands"}}'),
-  ('4 working days to ask for a medical hold', 'medical', '{"medical": {"kind": "rule", "file_within": {"count": 4, "unit": "working_days", "from": "due_date"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_stands"}}'),
-  ('a medical hold that ends when its plan is broken', 'medical', '{"medical": {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "due_date"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_ends"}}'),
+  ('a medical hold of 19 days', 'medical', '{"medical": {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "delinquent_day"}, "hold": {"days": 19, "from": "receipt", "shorter_by_agreement": true}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_stands"}}'),
+  ('4 working days to ask for a medical hold', 'medical', '{"medical": {"kind": "rule", "file_within": {"count": 4, "unit": "working_days", "from": "delinquent_day"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_stands"}}'),
+  ('… 5 of them from the due date', 'medical', '{"medical": {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "due_date"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_stands"}}'),
+  ('… up to the day before the cut-off', 'medical', '{"medical": {"kind": "rule", "file_within": {"count": 1, "unit": "calendar_days", "from": "cutoff_date"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_stands"}}'),
+  ('a medical hold that ends when its plan is broken', 'medical', '{"medical": {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "delinquent_day"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_ends"}}'),
   ('no pledge protection', 'pledge', '{"pledge": {"kind": "none"}}'),
   ('a pledge good for the billing period alone', 'pledge', '{"pledge": {"kind": "rule", "protects": "billing_period", "short_pledge": "protects"}}'),
   ('a pledge good to its pay-by date alone', 'pledge', '{"pledge": {"kind": "rule", "protects": "pay_by_date", "short_pledge": "protects"}}'),
   ('a short pledge never enough', 'pledge', '{"pledge": {"kind": "rule", "protects": "later_of_billing_period_and_pay_by_date", "short_pledge": "no_protection"}}'),
   ('a cut-off for a faulty meter''s debt', 'debts', '{"debts": {"codes": ["previous_occupant", "merchandise", "other_service", "guarantor_unwritten", "rate_error_over_six_months", "estimated_bill"]}}'),
+  ('a notice sent to a customer with a payment plan', 'stops', jsonb_build_object('stops', jsonb_set(pg_temp.iou() -> 'stops', '{notice}', '["bankruptcy_stay", "medical_hold"]'))),
   ('a cut-off on a disputed bill', 'stops', jsonb_build_object('stops', pg_temp.nostop(pg_temp.iou(), 'dispute') -> 'stops'))
 ) v(why, part, over);
 SELECT pg_temp.undone('F1c ' || v.why, pg_temp.tar('x', 'a2', 'residential', pg_temp.iou(v.over::jsonb))) FROM (VALUES
@@ -827,6 +852,10 @@ SELECT pg_temp.undone('F1c ' || v.why, pg_temp.tar('x', 'a2', 'residential', pg_
   ('a notice good for 60 days, where the law sets no limit', pg_temp.steps(pg_temp.istep('{"good_for": {"kind": "days", "days": 60}}'))),
   ('no cut-off on Friday either', '{"closed_days": {"kind": "rule", "staffed_that_day": true, "staffed_next_day": true, "barred_weekdays": [5]}}'),
   ('protection from 35 degrees, on a longer forecast, and a heat advisory', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 35, "forecast": "low", "forecast_f": 35, "forecast_hours": 36}, "heat": {"kind": "advisory", "days_after": 2}, "season": {"kind": "all_year"}}}'),
+  ('the forecast high, as the rule itself reads (Kyle 2026-12-30)', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "high", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}'),
+  ('the low of the next 12 hours: never above the high of 24', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 12}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}'),
+  ('6 working days from the due date', '{"earliest": {"kind": "after_due", "count": 6, "unit": "working_days"}}'),
+  ('a medical hold asked for until the gas is cut off', '{"medical": {"kind": "rule", "file_within": {"count": 0, "unit": "calendar_days", "from": "cutoff_date"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": true}, "renewals": 0, "plan_required": true, "on_plan_breach": "hold_stands"}}'),
   ('a medical hold of 21 days, no plan asked', '{"medical": {"kind": "rule", "file_within": {"count": 6, "unit": "working_days", "from": "due_date"}, "hold": {"days": 21, "from": "receipt", "shorter_by_agreement": true}, "renewals": 1, "plan_required": false, "on_plan_breach": "hold_stands"}}'),
   ('a part award counts', '{"pledge": {"kind": "rule", "protects": "later_of_billing_period_and_pay_by_date", "short_pledge": "protects"}}'),
   ('no cut-off under $10', '{"floor": {"kind": "amount", "amount": 10}}')
@@ -880,6 +909,12 @@ SELECT pg_temp.ok('F2i a hold the customer may agree to shorten, where the law l
   (SELECT array_to_string(public.disconnect_tariff_compare(jsonb_build_object('terms', pg_temp.iou()), jsonb_build_array(jsonb_build_object('id', 'x', 'terms', pg_temp.lawdoc(jsonb_build_object('medical', m.no))))), '; ') ~ '^medical:'
           AND public.disconnect_tariff_compare(jsonb_build_object('terms', pg_temp.iou(jsonb_build_object('medical', m.no))), jsonb_build_array(jsonb_build_object('id', 'x', 'terms', pg_temp.lawdoc(jsonb_build_object('medical', m.yes))))) = '{}'
      FROM (SELECT pg_temp.iou() -> 'medical' AS yes, jsonb_set(pg_temp.iou() -> 'medical', '{hold,shorter_by_agreement}', 'false') AS no) m));
+SELECT pg_temp.ok('F2l days counted from the due date or from delinquency are ranked, one day apart one way; and a forecast low over fewer hours is looser than one over 24',
+  (SELECT bool_and((public.disconnect_tariff_compare(jsonb_build_object('terms', t.d), jsonb_build_array(jsonb_build_object('terms', pg_temp.lawdoc(t.l)))) = '{}') = t.fine) FROM (VALUES
+     ('{"earliest": {"kind": "after_delinquent", "count": 5, "unit": "working_days"}}'::jsonb, '{"earliest": {"kind": "after_due", "count": 5, "unit": "working_days", "citation": "x"}}'::jsonb, true),
+     ('{"earliest": {"kind": "after_due", "count": 5, "unit": "working_days"}}', '{"earliest": {"kind": "after_due", "count": 5, "unit": "working_days", "citation": "x"}}', true),
+     ('{"earliest": {"kind": "after_due", "count": 4, "unit": "working_days"}}', '{"earliest": {"kind": "after_due", "count": 5, "unit": "working_days", "citation": "x"}}', false),
+     ('{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 12}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}, "citation": "x"}}', false), ('{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}}}', '{"weather": {"kind": "rule", "cold": {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 24}, "heat": {"kind": "none"}, "season": {"kind": "all_year"}, "citation": "x"}}', true)) t(d, l, fine)));
 SELECT pg_temp.ok('F2j a wait until the cut-off is looser than the law''s wait until the next notice; the other way round is not',
   (SELECT array_to_string(public.disconnect_tariff_compare(jsonb_build_object('terms', d.cutoff), jsonb_build_array(jsonb_build_object('id', 'x', 'terms', pg_temp.lawdoc(jsonb_build_object('notices', d.next -> 'notices' || '{"kind": "rule"}'))))), '; ') ~ '^notices:.*before the next step'
           AND public.disconnect_tariff_compare(jsonb_build_object('terms', d.next), jsonb_build_array(jsonb_build_object('id', 'x', 'terms', pg_temp.lawdoc(jsonb_build_object('notices', d.cutoff -> 'notices' || '{"kind": "rule"}'))))) = '{}'
@@ -1131,6 +1166,19 @@ SELECT pg_temp.refuses_at('D2p52 … half before, the rest reversed with the ban
   format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
     VALUES (%L, %L, %L, %L, 'adjustment', 'returned', 10, 'payment', %L, %L, 'returned by the bank')$q$, pg_temp.id('PCS'), pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.today(), pg_temp.id('PC'), pg_temp.id('PCL')),
   format('UPDATE public.payments SET status = ''reversed'', return_code = ''R01'', status_cause_id = %L WHERE id = %L', pg_temp.id('PCS'), pg_temp.id('PC')), pg_temp.cut('N1')), '23514', '[R2o]');
+SELECT pg_temp.undone('D2r1 a notice under a rule by which a medical hold or a plan stops a notice, the customer with neither', concat_ws('; ', pg_temp.stopped('["bankruptcy_stay", "medical_hold"]')));
+SELECT pg_temp.refuses_at('D2r2 … a medical hold granted since it went out (Kyle 2026-12-30)', concat_ws('; ', pg_temp.granted(), pg_temp.stopped('["bankruptcy_stay", "medical_hold"]')), '23514', '[R2p]');
+SELECT pg_temp.undone('D2r3 … where the rule has a hold stop no notice', concat_ws('; ', pg_temp.granted(), pg_temp.stopped('["bankruptcy_stay", "payment_arrangement"]')));
+SELECT pg_temp.refuses_at('D2r4 … a payment plan entered since', concat_ws('; ', pg_temp.planned(), pg_temp.stopped('["bankruptcy_stay", "payment_arrangement"]')), '23514', '[R2p]');
+SELECT pg_temp.undone('D2r5 … where the rule has a plan stop no notice', concat_ws('; ', pg_temp.planned(), pg_temp.stopped('["bankruptcy_stay", "medical_hold"]')));
+SELECT pg_temp.refuses_at('D2r6 … a hold granted before it went out, and ended since', concat_ws('; ', pg_temp.granted(), pg_temp.past('60 days', '1 hour'), pg_temp.stopped('["bankruptcy_stay", "medical_hold"]')), '23514', '[R2p]');
+SELECT pg_temp.undone('D2r7 … ended before it went out', concat_ws('; ', pg_temp.granted(), pg_temp.past('60 days', '40 days'), pg_temp.stopped('["bankruptcy_stay", "medical_hold"]')));
+SELECT pg_temp.undone('D2r8 … whose last day had passed when it went out, though nobody had recorded its end', concat_ws('; ', pg_temp.granted(), pg_temp.past('60 days', NULL, pg_temp.today() - 40), pg_temp.stopped('["bankruptcy_stay", "medical_hold"]')));
+SELECT pg_temp.refuses_at('D2r9 … not so a plan, which stands until its end is recorded', concat_ws('; ', pg_temp.planned(), pg_temp.past('60 days', NULL, pg_temp.today() - 40), pg_temp.stopped('["bankruptcy_stay", "payment_arrangement"]')), '23514', '[R2p]');
+SELECT pg_temp.refuses_at('D2s1 a notice that came back undelivered (Kyle 2026-12-30)', pg_temp.out('EO', 'N1', 'returned', 'undeliverable') || '; ' || pg_temp.cut('N1'), '23514', '[R2q]');
+SELECT pg_temp.refuses_at('D2s2 … or bounced', pg_temp.out('EO', 'N1', 'bounced') || '; ' || pg_temp.cut('N1'), '23514', '[R2q]');
+SELECT pg_temp.undone('D2s3 … not one known to be delivered', pg_temp.out('EO', 'N1', 'delivered') || '; ' || pg_temp.cut('N1'));
+SELECT pg_temp.undone('D2s4 … nor one whose fellow came back', pg_temp.out('EO', 'N9', 'returned', 'moved') || '; ' || pg_temp.cut('N1'));
 SELECT pg_temp.refuses_at('D2p25 … nor one ended as reversed with the bank''s code', pg_temp.cash(20, 'reversed', p_code => 'R01') || '; ' || pg_temp.cut('N1'), '23514', '[R2o]');
 SELECT pg_temp.undone('D2p26 … a refund to the agency that came back is not one', concat_ws('; ', pg_temp.cash(0), pg_temp.refund(), pg_temp.cut('N1')));
 SELECT pg_temp.refuses_at('D2p27 … one meant for the consolidated bill around the notice''s', pg_temp.inner5(pg_temp.bounced('1 day', p_bill => '04')), '23514', '[R2o]');

@@ -6,6 +6,10 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-30 (-37 r8) — the freeze margin is the utility's rule, not the law's
+
+- **The Texas law row says the forecast high; the low is kept in each utility's own cut-off rule, as our standard setup and labeled as ours (Ryan, 2026-12-30: "put high in the law record, low in each utility's rule").** Kyle ruled the same day that 16 TAC 7.460's "predicted to remain at or below" 32°F means the forecast high, and asked to keep the low as a safety margin labeled as ours. Example: yesterday's high 30°F, the next 24 hours 25°F to 38°F: the law allows the cut-off, a utility on the low does not make it. The two differ only on such thaw days. *Why:* a law row states what the law requires, and a utility answers for its own policy; the low in the law row would record a duty the rule does not impose and refuse a utility that follows the rule exactly. *Cost, accepted:* a utility may choose the high. *Settled now* because a law row cannot be edited after the mirror. Lives in: `law/disconnect/disconnect_rules.yaml`, `application/collections-rules-build-2026-12-23/v5.4.2-37-r8-plan.md`; Kyle's answer in GBM `application/kyle-decisions-2026-12-30-cut-offs-and-pledges.md` (4).
+
 ## 2026-12-30 (scenarios) — Kyle's nine answers on cut-offs and pledges, folded in
 
 - **What.** GBM `application/kyle-decisions-2026-12-30-cut-offs-and-pledges.md` (Section CK) holds Kyle's words. Those that change what the scenarios expected:

@@ -78,7 +78,7 @@ MUTATIONS = [
     ("M06", "working and calendar days ranked against each other", "F1b", infn("disconnect_tariff_compare", "AND o.step #>> '{wait,unit}' = s #>> '{wait,unit}'", "")),
     ("M07", "a language the law asks for, left out", "F1b", infn("disconnect_tariff_compare", "AND (o.step -> 'languages') @> (s -> 'languages')", "")),
     ("M08", "a way of sending the law does not allow", "F1b", infn("disconnect_tariff_compare", "AND (o.step -> 'channels') <@ (s -> 'channels')", "")),
-    ("M09", "a forecast low over fewer hours", "F1b", infn("disconnect_tariff_compare", "WHEN 'low/low' THEN (tc ->> 'forecast_hours')::numeric >= (lc", "WHEN 'low/low' THEN (tc ->> 'forecast_hours')::numeric >= 0 * (lc")),
+    ("M09", "a forecast low over fewer hours", "F2l", infn("disconnect_tariff_compare", "WHEN 'low/low' THEN (tc ->> 'forecast_hours')::numeric >= (lc", "WHEN 'low/low' THEN (tc ->> 'forecast_hours')::numeric >= 0 * (lc")),
     ("M10", "a freeze rule for part of the year", "F1b", infn("disconnect_tariff_compare", "coalesce(public.disconnect_in_season(l -> 'season', m.md), true)", "false")),
     ("M11", "a shorter medical hold", "F1b", infn("disconnect_tariff_compare", "AND (t #>> '{hold,days}')::numeric >= (l #>> '{hold,days}')::numeric", "")),
     ("M12", "a form the comparison does not know", "F1p2", infn("disconnect_tariff_compare", "v_why := format('a form this comparison does not know (%s)', l);", "NULL;")),
@@ -295,6 +295,23 @@ MUTATIONS = [
     ("M209", "the first of two returns taken for the last", "D2p51", infn("enforce_disconnect_rules_cited", "SELECT max(l.created_at) AS at", "SELECT min(l.created_at) AS at")),
     ("M210", "a bill's corrections read one deep", "D2p49", infn("enforce_disconnect_rules_cited", "public.invoice_lineage_root(x.id) = public.invoice_lineage_root(p.restricted_to_invoice_id)", "p.restricted_to_invoice_id IN (x.id, (SELECT c.replaces_invoice_id FROM public.invoices c WHERE c.id = x.id))")),
     ("M211", "the bank's code unread where the ledger has a return", "D2p52", infn("enforce_disconnect_rules_cited", "(p.status = 'reversed' AND p.return_code IS NOT NULL)", "(p.status = 'reversed' AND p.return_code IS NOT NULL AND back.at IS NULL)")),
+    # ---- r8
+    ("M212", "5 days from the due date taken for 5 after delinquency", "F1b", infn("disconnect_tariff_compare", "CASE WHEN l ->> 'kind' = 'after_delinquent' AND t ->> 'kind' = 'after_due' THEN 1 ELSE 0 END", "0")),
+    ("M213", "… for a medical hold's asking", "F1b", infn("disconnect_tariff_compare", "CASE WHEN l #>> '{file_within,from}' = 'delinquent_day' AND t #>> '{file_within,from}' = 'due_date' THEN 1 ELSE 0 END", "0")),
+    ("M214", "a medical hold asked for until the cut-off, refused", "F1c", infn("disconnect_tariff_compare", "(t #>> '{file_within,from}' = 'cutoff_date' AND (t #>> '{file_within,count}')::numeric = 0)", "false")),
+    ("M215", "… and one asked for a day before it, taken for as long", "F1b", infn("disconnect_tariff_compare", "(t #>> '{file_within,from}' = 'cutoff_date' AND (t #>> '{file_within,count}')::numeric = 0)", "(t #>> '{file_within,from}' = 'cutoff_date' AND (t #>> '{file_within,count}')::numeric <= 1)")),
+    ("M216", "days after delinquency not ranked against days from the due date", "F1c", infn("disconnect_tariff_compare", "t ->> 'kind' IN ('after_due', 'after_delinquent')", "t ->> 'kind' = l ->> 'kind'")),
+    ("M217", "a notice that outlives a plan or a hold", "D2r2", infn("enforce_disconnect_rules_cited", "IF n.kind = 'disconnection_notice' AND EXISTS (\n                       SELECT 1 FROM public.customer_program_enrollments e", "IF false AND EXISTS (\n                       SELECT 1 FROM public.customer_program_enrollments e")),
+    ("M218", "a hold that spends a notice whatever the rule says", "D2r3", infn("enforce_disconnect_rules_cited", "CASE e.program_type WHEN 'medical_certificate' THEN 'medical_hold'", "CASE e.program_type WHEN 'medical_certificate' THEN 'bankruptcy_stay'")),
+    ("M219", "a plan unread", "D2r4", infn("enforce_disconnect_rules_cited", "WHEN 'payment_arrangement' THEN 'payment_arrangement' ELSE '' END", "ELSE '' END")),
+    ("M220", "a hold ended since the notice, forgotten", "D2r6", infn("enforce_disconnect_rules_cited", " AND w.recorded_at <= n.sent_at)", ")")),
+    ("M221", "a hold ended before the notice, counted", "D2r7", infn("enforce_disconnect_rules_cited", "w.from_status = 'active' AND w.recorded_at >= v.recorded_at", "false")),
+    ("M222", "a hold past its last day, counted", "D2r8", infn("enforce_disconnect_rules_cited", "NOT (e.program_type = 'medical_certificate' AND coalesce(e.effective_end_date < v_day, false))", "true")),
+    ("M223", "a plan past its last day, not counted", "D2r9", infn("enforce_disconnect_rules_cited", "NOT (e.program_type = 'medical_certificate' AND coalesce(e.effective_end_date < v_day, false))", "NOT coalesce(e.effective_end_date < v_day, false)")),
+    ("M224", "a returned notice", "D2s1", infn("enforce_disconnect_rules_cited", "o.outcome IN ('bounced', 'returned')", "o.outcome = 'bounced'")),
+    ("M225", "a bounced notice", "D2s2", infn("enforce_disconnect_rules_cited", "o.outcome IN ('bounced', 'returned')", "o.outcome = 'returned'")),
+    ("M226", "a delivered notice taken for a returned one", "D2s3", infn("enforce_disconnect_rules_cited", "AND o.outcome IN ('bounced', 'returned')", "")),
+    ("M227", "another notice's return", "D2s4", infn("enforce_disconnect_rules_cited", "WHERE o.communication_id = n.id AND o.outcome IN", "WHERE o.outcome IN")),
 ]
 
 
