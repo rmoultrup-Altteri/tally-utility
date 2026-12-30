@@ -24,7 +24,7 @@ Answered 2026-12-30, 2:06 PM: GBM `application/kyle-decisions-2026-12-30-cut-off
 
 ## Second message, sent 2026-12-30, 4:41 PM (K-30, K-31, K-32)
 
-As sent. The draft's first question (is a notice sent before a payment plan still good once the plan is broken, SCN-0236) was dropped: Kyle's answers 3 and 5 of 2:06 PM settle it (no; the notice is cancelled and a new one is needed). In Slack the numbers read "1)" and the headings are capitals.
+As sent. The draft's first question (is a notice sent before a payment plan still good once the plan is broken, SCN-0236) was dropped: Kyle's answers 3 and 5 of 2:06 PM were read to settle it (no; the notice is cancelled and a new one is needed); the third message asks Kyle to confirm that reading. In Slack the numbers read "1)" and the headings are capitals.
 
 ---
 
@@ -79,6 +79,9 @@ Still with you from before: the credit line question (Nov 27) and the rest of th
 
 Kyle, your cut-off and pledge answers are in the scenarios now. Two short follow-ups:
 
-1) (SCN-0233) A notice names Feb 3, but a freeze stops the cut-off that day. Feb 4 is mild. Can we cut off on Feb 4 using the same notice, or does the customer need a new one? You said to send a new one if the date passed "while a pledge or other hold was protecting the customer," so we've counted a freeze as a hold: a new notice goes out Feb 4 and names Feb 11. The downside is that each freeze on a named day adds about a week. OK?
+1) (SCN-0233) A notice names Feb 3, but cold weather stops the cut-off that day. Feb 4 is mild. Can we cut off on Feb 4 using the same notice, or does the customer need a new one? You said to send a new one if the date passed "while a pledge or other hold was protecting the customer." Does that include:
+(a) a freeze under the Texas rule (the forecast high stays at or below 32°F)?
+(b) a day only our own margin stops (the low is at or below 32°F, but the high isn't)?
+We've said yes to both: a new notice goes out Feb 4 and names Feb 11. The downside is that each freeze on a named day adds about a week. OK?
 
 2) (SCN-0236) You said a payment plan signed within the first five working days cancels a notice that's already out. We've done the same for a plan signed later. OK?
