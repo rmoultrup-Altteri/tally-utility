@@ -1,0 +1,5 @@
+**Ready.** No blocking items. One nonblocking wording fix noted.
+
+[Full review](tests/v5.4.2-31/review/codex-r3.md) · [Probes](tests/v5.4.2-31/review/codex-r3-probes/01-r3-regressions.sql)
+
+All frozen MD5s matched. Database probes were not executed.

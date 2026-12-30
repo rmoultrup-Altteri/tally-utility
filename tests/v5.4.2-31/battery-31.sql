@@ -555,15 +555,47 @@ SELECT pg_temp.ok_q('K0 the elected dates are the snapshots'' own, and the corre
   $q$SELECT (SELECT bool_and(invoice_date = CURRENT_DATE) FROM public.invoices WHERE id IN (pg_temp.id('84'), pg_temp.id('85'))) AND public.get_correction_rate_date(pg_temp.id('81'), pg_temp.id('82')) = DATE '2025-05-15' AND public.get_correction_rate_date(pg_temp.id('81'), pg_temp.id('83')) = DATE '2025-09-15'$q$);
 SELECT pg_temp.admits('K1 elected before the bill''s period: May''s fee row, the one it read', pg_temp.cite2('86', 'franchise_fee_tariffs', '41'));
 SELECT pg_temp.admits('K2 and May''s levy', pg_temp.cite2('86', 'tax_levies', '65'));
-SELECT pg_temp.refuses_at('K3 but not September''s row', pg_temp.cite2('86', 'franchise_fee_tariffs', '43'), '23514', 'nor on its rate date 2025-05-15');
+SELECT pg_temp.refuses_at('K3 but not September''s row', pg_temp.cite2('86', 'franchise_fee_tariffs', '43'), '23514', 'any day of the bill, 2025-06-01 to 2025-06-30, nor on its rate date 2025-05-15');
 SELECT pg_temp.admits('K4 elected after it: September''s row', pg_temp.cite2('87', 'franchise_fee_tariffs', '43'));
 SELECT pg_temp.refuses_at('K5 but not August''s, between the bill and the elected date', pg_temp.cite2('87', 'franchise_fee_tariffs', '42'), '23514', 'nor on its rate date 2025-09-15');
 SELECT pg_temp.refuses_at('K6 nor May''s', pg_temp.cite2('87', 'franchise_fee_tariffs', '41'), '23514', 'not in force');
 SELECT pg_temp.refuses_at('K7 nor July''s, in force on the original''s invoice date and from the day after the period', pg_temp.cite2('87', 'franchise_fee_tariffs', '45'), '23514', 'nor on its rate date 2025-09-15');
 SELECT pg_temp.refuses_at('K8 nor another city''s row of July 2026, begun since', pg_temp.cite2('86', 'franchise_fee_tariffs', '07'), '23514', 'not in force');
 SELECT pg_temp.admits('K9 a row of the bill''s own days stays citable, whatever the election (limit L5)', pg_temp.cite2('86', 'franchise_fee_tariffs', '44') || ';' || pg_temp.cite2('87', 'franchise_fee_tariffs', '44'));
-SELECT pg_temp.admits('K10 the same for levies: June''s, and September''s on the September election', pg_temp.cite2('86', 'tax_levies', '66') || ';' || pg_temp.cite2('87', 'tax_levies', '68'));
+SELECT pg_temp.admits('K10 June''s levy on the May election, and September''s on the September one', pg_temp.cite2('86', 'tax_levies', '66') || ';' || pg_temp.cite2('87', 'tax_levies', '68'));
 SELECT pg_temp.refuses_at('K11 and a levy between the bill and the elected date refused', pg_temp.cite2('87', 'tax_levies', '67'), '23514', 'nor on its rate date 2025-09-15');
+RESET ROLE;
+-- Only a correction's days end with its period: a credit memo, a copy and a
+-- late bill for June 2025, each dated today, run to their invoice date (L5).
+SELECT pg_temp.june('a4', 'B31-MEMO', '80', 'credit_memo', '82'), pg_temp.june('a5', 'B31-COPY', '80', 'duplicate', '82'), pg_temp.june('a6', 'B31-LATE', '80', 'regular', NULL);
+UPDATE public.invoices SET invoice_date = CURRENT_DATE, due_date = CURRENT_DATE + 21 WHERE id IN (pg_temp.id('a4'), pg_temp.id('a5'), pg_temp.id('a6'));
+SELECT pg_temp.snap('b4', 'a4', DATE '2025-06-30', now()), pg_temp.snap('b5', 'a5', DATE '2025-06-30', now()), pg_temp.snap('b6', 'a6', DATE '2025-06-30', now());
+-- A bill for June 1 to 30 corrected to June 1 to 28 at the original rates: 2
+-- percent from June 1, 5 from June 15, both read on the first day.
+DO $$ BEGIN
+  PERFORM pg_temp.june('a7', 'B31-ORIG-a7', '80', 'regular', NULL);
+  UPDATE public.invoices SET created_at = '2025-07-01 09:05-05' WHERE id = pg_temp.id('a7');
+  PERFORM pg_temp.snap('aa7', 'a7', DATE '2025-06-30', '2025-07-01 09:10-05');
+  UPDATE public.invoices SET status = 'pending' WHERE id = pg_temp.id('a7');
+  INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
+  SELECT tenant_id, customer_id, invoice_date, 'charge', invoice_number, 12.50, 'invoice', id FROM public.invoices WHERE id = pg_temp.id('a7');
+  PERFORM public.void_invoice(pg_temp.id('a7'), pg_temp.id('b1'), 'wrong_rate', 'battery 31: its period was two days long', true);
+END $$;
+INSERT INTO public.correction_run_targets (tenant_id, billing_run_id, voided_invoice_id, meter_id, customer_id, rate_date_mode)
+VALUES (pg_temp.id('a1'), pg_temp.id('81'), pg_temp.id('a7'), pg_temp.id('97'), pg_temp.id('c7'), 'historical');
+SELECT pg_temp.june('a8', 'B31-COR-SHORT', '81', 'correction', 'a7');
+UPDATE public.invoices SET period_end = DATE '2025-06-28' WHERE id = pg_temp.id('a8');
+SELECT pg_temp.snap('b8', 'a8', DATE '2025-06-30', now());
+INSERT INTO public.franchise_fee_tariffs (id, tenant_id, state_code, service_type, system_kind, place_kind, place_code, customer_type, effective_from, effective_to, tariff_reference, terms_kind, terms_version, terms_source)
+SELECT pg_temp.id(v.n), pg_temp.id('a1'), 'TX', 'gas', 'distribution', 'municipality', 'TX-B31-B', v.c, v.f, v.t, 'Tariff 31', 'franchise_fee', 1, pg_temp.fee(jsonb_build_object('reference_date', 'period_start', 'rate_percent', v.r))
+  FROM (VALUES ('46', 'commercial', DATE '2025-06-01', DATE '2025-06-15', 2), ('47', 'commercial', DATE '2025-06-15', DATE '2025-06-30', 5),
+               ('48', 'industrial', DATE '2025-06-29', DATE '2025-06-30', 5), ('49', 'industrial', DATE '2025-06-30', DATE '2025-07-01', 5)) v(n, c, f, t, r);
+SET ROLE tally_app;
+SELECT pg_temp.admits('K12 ' || v.what || ' dated after its period cites a row begun since, by its invoice date', pg_temp.cite2(v.s, 'franchise_fee_tariffs', '43'))
+  FROM (VALUES ('a credit memo', 'b4'), ('a copy', 'b5'), ('a late bill', 'b6')) v(what, s);
+SELECT pg_temp.admits('K13 a correction to June 28 at the original rates: the first day''s row, and the row of the old bill''s last day',
+  pg_temp.cite2('b8', 'franchise_fee_tariffs', '46') || ';' || pg_temp.cite2('b8', 'franchise_fee_tariffs', '49'));
+SELECT pg_temp.refuses_at('K14 but not a row of June 29 alone, between the two', pg_temp.cite2('b8', 'franchise_fee_tariffs', '48'), '23514', '2025-06-01 to 2025-06-28, nor on its rate date 2025-06-30');
 RESET ROLE;
 
 DO $$ BEGIN RAISE NOTICE 'battery-31: all checks passed'; END $$;

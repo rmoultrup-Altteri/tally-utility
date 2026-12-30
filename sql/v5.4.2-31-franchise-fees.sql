@@ -1,6 +1,6 @@
 -- ============================================================================
 -- PATCH v5.4.2-31 — franchise fees, keyed to the city as a place
---                    (r3, 2026-12-29; r1 and r2 frozen and reviewed the same day)
+--                    (r4, 2026-12-29; r1 to r3 frozen and reviewed the same day)
 -- ============================================================================
 -- Authority:   Kyle 2026-11-06 (GBM application/kyle-decisions-2026-11-06-
 --              franchise-fee-base.md: two bases, no default; several rules a
@@ -13,7 +13,7 @@
 --              row reads it); Ryan 2026-11-02 (AC-45: percent).
 --              Board claim -31 (rates stream).
 -- Design:      application/franchise-build-2026-12-29/v5.4.2-31-design.md;
---              rounds 2 and 3: v5.4.2-31-r2-plan.md, -r3-plan.md; sources
+--              rounds 2 to 4: v5.4.2-31-r2-plan.md, -r3-plan.md; sources
 --              and triage: franchise-inventory.md; for the core:
 --              contract-draft.md. All beside it.
 -- Invariants:  CI-044 (the franchise fee traces to its city), the rule side.
@@ -50,8 +50,9 @@
 --       one system it runs answers for the service.
 --   L4. A row, or a close, recorded by a transaction still open at a bill's
 --       instant can be seen by a later replay and not by the bill (-30 limit
---       L7; AC-47). A citation of a row so closed is refused where its end falls
---       before the bill's days; otherwise it is accepted, and a replay differs.
+--       L7; AC-47). A citation of a row so closed is refused where the close
+--       leaves it in force on none of the bill's days nor on its rate date;
+--       otherwise it is accepted, and a replay differs.
 --   L5. A citation proves the row could be read for the bill, on the day it is
 --       written: not that the run read it, nor that its city, customer type or
 --       service is the bill's (L1). A correction may cite a row of its own
