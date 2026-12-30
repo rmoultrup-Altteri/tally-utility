@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility-rates`. If your working directory is not this fold
 
 **Generated**: 2026-12-29, end of this stream's sixth session
 **Branch**: `main`. Run `git pull --ff-only` first.
-**Status**: In progress. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **v5.4.2-32** (Texas cities, transit authorities, districts and combined tax areas, with the published rates) is **built and pushed (`2dd5865`), not frozen, not reviewed, not mirrored**. Ryan was asked whether to write its mutation tests next; the session ended before an answer.
+**Status**: In progress. **v5.4.2-31** (franchise fees) was **mirrored 2026-12-29**. **v5.4.2-32** (Texas cities, transit authorities, districts and combined tax areas, with the published rates): **r1 frozen 2026-12-30, three reviews running** (`tests/v5.4.2-32/review/`, brief `review-brief-32-r1.md`; Ryan: "yes, write the mutation tests, then freeze it and start the reviews"). Mutations 96 of 96, battery 98, load rules 12, `ci.sh` 89 of 89 with -37 pending beside it.
 
 ## Goal
 
@@ -26,9 +26,8 @@ Close the rates half of the open invariants, beside the money stream (`~/code/ta
 
 ## Not Yet Done
 
-1. [ ] **-32, in order, each on Ryan's word:** mutation tests (`tests/v5.4.2-32/mutations-32.py`, not started; model `tests/v5.4.2-31/mutations-31.py`); freeze; three reviews (Opus, Fable, Codex); mirror, with an application contract: the core reads `sales_tax_places_as_of`, never the memberships, and stops a bill over the limit.
+1. [ ] **-32, in order, each on Ryan's word:** (done: mutation tests, freeze) read the three reviews, answer them, a round two if any says not yet; then the mirror, with the contract in `contract-draft.md`: the core reads `sales_tax_places_as_of`, never the memberships, and stops a bill over the limit.
    - **Ask one reviewer to check the published figures against `sources/` by their own route.** The patch's lists and the battery's expected rows both come from `expected.py`, so the tests prove the load, not the reading of the files.
-   - Not run together yet: -32 and money's -37, both pending in `ci.sh`.
    - Still to read (a script could not fetch them): Tax Code §321.102, Health & Safety Code §775.0754.
    - Open with the Comptroller or a tax adviser: whether a home in a combined area owes the city's rate or the area's; whether Itasca's area includes Hill County's 0.5% (loaded with it).
    - After the mirror: the 2027-01-01 rate changes, from the Comptroller's first-quarter file.
@@ -79,11 +78,10 @@ Close the rates half of the open invariants, beside the money stream (`~/code/ta
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM; read the board and this file.
-2. Ask Ryan whether to go on with -32's mutation tests (the open question above), unless Ryan has said.
-3. `tests/v5.4.2-32/try-32.sh`, `digests-32.sh` and `load-rules-32.sh`.
-   - Expected: 78, 10 and 9 passed, in seconds. If `tally` was rebuilt since, rerun them before trusting older results.
-4. Write the mutation tests: break each clause of the patch, name the check that catches it, at most two runs at once.
-   - A break nothing catches is a missing check: add it to `battery-32.sql`, then rerun every mutation.
+2. Read `tests/v5.4.2-32/review/{opus,fable,codex}-r1.md`; one missing means that reviewer did not finish: start it again from the brief.
+3. Run Codex's probes (`review/codex-r1-probes/*.sql`) each on a fresh clone with the frozen patch; save the output as `codex-r1-probe-results.txt`.
+4. Reproduce each blocking item, write the round plan, and take to Ryan only what changes where money ends up.
+   - Tests: `DB=<own name>` before `try-32.sh` and `load-rules-32.sh` while another stream runs `ci.sh`, which uses `lr32`.
 
 ## Warnings
 
