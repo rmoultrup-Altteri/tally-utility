@@ -1,0 +1,13 @@
+# Review brief: Kyle's nine answers on cut-offs and pledges folded into the scenarios, round 51 (2026-12-30)
+
+**Scope:** commits 43d2040 and 12570df (`git diff 43d2040~1 43d2040`, `git diff 12570df~1 12570df`): the changed lines in `scenarios/` (collections.md, account-lifecycle.md SCN-0217, unmatched-cash-and-pledges.md SCN-0124 and 0125, cast.md §7), the entry "Kyle's nine answers on cut-offs and pledges, folded in" in `application/DECISION-LOG.md`, the first scenarios → money note of 2026-12-30 in `HANDOFF.md`, and K-29 – K-32 in `application/roadmap/decisions.json`. Read the files at HEAD.
+**Source of truth:** `../gas-billing-memory/application/kyle-decisions-2026-12-30-cut-offs-and-pledges.md` (Kyle's words; its question column is a summary). Ryan's ruling on the freeze margin: DECISION-LOG "2026-12-30 (-37 r8)". Earlier rulings: the other `kyle-decisions-*` files there. The cut-off rule's design: `sql/v5.4.2-37-cutoffs.sql` (eighth round, not mirrored) and `application/collections-rules-build-2026-12-23/v5.4.2-37-r8-plan.md`.
+
+**Check:**
+1. Each of the nine answers is folded where it belongs and says what Kyle said: nothing added in Kyle's name, no condition dropped. List any answer, or part of one, with no home.
+2. Nothing in `scenarios/` still asserts an old answer (unchanged lines, titles, rule lines, findings lists and `cast.md` included): the notice held until the five days have run; a count from the due date; a request refused though the gas is on; the freeze rule as the low; a hold ended by a broken plan (D9-2); a cut-off waiting for delivery; an old notice serving after a plan; a paid-before, keyed-after cut-off left standing.
+3. Recompute every new or changed figure and date, above all SCN-0233 (rewritten whole), 0234 (e2), 0235, 0236 (e), 0217 (c), 0124 (e), 0125 (d). A notice's mailing day counts as one of its working days; the day it names does not.
+4. "Built", "(-37)" and "not built" claims against the last definitions in `sql/tu.sql` and the eighth round's patch. Read only; run no database.
+5. Points settled by this stream rather than by Kyle are labelled so. Is any a money or law point that should be Open and is not? Are the readings sound: a plan signed after the five working days also cancels the notice (SCN-0236 (e)); no top-up, and the deposit's age kept, after a wrongful cut-off (SCN-0217 (c)); a check for the bill alone is enough to stop the cut-off (SCN-0234 (e)); a medical request after the shut-off is an ordinary reconnection (SCN-0233 (e2))?
+
+**Output:** findings ranked blocking / should-fix / nit, each with file:line evidence, then verdict ready / not ready. Edit nothing except your own report file.
