@@ -23,3 +23,5 @@ Our default would be A, since a write-off usually means "we stopped trying to co
 Two quick follow-ups if you know them:
 1. Is a written-off late fee usually collected like the rest of the old balance (same as gas charges written off), or treated differently?
 2. Does it matter whether the customer comes back at the same address or a different one?
+
+**ANSWERED 2026-12-02:** GBM `application/kyle-decisions-2026-12-02-batch-9-disputes-and-write-offs.md`, WO-1 (option C).

@@ -28,7 +28,7 @@ Modelled on **Stinnett** (fee schedule A7.000, ordinance 339-26 of 2/11/2026). A
 | Deposit refund | not stated in the source. **(invented)** At move-out the deposit pays the final bill and whatever else is owed, oldest first (a disputed amount a rule shelters, provisionally: Kyle, SCN-0223) (`account-lifecycle.md` SCN-0220, 0224) and the rest is returned; no refund while service continues | — |
 | Deposit interest | not stated in the source; **none (invented)**; no state floor binds a city system | — |
 | When a payment counts as made | **the day it is received (invented)**, by any channel; the source is silent | — |
-| Returned check | $25, plus $7 certified mail; a $20 late fee if after the 10th | Stinnett |
+| Returned check | $25, plus $7 certified mail; a $20 late fee if the check is not made good by the 10th; the ordinary late penalty as well (Kyle 12-02, batch 4; `cash.md` SCN-0084). Charged by the bank's code: not for the utility's or the bank's own error, nor an unauthorized debit | Stinnett |
 | Reconnect | $30 in office hours, $45 after | Stinnett |
 | Meter re-read | free once a calendar year, otherwise $5, waived if the city's read was wrong | Stinnett |
 | Senior deposit | $40 for a customer aged 65 or over; $100 until a date of birth is on file (Kyle 11-03, answer 16) | borrowed from **Sealy** |
@@ -37,7 +37,7 @@ Modelled on **Stinnett** (fee schedule A7.000, ordinance 339-26 of 2/11/2026). A
 | Payment plans | not stated in the source. **(invented)** One missed installment breaks a plan after 5 days' grace; current bills are not a trigger; the whole balance then falls due; no one-time penalty; only the balance a plan covers is exempt from the late penalty, while the plan is active, and a penalty so skipped is never charged later; a schedule may be changed within the grace (`collections.md` SCN-0239) | — |
 | Pipeline safety fee | **not billed (invented)**: the city absorbs it, so it never appears on a bill (Kyle 11-03, answer 2) | 16 TAC §8.201 lets the operator recover it; the source is silent |
 | Rate change partway through a period | **not stated in the source**; the city states the method (split by days, by read date, or by cycle) each time it enters a rate change, with no default (Kyle 11-03, answer 1) | — |
-| Bill disputes | **not stated in the source**: the platform default applies (Ryan 2026-11-07, 2026-11-22; `disputes.md`). `disputes.md` SCN-0177 alone supposes an ordinance of its own from Feb 26, 2027 (**invented**) | — |
+| Bill disputes | **not stated in the source**: the platform default applies (Ryan 2026-11-07, 2026-11-22; Kyle 12-02: until a recorded resolution, no 60-day end; `disputes.md`). `disputes.md` SCN-0177 alone supposes an ordinance of its own from Feb 26, 2027 (**invented**) | — |
 
 ## 2. Bluebonnet City Gas — the larger system
 
@@ -139,7 +139,7 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 
 **Billing days.** Pecan Flat reads around the 15th and issues bills on the 20th, due the 1st (the 20th is SCN-0053's). Bluebonnet reads most meters on the 15th, weekends included, and issues bills the next day (the reference bill, Nov 16); BB-17, BB-22, BB-23 and BB-27 read on the last day of the month (their scenarios say when they bill). Gulf Plains reads on the 1st and bills on the 5th (§3), or the next workday when the 5th is a holiday (**invented**; SCN-0168).
 
-**Gas cost figures.** Each figure is one per billing month, never split, and fixed once locked (Kyle 11-03, answer 1). A bill's billing month is the month it is issued, at all three utilities.
+**Gas cost figures.** Each figure is one per billing month, never split, and fixed once locked (Kyle 11-03, answer 1). A bill's billing month is the month of the billing run it was computed in, whenever it is issued, at all three utilities (Kyle 12-02, batch 7 question 4; the platform default).
 
 | Utility | How the figure is set | Billing month: figure |
 |---|---|---|
@@ -176,7 +176,7 @@ Used by `collections.md`. Each utility states its rule before it goes live (Ryan
 | Floor | none | none | none (the Texas row states none) |
 | Debts that cannot ground it | a previous occupant's (Local Gov't Code §552.0025(a), binding); a late penalty alone, its bill paid (a code since -37's second round, `collections.md` finding 9) | the same | the seven of §7.45(4)(E) |
 | What stops each act | a notice: a bankruptcy; a senior's later due date not yet passed (Util. Code ch. 182). An order: those, and a pledge, a medical hold, a plan kept, a debt that cannot ground it, a notice sequence not complete, and a dispute (the platform default, `disputes.md`). A cut-off: all of those, and the freeze rule and a closed day (the weather is read for the cut-off, not the order). A bankruptcy, the senior's date and the previous occupant's debt bind; the rest are the city's own. (Since -37's second round the city law row for homes has the senior's date stop the order and the cut-off, not the notice: `collections.md` finding 11.) (A late fee's stops are the late-fee and dispute rules', not this row's.) | the same, a dispute by Bluebonnet's own rule (§2: no disconnection while it is investigated) | the Texas row's list, plus a plan kept and a medical hold stopping the notice (provisional, Kyle) |
-| Charge at the cut-off | $20.00 (Stinnett); *provisionally* only with a cut-off, not for being unpaid (Kyle, `account-lifecycle.md` SCN-0183) | none | none |
+| Charge at the cut-off | $20.00 (Stinnett); only with an actual cut-off, not for being unpaid (Kyle 12-02, batch 6; `account-lifecycle.md` SCN-0183) | none | none |
 | Reconnection | once everything past due, the $20.00 and the reconnection fee are paid; $30.00 in office hours (8:00 a.m. – 5:00 p.m. on workdays), $45.00 after, judged by the time the customer asks the gas back for (Stinnett's fees) | not yet stated (its turn-on fee is "at the customer's request") | not yet stated (tariff not drafted) |
 
 ---

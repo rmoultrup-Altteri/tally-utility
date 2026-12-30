@@ -240,7 +240,7 @@ Taking, holding, refunding and applying a customer's deposit. Invariants: CI-125
 - On Jan 5, 2027 no due record is written: a returned check falls in the last twelve months.
 - On **Aug 11, 2027**, the first day the returned check is more than twelve months old, the due record is written, citing the clean months. The next bill carries the $250.00 credit, unless BB-02 asks for a check.
 - The window is Bluebonnet's setting, here the default; a tariff that states its own window governs (Kyle 11-05, answer 6).
-- **Settled by rule (2026-11-25, triage of Kyle's questions):** a check returned through the bank's own error is left out of the count. The count is a utility setting, and the tariff governs where it speaks (Kyle 11-05, answer 6); where it is silent, the default protects the customer. It changes only how soon the deposit comes back, never an amount. Whether a returned-check fee is charged in that case is still asked (SCN-0084).
+- **Settled by rule (2026-11-25, triage of Kyle's questions):** a check returned through the bank's own error is left out of the count. The count is a utility setting, and the tariff governs where it speaks (Kyle 11-05, answer 6); where it is silent, the default protects the customer. It changes only how soon the deposit comes back, never an amount. Nor is a returned-check fee charged: the same cause decides both (Kyle 12-02; SCN-0084).
 
 ---
 

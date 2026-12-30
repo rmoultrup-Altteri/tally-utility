@@ -1,7 +1,7 @@
 ---
 title: Scenario batch 5 (tax by location): questions for Kyle
 type: brief
-status: SENT 2026-11-26 (Ryan, by Slack: batches 3 to 7 in two messages), awaiting answers
+status: ANSWERED 2026-12-02 (GBM application/kyle-decisions-2026-12-02-batches-3-to-8.md)
 created: 2026-11-24
 blocks: the tax scenarios being marked checked
 ---

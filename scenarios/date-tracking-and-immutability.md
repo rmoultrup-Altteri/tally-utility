@@ -33,7 +33,7 @@ Already elsewhere, not repeated here: a void and its rebill (SCN-0002, 0003), a 
 - A rebill of the November bill (void and correction, SCN-0002) sits on a correction run, basis historical, priced at the original period's date. Which knowledge it reads is the correction run's choice, and it matters:
   - at the correction run's own instant, after Nov 20 (as R-22 applies to a correction run): the rates as now known, **$65.83**, $1.63 more. It passes as an upward correction under Bluebonnet's six-month default (SCN-0028), cause rate misapplication;
   - as a replay at the original bill's own instant (which v5.4.2-10 also allows): $2.69 again, **$64.20**, correcting nothing. A test proves the two differ.
-- **Open (Kyle):** as in SCN-0033, does the $1.63 the error hid go on the correction, or on the next regular bill (his answer 2 of 11-05 covers a utility's own error, as this is)?
+- The $1.63 the error hid is charged once, on the correction, and is due with the next regular bill; the $64.20 keeps its due date (Kyle 12-02, batch 3 question 2; SCN-0033).
 - Correcting the $2.69 version without recording a successor is refused, and so is closing it with no reason.
 
 ---

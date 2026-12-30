@@ -13,7 +13,7 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 
 ### SCN-0117 — A lockbox check with no account number is held, never guessed, and keeps the day it came
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. The receipt is built (CI-053, v5.4.2-24); the late-penalty rules are not (R-11).
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). The receipt is built (CI-053, v5.4.2-24); the late-penalty rules are not (R-11).
 *Rule:* money that cannot be attributed is held as a receipt with its evidence, apart from every customer, however good a guess looks. When it is identified it becomes that customer's payment, posted in the open period. The payment's customer's date is no later than the day the money came, so a customer who paid on time stays on time. Sources: CI-053 (no guessed account); the wave-2 inventory, U2 (resolved by a payment naming the receipt, with its reason and user); CI-058; design §2.3; SCN-0034 (a penalty reversed when the payment proves on time).
 
 **Given**
@@ -47,7 +47,7 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 
 ### SCN-0118 — One check pays two accounts, and nothing past what it holds
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. Built (v5.4.2-24).
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). Built (v5.4.2-24).
 *Rule:* one receipt may become several payments of different customers, each with its reason. Together they never exceed the receipt, on any date. Money not yet identified stays held, and its age runs from the day it came, not from the day part of it was resolved. A landlord's or relative's check is the customer's own payment, not an agency's. Sources: design §2.3 (the cap; the household paying two accounts); CI-053; Ryan 2026-11-07 (DECISION-LOG: "a relative or landlord paying is the customer's own payment").
 
 **Given**
@@ -76,7 +76,7 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 
 ### SCN-0119 — Money nobody claims goes back to whoever sent it, or is reported as unclaimed property, and never becomes revenue
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. Built (v5.4.2-24). When the state's dormancy period ends is the core's to compute, from the state's rule.
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). Built (v5.4.2-24). When the state's dormancy period ends is the core's to compute, from the state's rule.
 *Rule:* once the utility's retention period has passed, held money is returned to whoever sent it if they can be found. Money whose owner cannot be found is held until the state's dormancy period has run, and is then reported as unclaimed property. A return that is sent but never cashed is undone, and the money is held again. Nothing happens on a clock: the core flags each step and an operator acts. Sources: CI-053 (refund to the originating party after the tenant's retention; escheat per jurisdiction); design §2.3 and §2.4; Texas Property Code §72.101(a) (presumed abandoned after more than three years with the owner's location unknown and no claim), §76.001 and §76.301(a) (a municipality holding property of $100 or less that is presumed abandoned delivers it, with its report, to its own treasurer by Nov 1 after the June 30 it holds it; texas.public.law, verified May 26, 2025).
 
 **Given** Bluebonnet's retention is 180 days (`cast.md` §5). Two receipts are never identified (**invented**):
@@ -102,8 +102,8 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 
 ### SCN-0120 — Held money past the service level bars disconnecting the customers it might belong to
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. The aged list and its candidates are built (CI-056, v5.4.2-24); the bar on disconnection is the collections rules' condition for aged held money (-26; which acts it bars is wave 7's rule data).
-*Rule:* a receipt still holding money past the utility's service level is aged. It is listed for the operator, oldest first, with its candidates, and it bars a disconnection of each candidate. A customer nobody listed is not protected. While a utility's service level is unset, which receipts are aged cannot be known: the list refuses to run, and the collections rule treats the bar as unevaluable, so the disconnection waits. Sources: CI-056 (fail loud: an operator surface, a disconnection pause); design §2.4; -26 (an unevaluable condition blocks the act); limit L1 (candidates are as good as intake made them).
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). The aged list and its candidates are built (CI-056, v5.4.2-24); the bar on disconnection is the collections rules' condition for aged held money (-26; which acts it bars is wave 7's rule data).
+*Rule:* a receipt still holding money past the utility's service level is aged. It is listed for the operator, oldest first, with its candidates. Each candidate is protected from a cut-off **from the day the money arrives** until the receipt is resolved, aged or not, and the hold names the receipt (Kyle 12-02, batch 6 question 2). A customer nobody listed is not protected. **Built otherwise:** the bar starts only once the receipt is aged (board). While a utility's service level is unset, which receipts are aged cannot be known: the list refuses to run, and the built rule treats the bar as unevaluable, so the disconnection waits. Sources: CI-056 (fail loud: an operator surface, a disconnection pause); design §2.4; -26 (an unevaluable condition blocks the act); limit L1 (candidates are as good as intake made them).
 
 **Given**
 - Pecan Flat's service level is 10 days (`cast.md` §5). PF-07's $45.30 from the landlord's check of Fri Nov 27 is still held. Here, unlike SCN-0118, intake listed PF-07 as its candidate, by the landlord's name on PF-07's file.
@@ -112,19 +112,19 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 **When** the cut-off list is drawn on Dec 10; or (b) the same, but intake listed no candidate; or (c) the same, but Pecan Flat has never set its service level.
 
 **Then**
-- Day by day: the receipt is 10 days old on Mon Dec 7, not aged. It is 11 on Tue Dec 8, and aged from then.
+- PF-07 is held off the cut-off list from Fri Nov 27. Day by day: the receipt is 10 days old on Mon Dec 7, not aged. It is 11 on Tue Dec 8, and aged from then: it goes on the aged list.
 - **(a)** On Dec 10 the receipt is aged and PF-07 is its candidate. PF-07 is held off the cut-off list, and the hold names the receipt. When the receipt is resolved to PF-07, the bill is paid, with customer's date Nov 27.
 - **(b)** Nothing links the receipt to PF-07. PF-07 is cut off, and the aged receipt is on the operator's list with no candidate. This is the known limit: the record cannot prevent it.
 - **(c)** The aged list refuses to run at Pecan Flat. To the cut-off rule the bar is unevaluable, so **no** Pecan Flat customer is cut off until the setting is entered. That blocks every account, not only PF-07.
-- **Open (Kyle):** between Nov 27 and Dec 8 the receipt is within its service level, so nothing bars a cut-off of PF-07. Had the cut-off date fallen in those days, should a candidate be held off from the day the money came?
-- **Open (Kyle):** Pecan Flat adds a $20 service charge when a bill is unpaid at 1:00 p.m. on the 10th, and cuts service off. When the cut-off is held for unidentified money, is the $20 still added? Does the charge go with being unpaid at that hour, or with the cut-off itself?
+- **(d)** Had the cut-off day fallen between Nov 27 and Dec 8, PF-07 would be held off just the same. The service level drives only the aged list.
+- No $20.00 service charge posts on Dec 10: it goes with an actual cut-off, and while any hold stops one (held money, a pledge, an agency's review, a dispute) nothing is charged (Kyle 12-02, batch 6 question 5). A city whose tariff ties its charge to being unpaid states so at onboarding.
 - **Settled (Ryan, 2026-11-25, DECISION-LOG):** a utility cannot go live until its service level, its retention and its pledge rule are entered, so (c) is a safety net a live utility never meets. Onboarding that leaves any of them blank is refused by the core; the database keeps blocking if one is ever missing.
 
 ---
 
 ### SCN-0121 — Money resolved to the wrong customer comes back to the receipt and goes to the right one
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. Built (v5.4.2-23, the reversal; v5.4.2-24, the return; AC-49, AC-53).
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). Built (v5.4.2-23, the reversal; v5.4.2-24, the return; AC-49, AC-53).
 *Rule:* a payment from a receipt that went to the wrong customer is reversed as misposted. Its money is then returned to the receipt by a recorded return naming the payment, dated on or after the reversal, for exactly what was reversed. Only then can it be posted to the right customer. Until the return is recorded, the money is on no customer's account and in no receipt's figure: it is on the list of returns owed, and a reconciliation adds that list to what receipts hold. A payment caught before it posted is voided instead, and a voided payment never took the receipt's money. Sources: design §2.3 (a misposting return gives the money back; a bounce does not); AC-49; AC-53; R-02 and CI-017.
 
 **Given** SCN-0117's receipt, but on Fri Dec 4 the operator resolved it to **BB-16**, whose bill was $71.40, without calling. The payment posted the same day. On Mon Dec 7 BB-01 calls to say the check was theirs.
@@ -154,7 +154,7 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 
 ### SCN-0122 — A held check bounces: the bank takes back what is still held, and what became a payment bounces as that payment
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. Built (v5.4.2-23, the bounce; v5.4.2-24, the bank's return on a receipt; AC-51 for (b)).
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). Built (v5.4.2-23, the bounce; v5.4.2-24, the bank's return on a receipt; AC-51 for (b)).
 *Rule:* when the bank takes back money still held, the receipt records the bank's return, with the bank's code where it gave one. Money that already became a payment bounces as that payment, under the cash rules, and stays spent: it never becomes available to another customer. A bank's code learned only after a payment was reversed as misposted is not added to that payment. The money is returned to the receipt as misposted, and the bank's return is then recorded on the receipt. Sources: design §2.3 (the bank takes it back); AC-51; SCN-0084.
 
 **Given** SCN-0118 (b) on Dec 3: PF-06 was paid $75.50 from the landlord's $120.80 check, and its $7.55 penalty reversed; the receipt still holds $45.30.
@@ -168,12 +168,13 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 |---|---|---|
 | PF-06's payment: returned check | +$75.50 on PF-06 | PF-06 owes $75.50 again, aged from Nov 20 (SCN-0084) |
 | PF-06: returned-check charge, certified mail | +$25.00, +$7.00 | Pecan Flat's tariff (SCN-0084 (a)) |
+| PF-06: late penalty, 10% × $75.50 | +$7.55 | posts Dec 4, the day the return is recorded, naming the bill and its Dec 1 due date (Kyle 12-02; SCN-0084) |
 | The receipt: returned by the bank | $45.30 | holds $0.00 |
 
 - The $75.50 stays counted as spent from the receipt. A return of it to the receipt is refused, because the bank took that money.
 - A bank's return on the receipt larger than the $45.30 still held is refused.
 - If PF-07 is identified later, nothing is left to pay it with: PF-07's bill was never paid.
-- Whether PF-06's Dec 2 penalty, reversed on Dec 3, is charged again now that the check never paid is SCN-0084's Open.
+- The Dec 2 penalty stays reversed; the Dec 4 one is new. If the check is not made good by Thu Dec 10, PF-06 also owes the $20.00 returned-check late fee on Dec 11.
 - **(b)** On Dec 4, adding the bank's code to PF-06's reversed payment is refused. The operator returns the $75.50 to the receipt as misposted (it then holds $120.80), then records the bank's return of $120.80 on the receipt with the bank's code. The receipt holds $0.00. The core records the return and the bank's return together, so the $75.50 is never available for PF-07 in between. PF-06 owes $75.50 again by the reversal, and the returned-check charges follow from the bank's return as in (a).
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** the landlord's check bounced, and the returned-check fees fall on the tenant whose account it was posted to (PF-06): a relative or landlord paying is the customer's own payment (Ryan 2026-11-07, DECISION-LOG). PF-07 owes no fee for the part never posted to it, because no payment of PF-07's ever existed (the choice that protects the customer).
 
@@ -181,7 +182,7 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 
 ### SCN-0123 — An electronic payment for an unknown account is recorded once, as a receipt, and never again as a payment
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. Built (CI-055: v5.4.2-19 within payments, v5.4.2-24 across payments and receipts; AC-48).
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). Built (CI-055: v5.4.2-19 within payments, v5.4.2-24 across payments and receipts; AC-48).
 *Rule:* a provider's transaction is recorded once across payments and receipts. A payment message for an account that does not exist becomes a receipt. When the processor re-sends the same transaction with a corrected account, the operator resolves the receipt; the re-sent message is not a second payment. The same holds the other way round. Sources: CI-055; design §2.1; SCN-0094 (a message received twice posts once).
 
 **Given** on Wed Dec 2 Bluebonnet's card processor sends a $65.83 payment, transaction T-88120 (**invented**), for account 10-4471, one digit off BB-01's account number. No account 10-4471 exists. It is recorded as a receipt with the transaction id and the account as written.
@@ -198,7 +199,7 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 
 ### SCN-0124 — A pledge from an energy-assistance agency stops a disconnection while the agency has time to pay
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. The pledge is built (CI-056, v5.4.2-24). Its protection is the collections rules' condition for a pledge (-26) and, at Gulf Plains, Texas's law row (wave 7; limit L2). Neither is written yet, so the protection below is the stream's reading of the rule, to be confirmed.
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). The pledge is built (CI-056, v5.4.2-24). Its protection is the collections rules' condition for a pledge (-26) and, at Gulf Plains, Texas's law row (wave 7; limit L2). Neither is written yet, so the protection below is the stream's reading of the rule, to be confirmed.
 *Rule:* a pledge records the agency, the amount, the agency's date, the day the utility received it (Ryan 2026-11-25; not yet built) beside when it was keyed, the form it came in, and the agency's agreement in force on the pledge date. The database computes the date the agency must pay by from that agreement. That date never changes, even if a new agreement is entered later. Where 16 TAC §7.460(b)(2) binds, a delinquent residential customer is not disconnected "for a billing period in which the provider receives a written pledge … from an energy assistance provider that it is forwarding sufficient payment to continue service". At a city system no statute binds, and what a pledge does is the city's own rule. Sources: design §4.1; 16 TAC §7.460(b)(2); 16 TAC §7.45 (a bill is due no sooner than 15 days after issue, is delinquent if unpaid by then, and may ground a disconnection five working days after that, with notice); the CEAP vendor agreement (design source VA-26: the agency pays within 45 days; the pledged portion is not delinquent if paid in that time); memory `texas-muni-outside-gura`.
 
 **Given**
@@ -212,15 +213,15 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 **Then**
 - **(a)** The pledge: $87.40; pledged Sep 10; received Sep 11, keyed Sep 11; written; Coastal Prairie's agreement in force on Sep 10; **pay by Sun Oct 25** (Sep 10 + 45 days). An app that sends its own agreement or pay-by date is refused.
 - It reads *open* to Oct 25, and *overdue* from Oct 26 if not paid in full (SCN-0126).
-- The Sep 21 disconnection is not carried out. The pledge was received in the billing period Sep 1 – Sep 30 (read Oct 1, billed Oct 5), which Sep 21 also falls in, and the $87.40 pledged is more than the $47.80 delinquent.
+- The Sep 21 disconnection is not carried out: the $87.40 pledged is more than the $47.80 delinquent.
+- **How long it protects (Kyle 12-02, batch 6 question 1):** until the later of the end of the billing period the received date falls in (Sep 30) and the agreement's pay-by date, moved to the next business day: here **Mon Oct 26**. A delinquent amount the pledge does not cover can ground a cut-off once the billing period ends.
 - **(b)** By its text §7.460(b)(2) needs a written notice, so the phone call alone does not protect at Gulf Plains. A pledge recorded as "verbal" on Sep 9 reads as such. When the letter comes on Sep 16, the record cannot change the pledge's form: the operator records the letter as a pledge of its own, received Sep 16, and the phone pledge in error.
 - **(c)** The Sep 10 pledge still reads pay by Oct 25. The Oct 2 pledge takes the new agreement: pay by Tue Dec 1.
 - **(d)** At Pecan Flat no statute binds and the source tariff says nothing about pledges. Whether the pledge stops a cut-off there is Pecan Flat's own rule, stated at go-live (below). The 45-day term is recorded either way, pay by Jan 4, 2027 if the pledge is dated Nov 20.
-- **Open (Kyle):** the protection lasts "for a billing period", here to Sep 30, while the agency has to Oct 25. If the pledge is unpaid on Oct 1, may Gulf Plains disconnect for the July bill? Or does the agreement's "not delinquent if paid within 45 days" hold the pledged amount to Oct 25? The agreement is between the agency and the utility, not a rule the customer holds.
-- **Open (Kyle):** "sufficient payment to continue service". A pledge of $30.00 against the $47.80 delinquent: does it protect? The vendor agreement says a short pledge does not oblige a *reconnection*.
-- **Open (Kyle):** does a pledge entered in the agency's web portal count as "other written notification"?
+- **(e)** A pledge of **$30.00** against the $47.80 delinquent does not protect by itself. It does once GP-06 pays the other **$17.80**, or if an operator accepts the short pledge with a recorded reason.
+- **(f)** A pledge entered in the agency's web portal is a written pledge: it records the agency, the customer and the amount, and the day it reached the utility is its received day.
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** the pay-by date, Oct 25, is a Sunday, so the agency has until Monday, the next business day. Where the agreement is silent, the default protects the customer (Kyle 11-03); it only delays a cut-off by a day or two and charges no one. An agreement that says otherwise is entered as one of its terms.
-- **Open (Kyle):** the vendor agreement keeps service on for up to five business days while the agency checks eligibility, before any pledge exists. Nothing records "the agency is checking this customer": a pledge needs an amount. How do the utilities learn of it, and what should hold the cut-off in those days? (Board note to money.)
+- **(g)** While the agency checks eligibility, before any pledge exists, the utility records a dated hold on the account (Kyle 12-02, batch 6 question 4): the reason, the agency, who entered it, its start, and its end worked out from the agreement's hold days. Entered Wed Sep 9 with 5 business days, it ends Wed Sep 16. It keeps GP-06 off the cut-off list until it ends, is released, or a pledge replaces it. **Not built** (board): a reason on a general collections hold, if one is planned, rather than a table of its own.
 - **Settled (Ryan, 2026-11-25, DECISION-LOG): a pledge carries the day the utility received it**, entered by the operator, no earlier than the agency's date and no later than the day it is keyed, written once; the protection reads it, and the keying stamp stays as the audit trail. A letter that arrives Wed Sep 30 and is keyed Thu Oct 1 reads as received Sep 30, in September's period. **Not yet built** (money's patch): until it is, the record holds only the keying time.
 - **Settled (Ryan, 2026-11-25, DECISION-LOG):** a city states its pledge rule before it goes live, even if the rule is "a pledge gives no protection", so (d) never meets a silent tariff on a live utility. Pecan Flat's rule is not yet in the cast: until a scenario needs it, (d) shows only what is recorded.
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** no platform default for city systems is needed: each city states its pledge rule before it goes live (Ryan 2026-11-25, DECISION-LOG, the note above), and that rule may be "a pledge gives no protection".
@@ -229,7 +230,7 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 
 ### SCN-0125 — Two agencies pledge for the same customer, and each pays only its own pledge
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. Built (v5.4.2-24; D7-1, an agency's restriction on the payment).
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). Built (v5.4.2-24; D7-1, an agency's restriction on the payment).
 *Rule:* several pledges coexist, of different agencies or the same one. A payment naming a pledge must be of that pledge's agency and customer, and every agency payment names its agency. A pledge made toward one bill limits its payment to that bill. A pledge counts as paid by what its payments have brought and not taken back: a pending payment counts nothing yet, and one that bounces or is reversed counts nothing. Which agency wrote a check is the operator's to key right: the database cannot tell. Sources: design §4.1–§4.3 (several pledges; a key, not a name); D7-1 (an agency payment's restriction wins over the posting order); CI-064.
 
 **Given** GP-06's two bills (SCN-0124). Here, in place of SCN-0124's pledge, there are two pledges. Coastal Prairie's, dated Thu Sep 10 and received Sep 11, is **$47.80** toward the July bill, pay by Sun Oct 25. St. Brigid's Helping Hands (a charity, `cast.md` §5) pledges **$39.60** toward the August bill on Mon Sep 14, pay by Wed Oct 14 (Sep 14 + 30 days).
@@ -241,14 +242,14 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 - **(b1)** Refused: a payment naming St. Brigid's pledge must be St. Brigid's. A payment marked as an agency's with no agency named is also refused.
 - **(b2)** Accepted. Coastal Prairie's pledge reads paid with St. Brigid's money, and a later refund of any of it would go to Coastal Prairie. Matching a check's signer to its agency is the core's and the operator's; the reconciliation with each agency is where it shows.
 - **(c)** Refused: St. Brigid's pledge is toward the August bill, so its payment is restricted to that bill.
-- **(d)** The pledge read *paid* from Oct 20 to Oct 27. From Oct 28 the bounce leaves it unpaid, and it is past its pay-by date, so it reads *overdue*. The core may record its lapse, dated Oct 28. The July bill is delinquent again under the cash rules. **Open (Kyle):** does GP-06 get a fresh notice before a disconnection for the July bill resumes?
+- **(d)** The pledge read *paid* from Oct 20 to Oct 27. From Oct 28 the bounce leaves it unpaid, and it is past its pay-by date, so it reads *overdue*. The core may record its lapse, dated Oct 28. The July bill is delinquent again under the cash rules. GP-06 gets a **fresh termination notice**, at least five working days before any new cut-off day (Kyle 12-02, batch 6 question 3: the old notice's day is spent), and no returned-check fee, since the agency caused the return. The operator contacts the agency first. At a city, its own notice rule governs; the default is a fresh notice.
 - The two pledges are listed separately on the open-pledge list, each with its own pay-by date. A second pledge from the same agency is also allowed.
 
 ---
 
 ### SCN-0126 — A pledge not paid in full lapses: what was paid is on record, the rest is the customer's, and late money is still taken
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. Built (v5.4.2-24). Recording the lapse is the core's, once the date has passed.
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). Built (v5.4.2-24). Recording the lapse is the core's, once the date has passed.
 *Rule:* a pledge ends once: withdrawn by the agency, lapsed after its pay-by date, or recorded in error. A lapse can be recorded only once the pay-by date has passed everywhere, and is dated after it. A pledge paid in full can be neither withdrawn nor lapsed. Money an agency sends after the pledge lapsed is still taken and still names it, and full payment outranks the lapse. A pledge cannot be recorded in error while any payment that was not voided names it. Sources: design §4.2; VA-26 ("the gap is the customer's"); CI-056 (a pledge made and not honoured stays on record).
 
 **Given** SCN-0124 (a): Coastal Prairie's $87.40 pledge for GP-06, pay by Sun Oct 25.
@@ -256,8 +257,8 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 **When** (a) the agency pays **$50.00** on Tue Oct 20 and nothing more by Oct 25; (b) as (a), and the agency's remaining $37.40 arrives on Mon Nov 2; (c) apart from (a), on Fri Sep 18 the agency withdraws the pledge (the customer was found ineligible); (d) apart from (a), the operator finds the pledge was keyed for GP-06 but meant for another customer, GP-07 (**invented**).
 
 **Then**
-- **(a)** From Oct 26 the pledge reads *overdue*: $50.00 paid, $37.40 outstanding. The core records the lapse dated Mon Oct 26, with a reason. From then on it reads *lapsed*, still $37.40 outstanding, and leaves the open-pledge list. A lapse dated Oct 25, or recorded before Oct 25 has ended everywhere, is refused. GP-06 owes the rest with no pledge behind it, and the collections rules may act on it.
-- **(b)** The $37.40 is taken and names the pledge. The pledge reads *paid* ($87.40 of $87.40) from Nov 2, and its history keeps the lapse on Oct 26.
+- **(a)** From Oct 26 the pledge reads *overdue*: $50.00 paid, $37.40 outstanding. The agency has until the end of Mon Oct 26 (Oct 25 is a Sunday; SCN-0124), so the core records the lapse dated **Tue Oct 27**, with a reason. From then on it reads *lapsed*, still $37.40 outstanding, and leaves the open-pledge list. A lapse dated Oct 25, or recorded before Oct 25 has ended everywhere, is refused; one dated Oct 26 is admitted by the database and is the core's not to record. GP-06 owes the rest with no pledge behind it, and the collections rules may act on it.
+- **(b)** The $37.40 is taken and names the pledge. The pledge reads *paid* ($87.40 of $87.40) from Nov 2, and its history keeps the lapse on Oct 27.
 - **(c)** The withdrawal records the agency's reason and reference, dated Sep 18. The pledge protects nothing from Sep 18, so the Sep 21 disconnection is the collections rules' to decide again.
 - **(d)** Before any payment names it, the pledge is recorded in error and never counted, and the operator records a new pledge for GP-07. A payment that was voided before it posted does not stop this. After the agency's $50.00 has posted, recording the pledge in error is refused, even once the payment is reversed as misposted: the money was real and names it. The operator reverses the $50.00 off GP-06 under the cash rules and withdraws the pledge, with the keying error as the reason. The record offers no other way out, so the reason carries the truth (board note to money). The operator then records a new pledge for GP-07, and the agency's $50.00 is posted there as a new agency payment naming it. GP-06's history shows a pledge that protected it from Sep 11 until the withdrawal.
 - A second ending of the same pledge is refused. Once (a)'s lapse is recorded, (d)'s withdrawal is refused too.
@@ -266,26 +267,26 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 
 ### SCN-0127 — An agency's leftover money goes back to the agency, never to the customer
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. The database enforces this for refunds of payments, overpayment credits and the two reissues (v5.4.2-24). It does not for a deposit or another kind of credit (limits L5, L6; AC-52), where the core must.
-*Rule:* an agency's money may pay the customer's bills, and what is left of it may be held as a credit for later bills. A refund of it goes to the agency, never to the customer or another agency. A refund of the customer's own money names no agency. The core never moves an agency's money into a credit the database cannot trace back to the agency. Sources: Ryan 2026-11-07 (DECISION-LOG: for every agency; the two limits recorded as limits); 10 TAC §6.312(f) ("a Vendor Refund … must be reimbursed to the Subrecipient, and not the customer"); VA-26; CI-053.
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). The database enforces this for refunds of payments, overpayment credits and the two reissues (v5.4.2-24). It does not for a deposit or another kind of credit (limits L5, L6; AC-52), where the core must.
+*Rule:* an agency's money may pay the customer's bills, and what is left of it follows the agency's agreement: held as a credit for the customer's later energy bills, or refunded to the agency. Where the agreement is silent, or its restriction shuts out later bills, it is refunded to the agency. The agency may approve holding one leftover, recorded with who approved; the customer's approval does not count (Kyle 12-02, batch 6 question 6). A refund of it goes to the agency, never to the customer or another agency. A refund of the customer's own money names no agency. The core never moves an agency's money into a credit the database cannot trace back to the agency. Sources: Ryan 2026-11-07 (DECISION-LOG: for every agency; the two limits recorded as limits); 10 TAC §6.312(f) ("a Vendor Refund … must be reimbursed to the Subrecipient, and not the customer"); VA-26; CI-053.
 
-**Given** GP-06 owes $87.40 for the July and August bills. Coastal Prairie's pledge is $87.40, but on Oct 20 its check is for **$100.00**, more than it pledged, restricted by the agency to the July and August bills (D7-1). The pledge reads *paid*. Because of the restriction, the **$12.60** left on the agency's payment cannot pay the September bill. It is neither applied nor approved as a credit (SCN-0082's Open: who is asked when an agency's check overpays?). GP-06 moves out on Mon Dec 14 and pays its final bill itself.
+**Given** GP-06 owes $87.40 for the July and August bills. Coastal Prairie's pledge is $87.40, but on Oct 20 its check is for **$100.00**, more than it pledged, restricted by the agency to the July and August bills (D7-1). The pledge reads *paid*. Because of the restriction, the **$12.60** left on the agency's payment cannot pay the September bill. Coastal Prairie's agreement states no term for a leftover (**invented**), and it has approved no credit, so the $12.60 is due back to it. GP-06 moves out on Mon Dec 14 and pays its final bill itself.
 
-**When** (a) the $12.60 is refunded on Dec 14; (b) GP-06 had also overpaid its own check by $5.00 in September, and that is refunded too; (c) the agency had paid GP-06's deposit, which is returned at move-out; (d) GP-06 has a second account, and the operator tries to move the agency's $12.60 there as a transfer credit.
+**When** (a) the $12.60 is refunded, here only on Dec 14; (b) GP-06 had also overpaid its own check by $5.00 in September, and that is refunded too; (c) the agency had paid GP-06's deposit, which is returned at move-out; (d) GP-06 has a second account, and the operator tries to move the agency's $12.60 there as a transfer credit.
 
 **Then**
 - An agency that sends more than it pledged is not refused, because the money is real.
-- **(a)** The refund of $12.60 names Coastal Prairie as its payee. A refund of it to GP-06, or to St. Brigid's, is refused. The same holds if the $12.60 had first become a credit (with approval) and the credit is refunded, or the credit was reissued after an uncashed refund.
+- **(a)** The refund of $12.60 names Coastal Prairie as its payee. A refund of it to GP-06, or to St. Brigid's, is refused. The same holds if the $12.60 had first become a credit (with the agency's approval) and the credit is refunded, or the credit was reissued after an uncashed refund.
 - **(b)** The $5.00 refund goes to GP-06 and names no agency. One naming an agency is refused.
 - **(c)** The database does not trace an agency's money into a deposit (limit L5). The core returns the deposit, after anything owed, to the agency (VA-26; AC-52).
 - **(d)** The core refuses the transfer (AC-52). The database would accept it, and a refund of the transferred credit would then read as GP-06's own money and go to GP-06 (limit L6).
-- **Open (Kyle):** R-06 holds a leftover as a credit only with the customer's approval. Is it the customer's approval or the agency's that lets an agency's leftover pay later bills?
+- **Not built:** an agreement has no term for leftovers, and a held overpayment credit names a customer's approval, not an agency's (board).
 
 ---
 
 ### SCN-0128 — A pledge whose agreement is not yet on file is still recorded, and blocks the act that reads it
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. Built (v5.4.2-24).
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). Built (v5.4.2-24).
 *Rule:* a pledge from an agency with no agreement in force on the pledge date is recorded with no agreement and no pay-by date, rather than refused, so the customer has a record of it. It cannot lapse. To the collections rules it is unevaluable, which blocks the act. The agreement is chosen once, when the pledge is recorded. An agency retired from the platform takes no new pledge or agreement, but its money is still taken. Sources: design §4.1 (fail toward protection; -26 reads "no agreement" as unevaluable); §3 (an agency is retired, never deleted).
 
 **Given** Bluebonnet takes its first pledge from the Bluebonnet Area Ministries food pantry (a charity, `cast.md` §5) for BB-09: **$60.00**, dated Tue Dec 8 (**invented**), before Bluebonnet has entered an agreement with it.
@@ -301,7 +302,7 @@ Money the utility holds but cannot yet attribute to a customer, and pledges from
 
 ### SCN-0129 — An agency's remittance for several customers: what can be matched pays the pledges, and the rest is held as the agency's
 
-*Status:* draft (2026-11-25); in batch 6 for Kyle (K-19), not yet sent. Built (v5.4.2-24); matching a batch line to a pledge is the core's (limit L3).
+*Status:* draft (2026-11-25); figures checked by Kyle 2026-12-02 (batch 6). Built (v5.4.2-24); matching a batch line to a pledge is the core's (limit L3).
 *Rule:* an agency's check covering several customers is split into payments, one per pledge, each naming the agency and its pledge. A line that matches no customer is held as a receipt that names the agency, and any payment made from it later is that agency's. The leftover rule then follows the money (SCN-0127). Sources: design §2.1 (a remitting agency on the receipt), §4.3; limits L1 and L3.
 
 **Given** Pecan Flat's agreement with the Mesquite County Community Action Agency (CEAP, `cast.md` §5). Open pledges: PF-01 $75.50, dated Fri Nov 20 (pay by Mon Jan 4, 2027), and PF-02 $40.00, dated Mon Nov 23 (pay by Thu Jan 7, 2027). On Mon Dec 7 the agency's check for **$180.30** arrives with a list of three names: PF-01 $75.50, PF-02 $40.00, and "D. Reyes" $64.80, whom Pecan Flat cannot find (**invented**). PF-06 owes $64.80 here (**invented**) and has no pledge on record.

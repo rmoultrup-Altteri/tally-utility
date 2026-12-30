@@ -15,7 +15,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0081 — A payment too small for both bills pays the oldest first, and within a bill the utility's order
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. The records are built (CI-049, CI-050, REP+PROT; v5.4.2-23); choosing the lines is the core's. The within-bill order is checked when it is entered: every charge type once, regulated types before unregulated; a missing or repeated type is refused.
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). The records are built (CI-049, CI-050, REP+PROT; v5.4.2-23); choosing the lines is the core's. The within-bill order is checked when it is entered: every charge type once, regulated types before unregulated; a missing or repeated type is refused.
 *Rule:* a payment with no direction pays the oldest bill first, each line no further than its open balance, in the within-bill order of the utility's own tariff. Each application records that it was chosen oldest first, and which tariff order was in force. Sources: Kyle 10-15, R-06 and K-05; CI-049.
 
 **Given** GP-06 owes the July bill, issued Aug 5: $15.00 + 8.0 Mcf × $4.10 ($32.80) = **$47.80**, and the August bill, issued Sep 5: $15.00 + 6.0 Mcf × $4.10 ($24.60) = **$39.60** (usage **invented**). Every charge on both can ground a disconnection, so Kyle's two tiers (SCN-0058) make one tier here.
@@ -40,8 +40,8 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0082 — A customer pays more than is owed: the extra is not taken, or is held with the customer's approval
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built (v5.4.2-23: a held overpayment names its approval, once, for exactly its amount).
-*Rule:* what a payment leaves after every open bill is either not taken, or held as a credit when the customer approves applying it to later bills; the approval records the amount, who recorded it and when, and is never edited. Sources: Kyle 10-15, R-06; a customer's credits are one pot (Kyle 10-30).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (v5.4.2-23: a held overpayment names its approval, once, for exactly its amount).
+*Rule:* what a payment leaves after every open bill is either not taken, or held as a credit when the customer approves applying it to later bills (at a counter; otherwise the utility's hold-or-refund setting decides, (c)); the approval records the amount, who recorded it and when, and is never edited. Sources: Kyle 10-15, R-06; a customer's credits are one pot (Kyle 10-30).
 
 **Given** BB-01 owes only the November bill, $65.83.
 
@@ -51,13 +51,13 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 - **(a)** A payment of **$65.83** is recorded; $14.17 is handed back and is on no record. Balance $0.00.
 - **(b)** A payment of $80.00: $65.83 applied to November, an approval of **$14.17** (the clerk, Nov 20), and a credit of $14.17 that names it. Balance $65.83 − $80.00 = **−$14.17**. The December bill takes it first: **$55.83** left to pay.
 - Refused in (b): a credit with no approval; a credit of a different amount than its approval; a second credit from the same approval; a credit and an application that together pass $80.00.
-- **Open (Kyle):** a mailed or online payment of $80.00 has no one at a counter to ask. R-06 makes the credit wait for the customer's approval. Until then, does the extra $14.17 stay unassigned on the payment and pay the next bill anyway, go back to the customer, or become a credit under a standing approval taken when the customer enrolled? Each utility already has a setting, hold or refund automatically, whose "hold" conflicts with R-06's approval. It matters for unclaimed property: money left unassigned on a payment is not a credit and runs no dormancy clock.
+- **(c)** A mailed or online payment of $80.00, with no one to ask (Kyle 12-02, batch 4 question 1): the $14.17 follows the utility's hold-or-refund setting, with no approval. The default holds it as a credit the next bill uses, as (b)'s figures; the customer may ask for it back, and a closed account refunds it at once. R-06's approval is for the counter, where change is offered. **Built otherwise:** a held overpayment credit must name an approval (v5.4.2-23), so this one needs a basis of its own (board). As a credit, it runs unclaimed property's dormancy clock.
 
 ---
 
 ### SCN-0083 — A credit is refunded in part, never past what is left
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built (v5.4.2-23, the cap).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (v5.4.2-23, the cap).
 *Rule:* a refund names the credit or payment it returns and never exceeds what is left of it; how much to refund is the utility's policy. A refund is its own movement of money, not an undo of the payment. Sources: Kyle 10-30 (partial refunds allowed); Kyle 10-21 (K-10, answer 1 and the two caps).
 
 **Given** SCN-0082 (b) on Nov 23, before the December bill: BB-01's credit is $14.17.
@@ -73,12 +73,12 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0084 — A check comes back unpaid: the bill reopens at its own age, and the tariff's fees are charged
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. The reversal is built (v5.4.2-23); the fee is a one-off charge the tariff allows (Kyle 10-15, R-01); the late-penalty rules are not built (R-11).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). The reversal is built (v5.4.2-23); the fee is a one-off charge the tariff allows (Kyle 10-15, R-01); the late-penalty rules are not built (R-11).
 *Rule:* a returned payment is reversed in full by an entry that names it, after the bills it was paying are opened again. The bill keeps its own date and age. A returned-payment fee is charged only where the utility's tariff states one, with no default. Sources: R-02 and CI-017; Kyle 10-15 (R-05: money is add-only; a status names the entry behind it); CI-052; Pecan Flat's tariff (`cast.md` §1, from Stinnett).
 
 **Given** PF-01's bill, issued Nov 20, 2026, due Dec 1 (issue date **invented**): 5.0 Mcf × $9.00 = $45.00, plus gas 5.0 Mcf × $6.10 (**invented**) = $30.50: **$75.50**. PF-01 pays it by check on Mon Nov 30.
 
-**When** the bank returns the check for insufficient funds, and Pecan Flat sends the certified letter the same day: (a) on Fri Dec 4; (b) on Mon Dec 14.
+**When** the bank returns the check for insufficient funds, and Pecan Flat sends the certified letter the same day: (a) on Fri Dec 4, and PF-01 has not made it good by the end of Thu Dec 10; (b) on Mon Dec 14.
 
 **Then**
 
@@ -89,23 +89,25 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 | Returned check | +$75.50 | +$75.50 | the payment |
 | Returned-check charge | +$25.00 | +$25.00 | — (a charge, for the returned payment) |
 | Certified mail | +$7.00 | +$7.00 | — (as above) |
-| Late fee, after the 10th | — | +$20.00 | — (as above) |
-| **Balance** | **$107.50** | **$127.50** | |
+| Late penalty, 10% × $75.50 | +$7.55 | +$7.55 | the bill, and its Dec 1 due date |
+| **Balance, the day of the return** | **$115.05** | — | |
+| Returned-check late fee, not made good by the 10th | +$20.00 (Fri Dec 11) | +$20.00 (Dec 14) | — (as above) |
+| **Balance** | **$135.05** | **$135.05** | |
 
 - The application to the bill is undone first, with a reason and a user; recording the return while the payment still pays the bill is refused.
 - The bill's $75.50 is owed again and ages from Nov 20, not from the return.
 - A second return of the same payment, for any amount, is refused: nothing is left of it.
 - **At Bluebonnet** the tariff survey found no returned-check fee, so the same event charges none.
-- Pecan Flat's cut-off on the 10th and its separate $20 service charge follow from the unpaid bill; this scenario stops at the return.
-- (b)'s $20.00 is this stream's reading of "insufficient-funds late fee $20 if after the 10th" as the day the check comes back. **Open (Kyle):** or does it mean not made good by the 10th, so that (a) owes it too once the 10th passes? Is it charged beside the $20 service charge? And are the $25, $7 and $20 in next month's penalty base (full amount owed, excluding earlier penalties)?
-- **Open (Kyle):** the check reached Pecan Flat before the 1st, but never paid. Does the ordinary 10% late penalty ($7.55 here) post as well, because the bill turns out unpaid on the 1st? If so, is it dated the 2nd or the day the check comes back? The $20 fee may be Stinnett's substitute for it. The same question at Bluebonnet, whose gross rate would add $6.52 and $0.07 to the reference bill.
-- **Open (Kyle):** is the fee charged when the bank, not the customer, caused the return? (The same case for the deposit's returned-check count is settled by rule in SCN-0045: it is left out of the count.)
+- Pecan Flat's cut-off on the 10th and its separate $20 service charge follow from the unpaid bill; it is charged beside the $20.00 late fee only when the customer is also cut off.
+- **Ruled (Kyle 12-02, batch 4 questions 3 and 4):** (1) "$20 late fee if after the 10th" means the check was not made good by the 10th, whenever the bank returned it; made good by Dec 10, (a) owes no $20.00. (2) The returned-check, certified-mail and late fees stay out of the penalty's base, which is the tariff-priced lines.
+- (3) A check that reached the utility in time but never paid takes the ordinary late penalty. It posts on the day the return is recorded, naming the bill and its original due date. Whether a city's returned-check late fee replaces its percentage penalty is an onboarding setting; the default charges both. At Bluebonnet the same event adds $6.52 and $0.07 of tax to the reference bill.
+- (4) The returned-payment fee follows the cause, read from the bank's code: charged for insufficient funds (R01), a closed account (R02) and no account or a wrong number (R03, R04). Not charged when the utility caused the return (SCN-0095 (g)), when the bank did and says so in writing (a fee already charged is reversed), or for an unauthorized debit (R10). An operator can waive it with a recorded reason. The table of codes is an onboarding setting, and the same cause decides the deposit's returned-check count (SCN-0045).
 
 ---
 
 ### SCN-0085 — A payment is refunded in part and then bounces: the customer owes what was paid out
 
-*Status:* draft (2026-11-22). The base case is Kyle's own example (2026-10-21); the variants are not yet sent to Kyle. Built (v5.4.2-23).
+*Status:* draft (2026-11-22). The base case is Kyle's own example (2026-10-21); the variants are figures checked by Kyle 2026-12-02 (batch 4). Built (v5.4.2-23).
 *Rule:* a bounce takes back the whole payment less earlier reversals; a refund does not reduce it. A refund takes at most the payment less earlier refunds and earlier reversals. A bounce waits while a refund of the payment is still waiting to go out, until an operator cancels it; nothing cancels it automatically. Sources: Kyle 10-21 (K-10, answers 1 and 2, and the cap math).
 
 **Given** BB-09 owes nothing and mails a $50.00 check, posted Dec 1 (**invented**).
@@ -130,7 +132,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0086 — A payment whose extra became a credit bounces
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built (v5.4.2-23, r4 and r5).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (v5.4.2-23, r4 and r5).
 *Rule:* when an overpaid payment bounces, the credit made from it goes with it: what the credit still held is gone, what it already paid out stands and is owed. While the credit is paying a bill, or a refund of it is waiting, the bounce waits. Sources: Kyle 10-21 (K-10); Kyle 10-30.
 
 **Given** BB-01 pays the November bill with a $100.00 check on Nov 20: $65.83 applied, **$34.17** held as a credit with approval.
@@ -147,7 +149,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0087 — A credit from one payment covers what another payment's bounce left owed
 
-*Status:* draft (2026-11-22), not yet sent to Kyle; changed 2026-11-25 by Ryan's ruling on when the netting is recorded (DECISION-LOG). Built as a record (v5.4.2-27); deciding to net, and refusing the refund, are the core's (AC-44). **Not built:** the utility's setting for when the netting is recorded (the money stream's).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4); changed 2026-11-25 by Ryan's ruling on when the netting is recorded (DECISION-LOG). Built as a record (v5.4.2-27); deciding to net, and refusing the refund, are the core's (AC-44). **Not built:** the utility's setting for when the netting is recorded (the money stream's).
 *Rule:* all of a customer's credits are one pot, shown as one net figure from the day of the bounce. A bounce's shortfall uses up the pot and the customer owes the rest. The netting is recorded as money applied to the bounced payment's shortfall, never as a charge. When it is recorded is a utility setting: **at the bounce** (the platform default) or **at a refund**, when a refund of a credit is asked for; under either, it is recorded before any refund of a credit. Sources: Kyle 10-30 (one net figure; how the pieces are tracked is Ryan's); Ryan 2026-11-25 (the setting and its default); Ryan 11-02; AC-44.
 
 **Given** SCN-0085's base case, with one change: before it, a different payment had left BB-09 a credit of **$20.00** (approved, **invented**), so BB-09 starts at −$20.00. BB-09 owes $30.00 on the bounced payment, on no bill.
@@ -165,7 +167,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0088 — A refund check is never cashed: the money comes back to the customer
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built (v5.4.2-23 and -27), except the ledger entry for money sent to the state: the database neither posts nor requires it, so the core does (board note).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (v5.4.2-23 and -27), except the ledger entry for money sent to the state: the database neither posts nor requires it, so the core does (board note).
 *Rule:* a refund that comes back puts the money back where it came from. If its shortfall has since been repaid, the repayment is undone in the same step. If its credit has since gone to the state as unclaimed property, the money becomes a new credit: what went to the state is never reopened. Sources: Ryan 10-21 (r4); Ryan 11-05 (-27).
 
 **Given** and **When**
@@ -182,7 +184,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0089 — A bill already paid is found wrong: the payment moves to the corrected bill
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. The void, the correction and the applications are built (v5.4.2-21, -23); a void does not move the payment, the core does (-23's residual R4). **Not built in (b):** the record that $13.23 is due later (SCN-0033). It writes Kyle's answer 7 of 11-03 (credit and rebill if paid) and SCN-0027's note.
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). The void, the correction and the applications are built (v5.4.2-21, -23); a void does not move the payment, the core does (-23's residual R4). **Not built in (b):** the record that $13.23 is due later (SCN-0033). It writes Kyle's answer 7 of 11-03 (credit and rebill if paid) and SCN-0027's note.
 *Rule:* a paid bill corrected for a keying error is credited and rebilled: its charge is reversed, the correction issued, and the money that paid it is released and applied to the correction. Nothing is lost between the two. Sources: Kyle 11-03, answer 7; Kyle 10-15 (R-02); Kyle 11-05, answer 2 and Ryan 11-22 (an amount the error hid is due with the next bill).
 
 **Given** BB-01 paid the November bill, $65.83, on Wed Nov 18. On Nov 20 the read is found keyed wrong by the utility (in (b), inside Bluebonnet's six-month default, SCN-0028). The true usage is (a) 4.5 Mcf, a correction of **$52.61** (SCN-0002); (b) 7.5 Mcf, **$79.06** (SCN-0033).
@@ -204,13 +206,13 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 - The next bill's starting read is the true read; a December bill that starts from the keyed one is refused (SCN-0027 b; Kyle's flag 3 of 11-03).
 - "Credit and rebill" makes the same records as "void and rebill", and differs only in the payment.
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** no separate credit memo. How the records are shaped and shown is bookkeeping, the stream's to settle, and the amounts are the same either way.
-- **Open (Kyle):** in (a) the $13.22 left over comes from our error, not from the customer paying too much. Must BB-01 approve holding it (R-06), or is it held as a credit, or sent back, without asking?
+- **Ruled (Kyle 12-02, batch 4 question 1):** in (a) the $13.22 follows the utility's hold-or-refund setting, with no approval: by default held as a credit the next bill uses, refunded if BB-01 asks (SCN-0082 (c)).
 
 ---
 
 ### SCN-0090 — An application to the wrong bill is undone and made again, and both stay on record
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built (v5.4.2-23).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (v5.4.2-23).
 *Rule:* an operator may apply a payment out of order, with a reason and a name. A wrong application is undone by a new negative row that names it; neither is edited or deleted, and an undo is not itself undone. Sources: CI-049 (overrides carry a reason); Kyle 10-15 (R-05); -23 A2.
 
 **Given** SCN-0081's two bills and the $60.00 payment. The clerk applies $39.60 to August by override, reason "customer asked", and $20.40 to July. The customer had not asked.
@@ -228,7 +230,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0091 — A customer may mark a payment as a deposit, or direct it to a bill, and nothing finer
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. The deposit mark is built (v5.4.2-23). **Not built:** a customer's direction has no record of its own; it can only be stored as an operator's override, with a user and a reason (board note).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). The deposit mark is built (v5.4.2-23). **Not built:** a customer's direction has no record of its own; it can only be stored as an operator's override, with a user and a reason (board note).
 *Rule:* a customer may designate a payment only as a deposit or as a bill; a payment marked a deposit pays no bill. A customer who directs a payment to a bill is followed, with a warning when that leaves more open to disconnection; the direction is never to a single charge. Sources: Kyle 10-15, K-05 (which replaced his 07-10 ruling D7-1 (c): no designation at all); Kyle 11-05, answer 16; SCN-0058.
 
 **Given** BB-09 owes a $250.00 deposit and a $60.00 bill (**invented**).
@@ -245,7 +247,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0092 — A late penalty is paid before any bill shows it
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. The penalty rules are not built (R-11). It tests a gap: a payment can be applied only to a bill line.
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). The penalty rules are not built (R-11). It tests a gap: a payment can be applied only to a bill line.
 *Rule:* the customer's balance is the sum of the ledger, penalties included, whether or not a bill has shown them yet. Sources: Ryan 10-13 (a balance is a sum); CI-049; SCN-0033 (the penalty is its own charge).
 
 **Given** SCN-0033's November bill with no misread: $65.83, unpaid on Dec 1; on Dec 2 a penalty of $6.52 and its tax of $0.07. BB-01 asks the balance and is told **$72.42**.
@@ -261,8 +263,8 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0093 — Regulated charges are paid before unregulated ones, even on an older bill
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. The class on every line and the recorded basis are built (CI-050, v5.4.2-23); the order is the core's.
-*Rule:* every regulated charge is paid before any unregulated one, whatever the age of either: the floor ranks above oldest bill first. Unregulated debt never grounds a disconnection. Sources: CI-050; D7-2 (Kyle 07-10); Kyle 11-05, answer 16 (two tiers).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). The class on every line and the recorded basis are built (CI-050, v5.4.2-23); the order is the core's.
+*Rule:* every regulated charge is paid before any unregulated one, whatever the age of either, unless the payer directs otherwise: absent a direction, the floor ranks above oldest bill first. Unregulated debt never grounds a disconnection. Sources: CI-050 (which now reads "the floor applies absent a direction", Kyle 12-02, batch 4 question 2); D7-2 (Kyle 07-10); Kyle 11-05, answer 16 (two tiers).
 
 **Given** SCN-0081's two bills, each also carrying an $18.00 appliance service plan, unregulated (**invented**): July $65.80, August $57.60. GP-06 pays **$100.00** on Sep 15.
 
@@ -282,14 +284,14 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 - Where a regulated backbill (which cannot ground a disconnection) and an unregulated charge are both open, the backbill is paid first.
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** the backbill first. Kyle pays charges that can lead to a disconnection first, then the rest oldest first (Kyle 11-05, answer 16). The rule that regulated charges are paid before unregulated ones (CI-050) orders the charges within that second group, and does not contradict him. The customer's total is the same either way.
 - 16 TAC §7.45(4)(E)(ii) bars disconnection for "merchandise or charges for nonutility service" (read 2026-11-22), so the plan's charges never ground one where Texas law binds.
-- **Open (Kyle):** GP-06 directs the $100.00 to the July bill, plan included (answer 16 says follow the customer). CI-050 says the floor ranks above the customer's direction, and that the customer is told. Which wins?
-- **Open (Kyle):** an agency's payment restricted to an unregulated charge. Restriction wins over the posting order (D7-1 (b)), but the floor ranks above the order. Which wins? The database can record either for an agency's restriction.
+- **(b)** GP-06 directs the $100.00 to the July bill, plan included (Kyle 12-02, batch 4 question 2): the direction wins. July is paid whole, $65.80, and by rule the other $34.20 goes to August's gas, leaving **$5.40** of August's gas and its $18.00 plan open. The clerk tells GP-06 that $5.40 of gas stays open, and the next bill shows it. It can ground a disconnection; the plan never can (§7.45(4)(E)(ii)).
+- An agency's restriction to an unregulated charge is followed the same way. With no direction, the utility's payment-application setting orders the payment: one dated rule on the utility, the platform default regulated first, then oldest first within each tier (**not built**, board).
 
 ---
 
 ### SCN-0094 — A payment message received twice posts once
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built (CI-055, REP+PROT; v5.4.2-19). Matching one transaction that arrives by two channels is the core's.
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (CI-055, REP+PROT; v5.4.2-19). Matching one transaction that arrives by two channels is the core's.
 *Rule:* one payment per processor transaction and source, and one money-out per processor transaction and source; a confirmation is sent only after the processor accepts the payment. A repeat is compared with the first before it is called a harmless repeat. Sources: CI-055; v5.4.2-19 (AC-35).
 
 **Given** BB-01 pays $65.83 online on Nov 20; the processor's transaction is **T-100** (**invented**).
@@ -308,7 +310,7 @@ Payments, what they pay, what is left over, refunds, and payments that come back
 
 ### SCN-0095 — A bank return is handled by its code, and a bank's correction replaces the stored account
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Recording is built (CI-052 and CI-057; v5.4.2-19); retries, contact and the timer are the core's.
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Recording is built (CI-052 and CI-057; v5.4.2-19); retries, contact and the timer are the core's.
 *Rule:* each bank return keeps its own code, and what happens next follows the code: insufficient funds may be presented again as a new payment; an unauthorized debit is never debited again; an unknown code goes to an operator. A notice of change is not a failure: the stored account is replaced by a new record, within the bank network's window, and the old one is kept. Sources: CI-052; CI-057 (6 banking days); Ryan 10-14 and 10-28 (a re-presentment is a new payment).
 
 **Given** BB-01 pays by automatic bank draft, recorded as an ACH payment; the November draft is $65.83, settled Nov 30 and, except in (e), returned on Wed Dec 2 (**invented**).
@@ -326,14 +328,14 @@ And for BB-09, also on draft, with a C01 notice of its own on Nov 30 and not yet
 - **(f)** The draft failed inside the window, before there was reasonable opportunity to act: reversed as (a), and no late penalty posts on the $60.00 (CI-057).
 - **(g)** The window ended Dec 8 with the notice not acted on, so the failure is the utility's, and no late penalty posts on the $60.00.
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** no late penalty in (g). The rule on a corrected account number (CI-057) does not say, so the default protects the customer, because the failure is the utility's (Kyle 11-03, answer 12: "protect the customer"). Whether the penalty is never charged, or charged and reversed, is bookkeeping, the stream's to settle: the customer ends in the same place, and a reversed penalty never counts against them (Kyle 11-05, answer 5).
-- **Open (Kyle):** where a tariff has a returned-payment fee, is it charged in (b)?
+- Where a tariff has a returned-payment fee (Kyle 12-02, batch 4 question 4): charged in (a), and in (f), where the account number was wrong and the utility had no reasonable time to act; not in (b), unauthorized, nor in (g), the utility's own failure.
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** when the second presentment in (a) fails too, or the account is closed (R02), the return is reversed with its code and sent to an operator, with no new debit, as already built (see (c)). The bill is then simply unpaid under the ordinary payment and tariff rules, and any fee follows the tariff (Kyle 11-03; the question above, for a return the bank caused).
 
 ---
 
 ### SCN-0096 — A payment keyed for the wrong amount is reversed and entered again
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built (v5.4.2-23).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (v5.4.2-23).
 *Rule:* a payment's amount, date and customer are never edited. A wrong one is reversed in full, naming it, and the right one entered; the customer's date stays the true one. A payment still pending moved no money, so it is voided instead. Sources: Kyle 10-15 (R-05); CI-013; CI-058.
 
 **Given** BB-01 pays $65.83 in cash on Tue Dec 1, the due date; the clerk keys **$56.83** and posts it. On Dec 2 the drawer is $9.00 over.
@@ -350,7 +352,7 @@ And for BB-09, also on draft, with a C01 notice of its own on Nov 30 and not yet
 
 ### SCN-0097 — A check bounces after its month is closed
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built (v5.4.2-22, -23).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (v5.4.2-22, -23).
 *Rule:* the return posts in the open month; the closed month still shows the payment. Aging nets the payment and its return, so the bill ages from its own date. Sources: CI-110 and SCN-0005 (a closed period never reopens); SCN-0023 (aging).
 
 **Given** BB-01 pays the November bill by check on Nov 20. November is closed on Dec 10 with BB-01 at $0.00.
@@ -366,7 +368,7 @@ And for BB-09, also on draft, with a C01 notice of its own on Nov 30 and not yet
 
 ### SCN-0098 — The same mailed check is on time at one utility and late at another
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built (CI-058, REP+PROT; v5.4.2-19): the date and its method are recorded and never change once the payment takes effect. **Not built:** a utility's stated method, or its change from a date.
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (CI-058, REP+PROT; v5.4.2-19): the date and its method are recorded and never change once the payment takes effect. **Not built:** a utility's stated method, or its change from a date.
 *Rule:* whether a payment was on time is judged by the customer's date, set by the method the utility's tariff or its law states, and kept with the payment. Sources: CI-058; SCN-0021; SCN-0034.
 
 **Given** two checks, each postmarked Tue Dec 1, the due date, and received Thu Dec 3: BB-01's, at Bluebonnet (postmark, `cast.md` §2), and GP-06's, at Gulf Plains, which counts the day the office received it (**invented**; due date **invented**). Gulf Plains charges a late penalty for this scenario only (**invented**).
@@ -384,7 +386,7 @@ And for BB-09, also on draft, with a C01 notice of its own on Nov 30 and not yet
 
 ### SCN-0099 — A new payment covers what a bounce left owed on no bill
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built as a record (v5.4.2-27); which debt a payment covers first is the core's.
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built as a record (v5.4.2-27); which debt a payment covers first is the core's.
 *Rule:* a payment may be applied to a bounced payment's shortfall, as a credit may; no charge is invented. The payment then cannot bounce until the application is undone. A deposit payment, or a refund, is neither a source nor a target. Sources: v5.4.2-27; Kyle 10-30; K-05 (a deposit stays out of the pot).
 
 **Given** SCN-0087 after the netting: BB-09 owes $10.00 on the bounced payment.
@@ -396,14 +398,14 @@ And for BB-09, also on draft, with a C01 notice of its own on Nov 30 and not yet
 - **(b)** Refused until the application is undone; then the shortfall is $10.00 again, and the balance **$10.00**.
 - Applying a deposit payment to the shortfall is refused. A bounced deposit payment is not a shortfall the pot repays: the deposit rules govern it.
 - **(c)** What the credit paid stays paid; **$40.00** is owed on the bill, not as a shortfall. (A credit made from the same check goes with it: SCN-0086 c.)
-- **Open (Kyle):** does the $10.00 have a due date, take a late penalty, or ground a disconnection? It is also neither regulated nor unregulated by any record (SCN-0093's floor).
-- **Settled by rule (2026-11-25, triage of Kyle's questions):** which BB-09's short payment covers first, the $10.00 or the open bill, follows from that answer: charges that can lead to a disconnection first, then the rest oldest first (Kyle 11-05, answer 16), so the $10.00 goes first if it can ground a disconnection, and after the open bill if it cannot. The $10.00 ages from the refund (Dec 8), not the return (Dec 11), as the built aging already does; age is a report bucket, so this is bookkeeping, the stream's to settle, though it can move a write-off a few days.
+- **Ruled (Kyle 12-02, batch 4 question 7):** the $10.00 is printed on the next regular bill and takes its due date, not charged again (as SCN-0033's $13.23). It takes no late penalty and cannot ground a disconnection, since it is no charge for gas.
+- A short payment covers BB-09's open bill first, then the $10.00 (the same ruling). The $10.00 ages from the refund (Dec 8), not the return (Dec 11), as the built aging already does; age is a report bucket, so this is bookkeeping, the stream's to settle, though it can move a write-off a few days.
 
 ---
 
 ### SCN-0100 — A repayment is undone after the credit that made it went to the state
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built (v5.4.2-27).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (v5.4.2-27).
 *Rule:* when a credit's money repaid a shortfall, the credit's rest was later sent to the state, and the refund behind the shortfall then comes back uncashed, the repayment is undone and what it gives back becomes a new credit, in the same transaction. Sources: Ryan 2026-11-05 (-27 r1); Ryan 2026-11-06 (an undo is dated no later than today).
 
 **Given** SCN-0087, except that the credit was **$30.00**: $20.00 of it was netted against a shortfall left at $20.00 (the refund was $20.00, **invented**), and the other $10.00 sent to the state on Nov 1, 2030 (**invented**).
@@ -419,7 +421,7 @@ And for BB-09, also on draft, with a C01 notice of its own on Nov 30 and not yet
 
 ### SCN-0101 — A payment taken back only in part
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. Built (v5.4.2-23, -27 R3).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). Built (v5.4.2-23, -27 R3).
 *Rule:* a reversal may be partial, and the two caps are kept apart: a take-back is at most the payment less earlier take-backs, a refund at most the payment less refunds and take-backs. A payment left short but not ended is not a shortfall the pot repays. Sources: R-02; Kyle 10-21 (the cap math); v5.4.2-27 R3.
 
 **Given** BB-09 pays $50.00 and owes nothing: (a) by check, keyed $50.00 but deposited as $45.00; (b) by card, then $30.00 refunded, then the card company takes back $25.00.
@@ -435,7 +437,7 @@ And for BB-09, also on draft, with a C01 notice of its own on Nov 30 and not yet
 
 ### SCN-0102 — Money that has not arrived pays nothing, though it is on time
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. The arrival guard is built (v5.4.2-23). **Not built:** the utility's refund hold (Kyle 10-21, K-10 answer 3), off by default and kept out of the schema.
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). The arrival guard is built (v5.4.2-23). **Not built:** the utility's refund hold (Kyle 10-21, K-10 answer 3), off by default and kept out of the schema.
 *Rule:* the customer's date decides whether a payment was on time; the day its money arrived decides when it can be drawn on. A utility may hold or warn on a refund while a payment could still be returned; by default it does neither. Sources: CI-058; -23 (r4); K-10, answer 3.
 
 **Given** BB-01's bank draft of $65.83 for the November bill (due Tue Dec 1), sent Mon Nov 30, settled Thu Dec 3 (**invented**), customer's date Nov 30 under Bluebonnet's method (sent date).
@@ -451,7 +453,7 @@ And for BB-09, also on draft, with a C01 notice of its own on Nov 30 and not yet
 
 ### SCN-0103 — Before unclaimed money goes to the state, a debt is netted only where the state allows it
 
-*Status:* draft (2026-11-22), not yet sent to Kyle. The netting and the escheat guards are built (v5.4.2-23, -27); the state's row and the netting decision are the core's and **not built**. Whether any state allows the setoff has not been read (counsel).
+*Status:* draft (2026-11-22), figures checked by Kyle 2026-12-02 (batch 4). The netting and the escheat guards are built (v5.4.2-23, -27); the state's row and the netting decision are the core's and **not built**. Whether any state allows the setoff has not been read (counsel).
 *Rule:* under the default (netting at the bounce, SCN-0087 (a)) the credit is used up when the debt arises, so nothing of it is left to report. Under the "at a refund" setting, netting a credit against another payment's debt before reporting it as unclaimed is a per-state rule; where the state does not allow it, or has no row, the credit is reported whole and the debt collected separately. Netting within one payment's own credits always applies. Sources: Ryan 11-02; AC-44.
 
 **Given** PL-02 and BB-09, each on SCN-0087's facts, at utilities whose setting is "at a refund" (Prairie Line and, in this scenario, Bluebonnet; **invented**), and neither ever asked for a refund, so no netting was recorded: each owes $30.00 on a bounced payment of December 2026 and holds a credit of $20.00 from another payment, dormant on Nov 1, 2030 (dates **invented**). The state is that of the owner's last known address (**invented** as the test's fact; counsel confirms the rule): PL-02's is in **Fremont**, whose row allows the setoff (`cast.md`); BB-09's in **Texas**, with no row.

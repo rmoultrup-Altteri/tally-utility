@@ -1,7 +1,7 @@
 ---
 title: Scenario batch 4 (cash, and the rest of SCN-0033): questions for Kyle
 type: brief
-status: SENT 2026-11-26 (Ryan, by Slack: batches 3 to 7 in two messages), awaiting answers
+status: ANSWERED 2026-12-02 (GBM application/kyle-decisions-2026-12-02-batches-3-to-8.md)
 created: 2026-11-22
 blocks: the cash scenarios being marked checked
 ---

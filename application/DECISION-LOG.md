@@ -6,6 +6,18 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-30 (scenarios) — Kyle's rulings of 2026-12-02 folded in (batches 3 to 9 and written-off late fees); one reverses Ryan's day-60 rule
+
+- **What.** Ryan handed over Kyle's two files on 2026-12-30; they are in GBM (`application/kyle-decisions-2026-12-02-*.md`, Section CI) and the scenarios now expect them. The rulings and their whys are there, not repeated here. Those that change an earlier decision or a built rule:
+  - **At a city with no dispute rule, a disputed amount is protected until a recorded resolution; day 60 puts it before a supervisor and ends nothing.** *Why (Kyle):* the utility controls the investigation, so it carries the deadline; it keeps CI-054 and CI-074. **This replaces Ryan's 60-day end** (2026-11-07, 2026-11-22), which had gone to Kyle as K-14. Ryan's own objection then, that a forgotten dispute would hold off a penalty for good, is what the supervisor's queue answers. Where 16 TAC §7.45 binds, its 60 days stand.
+  - **A bill's gas cost figure follows the billing run it was computed in**, not the month it is issued (a held bill keeps its figure).
+  - **An estimated final bill is only ever corrected downward**; with no next customer the gas is not shared by days at all.
+  - **A payer's direction wins over regulated-first** (CI-050 applies absent a direction).
+  - **A returned check takes the ordinary late penalty on the day the return is recorded**, beside Pecan Flat's own fees.
+- **Settled by rule in folding:** a pledge's lapse is recorded the day after the agency's last business day (Oct 27, not Oct 26, in SCN-0126); a deposit that pays the reopened bill by the 10th makes a returned check good (SCN-0228, this stream's reading).
+- **Left open by Kyle (K-31, not sent):** the "original due date" setting for a city; whether a dispute stops notices, referral and credit reporting; proof of a senior's age given later. K-17 (a bill's credit line) is still unanswered.
+- *Where it lives:* `scenarios/` (disputes, cash, cancel-rebill, backbilling, tax, gas cost, unmatched cash and pledges, account lifecycle, bills, collections, cast); board notes scenarios → money and → rates (2026-12-30).
+
 ## 2026-12-30 (scenarios, collections, part 2) — A payment plan's life (settled by rule; four points provisional with Kyle, one with Ryan)
 
 - **What.** `scenarios/collections.md` SCN-0235 – 0239, written against -33 and -35 as mirrored and the -37 cut-off patch (built, not mirrored). Settled by rule:

@@ -156,7 +156,7 @@ How a field order (a turn-on, a move-out reading, a re-read, a meter test, a lea
 
 ### SCN-0213 — Pecan Flat: a re-read order and its fee (the order's side of SCN-0140)
 
-*Status:* draft (2026-12-29). The fee rule is `gas-cost-zones-and-reads.md` SCN-0140's (settled by rule 2026-11-25; with Kyle in batch 7, K-20); this scenario adds only the order. **Today:** nothing ties the fee to the order or to the re-read's result. **Core:** the fee from the tariff and SCN-0140's count of requests in the calendar year. **Proposed:** the order records the re-read's result and the tariff condition that applied, and is not completed until the fee (or the reason there is none) is recorded.
+*Status:* draft (2026-12-29). The fee rule is `gas-cost-zones-and-reads.md` SCN-0140's (settled by rule 2026-11-25; its figures checked by Kyle 2026-12-02); this scenario adds only the order. **Today:** nothing ties the fee to the order or to the re-read's result. **Core:** the fee from the tariff and SCN-0140's count of requests in the calendar year. **Proposed:** the order records the re-read's result and the tariff condition that applied, and is not completed until the fee (or the reason there is none) is recorded.
 *Rule:* where the tariff makes a fee depend on the work's result, the order records the result and the condition that applied, and the fee follows. Sources: Pecan Flat's tariff (`cast.md` §1: "Meter re-read: free once a calendar year, otherwise $5, waived if the city's read was wrong", Stinnett); `gas-cost-zones-and-reads.md` SCN-0140.
 
 **Given** Pecan Flat. PF-20 (residential, **invented**; a four-dial Ccf meter) had a re-read on Tue Mar 16, 2027, its first request of the year, which confirmed the city's read: free, and the year's free one used. Pecan Flat's reader photographs each index (**invented**). Its May reading, taken Mon May 17, 2027, is keyed **4,512** Ccf (April 4,431). On Tue May 18 PF-20, sure it used less, asks for a re-read; the re-read order names PF-20 and its meter, and is worked Wed May 19, before the May bills are issued on the 20th.
@@ -165,7 +165,7 @@ How a field order (a turn-on, a move-out reading, a re-read, a meter test, a lea
 
 **Then**
 - **(a)** Two days after a reading of 4,512, the dial at 4,486 is a misread, not a rollover (a rollover would mean some 9,974 Ccf in two days): the city's read was wrong. The order records "city's read wrong"; **no fee**, and the request does not use up a free one (SCN-0140's rule). The re-read (purpose *dispute recheck*) names the order and is entered as a replacement of the May 17 reading before the bill is issued (`meters-and-readings.md` SCN-0200 (c)'s replacement before billing); May's use is 55 Ccf. Order → **completed**.
-- **(b)** The photograph confirms the May reading as keyed (the dial two Ccf on since); PF-20's second request of 2027: **$5.00** on the next bill, keyed naming the order (SCN-0140 (b)); then completed. The re-read (purpose *dispute recheck*) replaces nothing. A re-read that can neither confirm nor refute the old read is not written here: its fee is SCN-0140's question with Kyle (K-20).
+- **(b)** The photograph confirms the May reading as keyed (the dial two Ccf on since); PF-20's second request of 2027: **$5.00** on the next bill, keyed naming the order (SCN-0140 (b)); then completed. The re-read (purpose *dispute recheck*) replaces nothing. A re-read that can neither confirm nor refute the old read is not written here: its fee is SCN-0140's.
 
 ---
 

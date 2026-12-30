@@ -17,7 +17,7 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 
 ### SCN-0104 — A business inside the city: state, county and city tax, each on its own base
 
-*Status:* draft (2026-11-24); review round 5 and its second pass applied. Not yet sent to Kyle.
+*Status:* draft (2026-11-24); review round 5 and its second pass applied. Figures checked by Kyle 2026-12-02 (batch 5).
 *Rule:* a taxable charge at a non-residential premise carries the tax of every place the premise is in on the tax axis, each computed on the taxable lines and never on another tax, each rounded on its own line, in stack order; each tax line names the row and place it came from. A late penalty that is a forfeited prompt-payment discount is taxed like the gas. Sources: Kyle 10-14, answers 1, 2, 5; Kyle 11-05, answers 3a, 3b; Tax Code §321.203(f) (the sale is made where the gas is delivered); K-06 rounding.
 
 **Given**
@@ -48,7 +48,7 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 
 ### SCN-0105 — A home inside the city pays the city's tax only, and later a crime-control district's
 
-*Status:* draft (2026-11-24); review round 5 and its second pass applied. Not yet sent to Kyle.
+*Status:* draft (2026-11-24); review round 5 and its second pass applied. Figures checked by Kyle 2026-12-02 (batch 5).
 *Rule:* a tax that does not reach residential gas adds nothing to a residential bill; only a city that may and does tax residential gas, and a fire-control or crime-control district in it that has chosen to, do. Sources: Tax Code §151.317, §321.105, §321.201(a), §321.1055; 34 TAC §3.334(l)(1); Kyle 11-03, answer 4; Kyle R-13.
 
 **Given**
@@ -78,7 +78,7 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 
 ### SCN-0106 — Outside the city: a home pays no tax; a business pays the state and the county
 
-*Status:* draft (2026-11-24); review round 5 and its second pass applied. Not yet sent to Kyle. **Corrects SCN-0055 (c)**, which showed no tax on a large commercial bill outside the city.
+*Status:* draft (2026-11-24); review round 5 and its second pass applied. Figures checked by Kyle 2026-12-02 (batch 5). **Corrects SCN-0055 (c)**, which showed no tax on a large commercial bill outside the city.
 *Rule:* outside the city limits no city tax applies, but the state's and the county's taxes still apply to non-residential gas. Sources: Kyle 11-03, answer 4 (city tax inside the city only); Tax Code §151.317; 34 TAC §3.334(k)(8).
 
 **Given** SCN-0055's October 2026 bills: (a) BB-02, a renter outside the city, schedule R-R, 6.0 Mcf; (b) BB-08, large commercial outside the city, schedule LC-R, 40.0 Mcf at a pressure factor of 1.0400. Both premises are recorded on the tax axis in the state and Bluebonnet County, and in the city's extraterritorial area, which counts as outside for city tax (Local Gov't Code §42.902).
@@ -99,7 +99,7 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 
 ### SCN-0107 — An exempt customer: a $0.00 line per tax, keeping its base; only for the service and period the certificate covers
 
-*Status:* draft (2026-11-24); review round 5 and its second pass applied. Not yet sent to Kyle.
+*Status:* draft (2026-11-24); review round 5 and its second pass applied. Figures checked by Kyle 2026-12-02 (batch 5).
 *Rule:* a customer exempt for a service pays no tax on that service's lines, and each tax that would have applied shows a $0.00 line that keeps the base it would have been charged on and names the certificate. A certificate counts only once verified, only for the services it names, and only for a period it is valid for; when it expires the customer is taxed again with no one changing a setting. An exemption that names no service is refused. Sources: Kyle 10-14, answer 5; Kyle R-12 (born pending, counts once verified); CI-046 (valid for the period; expiry reverts by itself; a backdated certificate goes to the operator); -30 (exemptions name their services).
 
 **Given**
@@ -125,14 +125,14 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
   Each $0.00 line names the certificate. That is what tells an exempt sale from a place that levies nothing.
 - **(b)**, **(c)** and **(e)** The bill is taxed in full: state $27.76 (6.25% × $444.10 = 27.7563), county $2.22 (0.5% × $444.10 = 2.2205), city $4.44: **$478.52**. In (e) nobody changes a customer setting: the expired certificate simply does not cover the period.
 - **(d)** Refused when entered: an exemption names at least one service ("every service" is the list written out). A line with no service type is refused, not read as covered by any exemption.
-- **(c), continued.** The certificate is verified on Nov 20, valid from Jan 1. The bills already issued at full tax are not changed by themselves: the backdated certificate goes to an operator, who decides whether to credit the tax on past bills, and the decision and who made it are recorded (CI-046; the workflow is not built). A later rebill of one of those bills for any other reason reads the certificate as known then, and comes out exempt. The law gives the county two routes: it may ask the utility to refund tax paid in error, or claim a refund from the Comptroller (34 TAC §3.295(h)(1), citing §3.325). **Open (Kyle):** is there a default for the operator's choice, and how far back may the credit reach?
-- **(f)** **Open (Kyle):** "valid for the period" does not say which date decides when a certificate ends inside a period: the period's end (taxed in full), its start (exempt in full), or a split of the base by days. The Comptroller's certificate rule (34 TAC §3.287, read 2026-11-24) has no rule by period: a seller accepts a certificate "at or before the time of the transaction" (d)(2)(A).
+- **(c), continued.** The certificate is verified on Nov 20, valid from Jan 1. The bills already issued at full tax are not changed by themselves: the backdated certificate goes to an operator, who decides whether to credit the tax on past bills, and the decision and who made it are recorded (CI-046; the workflow is not built). A later rebill of one of those bills for any other reason reads the certificate as known then, and comes out exempt. The law gives the county two routes: it may ask the utility to refund tax paid in error, or claim a refund from the Comptroller (34 TAC §3.295(h)(1), citing §3.325). **Ruled (Kyle 12-02, batch 5 question 3):** the default credits the tax back to the certificate's valid-from date, as one credit on the next bill naming each bill, no further back than the tax refund limitations period (understood as four years; a tax advisor confirms). On verifying the certificate, the operator is shown the bills and the tax, and asked yes or no. Yes posts the credit and records who approved. No needs a typed reason and shows the bills by month, all checked, so the operator can uncheck the months not to refund, or credit none, leaving the county the Comptroller's route. It works on a phone.
+- **(f)** **Ruled (Kyle 12-02, batch 5 question 1):** when a certificate ends inside a period, the method the utility states when it enters the change decides (split by days, by the read date, or by cycle), with no default (SCN-0108 (c)). The Comptroller's certificate rule (34 TAC §3.287, read 2026-11-24) has no rule by period: a seller accepts a certificate "at or before the time of the transaction" (d)(2)(A).
 
 ---
 
 ### SCN-0108 — Annexation: the city's rates from the ordinance's date, the city's tax from a later quarter
 
-*Status:* draft (2026-11-24); review round 5 and its second pass applied. Not yet sent to Kyle.
+*Status:* draft (2026-11-24); review round 5 and its second pass applied. Figures checked by Kyle 2026-12-02 (batch 5).
 *Rule:* one annexation gives a premise two dates: on the boundary date it is inside the city for its rate schedule; for the city's tax it is inside from the first day of the quarter after the Comptroller receives the ordinance and map, or a quarter later if the Comptroller asks for more time within ten days. Both are recorded with their evidence, and the tax date is recorded, not computed. Sources: Tax Code §321.102(c), (d); `application/places-sources/texas.md` §3 ("store both; never derive one from the other"); Kyle R-26 (the regulatory and tax axes stay separate); CI-047.
 
 **Given**
@@ -150,14 +150,18 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 |---|---|---|---|---|---|---|
 | (a) February | R-R | $69.83 | — | none: outside | none | **$69.83** |
 | (b) March | R-U | $65.18 | $1.00 | none: not yet in force here | none | **$66.18** |
-| (c) April | R-U | $65.18 | — | Open | Open | — |
+| (c) April | R-U | $65.18 | — | by the method (below) | by the method | — |
 | (d) May | R-U | $65.18 | — | 1% → $0.65 | 0.25% → $0.16 | **$65.99** |
 | (f) May | R-U | $65.18 | — | none: from Jul 1 | none | **$65.18** |
 
 - The March bill is the case that tells the two dates apart: the city's rates, no city tax.
 - **(e)** The March bill charged $0.65 city and $0.16 district tax not yet in force there (on $65.18; never on the fee). When found, the tax-axis memberships are voided and recorded again from Apr 1, citing the notice, and the March bill is corrected. The utility credits the overcharge when it finds it (settled below): **$0.81 is credited** to the account (refunded if the customer asks, as any credit). A refund of an overcharge goes back as far as the records show (Kyle 11-03, answer 8). Tax Code §321.3025 (read 2026-11-24): an amount a seller collects in added territory before the city's tax takes effect "is treated as if it were revenue from the taxes imposed by the municipality", and the payer keeps the right to claim a refund. That section speaks only of the city's tax: so the $0.65 of city tax is not owed back by law unless the customer claims it, and for the $0.16 of district tax we read no such rule. **Open (a citation check):** the crime-control district taxes under chapter 321 too (§321.1055), so §321.3025's "taxes imposed by the municipality" may reach its $0.16 as well.
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** the utility credits the whole $0.81 when it finds the error, the district's $0.16 included, and does not leave the customer to claim it: a missing rule never holds back a refund (Kyle 11-03, answer 8). Recovering it on the utility's tax return is for a tax advisor.
-- **Open (Kyle):** the April bill's period runs Mar 15 – Apr 14 and the tax starts Apr 1. Is the whole bill taxed (it closes after Apr 1: $0.81 of tax, $65.99), none of it (the first bill wholly after Apr 1 is May's: $65.18), or the taxable lines split by days (17 of 31 days untaxed)? Neither the local-tax rule (34 TAC §3.334) nor the Comptroller's rule on gas and electricity (34 TAC §3.295, read 2026-11-24) says; §3.295 speaks of a billing period only for predominant use. Recommendation: the utility states its method when it enters a tax change, as for rate changes (Kyle 11-03, answer 1), with a tax advisor's check. The same question arises for every tax change on a quarter's first day (SCN-0109).
+- **Ruled (Kyle 12-02, batch 5 question 1):** the April bill's period runs Mar 15 – Apr 14 and the tax starts Apr 1. The utility states its method when it enters the change, with no default; without one, the entry is refused. A tax advisor confirms before go-live: neither 34 TAC §3.334 nor §3.295 speaks to it. The three answers for this bill, a test each:
+  - by days: 14 of 31 days taxed, 65.18 × 14 ÷ 31 = 29.4361, $29.44; city $0.29, district $0.07: **$65.54**;
+  - by the read date (Apr 14, after the start): taxed whole, $0.65 and $0.16: **$65.99**;
+  - by cycle (the first cycle wholly after the start is May's): **$65.18**.
+  The same choice is made for every tax change on a quarter's first day (SCN-0109).
 - **Open (a citation check, or tax counsel):** whether a citywide crime-control district's territory grows with the city's annexation on the same tax date, or only when the district sends new boundaries (§321.1055(c)). The rates stream then records the date the law gives.
 - A limited-purpose annexation moves neither tax membership: a city may not tax in a limited-purpose area (Local Gov't Code §43.130(c)).
 
@@ -165,7 +169,7 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 
 ### SCN-0109 — A published rate change: billed only once the utility approves it; a gap reported until then
 
-*Status:* draft (2026-11-24); review round 5 and its second pass applied. Not yet sent to Kyle.
+*Status:* draft (2026-11-24); review round 5 and its second pass applied. Figures checked by Kyle 2026-12-02 (batch 5).
 *Rule:* a new published rate never bills by itself. The utility's operator approves it by recording a new row from the quarter's first day; the old row is closed, not edited. Until then the bill uses the utility's own row and a report lists every place where the published rate differs from it, or where a place a premise is in publishes a rate and the utility has no row. A billing run reads the tax rows and the premise's places at one instant, chosen when no earlier transaction is still open, and each bill records the rows and places it used. Sources: Kyle 10-14, answer 1 ("no rate change goes live without operator approval"); Ryan 2026-09-30; -30 (the gaps report; rows never edited, closed once); AC-47.
 
 **Given**
@@ -192,13 +196,13 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 - **(d)** Refused: a tax row is never edited. A change is a close and a new row.
 - **(e)** The run must not choose an instant while the approval it began before is still open: it waits for no earlier transaction to be open, then chooses its instant and reads (AC-47). Choosing first and waiting after is not enough: a bill computed before the approval commits charges 1%, and every later read at that same instant answers 1.25%, so the bill cannot be reproduced from the rows (it still records the row it used). Had two separate transactions closed the old row and added the new one, a read at that instant could instead be refused for good (two rows of one tax).
 - Had a county Bluebonnet's premises are recorded in published a rate with no Bluebonnet row, the report lists that county with no row: a published tax nobody approved.
-- **Open (Kyle):** in (c), the utility owes the tax at 1.25% for the period whatever it billed (the stream's reading; a tax advisor confirms). Does it correct the issued bills, put the difference on the next bill, or absorb it? And if BB-10's Nov 15 bill is voided and rebilled in December for a misread, the rebill reads the rows as known then and charges 1.25% (the stream's reading, as in SCN-0110): is that right, or should a rebill keep the original's tax?
+- **Ruled (Kyle 12-02, batch 5 question 2):** in (c), the shortfall goes on each customer's next bill as a prior-period tax adjustment, charged once: **$0.16** for BB-01, **$0.47** for BB-10. The operator may instead have the utility absorb it for the whole run, recorded with who decided. The bills are not voided and rebilled for it. If BB-10's Nov 15 bill is voided and rebilled in December for a misread, the rebill reads the rows as known then and charges 1.25%, and BB-10's $0.47 adjustment is cleared, so it is never charged twice.
 
 ---
 
 ### SCN-0110 — A premise placed in the wrong jurisdiction: what the old bills used, and the correction
 
-*Status:* draft (2026-11-24); review round 5 and its second pass applied. Not yet sent to Kyle.
+*Status:* draft (2026-11-24); review round 5 and its second pass applied. Figures checked by Kyle 2026-12-02 (batch 5).
 *Rule:* each bill records the tax rows and places it used, so it can always be shown what it did. When a premise's place on the tax axis turns out wrong, the place is corrected (voided and replaced, with evidence), and the bills it affected are corrected from the true facts; tax wrongly charged is credited. Sources: CI-001, CI-004, CI-047; -30 (places as known at an instant; known limit L7: a bill records what it used); AC-47; Kyle 11-03, answer 8 (a refund goes back as far as the records show).
 
 **Given**
@@ -219,7 +223,7 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 
 ### SCN-0111 — A city that taxes business gas but may not tax homes; the premise's use decides
 
-*Status:* draft (2026-11-24); review round 5 and its second pass applied. Not yet sent to Kyle.
+*Status:* draft (2026-11-24); review round 5 and its second pass applied. Figures checked by Kyle 2026-12-02 (batch 5).
 *Rule:* a city whose sales tax began on or after Oct 1, 1979 taxes non-residential gas but may not tax residential gas; whether a premise is residential comes from its use, since Pecan Flat has one rate class. Sources: `cast.md` §1; Tax Code §321.105(a), §151.317(c), (e); 34 TAC §3.295(a)(8) (residential use), (f)(1) (predominant use per meter), (h)(5) (a single-family home needs no certificate); Kyle R-13.
 
 **Given**
@@ -238,16 +242,16 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 | City sales tax | none: residential | 1.5% × $453.00 = 6.7950 → $6.80 | 1.5% × $75.50 = 1.1325 → $1.13 |
 | **Total** | **$75.50** | **$488.11** | **$81.35** |
 
-- **(c)** Not residential use: the Comptroller's rule defines it as use in a building "occupied as a residence", and a tenant's only on a term of more than 29 days, or beyond 29 consecutive days with documentation (34 TAC §3.295(a)(8); Tax Code §151.317(c)). Weekly visitors meet neither. The stream's reading; a tax advisor confirms.
+- **(c)** Not residential use: the Comptroller's rule defines it as use in a building "occupied as a residence", and a tenant's only on a term of more than 29 days, or beyond 29 consecutive days with documentation (34 TAC §3.295(a)(8); Tax Code §151.317(c)). Weekly visitors meet neither. Kyle agrees (12-02, batch 5 question 5): the premise's recorded use decides the tax, the rate schedule decides the price; a tax advisor confirms.
 - **(d)** One meter used for both is wholly taxable or wholly exempt by its predominant use in each billing period (§151.317(e)).
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** the use recorded on the premise decides, dated and changed when the customer reports it. The law fixes the test (all or nothing, by predominant use each period), so only how the use is recorded was open, and that is a record shape, the stream's to settle; a figure per bill is not needed to apply an all-or-nothing test. Kyle deferred predominant use to a record of its own (R-13).
-- **Open (rates):** a premise's use has one current value today, with no dates, and no value for a short-term rental; and where the schedule says residential but the use says otherwise (a weekly rental on Bluebonnet's R-U), nothing says which decides. Both are needed before (a)–(c) can be tested as written.
+- **Open (rates):** a premise's use has one current value today, with no dates, and no value for a short-term rental; and where the schedule says residential but the use says otherwise (a weekly rental on Bluebonnet's R-U), the recorded use decides the tax (Kyle 12-02). Dated uses are needed before (a)–(c) can be tested as written.
 
 ---
 
 ### SCN-0112 — Another state: a tax charged on top of another tax, in the stated order
 
-*Status:* draft (2026-11-24); review round 5 and its second pass applied. Not yet sent to Kyle. All Fremont law here is **invented** (`cast.md` §4).
+*Status:* draft (2026-11-24); review round 5 and its second pass applied. Figures checked by Kyle 2026-12-02 (batch 5). All Fremont law here is **invented** (`cast.md` §4).
 *Rule:* a tax is charged on another tax only where its row names that kind of tax; the taxes are computed in stack order, each on its base plus the taxes it names. A row may not name its own kind, nor a kind of tax the platform does not know. Sources: Kyle 10-14, answer 2 (the stack comes from law and the tariff); `tax-design.md` 2.1 (tax on tax declared, empty by default); -30.
 
 **Given**
@@ -276,7 +280,7 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 
 ### SCN-0113 — Entering a tax row: what is refused, and what is not
 
-*Status:* draft (2026-11-24); review round 5 and its second pass applied. Not yet sent to Kyle.
+*Status:* draft (2026-11-24); review round 5 and its second pass applied. Figures checked by Kyle 2026-12-02 (batch 5).
 *Rule:* a tax row names a place of a kind that levies that tax, which exists in the platform's places over the whole of the row's dates; its rate has at most four decimals; its citation is not blank; it is the entering utility's own. A place is never closed from under a row. Sources: -30 (its rules, each a battery check); Kyle 10-14, answer 2 (source and citation required); K-06.
 
 **Given** Bluebonnet's clerk enters tax rows (all **invented** except as cited).
@@ -295,7 +299,7 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 
 ### SCN-0114 — The tax owed to each jurisdiction for a period: billed and collected
 
-*Status:* draft (2026-11-24); review round 5 and its second pass applied. Not yet sent to Kyle. The liability record is the money stream's and is not built (-30 limit L5).
+*Status:* draft (2026-11-24); review round 5 and its second pass applied. Figures checked by Kyle 2026-12-02 (batch 5). The liability record is the money stream's and is not built (-30 limit L5).
 *Rule:* the platform holds the liability, not the remittance: per jurisdiction and accounting period, the tax billed and the tax collected, and an optional filing reference. Payments to the state and cities stay in the utility's own books. A tax is billed in the period of the bill or charge that carries it, and collected in the period the payment that pays it posts (the stream's reading). Sources: Kyle 10-14, answer 4; Kyle 10-15, K-05 (the utility's own order within a bill); -23 (a payment is applied per line).
 
 **Given**
@@ -316,14 +320,14 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 - BB-10's $100.00 on Dec 3 pays the $12.80 customer charge, the $59.20 distribution and $28.00 of the commodity charge: no tax. The Dec 15 payment pays the rest of the bill and its three taxes, then the penalty and its taxes, taking the bill before the penalty (the cash family's order, Kyle 11-05, answer 16; either way both are paid by Dec 15, so the table does not depend on it).
 - Each figure traces to the bill lines that make it up, and each line to its row and place. BB-03's $0.00 lines carry a base of $444.10 per jurisdiction, and the liability shows that exempt base too, for the utility's return.
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** showing the exempt sales beside each jurisdiction's tax is a report layout, the stream's to settle.
-- **Open (Kyle):** when a payment reaches a bill's tax lines but cannot pay them all, are they paid in stack order or in proportion? K-05 orders kinds of charge, not lines of the same kind.
+- **Ruled (Kyle 12-02, batch 5 question 4):** a payment that reaches a bill's tax lines but cannot pay them all is shared across them in proportion, rounded to the cent, any leftover cent to the largest line. A platform rule; a tax advisor confirms. Had BB-10's first payment been $195.00, $187.40 pays the priced lines and $7.60 is left for $14.52 of tax: state 11.71 × 7.60 ÷ 14.52 = 6.1292, **$6.13**; county 0.4920, **$0.49**; city 0.9788, **$0.98**.
 - **Settled by rule (2026-11-25, triage of Kyle's questions):** whether tax is reported when billed or when collected, and in which month, is the utility's own reporting basis, stated at onboarding (the tariff and the utility govern, Kyle 11-03); the liability holds both figures either way (Kyle 10-14, answer 4).
 
 ---
 
 ### SCN-0115 — Places that overlap: a transit authority on part of the city
 
-*Status:* draft (2026-11-24), written after review round 5 (Codex 8, Fable missing cases 2 and 7, Opus M9); second pass applied. Changed 2026-11-25 (review round 6, Fable S-G2): the transit authority is 0.25%, the least Texas allows, and the hospital district is removed so east of Main stays at the 2% limit; BB-13 is $202.86. Not yet sent to Kyle.
+*Status:* draft (2026-11-24), written after review round 5 (Codex 8, Fable missing cases 2 and 7, Opus M9); second pass applied. Changed 2026-11-25 (review round 6, Fable S-G2): the transit authority is 0.25%, the least Texas allows, and the hospital district is removed so east of Main stays at the 2% limit; BB-13 is $202.86. Figures checked by Kyle 2026-12-02 (batch 5).
 *Rule:* a premise pays the tax of each place it is recorded in, decided premise by premise, not by its city; a place that covers part of a city (a transit authority here; a district alike) taxes only the premises inside it. A transit authority's tax and most districts' never reach residential gas. Sources: Kyle 10-14, answer 1 ("a service location links to every jurisdiction it sits in"); 34 TAC §3.334(k)(8), (l)(1)(A); Tax Code §321.101(f) (every local tax at a location, a transit authority's included, counts toward the 2% limit) and §321.102(e)-(h) (a transit authority's rate is never the one automatically reduced).
 
 **Given**
@@ -351,7 +355,7 @@ Which taxes a bill carries, decided by where the gas is delivered, who the custo
 
 ### SCN-0116 — A taxed bill with a line outside the tax base and a credit inside it
 
-*Status:* draft (2026-11-24), written after review round 5 (Fable missing cases 3 and 9; Opus M9); second pass applied. Not yet sent to Kyle.
+*Status:* draft (2026-11-24), written after review round 5 (Fable missing cases 3 and 9; Opus M9); second pass applied. Figures checked by Kyle 2026-12-02 (batch 5).
 *Rule:* a tax's base is the lines flagged taxable, including a negative one, which lowers it; a line not flagged taxable stays outside every tax base on a taxable customer's bill. Sources: Kyle 10-14, answer 5 ("a taxable customer never makes a non-taxable item taxable"); 34 TAC §3.295(j) ("Sales or use tax is not due on any surcharge for pipeline safety fees" of an investor-owned or municipally owned gas distribution company, read 2026-11-24); 16 TAC §8.201; Bluebonnet's tariff (the gas cost adjustment can be a credit).
 
 **Given** BB-10's March 2027 bill (period Feb 15 – Mar 14), 20.0 Mcf, with a gas cost credit of −$0.15 per Mcf (**invented**) and the year's $1.00 pipeline safety fee (SCN-0054).
