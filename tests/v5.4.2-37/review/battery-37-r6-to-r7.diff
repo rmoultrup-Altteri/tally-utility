@@ -1,0 +1,28 @@
+--- tests/v5.4.2-37/review/battery-37-frozen-r6.sql	2026-12-30 14:22:14
++++ tests/v5.4.2-37/review/battery-37-frozen-r7.sql	2026-12-30 15:48:20
+@@ -1056,6 +1056,9 @@
+ SELECT pg_temp.refuses_at('D2n14 … the first at noon, the second at 7 p.m. 2 days on, already the third in UTC', pg_temp.pair(date_trunc('day', now()) - interval '16 days' + interval '18 hours', date_trunc('day', now()) - interval '13 days' + interval '1 hour'), '23514', 'before the next');
+ SELECT pg_temp.undone('D2n15 … the first at 11:30 p.m. in the East in summer, the second at 0:30 a.m., 3 dates on', pg_temp.pair(date_trunc('day', now()) - interval '15 days' + interval '3 hours 30 minutes', date_trunc('day', now()) - interval '13 days' + interval '4 hours 30 minutes'));
+ SELECT pg_temp.undone('D2n16 … at 11:30 p.m. in Hawaii and 0:30 a.m., 3 dates on', pg_temp.pair(date_trunc('day', now()) - interval '15 days' + interval '9 hours 30 minutes', date_trunc('day', now()) - interval '13 days' + interval '10 hours 30 minutes'));
++SELECT pg_temp.ok('D2n17 … at 11:30 p.m. in Chicago and 0:15 a.m., 3 dates on, the clocks gone forward between', public.disconnect_notice_days('2026-03-07 05:30+00', '2026-03-09 05:15+00') = 3);
++SELECT pg_temp.ok('D2n18 … the same hours a week later: 2 dates', public.disconnect_notice_days('2026-03-14 05:30+00', '2026-03-16 05:15+00') = 2);
++SELECT pg_temp.refuses_at('D2n19 … and the refusal says how many', pg_temp.pair(date_trunc('day', now()) - interval '16 days' + interval '18 hours', date_trunc('day', now()) - interval '13 days' + interval '1 hour'), '23514', 'went out 2 days after');
+ -- which notices serve at all
+ SELECT pg_temp.refuses_at('D2o a notice that named a day 3 days off, where its rule gave 10: 12 days have passed since, and it still warned of nothing', pg_temp.cut('NQ'), '23514', '[R3f]');
+ SELECT pg_temp.refuses_at('D2o2 … nor may an order rest on it', pg_temp.cut('NQ', 'disconnect_order'), '23514', '[R3f]');
+@@ -1119,6 +1122,15 @@
+ SELECT pg_temp.refuses_at('D2p43 … not once an agency''s payment meant for the bill it corrects is returned', pg_temp.rebilled(pg_temp.bounced('1 day', p_bill => '7a')), '23514', '[R2o]');
+ SELECT pg_temp.refuses_at('D2p44 … the same of a bill inside a consolidated one', pg_temp.cons('sent', concat_ws('; ', pg_temp.corrects('05', '7a'), pg_temp.bounced('1 day', p_bill => '7a'), pg_temp.cutk())), '23514', '[R2o]');
+ SELECT pg_temp.refuses_at('D2p45 … and of the one around it', pg_temp.inner5(pg_temp.corrects('04', '7a') || '; ' || pg_temp.bounced('1 day', p_bill => '7a')), '23514', '[R2o]');
++SELECT pg_temp.refuses_at('D2p49 … nor after a bill corrected twice, for the first of them', pg_temp.rebilled(pg_temp.corrects('7a', '7c') || '; ' || pg_temp.bounced('1 day', p_bill => '7c')), '23514', '[R2o]');
++SELECT pg_temp.refuses_at('D2p50 an agency''s payment returned as the application records it: on the ledger, and ended as returned', pg_temp.cash(20, 'nsf') || '; ' || pg_temp.cut('N1'), '23514', '[R2o]');
++SELECT pg_temp.refuses_at('D2p51 … in two halves, one before the notice and one after', concat_ws('; ', pg_temp.cash(10), pg_temp.aged('40 days'),
++  format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
++    VALUES (%L, %L, %L, %L, 'nsf', 'returned', 10, 'payment', %L, %L, 'returned by the bank')$q$, pg_temp.id('PCS'), pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.today(), pg_temp.id('PC'), pg_temp.id('PCL')), pg_temp.cut('N1')), '23514', '[R2o]');
++SELECT pg_temp.refuses_at('D2p52 … half before, the rest reversed with the bank''s code after', concat_ws('; ', pg_temp.cash(10), pg_temp.aged('40 days'),
++  format($q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id, reversal_reason)
++    VALUES (%L, %L, %L, %L, 'adjustment', 'returned', 10, 'payment', %L, %L, 'returned by the bank')$q$, pg_temp.id('PCS'), pg_temp.u('a1'), pg_temp.u('c1'), pg_temp.today(), pg_temp.id('PC'), pg_temp.id('PCL')),
++  format('UPDATE public.payments SET status = ''reversed'', return_code = ''R01'', status_cause_id = %L WHERE id = %L', pg_temp.id('PCS'), pg_temp.id('PC')), pg_temp.cut('N1')), '23514', '[R2o]');
+ SELECT pg_temp.refuses_at('D2p25 … nor one ended as reversed with the bank''s code', pg_temp.cash(20, 'reversed', p_code => 'R01') || '; ' || pg_temp.cut('N1'), '23514', '[R2o]');
+ SELECT pg_temp.undone('D2p26 … a refund to the agency that came back is not one', concat_ws('; ', pg_temp.cash(0), pg_temp.refund(), pg_temp.cut('N1')));
+ SELECT pg_temp.refuses_at('D2p27 … one meant for the consolidated bill around the notice''s', pg_temp.inner5(pg_temp.bounced('1 day', p_bill => '04')), '23514', '[R2o]');
