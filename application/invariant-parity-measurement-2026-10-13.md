@@ -8,6 +8,15 @@
 
 **This document is the live parity record** (Ryan, 2026-10-15). The grades in `gas-billing-memory/application/canonical-invariants.md` are frozen as of v5.4.2-12 (2026-09-23); GBM's ingestion manifest points here. Re-grade here, in a dated update section, after each mirrored patch.
 
+## Update — 2026-12-29 (after v5.4.2-31)
+
+**How this was graded.** Read against -31's header (limits L1–L5), its design and inventory (`application/franchise-build-2026-12-29/`), three review rounds (Opus, Fable and Codex ready on r3; r4 words and tests only), its battery (151 checks), mutations (113), races (3) and AC-71. No class changes: **100 of 135** done, as after -35 (-36 changed none).
+
+| CI | Was | Now | Conf | By | What closed it | What is left |
+|---|---|---|---|---|---|---|
+| CI-044 | PARTIAL | PARTIAL | high | -31 (Kyle 2026-11-06; Ryan 2026-12-29) | The rule side: `franchise_fee_tariffs`, one row per city (as a place), customer type, service and dates, percent of a stated base or a stated none, with source and citation; `franchise_fee_rules`, keyed on a typed city name, is gone. A city is not closed from under a row. A bill's snapshot cites the row. What would stop a bill is reported (`franchise_fee_setup_gaps`). | The bill line's link to its row and city, a base that a franchise line can carry, and the liability to each city by period (money). |
+| CI-045 | PARTIAL | PARTIAL | high | -31 | Franchise fees have their two bases, in neither of which a tax or the fee itself stands. A bill's snapshot may cite each tax levy it used. | The bill line naming its levy and place, and no tax on tax unless the levy says so (money, -30 L5). |
+
 ## Update — 2026-12-24 (after v5.4.2-35)
 
 **How this was graded.** Read against -35's header (requirements F and R1 to R5, limits L1–L11), its design and source inventory (`application/collections-rules-build-2026-12-23/`), six review rounds (Opus, Fable and Codex ready on r4 and r6), its battery (317 checks), races (15 legs), mutations (215), AC-70, and each invariant's statement in GBM. The inventory maps CI-054 and CI-060 to this patch and the open-day calendar of CI-079; the rest of wave 7 (CI-067, 068, 069, 080, 081, 088) is the second collections patch.

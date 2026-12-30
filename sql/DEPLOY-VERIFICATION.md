@@ -1,8 +1,30 @@
 # Deploy verification — tu.sql
 
-**Current: v5.2.1 + v5.4.0-00 through v5.4.0-06 + v5.4.1-01 + v5.4.1-02 + v5.4.2-01 through v5.4.2-30 + v5.4.2-33 through v5.4.2-36, verified 2026-12-29.** After v5.4.2-36: **190 tables** / **9 views** / **4 matviews** / **147 policies** / **146 FORCE-RLS** / **691 FKs** / **806 CHECKs** / **39 EXCLUDE** / **725 triggers** / **769 functions** / **930 indexes**; 254 Texas counties, each with one time_zone fact. tu.sql **66,121 lines**, md5 `1a58cc077c280b00c96cd1ef8432fa6b` (the container init file matches by hash).
+**Current: v5.2.1 + v5.4.0-00 through v5.4.0-06 + v5.4.1-01 + v5.4.1-02 + v5.4.2-01 through v5.4.2-31 + v5.4.2-33 through v5.4.2-36, verified 2026-12-29.** After v5.4.2-31 (mirrored after -36): **190 tables** / **9 views** / **4 matviews** / **147 policies** / **146 FORCE-RLS** / **693 FKs** / **802 CHECKs** / **39 EXCLUDE** / **724 triggers** / **772 functions** / **927 indexes**; 254 Texas counties, each with one time_zone fact. tu.sql **66,673 lines**, md5 `afcfaf790af1d83d34dca22adbbd44c7` (the container init file matches by hash).
 
-**Previous: v5.2.1 + v5.4.0-00 through v5.4.0-06 + v5.4.1-01 + v5.4.1-02 + v5.4.2-01 through v5.4.2-30 + v5.4.2-33 + v5.4.2-34 + v5.4.2-35, verified 2026-12-24.** After v5.4.2-35: **190 tables** / **9 views** / **4 matviews** / **147 policies** / **146 FORCE-RLS** / **691 FKs** / **806 CHECKs** / **39 EXCLUDE** / **725 triggers** / **768 functions** / **930 indexes**; 254 Texas counties, each with one time_zone fact. tu.sql **65,384 lines**, md5 `d54644b1c4a3c12fdf7db259e4b9be28` (the container init file matches by hash).
+**Previous: v5.2.1 + v5.4.0-00 through v5.4.0-06 + v5.4.1-01 + v5.4.1-02 + v5.4.2-01 through v5.4.2-30 + v5.4.2-33 through v5.4.2-36, verified 2026-12-29.** After v5.4.2-36: **190 tables** / **9 views** / **4 matviews** / **147 policies** / **146 FORCE-RLS** / **691 FKs** / **806 CHECKs** / **39 EXCLUDE** / **725 triggers** / **769 functions** / **930 indexes**; 254 Texas counties, each with one time_zone fact. tu.sql **66,121 lines**, md5 `1a58cc077c280b00c96cd1ef8432fa6b` (the container init file matches by hash).
+
+## v5.4.2-31 — franchise fees, keyed to the city as a place (mirror approved by Ryan 2026-12-29: "yes, add the franchise fee patch to the main schema")
+`sql/v5.4.2-31-franchise-fees.sql` (613 lines, md5 `99fd4dc8db9b640f879bfd2feba7fdb9`, byte-identical to the frozen r4), mirrored into tu.sql after -36 (66,121 → **66,673**: a pure append of a 4-line banner, the 544-line body and a 4-line end banner; 552 insertions, 0 deletions). The header and BEGIN / COMMIT are omitted, as with every mirror. The body is byte-identical to the patch's lines 69–612. What it asks of the core is AC-71.
+
+**What changes:**
+- **`franchise_fee_tariffs`** (new, on the rule-terms template) replaces `franchise_fee_rules` (empty, keyed on a typed city name; dropped with its lookup): one row per utility, city, customer type, service and dates; a percent of gas sales or of all billed lines, or a stated none.
+- `check_place_franchise_coverage()`: a city is not closed from under a fee row (at commit). `franchise_fee_as_of()`: the row in force as known at an instant. `franchise_fee_setup_gaps()`: what would stop a bill.
+- `validate_snapshot_reference()`: a snapshot may cite a fee row or a tax levy, in force on a day of the bill or on its rate date; a correction's days end with its period; a bill not found is refused for every table.
+
+**Review** (`tests/v5.4.2-31/review/`), three rounds; Opus, Fable and Codex ready on r2 and r3. r4 is one header comment and five checks: the database it builds is r3's, so it was not sent back.
+
+**Known, left as they are:** a credit memo, a copy or a bill dated long after its period may cite a fee begun by its invoice date (L5; the audit record, never the charge). The bill line's link to its fee and the liability to each city are the money stream's (CI-044 PARTIAL).
+
+**Method.**
+1. Before the mirror, on r4: battery-31 151, breaks 113 of 113, races 3, preconditions 2 (r3), `ci.sh` 80 of 80 on the tu.sql with -36.
+2. `pg_dump --schema-only` (with and without privileges) and `tests/v5.4.2-14/parity/catalog-identity.sql` taken of a clone of `tally` with the frozen patch strictly applied.
+3. Mirror. -31 taken out of `PENDING` in `tests/ci.sh` (now empty). No other stream's database was in use and no run held the lock.
+4. **`tests/ci.sh --build` on the new tu.sql: every step passes (78:** two fewer, -31's two strict-apply steps as a pending patch; its preconditions step now skips itself). No ERROR during init.
+5. **Schema parity, full identity:** the build's dumps equal step 2's, with and without privileges (0 differing lines; pg_dump's random `\restrict` token excluded). Catalog identity: 15,221 lines, md5 `62fc21be4e1aab05dcb92b49d39043b4`, equal to step 2's.
+6. Counts by catalog query, against -36: tables the same (one replaced), +2 FKs, −4 CHECKs, −1 trigger, +3 functions, −3 indexes. TEMP is false for `tally_app`, `tally_core`, `tally_seal`, `tally_close`, `tally_dispute` and `tally_void`.
+
+**Before applying, on a database that holds data** (the build has none): it refuses while `franchise_fee_rules` holds a row; each needs its city, base and customer types decided, not guessed.
 
 ## v5.4.2-36 — cancelling a bill under any query plan; a copy of a bill that never went out: its delay and its late fee (mirror approved by Ryan 2026-12-29: "add the patch to the main schema as it is")
 `sql/v5.4.2-36-void-under-any-plan.sql` (873 lines, md5 `5293daaf7ced168bcbf492fcea12c42d`, byte-identical to the frozen r7), mirrored into tu.sql (65,384 → **66,121**: a pure append of a 4-line banner and the 733-line body; 737 insertions, 0 deletions). The header and BEGIN / COMMIT are omitted, as with every mirror. The body is byte-identical to the patch's lines 140–872. What it asks of the core is AC-70.

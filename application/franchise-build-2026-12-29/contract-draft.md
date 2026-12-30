@@ -1,6 +1,6 @@
-# Draft contract for v5.4.2-31, to enter APPLICATION-CONTRACTS.md at the mirror
+# Draft contract for v5.4.2-31
 
-Draft, not in force: `tally` does not carry -31. Take the next free AC number then. In the same edit, `franchise_fee_rules` leaves AC-14, AC-15 and AC-19; AC-15 takes `franchise_fee_as_of`'s new arguments and names the two dated reads that are not the run's one `valid_at` (a row that says `period_start` is read on the period's first day; a correction reads the premise's city on its own period, not on the elected date); AC-19 gains `franchise_fee_tariffs` and `tax_levies` with their own rule (last bullet); AC-47 may then say that a bill's levies are cited there.
+**Entered `application/APPLICATION-CONTRACTS.md` as AC-71 on 2026-12-29, with the edits to AC-14, AC-15, AC-19 and AC-47. That is the live text; this is the draft as it stood.**
 
 ### AC-NN — Work out a franchise fee from the city's row; stop the bill when nobody recorded one — SILENT / REJECTS
 

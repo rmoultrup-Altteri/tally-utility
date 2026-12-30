@@ -6,6 +6,20 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-29 (rates) — v5.4.2-31 (franchise fees) built, reviewed three times and mirrored
+
+**What was done:**
+- **-31 claimed, inventoried, designed and built, tests first** (`application/franchise-build-2026-12-29/`): `franchise_fee_tariffs` (a city as a place, a customer type, a percent of one of two bases or a stated none) replaces `franchise_fee_rules` (a typed city name); a city is never closed from under a fee; the lookup as known at an instant; a report of what would stop a bill; a bill's snapshot may cite its fee rows and tax levies.
+- **Round 1:** Opus and Codex not yet, Fable ready. A correction could not cite the fee of its elected date (author's mistake); a missing first-day row was a silent zero. **Round 2:** all three ready. Fable found that a correction, dated the day it is written, could cite nearly any later fee; reproduced; Ryan chose a third round. **Round 3:** one condition; all three ready. **r4:** one header comment and five checks; the database built is the same.
+- **Mirrored** (Ryan: "yes, add the franchise fee patch to the main schema"): tu.sql 66,121 → 66,673 lines (pure append, body byte-identical), md5 `afcfaf79`; `ci.sh --build` 78 of 78; dumps and catalog identity equal to the patched clone's. AC-71 new; AC-14, AC-15, AC-19 and AC-47 updated. Parity unchanged (100 of 135; CI-044 stays PARTIAL until the money stream's bill lines name their fee).
+- Results: battery-31 151, breaks 113 of 113, races 3, preconditions 2, Codex's probes author-run each round, all as predicted.
+
+**Decisions made (Ryan, DECISION-LOG):** a security deposit is in neither base; a bill stops where a city has no fee row, on the period's first day too; a corrected bill cites only fees of its own period or its elected date; mirror now, credit memos and late bills left as they are.
+
+**Failed approaches:** a corrected bill in the battery that carried its original's invoice date hid the weak check for two rounds: give a fixture the dates a real one has. Comparing a correction's elected date with only one of the two period ends lost the first-day rule either way (5% instead of 2%). Battery -30 altered `places` with -31's commit check still queued (new lesson in PATCH-LESSONS).
+
+**Next:** -32 (Texas cities and districts, with the Comptroller's rates as reference).
+
 ## 2026-12-29 (money) — v5.4.2-36 rounds 3 to 7 built and reviewed; -36 mirrored: the date on a bill that was never sent never counts, for extra time or for a late fee
 
 **What was done:**
@@ -167,12 +181,3 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 **Next:** build -33 r2 from the plan; re-run everything; freeze r2; review round 2.
 
 ---
-
-## 2026-12-17 (scenarios) — Kyle's batches 3 to 8 announced but not pushed; batch 3's original draft recovered
-
-**What was done:**
-- Pulled all four repos. Kyle (Slack, 2026-12-17) says he ruled on batches 3 – 8 (K-14, K-16, K-18 – K-21) in GBM `application/kyle-decisions-2026-12-02-batches-3-to-8.md`: every figure checked, edits listed per ruling (SCN-0155 to refund-only sharing; new figures for SCN-0084, 0130, 0141); K-17 still open. **The file is not on GitHub**: not in any clone, branch or PR of GBM or tally-utility, nor in the home folder. Ryan asks Kyle to push it.
-- Kyle asked where four Nov 22 questions went. The original nine-question batch 3 draft was recovered from the 2026-11-22 transcript and appended to `application/kyle-brief-2026-11-22-scenario-batch-3.md` (`29a1011`) with what happened to each: draft 3, 4 (Ryan's rulings of 11-22), 8, 9 (settled by rule in the 11-25 triage) were dropped as already decided. Reply drafted for Ryan.
-**Decisions made:** none new.
-**Failed approaches:** none; the first search missed nothing, the file is simply unpushed.
-**Next steps:** fold in Kyle's file once pushed; R-34's first setting with Ryan; send batch 10; bills state machine.
