@@ -752,7 +752,7 @@
           "type": "string",
           "enum": [
             "billing_period",
-            "later_of_billing_period_and_pay_by",
+            "later_of_billing_period_and_pay_by_date",
             "pay_by_date"
           ]
         },

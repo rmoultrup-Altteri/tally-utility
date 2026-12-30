@@ -24,7 +24,7 @@ rows:
     customer_class: residential
     ground: nonpayment
     effective_from: "2023-12-05"
-    source_note: "16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E), illness (H); 16 TAC 7.460: freezes and agency pledges. In force from 7.460's latest amendment (effective December 5, 2023), the only text read; earlier days have no row. Two readings await Kyle: the freeze forecast as the low, and a hold that outlives a broken plan. A bankruptcy: 11 U.S.C. 366. The senior delay: Tex. Util. Code 182.002. Inside a city 7.45 yields to standards the city has set (its opening paragraph); the row binds everywhere, the protective reading."
+    source_note: "16 TAC 7.45(4): the Termination Notice and its 5 working days (C), days with no staff (F), debts that cannot ground a cut-off (E), illness (H); 16 TAC 7.460: freezes and agency pledges. In force from 7.460's latest amendment (effective December 5, 2023), the only text read; earlier days have no row. A pledge protects the amount pledged to the later of the billing period's end and the agency's pay-by date; what it does not cover, to the end of the billing period (Kyle, 2026-12-02). Two readings await Kyle: the freeze forecast as the low, and a hold that outlives a broken plan. A bankruptcy: 11 U.S.C. 366. The senior delay: Tex. Util. Code 182.002. Inside a city 7.45 yields to standards the city has set (its opening paragraph); the row binds everywhere, the protective reading."
     terms:
       governs: law
       citation: 16 TAC 7.45(4); 16 TAC 7.460
@@ -42,7 +42,7 @@ rows:
         season: {kind: all_year}
         citation: 16 TAC 7.460(b)(1)
       medical: {kind: rule, file_within: {count: 5, unit: working_days, from: due_date}, hold: {days: 20, from: receipt, shorter_by_agreement: true}, renewals: 0, plan_required: true, on_plan_breach: hold_stands, citation: 16 TAC 7.45(4)(H)}
-      pledge: {kind: rule, protects: later_of_billing_period_and_pay_by, short_pledge: when_made_up_or_accepted, citation: 16 TAC 7.460(b)(2)}
+      pledge: {kind: rule, protects: later_of_billing_period_and_pay_by_date, short_pledge: when_made_up_or_accepted, citation: 16 TAC 7.460(b)(2)}
       debts: {kind: rule, codes: [previous_occupant, merchandise, other_service, guarantor_unwritten, rate_error_over_six_months, faulty_meter, estimated_bill], citation: 16 TAC 7.45(4)(E)}
       stops:
         kind: rule

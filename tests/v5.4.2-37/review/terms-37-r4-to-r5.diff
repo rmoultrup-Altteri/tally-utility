@@ -1,0 +1,20 @@
+--- tests/v5.4.2-37/review/terms-37-frozen-r4.py	2026-12-30 11:44:28
++++ tests/v5.4.2-37/review/terms-37-frozen-r5.py	2026-12-30 12:31:30
+@@ -59,7 +59,7 @@
+     "closed_days": {"kind": "rule", "staffed_that_day": True, "staffed_next_day": True, "barred_weekdays": [], "citation": "x"},
+     "weather": {"kind": "rule", "cold": COLD, "heat": {"kind": "none"}, "season": {"kind": "all_year"}, "citation": "x"},
+     "medical": {**MEDICAL, "citation": "x"},
+-    "pledge": {"kind": "rule", "protects": "later_of_billing_period_and_pay_by", "short_pledge": "when_made_up_or_accepted", "citation": "x"},
++    "pledge": {"kind": "rule", "protects": "later_of_billing_period_and_pay_by_date", "short_pledge": "when_made_up_or_accepted", "citation": "x"},
+     "debts": {"kind": "rule", "codes": ["previous_occupant"], "citation": "x"},
+     "stops": {"kind": "rule", **STOPS, "citation": "x"},
+     "floor": {"kind": "none", "citation": "x"},
+@@ -72,7 +72,7 @@
+     "closed_days": {"kind": "rule", "staffed_that_day": True, "staffed_next_day": True, "barred_weekdays": [6, 7]},
+     "weather": {"kind": "rule", "cold": COLD, "heat": {"kind": "advisory", "days_after": 2}, "season": {"kind": "all_year"}},
+     "medical": MEDICAL,
+-    "pledge": {"kind": "rule", "protects": "later_of_billing_period_and_pay_by", "short_pledge": "protects"},
++    "pledge": {"kind": "rule", "protects": "later_of_billing_period_and_pay_by_date", "short_pledge": "protects"},
+     "debts": {"codes": ["previous_occupant"]},
+     "stops": STOPS,
+     "floor": {"kind": "amount", "amount": 10},
