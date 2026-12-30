@@ -1,0 +1,12 @@
+# 7 days' notice; a $30 fee on a delinquent balance of $10 or more; delinquent on the 20th.
+citation: City of Sealy utility ordinance
+notices: {kind: steps, steps: [{id: n1, notice: disconnection_notice, channels: [mail], languages: [en], contents: [dispute_route, cutoff_date], wait: {count: 7, unit: calendar_days}, good_for: {kind: no_limit}}]}
+earliest: {kind: day_of_month, day: 20}
+closed_days: {kind: none}
+weather: {kind: none}
+medical: {kind: none}
+pledge: {kind: none}
+debts: {codes: [previous_occupant]}
+stops: {notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay, dispute, notice_sequence_incomplete], disconnect_execute: [bankruptcy_stay, dispute, notice_sequence_incomplete]}
+floor: {kind: amount, amount: 10}
+charge: {kind: flat, amount: 30}

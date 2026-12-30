@@ -1,0 +1,14 @@
+# A district's or county's gas system: whether 16 TAC 7.45 and 7.460 reach it has not been read. "unverified" is not
+# "none": no cut-off tariff can be written under it until it is.
+governs: law
+citation: 11 U.S.C. 366
+notices: {kind: unverified, note: Whether 16 TAC 7.45 binds a district or county gas system has not been read.}
+earliest: {kind: unverified, note: Not read.}
+closed_days: {kind: unverified, note: Not read.}
+weather: {kind: unverified, note: Not read.}
+medical: {kind: unverified, note: Not read.}
+pledge: {kind: unverified, note: Not read.}
+debts: {kind: unverified, note: Not read.}
+stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay], disconnect_execute: [bankruptcy_stay], citation: 11 U.S.C. 366}
+floor: {kind: unverified, note: Not read.}
+charge: {kind: unverified, note: Not read.}

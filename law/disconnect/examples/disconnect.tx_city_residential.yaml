@@ -1,0 +1,14 @@
+# A city-owned system is outside GURA (Tex. Util. Code 101.003(7)): its tariff decides, but two parts are law for a city
+# too: a previous occupant's debt (Local Gov't Code 552.0025(a)) and a bankruptcy (11 U.S.C. 366).
+governs: law
+citation: Tex. Util. Code 101.003(7); Tex. Loc. Gov't Code 552.0025(a); 11 U.S.C. 366
+notices: {kind: delegated, note: The city's tariff. The platform requires one written notice that says how to dispute the bill (Ryan 2026-12-23).}
+earliest: {kind: delegated, note: The city's tariff.}
+closed_days: {kind: delegated, note: The city's tariff.}
+weather: {kind: delegated, note: No weather law read binds a Texas city; its tariff says so or says none.}
+medical: {kind: delegated, note: The city's tariff.}
+pledge: {kind: delegated, note: The city's tariff.}
+debts: {kind: rule, codes: [previous_occupant], citation: Tex. Loc. Gov't Code 552.0025(a)}
+stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay], disconnect_execute: [bankruptcy_stay], citation: 11 U.S.C. 366}
+floor: {kind: delegated, note: The city's tariff.}
+charge: {kind: delegated, note: The city's tariff.}

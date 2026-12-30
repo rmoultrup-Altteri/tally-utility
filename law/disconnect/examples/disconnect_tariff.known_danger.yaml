@@ -1,0 +1,12 @@
+# A cut-off for a known danger: no notice, no wait, and no weather or closed-day bar (16 TAC 7.45(4)(D)(iv), (F); 7.460(b)).
+citation: Battery policy, dangerous condition
+notices: {kind: none}
+earliest: {kind: none}
+closed_days: {kind: none}
+weather: {kind: none}
+medical: {kind: none}
+pledge: {kind: none}
+debts: {codes: []}
+stops: {notice: [], disconnect_order: [], disconnect_execute: []}
+floor: {kind: none}
+charge: {kind: none}

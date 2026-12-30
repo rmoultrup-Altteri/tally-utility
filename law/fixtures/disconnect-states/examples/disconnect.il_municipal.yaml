@@ -1,0 +1,13 @@
+# 65 ILCS 5/11-117-12.1: a forecast alone, at or below 20 F. Out: the days after it that are a holiday or weekend.
+governs: law
+citation: 65 ILCS 5/11-117-12.1
+notices: {kind: unverified, note: Not read.}
+earliest: {kind: unverified, note: Not read.}
+closed_days: {kind: unverified, note: Not read.}
+weather: {kind: rule, cold: {kind: forecast_only, forecast: low, forecast_f: 20, forecast_hours: 24}, heat: {kind: none}, season: {kind: all_year}, citation: 65 ILCS 5/11-117-12.1}
+medical: {kind: unverified, note: Not read.}
+pledge: {kind: unverified, note: Not read.}
+debts: {kind: unverified, note: Not read.}
+stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay], disconnect_execute: [bankruptcy_stay, weather_moratorium], citation: 11 U.S.C. 366}
+floor: {kind: unverified, note: Not read.}
+charge: {kind: unverified, note: Not read.}

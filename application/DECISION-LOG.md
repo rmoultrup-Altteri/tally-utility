@@ -6,6 +6,11 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-29 (money, -37) — Ryan: a cut-off follows the rule in force on the day of the cut-off, not the day its notice went out
+
+- **When a utility changes its notice period after a notice has gone out, the rule in force on the day of the cut-off decides (Ryan, 2026-12-29: "go with the day of the cut-off"; of two).** Example: a city requires 5 days; a notice goes out June 8 naming June 15; on June 10 the rule becomes 10 days: the cut-off waits until June 18. If the period is shortened instead, the notice's own day still holds, since nobody is cut off before the day their notice names. *Why:* the rule is a condition for cutting someone off, so it is read when that happens, as the freeze and medical protections are; a wrongful cut-off is much worse than a few days' wait. It differs from the late fee, which follows the bill's issue day because it is a term of the bill (2026-12-23). *Not chosen:* the rule on the notice's day, which keeps mailed dates right but can cut a customer off with less notice than the rule then in force. *Cost accepted:* notices in the mail when a utility lengthens its period may name a day that no longer holds.
+- *Where it lives:* `application/collections-rules-build-2026-12-23/v5.4.2-37-design.md` (R1, Q).
+
 ## 2026-12-29 (money, -36) — Ryan: mirror -36 as it is; the late fee follows the first bill that went out, even when that costs more
 
 - **v5.4.2-36 is mirrored into tu.sql exactly as frozen at r7 (Ryan, 2026-12-29: "add the patch to the main schema as it is"; of two).** Ryan was shown the case that can cost a customer more than before: a bill is dated when the late fee was 5% and held; a copy dated after the fee rose to 10% goes out first; the held bill goes out later. Both now take 10%, where -35 took 5%: on a $100 bill, $10 instead of $5. Had the fee dropped, both would take the lower. *Why:* the copy is the first bill the customer received, so this is the rule already settled, that only bills that went out count. *Not chosen:* an exception that keeps the lower fee for such a pair, with another round of review.

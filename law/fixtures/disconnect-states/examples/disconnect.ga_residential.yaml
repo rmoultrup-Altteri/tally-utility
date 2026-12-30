@@ -1,0 +1,14 @@
+# Ga. Rule 515-3-3-.04: Nov 15 to Mar 15, a forecast low below 32 F over 48 hours, which is at or below 31 in whole
+# degrees. Out: that it protects only a customer who signed a plan, and that the hours start at 8:00 a.m.
+governs: law
+citation: Ga. Rule 515-3-3-.04
+notices: {kind: unverified, note: Not read.}
+earliest: {kind: unverified, note: Not read.}
+closed_days: {kind: unverified, note: Not read.}
+weather: {kind: rule, cold: {kind: forecast_only, forecast: low, forecast_f: 31, forecast_hours: 48}, heat: {kind: none}, season: {kind: window, from_month: 11, from_day: 15, to_month: 3, to_day: 15}, citation: Ga. Rule 515-3-3-.04}
+medical: {kind: unverified, note: Not read.}
+pledge: {kind: unverified, note: Not read.}
+debts: {kind: unverified, note: Not read.}
+stops: {kind: rule, notice: [bankruptcy_stay], disconnect_order: [bankruptcy_stay], disconnect_execute: [bankruptcy_stay, weather_moratorium], citation: 11 U.S.C. 366}
+floor: {kind: unverified, note: Not read.}
+charge: {kind: unverified, note: Not read.}
