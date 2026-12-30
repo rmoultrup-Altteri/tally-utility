@@ -403,9 +403,10 @@ SELECT pg_temp.ok('F1 the sales_tax_rate fact kind is percent, 0 to 100',
 -- The repair lifts the vocabulary guard for one statement: it must be back on, as ALWAYS.
 SELECT pg_temp.ok('F1b the vocabulary guard on fact kinds is back on after the repair, firing always',
   (SELECT tgenabled = 'A' FROM pg_trigger WHERE tgrelid = 'public.place_fact_kinds'::regclass AND tgname = 'a_enforce_place_vocabulary_immutable'));
-INSERT INTO public.place_facts (place_id, fact_code, value, effective_from, source_note) VALUES
-  ('00000000-0000-4000-8000-0000000030e1', 'sales_tax_rate', '1.5', DATE '2026-01-01', 'Comptroller rate file 2026Q1 (battery 30)'),
-  ((SELECT id FROM b30 WHERE k = 'tx'), 'sales_tax_rate', '6.25', DATE '2026-01-01', 'Tax Code 151.051 (battery 30)');
+-- Texas's ends where -32's published rates begin (2026-10-01).
+INSERT INTO public.place_facts (place_id, fact_code, value, effective_from, effective_to, source_note) VALUES
+  ('00000000-0000-4000-8000-0000000030e1', 'sales_tax_rate', '1.5', DATE '2026-01-01', NULL, 'Comptroller rate file 2026Q1 (battery 30)'),
+  ((SELECT id FROM b30 WHERE k = 'tx'), 'sales_tax_rate', '6.25', DATE '2026-01-01', DATE '2026-10-01', 'Tax Code 151.051 (battery 30)');
 SELECT pg_temp.refuses_at('F2 a published rate of 101 percent',
   $q$INSERT INTO public.place_facts (place_id, fact_code, value, effective_from, source_note)
      VALUES ('00000000-0000-4000-8000-0000000030e3', 'sales_tax_rate', '101', DATE '2026-01-01', 'x')$q$,

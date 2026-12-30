@@ -258,6 +258,11 @@ SELECT pg_temp.refuses_at('P9 no premise', $q$SELECT * FROM public.sales_tax_pla
 SELECT pg_temp.refuses_at('P9b no date', $q$SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d1'), NULL, now())$q$, '22004', 'required');
 SELECT pg_temp.refuses_at('P9c no instant', $q$SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d1'), DATE '2026-11-15', NULL)$q$, '22004', 'required');
 SELECT pg_temp.refuses_at('P10 another utility''s premise is not found', $q$SELECT * FROM public.sales_tax_places_as_of(pg_temp.id('d9'), DATE '2026-11-15', now())$q$, 'P0002', 'not found');
+SAVEPOINT p15;
+SELECT pg_temp.admits('P15a the premise is outside every city after all', $q$UPDATE public.premise_place_memberships SET void_reason = 'outside every city' WHERE service_location_id = pg_temp.id('d8') AND place_kind = 'combined_tax_area'$q$);
+SELECT pg_temp.admits('P15b', pg_temp.member_sql('d8', 'unincorporated_area', (SELECT place_code FROM public.places WHERE kind_code = 'unincorporated_area' AND state_code = 'TX' AND effective_to IS NULL)));
+SELECT pg_temp.ok_q('P15c ground outside every city levies nothing: the state only', 'SELECT ' || pg_temp.charged('d8') || $q$ = ARRAY['TX']$q$);
+ROLLBACK TO SAVEPOINT p15;
 RESET ROLE;
 -- What still charges in an area is read as of the date, and as known at the instant.
 SAVEPOINT facts;
@@ -321,6 +326,11 @@ SELECT set_config('app.user_id', pg_temp.id('b2')::text, true);
 SELECT pg_temp.admits('R0 T2 records the state and the area, and no levy for the silenced district',
   concat_ws('; ', pg_temp.levy_sql('9b', 'state', 'TX', 6.25, false, 'gas', 'a2'), pg_temp.levy_sql('9c', 'combined_tax_area', '6191606', 2, true, 'gas', 'a2')));
 SELECT pg_temp.ok_q('R1 the silenced district is not reported as a tax nobody approved', $q$SELECT NOT EXISTS (SELECT 1 FROM public.tax_levy_reference_gaps(pg_temp.id('a2'), DATE '2026-11-15'))$q$);
+SAVEPOINT r1b;
+SELECT pg_temp.admits('R1b T2''s premise is known to be outside the Dallas transit authority', pg_temp.member_sql('d9', 'transit_authority', '3057994', 'tax', '2026-10-01', NULL, 'outside', 'a2'));
+SELECT pg_temp.admits('R1c and is recorded in Hill County, which the area silences', pg_temp.member_sql('d9', 'county', '48217', 'tax', '2026-10-01', NULL, 'within', 'a2'));
+SELECT pg_temp.ok_q('R1d neither is reported', $q$SELECT NOT EXISTS (SELECT 1 FROM public.tax_levy_reference_gaps(pg_temp.id('a2'), DATE '2026-11-15'))$q$);
+ROLLBACK TO SAVEPOINT r1b;
 SELECT set_config('app.user_id', pg_temp.id('b1')::text, true);
 SAVEPOINT r2;
 SELECT pg_temp.admits('R2a T1''s district levy ends', $q$UPDATE public.tax_levies SET effective_to = DATE '2026-11-01' WHERE id = pg_temp.id('93')$q$);
@@ -335,7 +345,7 @@ SELECT pg_temp.ok_q('R3c an area''s rate is compared with the published one',
 ROLLBACK TO SAVEPOINT r3;
 RESET ROLE;
 SELECT pg_temp.ok_q('S1 the application and the core run the lookup and the report; no function here is everyone''s',
-  $q$SELECT count(*) = 2 AND bool_and(p.proacl IS NOT NULL AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee = 0)
+  $q$SELECT count(*) = 3 AND bool_and(p.proacl IS NOT NULL AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee = 0)
             AND has_function_privilege('tally_app', p.oid, 'EXECUTE') AND has_function_privilege('tally_core', p.oid, 'EXECUTE') AND NOT p.prosecdef)
-       FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('sales_tax_places_as_of', 'sales_tax_over_limit')$q$);
+       FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('sales_tax_places_as_of', 'sales_tax_over_limit', 'combined_area_admits')$q$);
 ROLLBACK;

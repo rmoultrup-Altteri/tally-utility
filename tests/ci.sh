@@ -41,7 +41,10 @@ trap 'exit 130' INT TERM HUP
 # on 1900-01-01, the date it loads them (not open today: a later migration may
 # close a county; review r3, Opus S1).
 P29_PENDING="(SELECT count(*) FROM public.places WHERE kind_code = 'county' AND state_code = 'TX' AND daterange(effective_from, effective_to, '[)') @> DATE '1900-01-01') < 254"
+# -32 is pending until the kind of place it adds exists.
+P32_PENDING="NOT EXISTS (SELECT 1 FROM public.place_kinds WHERE kind_code = 'combined_tax_area')"
 PENDING=(
+  "sql/v5.4.2-32-texas-places.sql:?$P32_PENDING"
 )
 BASE=ci_base
 # A pending patch with a migration test gets the base as it stood just before it applied.
@@ -135,7 +138,7 @@ battery() {  # $1 file
   q "$BASE" -qc "VACUUM public.account_ledger, public.payments, public.customer_credits" &&
   docker cp "$1" tally-pg:/tmp/battery.sql && q "$BASE" -o /dev/null -f /tmp/battery.sql
 }
-for n in 09 10 11 12 13 14 16 19 20 21 22 23 24 25 26 27 28 29 30 31 33 34 35 36; do
+for n in 09 10 11 12 13 14 16 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36; do
   step "battery v5.4.2-$n" battery "tests/v5.4.2-$n/battery-$n.sql"
 done
 # The batteries that act as tally_void, tally_seal, tally_close or tally_dispute,
@@ -180,6 +183,13 @@ cstep ci_r30 "races v5.4.2-30" tests/v5.4.2-30/races/levy-30.sh ci_r30
 cstep ci_r31 "races v5.4.2-31" tests/v5.4.2-31/races/franchise-31.sh ci_r31
 step "preconditions v5.4.2-31" tests/v5.4.2-31/preconditions-31.sh
 step "source check v5.4.2-29" tests/v5.4.2-29/source-check-29.sh
+step "published figures v5.4.2-32" tests/v5.4.2-32/digests-32.sh
+# The load's rules act when it applies: only while -32 is pending.
+p32=$(q tally -c "SELECT $P32_PENDING" 2>&1)
+case $p32 in t|f) ;; *) echo "SETUP FAIL: the -32 pending marker did not answer: $p32"; exit 2 ;; esac
+if [ "$p32" = "t" ]; then
+  step "load rules v5.4.2-32" tests/v5.4.2-32/load-rules-32.sh
+fi
 # The load's rules act when it applies, on a base without the counties: run
 # only while -29 is pending (after the mirror, restore a pre-29 base to run it).
 # The marker is checked as at the pending list: an answer other than t or f
