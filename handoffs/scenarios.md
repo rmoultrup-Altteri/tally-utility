@@ -26,7 +26,7 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 - **His file of rulings on batches 3 – 9** (`kyle-decisions-2026-12-02-batches-3-to-8.md` and `kyle-decisions-2026-12-02-batch-9-disputes-and-write-offs.md`, named in his Slack reply) is not pushed. When it lands (or Ryan pastes it: save to GBM and log in `wiki-ingestion-pending.md` in the same edit), fold it in: each ruling's listed scenario edits (SCN-0155 refund-only sharing; new figures for SCN-0084, 0130, 0141), mark the briefs answered and K-14, K-16, K-18 – K-21, K-23 in `decisions.json` (one entry per line, the rest verbatim), DECISION-LOG entry, board notes for rulings money or rates own.
 - Kyle's open list (his Slack): K-17 (money's credit line); the "four Nov 22 questions" (**already decided**: Ryan 11-22 and by rule 11-25; Ryan has a reply saying so; repeat it if Kyle asks again); batch 9's two flags (a city "original due date" setting; whether a dispute stops dunning notices).
 - K-26 (service orders: may a utility forgive a fee its tariff fixes?) and K-27 (a deposit at a cut-off for non-payment; Pecan Flat's returned final check; the deposit at a move-out and amounts owed but not yet due; a plan's dates after a move-out), sent by Ryan 2026-12-29 with K-25 (one Slack message).
-- K-28 (account's life part 4: stopping a started refund; a cancelled move-out's refund and deposit; an unserved applicant's deposit; a landlord's deposit through spells; two applicants with leases, law), drafted 2026-12-29 in `decisions.json` only, **not sent**: Slack draft when Ryan wants it.
+- K-28 (account's life part 4: stopping a started refund; a cancelled move-out's refund and deposit; an unserved applicant's deposit; a landlord's deposit through spells; two applicants with leases, law), sent by Ryan 2026-12-29 as its own five-question Slack message.
 - K-24 (batch 10, sent by Ryan 2026-12-17). **K-25 (batch 11, two questions from the bills family) is drafted only in `decisions.json` and `bills.md` (SCN-0196 (d), 0198 (c)); no brief.** K-25, K-26 and K-27 were sent by Ryan on 2026-12-29 as one Slack message (seven numbered questions: 1 – 2 bills, 3 fees, 4 – 7 the account's life; question 5 may already be answered by his unpushed batch 3 – 8 file; it also asks him to paste his batch 3 – 9 files if git is fighting him). When he answers, fold each into its scenario, `decisions.json`, the DECISION-LOG and GBM (logged in `wiki-ingestion-pending.md`).
 
 ## Not yet done (in order)
@@ -39,7 +39,7 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 6. [ ] Collections family (-26, -34, -35 now mirrored).
 7. [ ] One meter across premises with different rules.
 8. [ ] The coverage audit against all 135 invariants; then the test strategy (R-15). Tests need a controlled clock.
-9. [ ] Fold in Kyle's answers (K-14 … K-25).
+9. [ ] Fold in Kyle's answers (K-14 … K-28).
 10. [ ] `cash.md` SCN-0088 (a) has BB-01's service passing to a new customer in Nov 2026, while `deposits.md` SCN-0009 has BB-01 moving out Apr 2, 2027: use another customer in SCN-0088 (a) (it chains from SCN-0082, 0083, so the new customer takes their figures), with a final bill and status.
 
 ## Key decisions (this session)
