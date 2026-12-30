@@ -162,19 +162,19 @@ Used by `gas-cost-zones-and-reads.md`. Every value here is **invented** unless a
 
 ## 7. Cut-off rules and reconnection
 
-Used by `collections.md`. Each utility states its rule before it goes live (Ryan 2026-11-25), with at least one written notice that says how to dispute the bill (Ryan 2026-12-23). Written against the cut-off rule's design (v5.4.2-37, not yet built). Every value is **invented** unless a source is named. Gulf Plains' own row restates the Texas row, stated before go-live (its tariff is not drafted).
+Used by `collections.md`. Each utility states its rule before it goes live (Ryan 2026-11-25), with at least one written notice that says how to dispute the bill (Ryan 2026-12-23). Written against the cut-off rule's design (v5.4.2-37, not yet built). Every value is **invented** unless a source is named. Gulf Plains' own row restates the Texas row, stated before go-live (its tariff is not drafted), but until Kyle answers it is stricter on two points: the five working days start the day after the due date, and no notice is mailed until they have run (`collections.md` SCN-0233).
 
 | Part | Pecan Flat | Bluebonnet | Gulf Plains |
 |---|---|---|---|
 | Notice | one, by mail, in English, saying how to dispute the bill, mailed at least 5 calendar days before the day it names, good for 30 days (Stinnett states none) | one, by mail, in English and Spanish, saying how to dispute the bill, at least 10 calendar days before the day it names, good for 30 days (Brenham states none) | the Texas row: a "Termination Notice", mailed or hand-delivered at least 5 working days before the day it names, in English and Spanish (no exemption on file), with its required content and how to dispute the bill (16 TAC §7.45(4)(C)); good for 30 days |
-| Earliest day | the 10th, at 1:00 p.m. (Stinnett); read as "on or after the 10th" | none beyond the notice | more than 5 working days after the bill became delinquent (§7.45(4)(C)) |
+| Earliest day | the 10th, at 1:00 p.m. (Stinnett); read as "on or after the 10th" | none beyond the notice | more than 5 working days after the bill became delinquent, the day after the due date (§7.45(4)(C); provisional, Kyle); the notice mailed only after they have run (provisional, Kyle) |
 | Closed days | no cut-off on a day the office is closed (Saturday, Sunday, the city's holidays) or the day before one | the same; office 8:00 a.m. – 5:00 p.m. on workdays (§2) | staffed Monday to Friday, closed on Presidents' Day; the Texas rule (§7.45(4)(F)) |
-| Weather | the Texas freeze words as its own, all year | the Texas freeze words as its own, all year | the Texas rule (16 TAC §7.460(b)(1)); the forecast read as the low until Kyle answers |
+| Weather | the Texas freeze words as its own, all year; the forecast read as the low until Kyle answers | the same | the Texas rule (16 TAC §7.460(b)(1)); the forecast read as the low until Kyle answers |
 | Medical hold | the Texas words as its own | the Texas words as its own | the Texas rule (§7.45(4)(H)) |
 | Pledge | the Texas words as its own | the Texas words as its own | the Texas rule (§7.460(b)(2)) |
 | Floor | none | none | none (the Texas row states none) |
-| Debts that cannot ground it | a previous occupant's (Local Gov't Code §552.0025(a), binding); none other stated | the same | the seven of §7.45(4)(E) |
-| What stops each act | a bankruptcy (11 U.S.C. §366, binding); a dispute, by the platform default (the late fee and both cut-off steps; `disputes.md`); a pledge, a medical hold, a plan kept, the freeze rule, a closed day, by the rows above | the same, but a dispute by Bluebonnet's own rule (§2: no cut-off while it is investigated) | the Texas row's list |
+| Debts that cannot ground it | a previous occupant's (Local Gov't Code §552.0025(a), binding); a late penalty alone, its bill paid | the same | the seven of §7.45(4)(E) |
+| What stops each act | a notice: a bankruptcy. A late fee: a bankruptcy; a dispute (the platform default, `disputes.md`). An order: those, and a pledge, a medical hold, a plan kept. A cut-off: all of those, and the freeze rule and a closed day (the weather is read for the cut-off, not the order). A bankruptcy binds (11 U.S.C. §366); the rest are the city's own | the same, except a dispute stops only the order and the cut-off (Bluebonnet's own rule, §2: no disconnection while it is investigated) | the Texas row's list |
 | Charge at the cut-off | $20.00 (Stinnett); *provisionally* only with a cut-off, not for being unpaid (Kyle, `account-lifecycle.md` SCN-0183) | none | none |
 | Reconnection | once everything past due, the $20.00 and the reconnection fee are paid; $30.00 in office hours (8:00 a.m. – 5:00 p.m. on workdays), $45.00 after, judged by the time the customer asks the gas back for (Stinnett's fees) | not yet stated (its turn-on fee is "at the customer's request") | not yet stated (tariff not drafted) |
 
