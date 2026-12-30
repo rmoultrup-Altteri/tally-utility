@@ -4,7 +4,7 @@ Folder: `~/code/tally-utility-scenarios`. If your working directory is not this 
 
 **Generated**: 2026-12-29, during the twelfth scenarios session (written mid-session because the 2026-12-17 evening session never wrapped up and this file went stale).
 **Branch**: `main`. `git pull --ff-only` first, and check GBM `HEAD..origin/main` for Kyle's answers.
-**Status**: 230 scenarios (SCN-0001 – 0230), next free **SCN-0231**. Three state-machine families done since the last handoff: **bills** (SCN-0193 – 0198, 2026-12-17 evening, rounds 15 – 17), **meters and readings** (SCN-0199 – 0205, 2026-12-29, rounds 18 – 21) **service orders** (SCN-0206 – 0213, 2026-12-29, rounds 22 – 26) and the **account's life, parts 2 – 4** (SCN-0214 – 0230, 2026-12-29, rounds 27 – 37), all three reviewers ready on each. Kyle's answers to batches 3 – 9 are **still not on GitHub** (checked 2026-12-21 and since: no commit, branch, PR or fork; Ryan thinks Kyle hit a git conflict he can't resolve). Nothing waits on Ryan.
+**Status**: 234 scenarios (SCN-0001 – 0234), next free **SCN-0235**. Three state-machine families done since the last handoff: **bills** (SCN-0193 – 0198, 2026-12-17 evening, rounds 15 – 17), **meters and readings** (SCN-0199 – 0205, 2026-12-29, rounds 18 – 21) **service orders** (SCN-0206 – 0213, 2026-12-29, rounds 22 – 26) the **account's life, parts 2 – 4** (SCN-0214 – 0230, 2026-12-29, rounds 27 – 37) and **collections part 1** (SCN-0231 – 0234, 2026-12-29, rounds 38 – 43: an unpaid bill to a cut-off and back, written against the -37 design), all three reviewers ready on each. Kyle's answers to batches 3 – 9 are **still not on GitHub** (checked 2026-12-21 and since: no commit, branch, PR or fork; Ryan thinks Kyle hit a git conflict he can't resolve). Nothing waits on Ryan.
 
 ## Goal
 
@@ -27,6 +27,7 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 - Kyle's open list (his Slack): K-17 (money's credit line); the "four Nov 22 questions" (**already decided**: Ryan 11-22 and by rule 11-25; Ryan has a reply saying so; repeat it if Kyle asks again); batch 9's two flags (a city "original due date" setting; whether a dispute stops dunning notices).
 - K-26 (service orders: may a utility forgive a fee its tariff fixes?) and K-27 (a deposit at a cut-off for non-payment; Pecan Flat's returned final check; the deposit at a move-out and amounts owed but not yet due; a plan's dates after a move-out), sent by Ryan 2026-12-29 with K-25 (one Slack message).
 - K-28 (account's life part 4: stopping a started refund; a cancelled move-out's refund and deposit; an unserved applicant's deposit; a landlord's deposit through spells; two applicants with leases, law), sent by Ryan 2026-12-29 as its own five-question Slack message.
+- **K-29 (collections part 1: a payment counted as made before a cut-off but recorded after; when Texas's five working days start; whether the notice may overlap them; whether a plan or medical hold stops the notice; plus money's four open Kyle questions to ride along), drafted 2026-12-29 in `decisions.json` only, not sent.**
 - K-24 (batch 10, sent by Ryan 2026-12-17). **K-25 (batch 11, two questions from the bills family) is drafted only in `decisions.json` and `bills.md` (SCN-0196 (d), 0198 (c)); no brief.** K-25, K-26 and K-27 were sent by Ryan on 2026-12-29 as one Slack message (seven numbered questions: 1 – 2 bills, 3 fees, 4 – 7 the account's life; question 5 may already be answered by his unpushed batch 3 – 8 file; it also asks him to paste his batch 3 – 9 files if git is fighting him). When he answers, fold each into its scenario, `decisions.json`, the DECISION-LOG and GBM (logged in `wiki-ingestion-pending.md`).
 
 ## Not yet done (in order)
@@ -36,10 +37,10 @@ Write the scenarios the C# core must pass, have Kyle check the dollar figures, a
 3. [ ] Gas family, round 10's small gaps; tax advisor questions (SCN-0163, 0182).
 4. [ ] Tax, not yet written (a rise past 2% with an overlapping district; disannexation; a premise with no city status; a use change mid-period; franchise fees after -31).
 5. [ ] Weather normalization; exception paths; the persona matrix.
-6. [ ] Collections family (-26, -34, -35 now mirrored).
+6. [ ] Collections family: **part 1 done** (SCN-0231 – 0234; cut-off rules in `cast.md` §7). Next parts in `collections.md`'s "Not yet written" (a plan's life, late-fee rule changes, medical holds renewed and lapsed, a senior's later due date, an attempted visit, referral and write-off, bankruptcy, Bluebonnet's reconnection fee). When -37 is mirrored, re-check the "(-37)" claims.
 7. [ ] One meter across premises with different rules.
 8. [ ] The coverage audit against all 135 invariants; then the test strategy (R-15). Tests need a controlled clock.
-9. [ ] Fold in Kyle's answers (K-14 … K-28).
+9. [ ] Fold in Kyle's answers (K-14 … K-29).
 10. [ ] `cash.md` SCN-0088 (a) has BB-01's service passing to a new customer in Nov 2026, while `deposits.md` SCN-0009 has BB-01 moving out Apr 2, 2027: use another customer in SCN-0088 (a) (it chains from SCN-0082, 0083, so the new customer takes their figures), with a final bill and status.
 
 ## Key decisions (this session)
