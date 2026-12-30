@@ -99,7 +99,7 @@ MUTATIONS = [
     ("M25", "a rule of another ground", "D1h", infn("disconnect_rules_cite", "l.customer_class, l.ground) IS DISTINCT FROM (p_state_code, p_service_type, p_customer_class, p_ground)", "l.customer_class) IS DISTINCT FROM (p_state_code, p_service_type, p_customer_class)")),
     ("M26", "a cut-off rule on a late fee", "D1i", infn("enforce_collections_decision_rule", "d.act NOT IN ('notice', 'disconnect_order', 'disconnect_execute')", "d.act IS NULL")),
     ("M27", "one of two services left out", "D1k", infn("disconnect_services", "SELECT array_agg(service_type ORDER BY service_type) FROM stopped", "SELECT (array_agg(service_type ORDER BY service_type))[1:1] FROM stopped")),
-    ("M28", "a service the act would not stop", "D1l2", infn("enforce_collections_decision_rule", "v_services IS NULL OR (v_services <> '{}' AND NOT NEW.service_type = ANY (v_services))", "false")),
+    ("M28", "a service the act would not stop", "D1l2", infn("enforce_collections_decision_rule", " OR (v_services <> '{}' AND NOT NEW.service_type = ANY (v_services))", "")),
     ("M29", "premises in another state", "D1l3", infn("enforce_collections_decision_rule", "s.state = NEW.state_code) THEN\n            RAISE EXCEPTION USING\n                MESSAGE = format('collections decision %s: it would stop", "s.state <> '') THEN\n            RAISE EXCEPTION USING\n                MESSAGE = format('collections decision %s: it would stop")),
     # ---- the sendings (D2, D4, D5)
     ("M30", "no sending for a step", "D2a", infn("enforce_disconnect_rules_cited", "IF v_count = 0 THEN\n                RAISE EXCEPTION USING\n                    MESSAGE = format('%s: no sending", "IF false THEN\n                RAISE EXCEPTION USING\n                    MESSAGE = format('%s: no sending")),
@@ -165,7 +165,7 @@ MUTATIONS = [
     ("M85", "a day named later", "N3e2", infn("enforce_disconnect_notice_fact", "IF c.recorded_at IS DISTINCT FROM pg_catalog.now() THEN", "IF false THEN")),
     # ---- r2: the three reviews' findings
     ("M86", "a protection left out of the list of stops", "F1q", infn("disconnect_terms_check", "    IF v_bad IS NOT NULL THEN\n        RAISE EXCEPTION USING\n            MESSAGE = format('%s: it states a protection", "    IF false THEN\n        RAISE EXCEPTION USING\n            MESSAGE = format('%s: it states a protection")),
-    ("M87", "the weather asked of an order too", "F1r", infn("disconnect_terms_check", "AND (q.on_order OR a.act = 'disconnect_execute')", "")),
+    ("M87", "the weather asked of an order too", "F1a", infn("disconnect_terms_check", "AND (q.on_order OR a.act = 'disconnect_execute')", "AND (q.on_order OR a.act = 'disconnect_execute' OR p_what LIKE 'disconnect tariff%')")),
     ("M88", "a hold any customer may shorten, against a law that lets none", "F2i", infn("disconnect_tariff_compare", "AND ((l #> '{hold,shorter_by_agreement}') = 'true'::jsonb OR (t #> '{hold,shorter_by_agreement}') = 'false'::jsonb)", "")),
     ("M89", "the Texas city row silent on a senior's delay", "K1", rep(r'\"disconnect_execute\":[\"bankruptcy_stay\",\"elderly_due_date_delay\",\"non_disconnectable_debt\"]', r'\"disconnect_execute\":[\"bankruptcy_stay\",\"non_disconnectable_debt\"]')),
     ("M90", "a notice whose bill and meter disagree, with nothing cited", "N4b", infn("enforce_disconnect_rules_cited", "IF v_services IS NULL THEN", "IF false THEN")),
@@ -189,6 +189,7 @@ MUTATIONS = [
     ("M108", "a hold that starts late", "M1d4", infn("require_medical_hold_terms", "IF e.effective_start_date > v_in THEN", "IF false THEN")),
     ("M109", "a rule closed before the later request", "M1i2", infn("disconnect_tariff_close_floor", "max(greatest(t.request_received_on, t.statement_received_on))", "max(t.statement_received_on)")),
     ("M110", "a notice about another service", "D2t", infn("enforce_disconnect_rules_cited", "AND nr.service_type = v_service AND nr.ground", "AND nr.ground")),
+    ("M111", "a rule cited where the bill and the meter disagree", "N4a", infn("enforce_collections_decision_rule", "IF v_services IS NULL OR (", "IF (")),
 ]
 
 

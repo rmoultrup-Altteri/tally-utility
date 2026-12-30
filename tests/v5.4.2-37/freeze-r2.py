@@ -23,7 +23,7 @@ def cut(a,z): i=b.index(a); return b[i:b.index(z,i)] if z else b[i:]
 probe=cut('## How to probe',None).replace('frozen-r1','frozen-r2').replace('codex-r1','codex-r2').replace('frozen r1','frozen r2').replace('<you>-r1','<you>-r2')
 brief=f"""# Review brief: v5.4.2-37 r2: when service may be cut off (collections rules, wave 7, second of two)
 
-**Date:** 2026-12-29. **Kind:** patch review, round 2.
+**Date:** 2026-12-30. **Kind:** patch review, round 2.
 **Reviewers:** Opus, Fable and Codex, each working alone. Do not read each other's r2 files. All three r1 reviews are open to you.
 
 ## Frozen files
@@ -58,6 +58,7 @@ The r1 brief (`review-brief-37-r1.md`) describes the patch, its base and Ryan's 
 - **Weather** [R5c, R5g]: hours measured in UTC from the day's first moment; one station.
 - **The stops list** [F1c]: is any honest tariff refused, or any promised protection still left out?
 - **The law rows**: the senior's delay for city and district homes, the unread district rows, the city rows' start date.
+- **The scenarios' note of 2026-12-30** (the plan's section of that name): is any of the three points left for later really blocking, above all the calendar-day count of a rule in working days (L2)?
 - **The ports** of -19 and -33 changed again (stops lists, hold terms): same meaning, not weakened?
 
 ## Results so far (reproduce them)

@@ -1,0 +1,37 @@
+--- tests/v5.4.2-37/review/terms-37-frozen-r1.py	2026-12-29 22:40:11
++++ tests/v5.4.2-37/review/terms-37-frozen-r2.py	2026-12-30 10:01:34
+@@ -48,7 +48,7 @@
+ STEP = {"id": "n1", "notice": "disconnection_notice", "channels": ["mail", "hand_delivery"], "languages": ["en", "es"],
+         "contents": ["cutoff_date", "dispute_route"], "wait": {"count": 5, "unit": "working_days"}, "good_for": {"kind": "no_limit"}}
+ COLD = {"kind": "at_or_below", "day_before_high_f": 32, "forecast": "low", "forecast_f": 32, "forecast_hours": 24}
+-MEDICAL = {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "due_date"}, "hold": {"days": 20, "from": "receipt"},
++MEDICAL = {"kind": "rule", "file_within": {"count": 5, "unit": "working_days", "from": "due_date"}, "hold": {"days": 20, "from": "receipt", "shorter_by_agreement": False},
+            "renewals": 0, "plan_required": True, "on_plan_breach": "hold_stands"}
+ STOPS = {"notice": ["bankruptcy_stay"], "disconnect_order": ["bankruptcy_stay", "dispute"], "disconnect_execute": ["bankruptcy_stay", "weather_moratorium"]}
+ 
+@@ -117,6 +117,7 @@
+     ("out: a freeze rule only for a customer who signed a plan (Ga. 515-3-3-.04)", setv(["weather", "requires_plan"], True), "/weather/requires_plan: unknown key"),
+     ("a medical hold of no stated length", drop(["medical", "hold", "days"]), "/medical/hold/days: required"),
+     ("a medical hold counted from nothing", drop(["medical", "hold", "from"]), "/medical/hold/from: required"),
++    ("a medical hold silent on whether fewer days may be agreed", drop(["medical", "hold", "shorter_by_agreement"]), "/medical/hold/shorter_by_agreement: required"),
+     ("a medical hold silent on its filing time", drop(["medical", "file_within"]), "/medical/file_within: required"),
+     ("a medical hold silent on what a broken plan does", drop(["medical", "on_plan_breach"]), "/medical/on_plan_breach: required"),
+     ("a pledge silent on a part award", drop(["pledge", "part_award_counts"]), "/pledge/part_award_counts: required"),
+@@ -148,14 +149,14 @@
+ # battery-37 K1: (owners, class) -> the committed example it must equal
+ PINNED = {
+     ("{cooperative,investor_owned}", "residential"): "disconnect.tx_residential.yaml",
+-    ("{municipal}", "residential"): "disconnect.tx_city.yaml",
+-    ("{political_subdivision,special_district}", "residential"): "disconnect.tx_district.yaml",
++    ("{municipal}", "residential"): "disconnect.tx_city_residential.yaml",
++    ("{political_subdivision,special_district}", "residential"): "disconnect.tx_district_residential.yaml",
+     ("{cooperative,investor_owned}", "small_commercial"): "disconnect.tx_small_commercial.yaml",
+     ("{municipal}", "small_commercial"): "disconnect.tx_city.yaml",
+     ("{political_subdivision,special_district}", "small_commercial"): "disconnect.tx_district.yaml",
+     ("{cooperative,investor_owned}", "other"): "disconnect.tx_other.yaml",
+     ("{municipal}", "other"): "disconnect.tx_city.yaml",
+-    ("{political_subdivision,special_district}", "other"): "disconnect.tx_other.yaml",
++    ("{political_subdivision,special_district}", "other"): "disconnect.tx_district.yaml",
+ }
+ 
+ 
