@@ -1,7 +1,7 @@
 ---
 title: Cut-offs, payment plans, and the points left from Kyle's 2026-12-02 rulings
 type: brief
-status: first message (seven cut-off questions, K-29) SENT by Ryan 2026-12-30, ANSWERED the same day; second message (K-30, K-31, K-32; sixteen questions) SENT 2026-12-30, 4:41 PM, awaiting Kyle; third message (K-33, two questions) DRAFT
+status: first message (seven cut-off questions, K-29) SENT by Ryan 2026-12-30, ANSWERED the same day; second message (K-30, K-31, K-32; sixteen questions) SENT 2026-12-30, 4:41 PM, awaiting Kyle; third message (K-33, two questions) SENT 2026-12-30, 6:25 PM, awaiting Kyle
 created: 2026-12-30
 blocks: SCN-0033, 0095, 0174, 0214, 0217, 0218, 0223, 0226, 0228, 0229, 0230 and SCN-0231 – 0239 being marked checked
 ---
@@ -75,7 +75,7 @@ Still with you from before: the credit line question (Nov 27) and the rest of th
 
 ---
 
-## Third message, draft (K-33)
+## Third message, sent 2026-12-30, 6:25 PM (K-33)
 
 Kyle, your cut-off and pledge answers are in the scenarios now. Two short follow-ups:
 
