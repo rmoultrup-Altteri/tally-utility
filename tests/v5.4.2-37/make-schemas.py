@@ -42,7 +42,7 @@ def build(law):
     none={"kind":const("none")}
     part("notices",{"rule" if law else "steps":{"kind":const("rule" if law else "steps"),"steps":steps},"none":none})
     part("earliest",{"after_delinquent":{"kind":const("after_delinquent"),"count":integer(1,365),"unit":enum("working_days","calendar_days")},
-                     "after_due":{"kind":const("after_due"),"count":integer(1,365),"unit":enum("working_days","calendar_days")},
+                     "after_due":{"kind":const("after_due"),"count":integer(0,365),"unit":enum("working_days","calendar_days")},
                      "day_of_month":{"kind":const("day_of_month"),"day":integer(1,28)},"none":none})
     part("closed_days",{"rule":{"kind":const("rule"),"staffed_that_day":boolean,"staffed_next_day":boolean,"barred_weekdays":arr(integer(1,7),7)},"none":none})
     fc={"forecast":enum("high","low"),"forecast_f":integer(-60,130),"forecast_hours":integer(1,240)}

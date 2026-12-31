@@ -8,7 +8,7 @@ notices:
   steps:
     - {id: n1, notice: disconnection_notice, channels: [mail], languages: [en, es], contents: [dispute_route, cutoff_date], wait: {count: 10, unit: calendar_days}, wait_until: cutoff, good_for: {kind: no_limit}}
     - {id: n2, notice: disconnection_notice, channels: [certified_mail], languages: [en], contents: [cutoff_date], wait: {count: 10, unit: calendar_days}, wait_until: cutoff, good_for: {kind: no_limit}}
-earliest: {kind: after_due, count: 1, unit: calendar_days}
+earliest: {kind: after_due, count: 0, unit: calendar_days}    # once the due date has passed: from the day after it
 closed_days: {kind: rule, staffed_that_day: false, staffed_next_day: false, barred_weekdays: [6, 7]}
 weather:
   kind: rule

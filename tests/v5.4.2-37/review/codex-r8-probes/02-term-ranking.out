@@ -1,0 +1,13 @@
+BEGIN
+psql:<stdin>:49: NOTICE:  SETUP COMPLETE: seeded residential terms found
+psql:<stdin>:49: NOTICE:  EARLIEST_CALENDAR_EQUIVALENT SQLSTATE=00000 objections={"earliest: no cut-off until 6 calendar_days after the due date; the tariff says {\"kind\": \"after_delinquent\", \"unit\": \"calendar_days\", \"count\": 5} in law row  (, ; 16 TAC 7.45(4); 16 TAC 7.460)"}
+psql:<stdin>:49: NOTICE:  EARLIEST_CALENDAR_SAME_COUNT SQLSTATE=00000 objections={}
+psql:<stdin>:49: NOTICE:  EARLIEST_WORKING_SHORT SQLSTATE=00000 objections={"earliest: no cut-off until 5 working_days after the bill becomes delinquent; the tariff says {\"kind\": \"after_due\", \"unit\": \"working_days\", \"count\": 5} in law row  (, ; 16 TAC 7.45(4); 16 TAC 7.460)"}
+psql:<stdin>:49: NOTICE:  EARLIEST_WORKING_SUFFICIENT SQLSTATE=00000 objections={}
+psql:<stdin>:49: NOTICE:  EARLIEST_WORKING_REVERSE_SHORT SQLSTATE=00000 objections={"earliest: no cut-off until 6 working_days after the due date; the tariff says {\"kind\": \"after_delinquent\", \"unit\": \"working_days\", \"count\": 5} in law row  (, ; 16 TAC 7.45(4); 16 TAC 7.460)"}
+psql:<stdin>:49: NOTICE:  MEDICAL_CALENDAR_EQUIVALENT SQLSTATE=00000 objections={"medical: the law says {\"hold\": {\"days\": 20, \"from\": \"receipt\", \"shorter_by_agreement\": true}, \"kind\": \"rule\", \"renewals\": 0, \"file_within\": {\"from\": \"due_date\", \"unit\": \"calendar_days\", \"count\": 6}, \"plan_required\": true, \"on_plan_breach\": \"hold_stands\"}; the tariff says {\"hold\": {\"days\": 20, \"from\": \"receipt\", \"shorter_by_agreement\": true}, \"kind\": \"rule\", \"citation\": \"16 TAC 7.45(4)(H)\", \"renewals\": 0, \"file_within\": {\"from\": \"delinquent_day\", \"unit\": \"calendar_days\", \"count\": 5}, \"plan_required\": true, \"on_plan_breach\": \"hold_stands\"} in law row  (, ; 16 TAC 7.45(4); 16 TAC 7.460)"}
+psql:<stdin>:49: NOTICE:  MEDICAL_WORKING_SHORT SQLSTATE=00000 objections={"medical: the law says {\"hold\": {\"days\": 20, \"from\": \"receipt\", \"shorter_by_agreement\": true}, \"kind\": \"rule\", \"renewals\": 0, \"file_within\": {\"from\": \"delinquent_day\", \"unit\": \"working_days\", \"count\": 5}, \"plan_required\": true, \"on_plan_breach\": \"hold_stands\"}; the tariff says {\"hold\": {\"days\": 20, \"from\": \"receipt\", \"shorter_by_agreement\": true}, \"kind\": \"rule\", \"citation\": \"16 TAC 7.45(4)(H)\", \"renewals\": 0, \"file_within\": {\"from\": \"due_date\", \"unit\": \"working_days\", \"count\": 5}, \"plan_required\": true, \"on_plan_breach\": \"hold_stands\"} in law row  (, ; 16 TAC 7.45(4); 16 TAC 7.460)"}
+psql:<stdin>:49: NOTICE:  MEDICAL_WORKING_SUFFICIENT SQLSTATE=00000 objections={}
+psql:<stdin>:49: NOTICE:  MEDICAL_UNTIL_CUTOFF SQLSTATE=00000 objections={}
+DO
+ROLLBACK

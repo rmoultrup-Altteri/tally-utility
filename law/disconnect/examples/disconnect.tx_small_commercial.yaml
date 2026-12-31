@@ -15,9 +15,9 @@ pledge: {kind: none, citation: 16 TAC 7.460(b)(2)}
 debts: {kind: rule, codes: [previous_occupant, merchandise, other_service, guarantor_unwritten, rate_error_over_six_months, faulty_meter, estimated_bill], citation: 16 TAC 7.45(4)(E)}
 stops:
   kind: rule
-  notice: [bankruptcy_stay, payment_arrangement]
-  disconnect_order: [bankruptcy_stay, dispute, non_disconnectable_debt, notice_sequence_incomplete, payment_arrangement]
-  disconnect_execute: [bankruptcy_stay, closed_day, dispute, non_disconnectable_debt, notice_sequence_incomplete, payment_arrangement]
+  notice: [bankruptcy_stay]
+  disconnect_order: [bankruptcy_stay, dispute, non_disconnectable_debt, notice_sequence_incomplete]
+  disconnect_execute: [bankruptcy_stay, closed_day, dispute, non_disconnectable_debt, notice_sequence_incomplete]
   citation: 16 TAC 7.45(4), (6)(D); 11 U.S.C. 366
 floor: {kind: none, citation: 16 TAC 7.45(4)}
 charge: {kind: delegated, note: A charge at the cut-off is the utility's filed tariff.}

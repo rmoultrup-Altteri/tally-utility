@@ -1,7 +1,7 @@
 # 5 days' notice.
 citation: City of Brady utility ordinance
 notices: {kind: steps, steps: [{id: n1, notice: disconnection_notice, channels: [mail], languages: [en], contents: [dispute_route, cutoff_date], wait: {count: 5, unit: calendar_days}, wait_until: cutoff, good_for: {kind: no_limit}}]}
-earliest: {kind: after_due, count: 1, unit: calendar_days}
+earliest: {kind: after_due, count: 0, unit: calendar_days}    # once the due date has passed: from the day after it
 closed_days: {kind: none}
 weather: {kind: none}
 medical: {kind: none}

@@ -6,6 +6,13 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-30 (-37 r9) — a payment plan stops a cut-off by law for residential customers only; how the days are counted
+
+- **The small commercial 7.45 row does not have a payment plan stop a notice or a cut-off.** r8 had added it, crediting Kyle; Fable's review found it wrong. *Why:* 16 TAC 7.45(2)(D) offers plans for "delinquent residential accounts", (4)(C)'s plan is "pursuant to paragraph (2)(D)", the mirrored payment-plan row says the same, and Kyle was asked about a residential customer. A law row states only what the law requires; a utility's own rule may protect small businesses too.
+- **"Five working days after delinquency" runs in full: the first cut-off is the day after the fifth** (Kyle's example: due Jan 25, 2027, cut-off Feb 3). A notice's wait allows the cut-off on its last day. Defined in the comment on `disconnect_rules` and dated in both rows' notes. *Why now:* the same row uses "5 working days" both ways, and its note cannot be edited after the mirror.
+- **Open with Kyle, not blocking:** whether a letter the customer refused counts as returned. Built: it does, so a new notice is needed.
+- *Where it lives:* `v5.4.2-37-r9-plan.md`, `law/disconnect/disconnect_rules.yaml`.
+
 ## 2026-12-30 (-37 r8) — the freeze margin is the utility's rule, not the law's
 
 - **The Texas law row says the forecast high; the low is kept in each utility's own cut-off rule, as our standard setup and labeled as ours (Ryan, 2026-12-30: "put high in the law record, low in each utility's rule").** Kyle ruled the same day that 16 TAC 7.460's "predicted to remain at or below" 32°F means the forecast high, and asked to keep the low as a safety margin labeled as ours. Example: yesterday's high 30°F, the next 24 hours 25°F to 38°F: the law allows the cut-off, a utility on the low does not make it. The two differ only on such thaw days. *Why:* a law row states what the law requires, and a utility answers for its own policy; the low in the law row would record a duty the rule does not impose and refuse a utility that follows the rule exactly. *Cost, accepted:* a utility may choose the high. *Settled now* because a law row cannot be edited after the mirror. Lives in: `law/disconnect/disconnect_rules.yaml`, `application/collections-rules-build-2026-12-23/v5.4.2-37-r8-plan.md`; Kyle's answer in GBM `application/kyle-decisions-2026-12-30-cut-offs-and-pledges.md` (4).

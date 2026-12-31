@@ -166,6 +166,9 @@ def check_pins(res) -> None:
     block = text[text.index("INSERT INTO k37 VALUES"):text.index("SELECT pg_temp.ok('K1")]
     rows = {(m[0], m[1]): json.loads(m[2].replace("''", "'")) for m in
             re.findall(r"\('(\{[^}]*\})', '(\w+)',\s*'(\{(?:[^']|'')*\})'\)", block, re.S)}
+    std = json.loads(re.search(r"'F1a2 .*?'residential', '(\{.*\})'\)\);", text)[1].replace("''", "'"))
+    doc = json.loads(json.dumps(lawc.load_yaml(AREA / "examples" / "disconnect_tariff.tx_standard.yaml"), default=str))
+    (res.ok if _plain(doc) == _plain(std) else res.bad)("T4", "disconnect_tariff.tx_standard.yaml is the document battery-37 F1a2 writes")
     for key, name in PINNED.items():
         doc = json.loads(json.dumps(lawc.load_yaml(AREA / "examples" / name), default=str))
         if key not in rows:
