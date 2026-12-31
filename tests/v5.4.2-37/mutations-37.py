@@ -322,6 +322,10 @@ MUTATIONS = [
     ("M234", "a bankruptcy unread", "D2r12", infn("enforce_disconnect_rules_cited", "WHEN 'bankruptcy_automatic_stay' THEN 'bankruptcy_stay'", "")),
     ("M235", "a deployment unread", "D2r13", infn("enforce_disconnect_rules_cited", "WHEN 'military_deployment_scra' THEN 'military_scra'", "")),
     ("M236", "a moratorium unread", "D2r14", infn("enforce_disconnect_rules_cited", "WHEN 'regulatory_moratorium' THEN 'regulatory_moratorium'", "")),
+    # ---- r10
+    ("M237", "a bankruptcy open before the notice spends it", "D2r15", infn("enforce_disconnect_rules_cited", "AND NOT (e.program_type = 'bankruptcy_automatic_stay' AND v.recorded_at <= n.sent_at)", "")),
+    ("M238", "no bankruptcy spends one", "D2r12", infn("enforce_disconnect_rules_cited", "AND NOT (e.program_type = 'bankruptcy_automatic_stay' AND v.recorded_at <= n.sent_at)", "AND NOT (e.program_type = 'bankruptcy_automatic_stay' AND v.recorded_at <= now())")),
+    ("M239", "every hold open before the notice left to the core", "D2r6", infn("enforce_disconnect_rules_cited", "AND NOT (e.program_type = 'bankruptcy_automatic_stay' AND v.recorded_at <= n.sent_at)", "AND NOT (v.recorded_at <= n.sent_at)")),
 ]
 
 

@@ -1,7 +1,7 @@
-# 7 days' notice; a $30 fee on a delinquent balance of $10 or more; delinquent on the 20th.
+# 7 days' notice; a $30 fee on a delinquent balance of $10 or more; delinquent on the 20th, so the first cut-off is the 21st.
 citation: City of Sealy utility ordinance
 notices: {kind: steps, steps: [{id: n1, notice: disconnection_notice, channels: [mail], languages: [en], contents: [dispute_route, cutoff_date], wait: {count: 7, unit: calendar_days}, wait_until: cutoff, good_for: {kind: no_limit}}]}
-earliest: {kind: day_of_month, day: 20}
+earliest: {kind: day_of_month, day: 21}
 closed_days: {kind: none}
 weather: {kind: none}
 medical: {kind: none}

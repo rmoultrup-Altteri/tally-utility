@@ -6,6 +6,12 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-30 (-37 r10) — a bankruptcy already open does not spend a new notice
+
+- **Only a bankruptcy recorded after a notice went out spends that notice; whether one already open still protects the debt is the core's to decide.** *Why:* a bankruptcy stays open to the court's discharge, for years, so r9's check would have refused every later notice, though 11 U.S.C. 366 permits a cut-off after its window when no assurance is given (GBM `wu5-wu6-kyle-decisions-2026-07-10.md`, Family 10). Found by Opus. A plan, a medical hold, a deployment or a moratorium open since before the notice still spends it.
+- **A fixed day of the month is the first day a cut-off may come**, so Sealy's "delinquent on the 20th" is written 21.
+- *Where it lives:* `v5.4.2-37-r10-plan.md`, the header and the comment on `disconnect_rules`.
+
 ## 2026-12-30 (scenarios) — Ryan: a paid-off payment plan protects until a supervisor closes it
 
 - **A plan whose every installment is paid goes on blocking a termination notice and a cut-off, even for a later unpaid bill, until a supervisor records it completed (Ryan, 2026-12-30: "keep it as it is, a supervisor closes the plan"; R-36).** Example: GP-36 pays its last installment Jun 1; its May bill, due Jun 25, goes unpaid; no notice goes out on Jun 28 until the plan is closed. *Why:* the core lists the plan for a supervisor the day it is paid off, so the delay should be short and is the utility's own to end; and it fits the ruling of 2026-12-17 that completing a plan is a supervisor's act. *Not chosen:* the core stops counting a paid-off plan by itself, so the notice goes out Jun 28; a last payment that later bounces would then have cost the customer the protection with nobody having checked. *Known cost, stated to Ryan:* a utility that ignores its supervisor list waits to collect. No schema change. *Lives in:* `scenarios/collections.md` SCN-0235 (c). Closes the "Open, with Ryan (R-36)" line of the 2026-12-30 payment-plans entry below.
@@ -14,7 +20,7 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 - **The small commercial 7.45 row does not have a payment plan stop a notice or a cut-off.** r8 had added it, crediting Kyle; Fable's review found it wrong. *Why:* 16 TAC 7.45(2)(D) offers plans for "delinquent residential accounts", (4)(C)'s plan is "pursuant to paragraph (2)(D)", the mirrored payment-plan row says the same, and Kyle was asked about a residential customer. A law row states only what the law requires; a utility's own rule may protect small businesses too.
 - **"Five working days after delinquency" runs in full: the first cut-off is the day after the fifth** (Kyle's example: due Jan 25, 2027, cut-off Feb 3). A notice's wait allows the cut-off on its last day. Defined in the comment on `disconnect_rules` and dated in both rows' notes. *Why now:* the same row uses "5 working days" both ways, and its note cannot be edited after the mirror.
-- **Open with Kyle, not blocking:** whether a letter the customer refused counts as returned. Built: it does, so a new notice is needed.
+- **Open with Kyle, not blocking:** whether a letter the customer refused counts as returned. Built: it does, so a new notice is needed. Sent to Kyle by Slack 2026-12-30, 6:50 PM, on Ryan's word.
 - *Where it lives:* `v5.4.2-37-r9-plan.md`, `law/disconnect/disconnect_rules.yaml`.
 
 ## 2026-12-30 (-37 r8) — the freeze margin is the utility's rule, not the law's

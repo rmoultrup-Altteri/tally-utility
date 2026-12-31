@@ -1193,6 +1193,8 @@ SELECT pg_temp.undone('D2r11 … not one sent at noon the day after', concat_ws(
 SELECT pg_temp.refuses_at('D2r12 … a bankruptcy since', concat_ws('; ', pg_temp.planned('bankruptcy_automatic_stay'), pg_temp.stopped('["bankruptcy_stay", "dispute"]')), '23514', '[R2p]');
 SELECT pg_temp.refuses_at('D2r13 … a military deployment since', concat_ws('; ', pg_temp.planned('military_deployment_scra'), pg_temp.stopped('["bankruptcy_stay", "military_scra"]')), '23514', '[R2p]');
 SELECT pg_temp.refuses_at('D2r14 … a regulator''s moratorium since', concat_ws('; ', pg_temp.planned('regulatory_moratorium'), pg_temp.stopped('["bankruptcy_stay", "regulatory_moratorium"]')), '23514', '[R2p]');
+SELECT pg_temp.undone('D2r15 … a bankruptcy already open when it went out: the core''s to weigh (11 U.S.C. 366)', concat_ws('; ', pg_temp.planned('bankruptcy_automatic_stay'), pg_temp.past('60 days'), pg_temp.stopped('["bankruptcy_stay", "dispute"]')));
+SELECT pg_temp.refuses_at('D2r16 … not so a moratorium open since before it', concat_ws('; ', pg_temp.planned('regulatory_moratorium'), pg_temp.past('60 days'), pg_temp.stopped('["bankruptcy_stay", "regulatory_moratorium"]')), '23514', '[R2p]');
 SELECT pg_temp.refuses_at('D2s1 a notice that came back undelivered (Kyle 2026-12-30)', pg_temp.out('EO', 'N1', 'returned', 'undeliverable') || '; ' || pg_temp.cut('N1'), '23514', '[R2q]');
 SELECT pg_temp.refuses_at('D2s2 … or bounced', pg_temp.out('EO', 'N1', 'bounced') || '; ' || pg_temp.cut('N1'), '23514', '[R2q]');
 SELECT pg_temp.undone('D2s3 … not one known to be delivered', pg_temp.out('EO', 'N1', 'delivered') || '; ' || pg_temp.cut('N1'));
