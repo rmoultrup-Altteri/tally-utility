@@ -6,6 +6,22 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-30 (scenarios) — a payment plan's life (SCN-0235 – 0239); all of Kyle's rulings and answers to date folded in, rounds 44 – 51
+
+**What was done:**
+- **Collections part 2** (SCN-0235 – 0239, rounds 44 – 46, all three reviewers ready): a payment plan kept, broken, beside an unpaid or disputed bill, keyed late, and a city's own. 239 scenarios in all.
+- **Kyle's rulings of 2026-12-02** (batches 3 – 9) filed in GBM and folded in (rounds 47 – 49, all ready).
+- **Kyle's twelve answers of 2026-12-30** on bills, fees and moving in and out (round 50: Fable ready; Opus ready at the closing check; Codex's last three wording points applied, not re-read by it).
+- **Kyle's nine answers of 2026-12-30** on cut-offs and pledges, filed by the money stream (round 51: Opus and Codex ready at the closing check; Fable's four points applied). The notice runs beside Texas's five working days; medical requests are taken until the gas is off; a returned notice does not count; a deposit used at a wrongful cut-off is held again; a short pledge protects two amounts to two dates.
+- No figure or date was found wrong in rounds 50 and 51. No database tests were run (none needed: no schema here).
+- **Kyle:** three Slack messages, sent by Ryan (seven cut-off questions, answered the same day; sixteen questions and a figures check; two follow-ups).
+
+**Decisions (DECISION-LOG, five entries of 2026-12-30):** Ryan: Kyle's dispute rule replaces the 60-day limit at a city with no rule; a paid-off payment plan protects until a supervisor closes it. In the money session, Ryan: the freeze margin is each utility's own rule. Provisional, with Kyle: a freeze over the day a notice named calls for a new notice.
+
+**Failed approaches:** "due counted from the day sent", folded without "the later of", would have moved due dates earlier (round 50). Our own inferences written as Kyle's rulings in five places (round 51). A date reported to Ryan as wrong that was right (Jul 12 is a Monday in 2027). A Slack paste as HTML left the box empty; plain text works.
+
+**Next:** collections part 3 from SCN-0240 (a medical hold renewed or lapsed, bankruptcy, referral and write-off); re-check the "(-37)" claims when that patch is mirrored; fold in Kyle's answers as they come (K-17, K-24, K-30 – K-33).
+
 ## 2026-12-29 (money) — v5.4.2-37 (when service may be cut off) built and reviewed once; second version built, not yet frozen
 
 **What was done:**
