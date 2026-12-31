@@ -6,6 +6,26 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-30 (money) — v5.4.2-37 (when service may be cut off) rounds 2 to 10 built and reviewed; all three ready; the mirror waits for Ryan
+
+**What was done:**
+- **The five planted faults left from r2 settled**, then nine rounds frozen and reviewed (r2 to r10; r7 by Codex alone). Each round's findings, answers and checks: `application/collections-rules-build-2026-12-23/v5.4.2-37-rN-plan.md`. r10: Codex, Opus and Fable ready, nothing to fix.
+- **Kyle's rulings of 2026-12-02** on pledges and bounced agency payments (r4) and **Kyle's nine answers of 2026-12-30** (r8) are in the patch and its Texas rows.
+- **Three older tests that fail by the calendar fixed** (`e95164b`): battery-19 B1 (found by the rates session), battery-23 and races cash-23.
+- **Not mirrored:** Ryan was given the summary and asked to approve; no approval yet. `tu.sql` and `tally` unchanged.
+
+**Tests on r10:** battery-37 410 checks (also under generic plans), planted faults 238 of 238, race legs all pass, `terms-37.py` 0 failures, `ci.sh` 89 of 89 with -32 also pending.
+
+**Decisions made (DECISION-LOG, -37 r8 to r10):** Ryan: the Texas law record says the forecast high, the low is each utility's own rule. By rule: a payment plan stops a cut-off by law for homes only; how each count of days is read; a bankruptcy already open does not spend a new notice.
+
+**Failed approaches:** r8 gave the small-business Texas row a payment plan and Ryan was told the state rule covers it; it does not (found by Fable, corrected in r9). r9's bankruptcy check would have spent every new notice while a bankruptcy was open (found by Opus). An edit script stopped halfway and its second half was run apart.
+
+**Kyle:** the refused-letter question sent by Slack 2026-12-30, 6:50 PM, on Ryan's word (K-34). It and two others are open; none changes the Texas rows.
+
+**Next:** Ryan's approval, then the mirror and its records; the application contracts from the round plans; the parity re-grade.
+
+---
+
 ## 2026-12-30 (rates) — v5.4.2-32 (Texas cities, districts and combined tax areas) through four review rounds; all three reviewers ready, not mirrored
 
 **What was done:**
@@ -20,6 +40,8 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 **Failed approaches:** a fact born with its end can never be closed sooner. A date cast guarded only by a pattern still raises on February 30, even after that word is closed (found by all three on r4; planned fix in `v5.4.2-32-r5-plan.md`).
 
 **Next:** Ryan's answer: the one-line fix and a narrow review, or the mirror as it is. Then the first-quarter 2027 file: without it, bills in combined areas stop from 2027-01-01.
+
+---
 
 ## 2026-12-30 (scenarios) — a payment plan's life (SCN-0235 – 0239); all of Kyle's rulings and answers to date folded in, rounds 44 – 51
 

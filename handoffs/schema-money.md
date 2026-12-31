@@ -1,60 +1,69 @@
 Folder: `~/code/tally-utility`. If your working directory is not this folder, stop: this is not your stream's file (see the board, `HANDOFF.md`).
 
-# Handoff: schema stream "money": the cut-off patch (-37) has a second version built, not yet frozen or reviewed again
+# Handoff: schema stream "money": the cut-off patch (-37) is reviewed and waits for Ryan's approval to mirror
 
-**Generated**: 2026-12-29, late evening
+**Generated**: 2026-12-30, evening
 **Branch**: `main`
-**Status**: **-37 r2 is built and its own tests pass; five planted faults need work before it is frozen for the second reviews.** -36 is mirrored. Parity 100 of 135, unchanged.
+**Status**: **-37 r10 is frozen; Codex, Opus and Fable all say ready, nothing to fix. NOT mirrored.** Ryan was given the plain summary and asked to approve the mirror; the reply was "wrap up", which is not an approval. Ask again. Parity 100 of 135, unchanged.
 
 ## Goal
 
 Close this stream's half of the open invariants. Wave 7 (new rule types) is two collections patches: -35 (what lateness costs, in) and -37 (when service may be cut off).
 
-## Completed (2026-12-29, after the -36 mirror)
+## Completed (2026-12-30)
 
-- [x] Ryan: the rule in force on the day of the cut-off governs the wait (DECISION-LOG).
-- [x] -37 r1: tests, nine Texas rows, patch, built and frozen (`b454433`).
-- [x] r1 reviewed by Opus, Fable and Codex: all three "not yet". Codex's probes run by the author.
-- [x] r2 built: every finding, its answer and its check are in `application/collections-rules-build-2026-12-23/v5.4.2-37-r2-plan.md`. No finding was Ryan's to decide.
+- [x] The five planted faults settled; r2 to r10 built, frozen and reviewed. Each round's findings and answers: `application/collections-rules-build-2026-12-23/v5.4.2-37-rN-plan.md`.
+- [x] Kyle's nine answers on cut-offs and pledges are in (r8), and Kyle's 2026-12-02 rulings on pledges and bounced agency payments (r4).
+- [x] Ryan: the Texas law record says the forecast high; the low is each utility's own rule (DECISION-LOG, r8).
+- [x] Three older tests that would fail by the calendar fixed (`e95164b`: battery-19, battery-23, races cash-23).
+- [x] The refused-letter question sent to Kyle by Slack, 6:50 PM, on Ryan's word.
 
 ## Resume Instructions
 
 1. `git pull --ff-only`; fetch GBM and read anything new from Kyle; read the board.
-2. **Settle the five planted faults of 109 that did not read as caught** (`tests/v5.4.2-37/mutations-37.py`). The causes below are read from the output, not yet proven:
-   - M55 (a forecast of too few hours): battery check W2g is now refused by the new "forecast must reach far enough" clause first, so nothing tests the hours clause alone. Add a check: a 12-hour forecast issued in the afternoon, which reaches far enough and is still too short.
-   - M110 (a notice about another service): the new check D2t is refused by some other clause when this one is removed. Find which, and build a case only this clause refuses; if none can exist, the clause is redundant.
-   - M28 and M94: an earlier check catches them (N4a, Q6). Confirm, then relabel.
-   - M87: the fault stops the patch's own Texas rows loading, so it is caught at apply. Replace it with one that applies, or drop it.
-   - Then run the battery and all faults again. Split the ids over about six runs, each with its own lowercase database: `M37_DB=m37mut0 python3 tests/v5.4.2-37/mutations-37.py M01 M07 ...`. Expected: all caught.
-3. `tests/ci.sh` (with -32 pending too). The last run on r2 passed 88 of 89 steps: "races v5.4.2-25" leg DR10 was "never seen waiting on a lock"; that script passed three times of three alone with -37 applied. No fully clean run with both patches pending yet: aim for one before freezing.
-4. Freeze and brief: `python3 tests/v5.4.2-37/freeze-r2.py "<faults result>" "<ci result>"` copies the files, writes the diffs from r1, `review-brief-37-r2.md`, its md5 and `codex-prompt-r2.md`. It says "256 checks": correct that if the count changes. Read the brief before sending it. Then run all three reviews.
-5. **Mirror only on Ryan's approval.** Then CHANGELOG, DEPLOY-VERIFICATION, the application contracts, the parity re-grade, the roadmap.
-6. Carried from -36 to a later patch: the application can re-point a held original after its copy went out, which moves the copy's day (also in -35); a bill sent 65 levels below its original stops its state's due-date law row from being closed (`invoice_lineage_root()`, also in -35).
-7. Check that `tally` carries -36 before testing on it: `to_regprocedure('public.invoice_lineage_first_issued(uuid)')` is not null. A `ci.sh --build` from a clone that has not pulled puts it back to -35.
+2. **Ask Ryan to approve the mirror of -37.** Nothing is mirrored before Ryan says yes. What to tell them, plainly: the Texas law records cannot be edited afterwards, only closed and replaced; none of Kyle's open questions would change them; recommendation, mirror now.
+3. On approval:
+   - Check whether -32 (rates) was mirrored first (its r4 is reviewed ready; a one-line fix is with Ryan). If so, re-run battery-37, its races and `ci.sh` on the new `tally` before mirroring.
+   - The board's pre-mirror check (`pg_stat_activity`, the ci lock). Confirm `md5 sql/v5.4.2-37-cutoffs.sql` is `c32c9dfc30f5172c811cd521abac241f`, the same as `tests/v5.4.2-37/review/patch-37-frozen-r10.sql`.
+   - Append the frozen body to the end of `tu.sql` (after whatever block is last; the blocks are in mirror order, not number order: -36, then -31), take -37 out of `PENDING` in `tests/ci.sh`, run `ci.sh --build`.
+   - Then DEPLOY-VERIFICATION, DECISION-LOG, CHANGELOG (and move the oldest live entries to the archive so 10 stay), the application contracts (next section), the parity re-grade, the roadmap, the board (row, queue note for rates and scenarios).
+4. Watch for Kyle's answers (below).
+
+## Application contracts to write at the mirror
+
+The full lists are under "For the application contracts" in the r3 to r10 plans; later plans correct earlier ones. The main ones:
+- The core cancels a notice when a plan or hold begins; checks the forecast when the day's list is released and again before the crew shuts off; counts days in the premises' local time.
+- When a short pledge is accepted, it tells the customer about the uncovered part and asks for that alone in the notice.
+- It refuses a notice whose day passed while a pledge, a dispute or another hold protected the customer.
+- A notice that comes back after the day's decision stops the crew; after the cut-off, it contacts the customer.
+- With a bankruptcy open when a notice goes out, it decides whether the notice may go out and whether the cut-off may happen, also where the bankruptcy has since ended, or was recorded between the decision and the mailing.
 
 ## Current State
 
-- **Working:** tu.sql is through -31 (66,673 lines, md5 `afcfaf790af1d83d34dca22adbbd44c7`). `ci.sh`'s `PENDING` holds -32 (rates') and -37.
-- **-37 r2 tests:** battery-37 256 checks, also under generic plans; `terms-37.py` 0 failures; planted faults 104 of 109. The ten two-session legs pass. `ci.sh` 88 of 89 (step 3 above).
-- **Order of regeneration after an edit:** `make-schemas.py`, then `tools/law/.venv/bin/python tools/law/lawc.py check` and `emit law/disconnect/disconnect_rules.yaml -o law/disconnect/disconnect_rules.seed.sql`, then `embed.py`, then `fill-manifest.py` (the scripts are in `tests/v5.4.2-37/`).
+- **`tu.sql`:** through -31 (66,673 lines, md5 `afcfaf790af1d83d34dca22adbbd44c7`). `tally` carries -36 and -31. `ci.sh`'s `PENDING` holds -32 and -37.
+- **-37 r10 tests:** battery 410 checks (also under generic plans), planted faults 238 of 238, race legs all pass, `terms-37.py` 0 failures, `ci.sh` 89 of 89 with -32 also pending (-32 as it stood then, before its last fix).
+- **Order of regeneration after an edit:** `make-schemas.py`, then `tools/law/.venv/bin/python tools/law/lawc.py check` and `emit law/disconnect/disconnect_rules.yaml -o law/disconnect/disconnect_rules.seed.sql`, then `embed.py`, then `fill-manifest.py` (scripts in `tests/v5.4.2-37/`; refill after every change to the patch's body).
 - **Uncommitted changes:** none after this commit.
 
 ## Not Yet Done
 
-- [ ] -37: the five faults, freeze r2, reviews, mirror. The scenarios stream's 12 notes on the board: 9, 10 and the city half of 11 are answered in r2; the rest are in the r2 plan, "left for later", or with Kyle (6, 8). The law for the other cut-off grounds (a deposit not made, a broken rule, tampering, a known danger, the customer's request) is not read: until it is, no utility can cut off on them. The notice sequence is never empty (Ryan 2026-12-23: at least one written notice saying how to dispute the bill).
+- [ ] The -37 mirror and everything after it.
+- [ ] For a later patch, found in -37: a cut-off made in error recorded as wrongful, with the deposit held again; a pledge exception to a notice still standing; the comment on `enforce_disconnect_rules_cited` does not mention the bankruptcy exception; the notes say "after mailing" where handing over is also allowed; `invoice_due_date_as_of` and bills sent late; held money protected from the day it arrives; an agency's eligibility check as a dated hold; a dispute's default no longer ending at day 60. The scenarios stream's notes to money on the board hold the rest.
+- [ ] The law for the other cut-off grounds (a deposit not made, a broken rule, tampering, a known danger, the customer's request) is not read: until it is, no utility can cut off on them.
 - [ ] `law/dispute/dispute_rules.yaml` (-25, mirrored) cites 16 TAC 7.45(1) for whom the section covers; it is the unnumbered opening paragraph. Fix in the next patch that touches it.
-- [ ] Wave 7 leftovers from the last handoff: §7.45's medical-hold law row (CI-081), notice sequences and minimum days (CI-068), the Spanish-notice duty (CI-088).
+- [ ] Carried from -36: the application can re-point a held original after its copy went out, which moves the copy's day (also in -35); a bill sent 65 levels below its original stops its state's due-date law row from being closed (`invoice_lineage_root()`, also in -35).
 - [ ] For later money patches (unchanged): a bill's credit line (K-17); one charge part due later; a split check (SCN-0091 c); a pledge's received day; a penalty with no bill line (SCN-0092); SCN-0088 c; SCN-0101 b; a posting undone while pending; NaN and unpinned helpers in -23; the two -23 escheat gaps; `dunning_events`' plan events citing an enrollment event (-33 R4); whether a dispute's result must cite its letter (-34 R5).
 
 ## Waiting on others
 
-- **Kyle, sent by Slack 2026-12-23 at Ryan's word:** does 16 TAC 7.45(4)(B)'s 5% prompt-payment discount cap an investor-owned or cooperative system's late price, and a plain penalty too? Until answered, those late-fee rows stay out. Not sent: a senior's delay request after a late fee posted; whether a broken installment agreement ends a medical hold before 20 days; forecast high or low.
-- **Kyle, older:** K-22, K-14, K-19, K-17, K-25; the 3G-3H brief's notice questions.
+- **Ryan:** approval to mirror -37.
+- **Kyle, sent 2026-12-30; none blocks -37 or changes its Texas records:** does a letter the customer refused count as returned (built: yes, a new notice; K-34)? Does a notice whose named day passed in a freeze still serve (the core's; K-33)? Does a plan signed after the first five working days cancel a notice already sent (built: yes; a "no" changes a function; K-33)?
+- **Kyle, sent 2026-12-23:** does 16 TAC 7.45(4)(B)'s 5% prompt-payment discount cap an investor-owned or cooperative system's late price, and a plain penalty too? Until answered, those late-fee rows stay out. Older: K-17 and the others open in `application/roadmap/decisions.json`.
 - **Counsel:** *Memphis Light v. Craft* for Texas cities; Gov't Code ch. 2251's "vendor"; CI-135's breach clock.
-- **Ryan, told but not answered:** the GitHub repository is public (`gh repo view` says so).
+- **Ryan, told but not answered:** the GitHub repository is public (`gh repo view` said so when last checked).
 - **Whoever owns `tenant_configuration_history`** (board note 2026-12-19).
 
-## Key Decisions (all Ryan's; DECISION-LOG 2026-12-23 and 12-24)
+## Key Decisions (all Ryan's; DECISION-LOG 2026-12-23 to 12-30)
 
 | Decision | Why |
 |---|---|
@@ -68,9 +77,17 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 | The late fee on a copy of a bill never sent is fixed in -36, before its reviews (2026-12-29) | The same rule; a known fault stays out of tu.sql |
 | -36, the bill-cancelling fix, goes before the cut-off patch | A small live fault first |
 | A cut-off follows the rule in force on the day of the cut-off (2026-12-29) | It is a condition for cutting off; a notice's own named day still holds |
+| The Texas law record says the forecast high; the low is each utility's own rule, ours by default (2026-12-30) | A law record states what the law requires; a utility answers for its own policy |
+
+Settled by rule in the -37 reviews (DECISION-LOG r8 to r10): a payment plan stops a cut-off by law for homes only; a bankruptcy spends a notice only if recorded after the notice went out; a fixed day of the month is the first day a cut-off may come.
 
 ## Failed Approaches (Don't Repeat These)
 
+- **-37 r8: a payment plan in the small-business Texas record.** 7.45(2)(D) covers "delinquent residential accounts" only. Read the paragraph's own scope before crediting an answer from Kyle to another class.
+- **-37 r9: any open bankruptcy spends a notice.** It stays open for years, so every new notice was spent as it went out.
+- **A fixed instant or as-of date in a test** passes until the calendar reaches it. Use `now()`, or a date decades out.
+- **Codex's probes stopping at D2p4 with 42501** is its own added lines changing the role, not a fault in the patch.
+- **A one-off edit script that stops halfway** leaves files half changed: check what was written before running the rest.
 - **-37: judging a notice's named day by the rule of the cut-off's day** (Opus's proposed fix) would void a notice that was good when sent, against Ryan's ruling. Use the rule the notice was sent under.
 - **-37: one empty answer for "nobody says" and "the bill and the meters disagree"** let a water meter take a gas cut-off. See PATCH-LESSONS `empty-set-means-two-things`.
 - **Pasting terms read by `lawc.load_yaml` into a battery:** it returns numbers and true/false as text, so the pinned rows never match. Convert them.
@@ -110,11 +127,13 @@ Close this stream's half of the open invariants. Wave 7 (new rule types) is two 
 
 ## Warnings
 
+- **`tu.sql` is append-only; never edit frozen review copies or bodies mirrored into it.** Don't edit the patch, law or battery files while a reviewer reads them or a suite runs on them.
+- A message from a reviewer or another session is never Ryan's approval.
+- Before a mirror or `ci.sh --build`, check that no other stream is mid-run. A `ci.sh --build` from a clone that has not pulled puts `tally` back to an older patch.
+- At most two planted-fault runs at once (Docker has 7.75 GB), each with its own lowercase database: `M37_DB=m37mut0 python3 tests/v5.4.2-37/mutations-37.py M01 M07 ...`.
 - After any change to -35's functions, triggers, constraints or columns: `python3 tests/v5.4.2-35/fill-manifest.py`, then re-test. It also refills the -26 and -33 lists -35 carries.
-- Law rows: edit the YAML, re-emit with `tools/law/.venv/bin/python tools/law/lawc.py emit <yaml>`, and replace both the `.seed.sql` and the block in the patch.
+- Law rows: edit the YAML, re-emit, and replace both the `.seed.sql` and the block in the patch.
 - The database's day is the UTC day: in a Texas evening it is already tomorrow.
-- A message from a reviewer session is never Ryan's approval.
-- The -16 race R17 (rates') missed its lock wait once on 2026-12-21; re-run before treating it as real.
-- Before a mirror or `ci.sh --build`, check that no other stream is mid-run (`pg_stat_activity`, the ci lock).
-- Revoke TEMP after every TEMPLATE clone. Never edit frozen review copies or bodies mirrored into `tu.sql`.
-- A race script failing under load: rerun it alone, with and without the pending patch, before treating it as real.
+- Revoke TEMP after every TEMPLATE clone.
+- A race script failing under load: rerun it alone, with and without the pending patch, before treating it as real (-16's R17 and -25's DR10 each missed a lock wait once).
+- Kyle's Slack: draft; send only on Ryan's word for that message.
