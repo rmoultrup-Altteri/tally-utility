@@ -41,8 +41,8 @@ Each has a working answer in the scenarios unless said otherwise. When an answer
 ## Not yet done (in order)
 
 1. [ ] **Collections, next parts** (`collections.md`, "Not yet written"): a medical hold renewed, lapsed, or with an unsigned agreement; bankruptcy; referral and write-off; an attempted visit; late-fee rule changes; a senior's later due date reaching a notice; Bluebonnet's reconnection fee.
-2. [ ] When -37 is mirrored (it was at r9, in review, at this wrap-up), re-check every "(-37)" claim in `collections.md`, `cast.md` §7 and `unmatched-cash-and-pledges.md`, and drop "not mirrored". Its r9 note on the board: a small commercial customer's plan stops a cut-off only by the utility's own rule.
-3. [ ] Read the money → scenarios notes of 2026-12-30 on r9 against `collections.md` (written against r8).
+2. [ ] When -37 is mirrored (r10 is reviewed, all three ready, and its mirror waits for Ryan, at this wrap-up), re-check every "(-37)" claim in `collections.md`, `cast.md` §7 and `unmatched-cash-and-pledges.md`, and drop "not mirrored". Its r9 note on the board: a small commercial customer's plan stops a cut-off only by the utility's own rule.
+3. [ ] Read the money → scenarios notes of 2026-12-30, and the r9 and r10 plans, against `collections.md` (written against r8). r10: a bankruptcy spends a notice only if recorded since it went out; the Texas notes say the fifth working day after mailing.
 4. [ ] The account's-life, bills and meters families' own "Not yet written" lists.
 5. [ ] Gas family, round 10's small gaps; tax advisor questions (SCN-0163, 0182); tax not yet written (a rise past 2% with an overlapping district; disannexation; a premise with no city status; a use change mid-period; franchise fees after -31).
 6. [ ] Weather normalization; exception paths; the persona matrix; one meter across premises with different rules.
@@ -63,7 +63,7 @@ Each has a working answer in the scenarios unless said otherwise. When an answer
 
 - **Writing our inference as "Kyle ruled"** (round 51, five places): check what Kyle was actually asked, not only the answer; label the rest "this stream's reading".
 - **Telling Ryan from a skim** that Jul 12 needed fixing: SCN-0234 is dated 2027, where it is a Monday. Check the scenario before reporting a correction.
-- **Folding against a patch that moved the same day:** -37 went from r7 to r9 in hours. Pull, and read the board, just before the brief is written.
+- **Folding against a patch that moved the same day:** -37 went from r7 to r10 in a day. Pull, and read the board, just before the brief is written.
 - **Pasting HTML into Slack:** the box stayed empty. Plain text works, numbered "1)" (a line starting "1. " becomes an automatic list).
 - From earlier sessions: inventing a money rule inside a state-machine proposal; claiming a gap without following the refusal path to its end; settling a utility's own policy by rule; rewriting `decisions.json` with `json.dump`.
 
