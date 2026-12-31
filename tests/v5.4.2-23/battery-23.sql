@@ -413,7 +413,7 @@ SELECT pg_temp.refuses_at('A4i the floor takes a regulated line only (the add-on
   '23514', 'floor_over_restriction a regulated line');
 RESET ROLE;
 SELECT pg_temp.ok('A5 every application to I1''s gas line is visible on the line: 60 + 10 - 10 = 60 applied, nothing open',
-  (SELECT applied = 60 AND open = 0 FROM public.invoice_line_position_as_of('00000000-0000-4000-8000-000000002311', DATE '2026-12-31', clock_timestamp())));
+  (SELECT applied = 60 AND open = 0 FROM public.invoice_line_position_as_of('00000000-0000-4000-8000-000000002311', DATE '2099-12-31', clock_timestamp())));
 
 
 -- ============================================================== M positions, write-once, status
@@ -425,7 +425,7 @@ SELECT pg_temp.ok('M1 the counters are gone',
                                                    ('invoices', 'amount_paid'), ('invoices', 'balance'))));
 SELECT pg_temp.ok('M1b P1''s position: 100 applied (60 - 10 + 10 + 40), nothing left',
   (SELECT amount = 100 AND applied = 100 AND credited = 0 AND refunded = 0 AND remaining = 0
-     FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002361', DATE '2026-12-31', clock_timestamp())));
+     FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002361', DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.ok('M1c by the money date: on March 6, P1 had paid 50 (60 less the undo)',
   (SELECT applied = 50 AND remaining = 50 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002361', DATE '2026-03-06', clock_timestamp())));
 SELECT pg_temp.ok('M1d before the payment''s date there is no position',
@@ -434,10 +434,10 @@ SELECT pg_temp.refuses_at('M1e a position is read at given coordinates (no live 
   $q$SELECT * FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002361', NULL, clock_timestamp())$q$,
   '22004', 'both given');
 SELECT pg_temp.ok('M1f K71''s position: 25 applied, nothing left; I2''s line 14 has 25 + 20 applied of 60',
-  (SELECT remaining = 0 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002371', DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT applied = 45 AND open = 15 FROM public.invoice_line_position_as_of('00000000-0000-4000-8000-000000002314', DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 0 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002371', DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT applied = 45 AND open = 15 FROM public.invoice_line_position_as_of('00000000-0000-4000-8000-000000002314', DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.ok('M1g I1''s position from its lines: 90 of lines, 100 applied, 0 open on its positive lines',
-  (SELECT lines_total = 90 AND applied = 100 AND open = 0 FROM public.invoice_position_as_of('00000000-0000-4000-8000-000000002301', DATE '2026-12-31', clock_timestamp())));
+  (SELECT lines_total = 90 AND applied = 100 AND open = 0 FROM public.invoice_position_as_of('00000000-0000-4000-8000-000000002301', DATE '2099-12-31', clock_timestamp())));
 -- P68 (C2, 10) recorded two hours ago, and 5 of it applied to I3's gas line
 -- an hour ago (a history load: the owner's times are kept).
 INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment_date, amount, payment_method, effective_date, effective_date_method, created_at)
@@ -449,8 +449,8 @@ UPDATE public.payments SET status = 'posted', status_cause_id = '00000000-0000-4
 INSERT INTO public.invoice_applications (tenant_id, customer_id, invoice_id, invoice_line_item_id, payment_id, amount, applied_on, basis, allocation_tariff_id, created_at)
 VALUES ('00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c2', '00000000-0000-4000-8000-000000002303', '00000000-0000-4000-8000-000000002317', '00000000-0000-4000-8000-000000002368', 5, DATE '2026-03-07', 'oldest_first', '00000000-0000-4000-8000-0000000023ab', now() - interval '1 hour');
 SELECT pg_temp.ok('M1j by the recorded instant: 90 minutes ago P8 was known and nothing of it applied; now 5 is',
-  (SELECT applied = 0 AND remaining = 10 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002368', DATE '2026-12-31', now() - interval '90 minutes'))
-  AND (SELECT applied = 5 AND remaining = 5 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002368', DATE '2026-12-31', clock_timestamp())));
+  (SELECT applied = 0 AND remaining = 10 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002368', DATE '2099-12-31', now() - interval '90 minutes'))
+  AND (SELECT applied = 5 AND remaining = 5 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002368', DATE '2099-12-31', clock_timestamp())));
 SET ROLE tally_app;
 SELECT set_config('app.user_id', '00000000-0000-4000-8000-0000000023b1', true);
 SELECT pg_temp.refuses_at('M1h a credit is not "fully applied": what is left is read, not stored',
@@ -565,7 +565,7 @@ SELECT pg_temp.refuses_at('C1h one approval, one credit',
 SELECT pg_temp.refuses_at('C1i an approval is never edited',
   $q$UPDATE public.customer_credit_approvals SET amount = 50 WHERE id = '00000000-0000-4000-8000-000000002351'$q$, '42501', 'permission denied');
 SELECT pg_temp.ok('C1j P6''s position counts the credit: 5 credited, 45 left',
-  (SELECT credited = 5 AND remaining = 45 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002366', DATE '2026-12-31', clock_timestamp())));
+  (SELECT credited = 5 AND remaining = 45 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002366', DATE '2099-12-31', clock_timestamp())));
 -- The payment's money goes three ways and never past it.
 INSERT INTO public.customer_credit_approvals (id, tenant_id, customer_id, payment_id, amount, approved_by)
 VALUES ('00000000-0000-4000-8000-000000002352', '00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c2', '00000000-0000-4000-8000-000000002366', 46, '00000000-0000-4000-8000-0000000023b1');
@@ -584,7 +584,7 @@ SELECT pg_temp.refuses_at('M3g r3 (Ryan, 2026-10-21): refunded is not a status',
   $q$UPDATE public.payments SET status = 'refunded', status_cause_id = '00000000-0000-4000-8000-000000002367' WHERE id = '00000000-0000-4000-8000-000000002366'$q$,
   '23001', 'cannot move from posted to refunded');
 SELECT pg_temp.ok('M3g2 the position says it: 5 credited, 45 refunded, nothing left',
-  (SELECT credited = 5 AND refunded = 45 AND remaining = 0 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002366', DATE '2026-12-31', clock_timestamp())));
+  (SELECT credited = 5 AND refunded = 45 AND remaining = 0 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002366', DATE '2099-12-31', clock_timestamp())));
 -- P5 (C2, 30) paid 5 of I3 (A4d); 10 of it is refunded, 15 left.
 INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment_date, amount, payment_method, effective_date, effective_date_method, refunds_payment_id)
 VALUES ('00000000-0000-4000-8000-000000002369', '00000000-0000-4000-8000-0000000023a1', 'B23-R2', '00000000-0000-4000-8000-0000000023c2', DATE '2026-03-11', -10, 'refund', DATE '2026-03-11', 'other', '00000000-0000-4000-8000-000000002365');
@@ -595,7 +595,7 @@ SELECT pg_temp.refuses_at('C1k2 an approval for more than is left makes no credi
      VALUES ('00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c2', 'overpayment', 16, DATE '2026-03-11', '00000000-0000-4000-8000-000000002365', '00000000-0000-4000-8000-000000002354')$q$,
   '23514', 'more than its 30');
 SELECT pg_temp.ok('M3i P5: 30 less 5 applied and 10 refunded leaves 15',
-  (SELECT applied = 5 AND refunded = 10 AND remaining = 15 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002365', DATE '2026-12-31', clock_timestamp())));
+  (SELECT applied = 5 AND refunded = 10 AND remaining = 15 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002365', DATE '2099-12-31', clock_timestamp())));
 -- P9: C2 pays 20, still pending; the customer's approval to hold 5 of it.
 INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment_date, amount, payment_method, status)
 VALUES ('00000000-0000-4000-8000-00000000236a', '00000000-0000-4000-8000-0000000023a1', 'B23-P9', '00000000-0000-4000-8000-0000000023c2', DATE '2026-03-10', 20, 'ach', 'pending');
@@ -886,7 +886,7 @@ SELECT pg_temp.admits('R7c the voided credit no longer holds Q3''s money: Q3 ref
   $q$INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment_date, amount, payment_method, refunds_payment_id)
      VALUES ('00000000-0000-4000-8000-000000002466', '00000000-0000-4000-8000-0000000023a1', 'B23-QR2', '00000000-0000-4000-8000-0000000023c1', DATE '2026-03-12', -20, 'refund', '00000000-0000-4000-8000-000000002463')$q$);
 SELECT pg_temp.ok('R7d Q3''s position: no credit, 20 refunded, nothing left',
-  (SELECT credited = 0 AND refunded = 20 AND remaining = 0 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002463', DATE '2026-12-31', clock_timestamp())));
+  (SELECT credited = 0 AND refunded = 20 AND remaining = 0 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002463', DATE '2099-12-31', clock_timestamp())));
 -- Undo and refund on a refunded payment (Opus B3).
 SELECT pg_temp.admits('R8 Q4 (40) pays 15 of I6''s gas line',
   $q$INSERT INTO public.invoice_applications (id, tenant_id, customer_id, invoice_id, invoice_line_item_id, payment_id, amount, applied_on, basis, applied_by, reason)
@@ -895,7 +895,7 @@ SELECT pg_temp.admits('R8 Q4 (40) pays 15 of I6''s gas line',
 INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment_date, amount, payment_method, refunds_payment_id)
 VALUES ('00000000-0000-4000-8000-000000002467', '00000000-0000-4000-8000-0000000023a1', 'B23-QR3', '00000000-0000-4000-8000-0000000023c1', DATE '2026-03-12', -25, 'refund', '00000000-0000-4000-8000-000000002464');
 SELECT pg_temp.ok('R8b Q4: 15 applied and 25 refunded leave nothing (r3: read, not a status)',
-  (SELECT remaining = 0 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002464', DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 0 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002464', DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.admits('R8c an undo gives 15 back to Q4 (r3: no final label for it to contradict; Opus B3 O4b)',
   $q$INSERT INTO public.invoice_applications (tenant_id, customer_id, invoice_id, invoice_line_item_id, payment_id, amount, applied_on, basis, undoes_application_id, applied_by, reason)
      VALUES ('00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c1', '00000000-0000-4000-8000-000000002406', '00000000-0000-4000-8000-000000002411',
@@ -903,7 +903,7 @@ SELECT pg_temp.admits('R8c an undo gives 15 back to Q4 (r3: no final label for i
 SELECT pg_temp.admits('R8d and cancelling the pending refund gives its 25 back (Opus B3 O4c)',
   $q$UPDATE public.payments SET status = 'voided' WHERE id = '00000000-0000-4000-8000-000000002467'$q$);
 SELECT pg_temp.ok('R8d2 Q4: all 40 left',
-  (SELECT applied = 0 AND refunded = 0 AND remaining = 40 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002464', DATE '2026-12-31', clock_timestamp())));
+  (SELECT applied = 0 AND refunded = 0 AND remaining = 40 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002464', DATE '2099-12-31', clock_timestamp())));
 -- Q9 (C1, 10) posted; a refund of it, voided before it went out.
 INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment_date, amount, payment_method) VALUES
   ('00000000-0000-4000-8000-000000002469', '00000000-0000-4000-8000-0000000023a1', 'B23-Q9', '00000000-0000-4000-8000-0000000023c1', DATE '2026-03-10', 10, 'check');
@@ -917,7 +917,7 @@ INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment
 VALUES ('00000000-0000-4000-8000-00000000246e', '00000000-0000-4000-8000-0000000023a1', 'B23-QR9b', '00000000-0000-4000-8000-0000000023c1', DATE '2026-03-12', -10, 'refund', '00000000-0000-4000-8000-000000002469');
 SELECT pg_temp.post('00000000-0000-4000-8000-00000000246e', '00000000-0000-4000-8000-00000000248e');
 SELECT pg_temp.ok('R8e Q9 refunded in full: nothing left',
-  (SELECT refunded = 10 AND remaining = 0 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002469', DATE '2026-12-31', clock_timestamp())));
+  (SELECT refunded = 10 AND remaining = 0 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002469', DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.admits('R8f the refund check comes back: an nsf row undoes the refund''s own posting row (Fable S3)',
   $q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id, reverses_ledger_entry_id)
      VALUES ('00000000-0000-4000-8000-00000000248f', '00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c1', DATE '2026-03-13', 'nsf', 'QR9b returned', -10, 'payment',
@@ -925,7 +925,7 @@ SELECT pg_temp.admits('R8f the refund check comes back: an nsf row undoes the re
 SELECT pg_temp.admits('R8g the refund moves to nsf, naming it',
   $q$UPDATE public.payments SET status = 'nsf', nsf_date = DATE '2026-03-13', status_cause_id = '00000000-0000-4000-8000-00000000248f' WHERE id = '00000000-0000-4000-8000-00000000246e'$q$);
 SELECT pg_temp.ok('R8h Q9''s 10 is its own again',
-  (SELECT refunded = 0 AND remaining = 10 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002469', DATE '2026-12-31', clock_timestamp())));
+  (SELECT refunded = 0 AND remaining = 10 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002469', DATE '2099-12-31', clock_timestamp())));
 -- Credits: refund, donation, escheat, and the void of a goodwill credit (Codex B1, B4; Fable S6).
 INSERT INTO public.customer_credits (id, tenant_id, customer_id, origin_type, original_amount, issued_date) VALUES
   ('00000000-0000-4000-8000-000000002472', '00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c1', 'goodwill', 30, DATE '2026-03-10'),
@@ -956,7 +956,7 @@ SELECT pg_temp.refuses_at('R10c r3: refunded is not a credit status either',
 SELECT pg_temp.admits('R10d the credit''s pending refund is cancelled: its 30 is the credit''s again',
   $q$UPDATE public.payments SET status = 'voided' WHERE id = '00000000-0000-4000-8000-000000002468'$q$);
 SELECT pg_temp.ok('R10e K2: 30 left',
-  (SELECT refunded = 0 AND remaining = 30 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002472', DATE '2026-12-31', clock_timestamp())));
+  (SELECT refunded = 0 AND remaining = 30 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002472', DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.admits('R11 K3 (100) donated in full: the donation is a draw on it',
   $q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
      VALUES ('00000000-0000-4000-8000-000000002496', '00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c1', DATE '2026-03-12', 'donation', 'K3 to the fund', 100, 'customer_credit', '00000000-0000-4000-8000-000000002473')$q$);
@@ -968,12 +968,12 @@ SELECT pg_temp.refuses_at('R11c r3: donated is not a status',
   $q$UPDATE public.customer_credits SET status = 'donated', status_cause_id = '00000000-0000-4000-8000-000000002496' WHERE id = '00000000-0000-4000-8000-000000002473'$q$,
   '23001', 'cannot move from active to donated');
 SELECT pg_temp.ok('R11c2 K3''s position: 100 given up, nothing left',
-  (SELECT given_up = 100 AND remaining = 0 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002473', DATE '2026-12-31', clock_timestamp())));
+  (SELECT given_up = 100 AND remaining = 0 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002473', DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.admits('R11d K4 (15): a donation of 1',
   $q$INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
      VALUES ('00000000-0000-4000-8000-000000002497', '00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c1', DATE '2026-03-12', 'donation', 'K4 in part', 1, 'customer_credit', '00000000-0000-4000-8000-000000002474')$q$);
 SELECT pg_temp.ok('R11e K4 (15) after a donation of 1: 14 left (Codex B1)',
-  (SELECT given_up = 1 AND remaining = 14 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002474', DATE '2026-12-31', clock_timestamp())));
+  (SELECT given_up = 1 AND remaining = 14 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002474', DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.refuses_at('R11f a donation of a credit is more than 0',
   $q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
      VALUES ('00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c1', DATE '2026-03-12', 'donation', 'x', -1, 'customer_credit', '00000000-0000-4000-8000-000000002474')$q$,
@@ -998,7 +998,7 @@ SELECT pg_temp.admits('R12e the remittance of 10',
 SELECT pg_temp.admits('R12f K5 moves to escheated, naming its remittance',
   $q$UPDATE public.customer_credits SET status = 'escheated', status_cause_id = '00000000-0000-4000-8000-0000000024e2' WHERE id = '00000000-0000-4000-8000-000000002475'$q$);
 SELECT pg_temp.ok('R12g K5''s position: 10 given up, nothing left',
-  (SELECT given_up = 10 AND remaining = 0 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002475', DATE '2026-12-31', clock_timestamp())));
+  (SELECT given_up = 10 AND remaining = 0 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002475', DATE '2099-12-31', clock_timestamp())));
 -- K4 (15, 1 donated): 4 applied, 9 remitted, 1 left.
 INSERT INTO public.invoice_applications (id, tenant_id, customer_id, invoice_id, invoice_line_item_id, customer_credit_id, amount, applied_on, basis, applied_by, reason)
 VALUES ('00000000-0000-4000-8000-000000002442', '00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c1', '00000000-0000-4000-8000-000000002406', '00000000-0000-4000-8000-000000002412',
@@ -1057,10 +1057,10 @@ SELECT pg_temp.refuses_at('R15b and through a writable CTE',
 RESET ROLE;
 -- Positions at fixed coordinates (Codex B3; Opus B3).
 SELECT pg_temp.ok('R16 a draft bill''s line has no position (Codex B3)',
-  NOT EXISTS (SELECT 1 FROM public.invoice_line_position_as_of('00000000-0000-4000-8000-00000000231a', DATE '2026-12-31', clock_timestamp())));
+  NOT EXISTS (SELECT 1 FROM public.invoice_line_position_as_of('00000000-0000-4000-8000-00000000231a', DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.ok('R16b nor an issued bill before it was issued (I1, issued three hours ago, read four hours back)',
-  NOT EXISTS (SELECT 1 FROM public.invoice_line_position_as_of('00000000-0000-4000-8000-000000002311', DATE '2026-12-31', now() - interval '4 hours'))
-  AND NOT EXISTS (SELECT 1 FROM public.invoice_position_as_of('00000000-0000-4000-8000-000000002301', DATE '2026-12-31', now() - interval '4 hours')));
+  NOT EXISTS (SELECT 1 FROM public.invoice_line_position_as_of('00000000-0000-4000-8000-000000002311', DATE '2099-12-31', now() - interval '4 hours'))
+  AND NOT EXISTS (SELECT 1 FROM public.invoice_position_as_of('00000000-0000-4000-8000-000000002301', DATE '2099-12-31', now() - interval '4 hours')));
 SELECT pg_temp.ok('R16c nor before its invoice date (I1, read on February 28)',
   NOT EXISTS (SELECT 1 FROM public.invoice_position_as_of('00000000-0000-4000-8000-000000002301', DATE '2026-02-28', clock_timestamp())));
 -- A history load: QH (C1, 50) recorded five hours ago; a refund of 20
@@ -1074,8 +1074,8 @@ INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment
   ('00000000-0000-4000-8000-00000000246d', '00000000-0000-4000-8000-0000000023a1', 'B23-QHR', '00000000-0000-4000-8000-0000000023c1', DATE '2026-03-11', -20, 'refund', '00000000-0000-4000-8000-00000000246c', now() - interval '4 hours');
 UPDATE public.payments SET status = 'voided', status_recorded_at = now() - interval '2 hours' WHERE id = '00000000-0000-4000-8000-00000000246d';
 SELECT pg_temp.ok('R17 a refund voided two hours ago still counts at an instant three hours ago, and not now (Codex B3, R2 closed)',
-  (SELECT refunded = 20 AND remaining = 30 FROM public.payment_position_as_of('00000000-0000-4000-8000-00000000246c', DATE '2026-12-31', now() - interval '3 hours'))
-  AND (SELECT refunded = 0 AND remaining = 50 FROM public.payment_position_as_of('00000000-0000-4000-8000-00000000246c', DATE '2026-12-31', clock_timestamp())));
+  (SELECT refunded = 20 AND remaining = 30 FROM public.payment_position_as_of('00000000-0000-4000-8000-00000000246c', DATE '2099-12-31', now() - interval '3 hours'))
+  AND (SELECT refunded = 0 AND remaining = 50 FROM public.payment_position_as_of('00000000-0000-4000-8000-00000000246c', DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.refuses_at('R18 a history row is not recorded before its source (Opus S3)',
   $q$INSERT INTO public.invoice_applications (tenant_id, customer_id, invoice_id, invoice_line_item_id, payment_id, amount, applied_on, basis, applied_by, reason, created_at)
      VALUES ('00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c1', '00000000-0000-4000-8000-000000002406', '00000000-0000-4000-8000-000000002412',
@@ -1159,10 +1159,10 @@ SELECT pg_temp.refuses_at('S2 nothing more is refunded once the money came back 
 SELECT pg_temp.admits('S1c the payment moves to nsf',
   $q$UPDATE public.payments SET status = 'nsf', nsf_date = DATE '2026-03-12', status_cause_id = '00000000-0000-4000-8000-000000002783' WHERE id = '00000000-0000-4000-8000-000000002761'$q$);
 SELECT pg_temp.ok('S1d the customer owes the 30 refunded (Kyle''s example: -50 + 30 + 50)',
-  public.account_balance_as_of('00000000-0000-4000-8000-0000000023c3', DATE '2026-12-31', clock_timestamp()) = 30);
+  public.account_balance_as_of('00000000-0000-4000-8000-0000000023c3', DATE '2099-12-31', clock_timestamp()) = 30);
 SELECT pg_temp.ok('S1e the payment''s position: none of it stands on the ledger, 30 refunded, 30 short (Fable S7)',
   (SELECT received = 0 AND refunded = 30 AND remaining = -30
-     FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002761', DATE '2026-12-31', clock_timestamp())));
+     FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002761', DATE '2099-12-31', clock_timestamp())));
 -- A partial reversal leaves the rest to draw on (Kyle's refund cap, at its boundary).
 INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment_date, amount, payment_method) VALUES
   ('00000000-0000-4000-8000-000000002763', '00000000-0000-4000-8000-0000000023a1', 'B23-S3', '00000000-0000-4000-8000-0000000023c3', DATE '2026-03-10', 50, 'check');
@@ -1178,7 +1178,7 @@ SELECT pg_temp.admits('S3b and a refund of 45 is admitted (r2 refused any draw o
      VALUES ('00000000-0000-4000-8000-000000002764', '00000000-0000-4000-8000-0000000023a1', 'B23-S3R', '00000000-0000-4000-8000-0000000023c3', DATE '2026-03-12', -45, 'refund', '00000000-0000-4000-8000-000000002763')$q$);
 SELECT pg_temp.ok('S3c its position: 45 stands on the ledger, 45 refunded, nothing left',
   (SELECT amount = 50 AND received = 45 AND refunded = 45 AND remaining = 0
-     FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002763', DATE '2026-12-31', clock_timestamp())));
+     FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002763', DATE '2099-12-31', clock_timestamp())));
 -- K2 (K-10, 2): a refund waiting to go out blocks the bounce until it is cancelled.
 INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment_date, amount, payment_method) VALUES
   ('00000000-0000-4000-8000-000000002765', '00000000-0000-4000-8000-0000000023a1', 'B23-S4', '00000000-0000-4000-8000-0000000023c3', DATE '2026-03-10', 40, 'check');
@@ -1261,7 +1261,7 @@ INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment
 SELECT pg_temp.admits('S7 a goodwill credit''s refund is posted',
   $q$SELECT pg_temp.post('00000000-0000-4000-8000-000000002768', '00000000-0000-4000-8000-00000000278a')$q$);
 SELECT pg_temp.ok('S7b KA: 10 refunded, 15 left',
-  (SELECT refunded = 10 AND remaining = 15 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002771', DATE '2026-12-31', clock_timestamp())));
+  (SELECT refunded = 10 AND remaining = 15 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002771', DATE '2099-12-31', clock_timestamp())));
 INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment_date, amount, payment_method) VALUES
   ('00000000-0000-4000-8000-000000002769', '00000000-0000-4000-8000-0000000023a1', 'B23-S7', '00000000-0000-4000-8000-0000000023c3', DATE '2026-03-10', 60, 'check');
 SELECT pg_temp.post('00000000-0000-4000-8000-000000002769', '00000000-0000-4000-8000-00000000278b');
@@ -1324,7 +1324,7 @@ SELECT pg_temp.admits('S9 KD''s donation undone: 50 of it is applied',
      VALUES ('00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c3', '00000000-0000-4000-8000-000000002706', '00000000-0000-4000-8000-000000002711',
              '00000000-0000-4000-8000-000000002774', 50, DATE '2026-03-12', 'operator_override', '00000000-0000-4000-8000-0000000023b1', 'x')$q$);
 SELECT pg_temp.ok('S9b KD''s position: nothing given up, 50 applied, 50 left',
-  (SELECT given_up = 0 AND applied = 50 AND remaining = 50 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002774', DATE '2026-12-31', clock_timestamp())));
+  (SELECT given_up = 0 AND applied = 50 AND remaining = 50 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002774', DATE '2099-12-31', clock_timestamp())));
 -- A credit is given up only from its own customer's account (Fable S5).
 SELECT pg_temp.refuses_at('S10 a donation on C1''s account of C3''s credit',
   $q$INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reference_type, reference_id)
@@ -1378,7 +1378,7 @@ SELECT pg_temp.admits('V1 a payment held as a credit that was refunded in full b
 SELECT pg_temp.admits('V1b and moves to nsf',
   $q$UPDATE public.payments SET status = 'nsf', nsf_date = DATE '2026-03-13', status_cause_id = '00000000-0000-4000-8000-000000002883' WHERE id = '00000000-0000-4000-8000-000000002861'$q$);
 SELECT pg_temp.ok('V1c the credit paid out 60 that never arrived: the customer owes it; the payment reads nothing',
-  (SELECT issued = 0 AND refunded = 60 AND remaining = -60 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002871', DATE '2026-12-31', clock_timestamp())) AND (SELECT received = 0 AND credited = 0 AND remaining = 0 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002861', DATE '2026-12-31', clock_timestamp())));
+  (SELECT issued = 0 AND refunded = 60 AND remaining = -60 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002871', DATE '2099-12-31', clock_timestamp())) AND (SELECT received = 0 AND credited = 0 AND remaining = 0 FROM public.payment_position_as_of('00000000-0000-4000-8000-000000002861', DATE '2099-12-31', clock_timestamp())));
 INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment_date, amount, payment_method) VALUES ('00000000-0000-4000-8000-000000002863', '00000000-0000-4000-8000-0000000023a1', 'B23-V2', '00000000-0000-4000-8000-0000000023c4', DATE '2026-03-10', 60, 'check');
 SELECT pg_temp.post('00000000-0000-4000-8000-000000002863', '00000000-0000-4000-8000-000000002884');
 INSERT INTO public.customer_credit_approvals (id, tenant_id, customer_id, payment_id, amount, approved_by) VALUES ('00000000-0000-4000-8000-000000002852', '00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c4', '00000000-0000-4000-8000-000000002863', 60, '00000000-0000-4000-8000-0000000023b1');
@@ -1391,7 +1391,7 @@ SELECT pg_temp.refuses_at('V2b the 20 the credit held went with the payment: not
   $q$INSERT INTO public.invoice_applications (tenant_id, customer_id, invoice_id, invoice_line_item_id, customer_credit_id, amount, applied_on, basis, applied_by, reason) VALUES ('00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c4', '00000000-0000-4000-8000-000000002806', '00000000-0000-4000-8000-000000002812', '00000000-0000-4000-8000-000000002872', 1, DATE '2026-03-12', 'operator_override', '00000000-0000-4000-8000-0000000023b1', 'x')$q$,
   '23514', 'R-06 cap');
 SELECT pg_temp.ok('V2c the credit: 40 paid out against nothing, so 40 owed',
-  (SELECT issued = 0 AND refunded = 40 AND remaining = -40 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002872', DATE '2026-12-31', clock_timestamp())));
+  (SELECT issued = 0 AND refunded = 40 AND remaining = -40 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002872', DATE '2099-12-31', clock_timestamp())));
 INSERT INTO public.payments (id, tenant_id, payment_number, customer_id, payment_date, amount, payment_method) VALUES ('00000000-0000-4000-8000-000000002865', '00000000-0000-4000-8000-0000000023a1', 'B23-V3', '00000000-0000-4000-8000-0000000023c4', DATE '2026-03-10', 60, 'check');
 SELECT pg_temp.post('00000000-0000-4000-8000-000000002865', '00000000-0000-4000-8000-000000002887');
 INSERT INTO public.customer_credit_approvals (id, tenant_id, customer_id, payment_id, amount, approved_by) VALUES ('00000000-0000-4000-8000-000000002853', '00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c4', '00000000-0000-4000-8000-000000002865', 60, '00000000-0000-4000-8000-0000000023b1');
@@ -1461,7 +1461,7 @@ SELECT pg_temp.refuses_at('V7b the new credit carries exactly what came back',
 SELECT pg_temp.admits('V7c the new credit, naming the returned refund',
   $q$INSERT INTO public.customer_credits (id, tenant_id, customer_id, origin_type, original_amount, issued_date, reissues_refund_id) VALUES ('00000000-0000-4000-8000-000000002878', '00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c4', 'refund_reissue', 30, DATE '2026-03-14', '00000000-0000-4000-8000-000000002869'); SET CONSTRAINTS enforce_escheated_credit_settled IMMEDIATE; SET CONSTRAINTS enforce_escheated_credit_settled DEFERRED$q$);
 SELECT pg_temp.ok('V7d the escheated credit has nothing left; the new credit holds the 30',
-  (SELECT remaining = 0 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002877', DATE '2026-12-31', clock_timestamp())) AND (SELECT issued = 30 AND remaining = 30 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002878', DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 0 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002877', DATE '2099-12-31', clock_timestamp())) AND (SELECT issued = 30 AND remaining = 30 FROM public.customer_credit_position_as_of('00000000-0000-4000-8000-000000002878', DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.refuses_at('V7e one new credit per returned refund',
   $q$INSERT INTO public.customer_credits (tenant_id, customer_id, origin_type, original_amount, issued_date, reissues_refund_id) VALUES ('00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c4', 'refund_reissue', 30, DATE '2026-03-14', '00000000-0000-4000-8000-000000002869')$q$,
   '23505', 'customer_credits_one_per_reissued_refund');
@@ -1684,7 +1684,7 @@ SELECT pg_temp.refuses_at('W1 a refund check that bounced is not paid out again 
   $q$SELECT pg_temp.wrow(pg_temp.w('84'), pg_temp.w('83'), 30, DATE '2026-03-14')$q$,
   '23001', 'a re-sent refund is a new refund');
 SELECT pg_temp.ok('W1a the payment still reads its 50: the 30 came back',
-  (SELECT received = 50 AND refunded = 0 AND remaining = 50 FROM public.payment_position_as_of(pg_temp.w('61'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT received = 50 AND refunded = 0 AND remaining = 50 FROM public.payment_position_as_of(pg_temp.w('61'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.wpay(pg_temp.w('63'), pg_temp.w('85'), 50, DATE '2026-03-10');
 SELECT pg_temp.wrefund(pg_temp.w('64'), pg_temp.w('63'), NULL, 30, DATE '2026-03-12');
 SELECT pg_temp.post(pg_temp.w('64'), pg_temp.w('86'));
@@ -1710,8 +1710,8 @@ SELECT pg_temp.wpay(pg_temp.w('66'), pg_temp.w('8d'), 60, DATE '2026-03-10');
 SELECT pg_temp.wcredit(pg_temp.w('73'), pg_temp.w('51'), pg_temp.w('66'), 20, DATE '2026-03-11');
 SELECT pg_temp.wrow(pg_temp.w('8e'), pg_temp.w('8d'), 10, DATE '2026-03-12');
 SELECT pg_temp.ok('W2 10 taken back from a credit holding 20 of a 60 payment: the credit holds 10, the payment 40',
-  (SELECT issued = 10 AND remaining = 10 FROM public.customer_credit_position_as_of(pg_temp.w('73'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT received = 50 AND credited = 10 AND remaining = 40 FROM public.payment_position_as_of(pg_temp.w('66'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT issued = 10 AND remaining = 10 FROM public.customer_credit_position_as_of(pg_temp.w('73'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT received = 50 AND credited = 10 AND remaining = 40 FROM public.payment_position_as_of(pg_temp.w('66'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.admits('W2a the payment gives the 40 it reads',
   $q$SELECT pg_temp.wapply(pg_temp.w('66'), NULL, pg_temp.w('11'), 40, DATE '2026-03-12')$q$);
 SELECT pg_temp.admits('W2b and the credit its 10',
@@ -1725,8 +1725,8 @@ SELECT pg_temp.refuses_at('W2d nor from the credit',
 SELECT pg_temp.admits('W2e the 10 was there after all: given back under the payment',
   $q$SELECT pg_temp.wrow(pg_temp.w('a8'), pg_temp.w('8e'), -10, DATE '2026-03-13')$q$);
 SELECT pg_temp.ok('W2f it goes back to the credit first: the credit holds 10 again, the payment still nothing',
-  (SELECT issued = 20 AND applied = 10 AND remaining = 10 FROM public.customer_credit_position_as_of(pg_temp.w('73'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT received = 60 AND credited = 20 AND applied = 40 AND remaining = 0 FROM public.payment_position_as_of(pg_temp.w('66'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT issued = 20 AND applied = 10 AND remaining = 10 FROM public.customer_credit_position_as_of(pg_temp.w('73'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT received = 60 AND credited = 20 AND applied = 40 AND remaining = 0 FROM public.payment_position_as_of(pg_temp.w('66'), DATE '2099-12-31', clock_timestamp())));
 -- P2: the credit already refunded in full; the take-back falls on the payment
 -- (Kyle's K-10 refund cap: 60 paid, 20 refunded, 10 taken back: 30 left).
 SELECT pg_temp.wpay(pg_temp.w('67'), pg_temp.w('8f'), 60, DATE '2026-03-10');
@@ -1735,16 +1735,16 @@ SELECT pg_temp.wrefund(pg_temp.w('68'), NULL, pg_temp.w('74'), 20, DATE '2026-03
 SELECT pg_temp.post(pg_temp.w('68'), pg_temp.w('90'));
 SELECT pg_temp.wrow(pg_temp.w('91'), pg_temp.w('8f'), 10, DATE '2026-03-13');
 SELECT pg_temp.ok('W3 10 taken back after the credit paid out its 20: the payment reads 30, the credit 0',
-  (SELECT issued = 20 AND refunded = 20 AND remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.w('74'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT received = 50 AND credited = 20 AND remaining = 30 FROM public.payment_position_as_of(pg_temp.w('67'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT issued = 20 AND refunded = 20 AND remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.w('74'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT received = 50 AND credited = 20 AND remaining = 30 FROM public.payment_position_as_of(pg_temp.w('67'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.refuses_at('W3a a refund of 31 from the payment is more than it holds',
   $q$SELECT pg_temp.wrefund(pg_temp.w('69'), pg_temp.w('67'), NULL, 31, DATE '2026-03-14')$q$,
   '23514', 'R-06 cap');
 SELECT pg_temp.admits('W3b a refund of 30 is not',
   $q$SELECT pg_temp.wrefund(pg_temp.w('69'), pg_temp.w('67'), NULL, 30, DATE '2026-03-14')$q$);
 SELECT pg_temp.ok('W3c and nothing is left on either',
-  (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.w('74'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.w('67'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.w('74'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.w('67'), DATE '2099-12-31', clock_timestamp())));
 -- A take-back recorded before the credit is the payment's: the credit was
 -- sized after it (Fable B1). Recorded order needs instants of their own, so
 -- this one is a history load at chosen times (one transaction is one instant).
@@ -1763,8 +1763,8 @@ INSERT INTO public.customer_credits (id, tenant_id, customer_id, origin_type, or
 SET ROLE tally_app;
 SELECT set_config('app.user_id', '00000000-0000-4000-8000-0000000023b1', true);
 SELECT pg_temp.ok('W4 a credit of the 70 left after 30 was taken back holds 70',
-  (SELECT issued = 70 AND remaining = 70 FROM public.customer_credit_position_as_of(pg_temp.w('75'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT received = 70 AND credited = 70 AND remaining = 0 FROM public.payment_position_as_of(pg_temp.w('6a'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT issued = 70 AND remaining = 70 FROM public.customer_credit_position_as_of(pg_temp.w('75'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT received = 70 AND credited = 70 AND remaining = 0 FROM public.payment_position_as_of(pg_temp.w('6a'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.admits('W4a and refunds it',
   $q$SELECT pg_temp.wrefund(pg_temp.w('6b'), NULL, pg_temp.w('75'), 70, DATE '2026-03-13')$q$);
 
@@ -1810,7 +1810,7 @@ SELECT pg_temp.wrow(pg_temp.w('99'), pg_temp.w('97'), 10, DATE '2026-03-13');
 SELECT pg_temp.wrow(pg_temp.w('9a'), pg_temp.w('98'), -30, DATE '2026-03-14', 'nsf');
 UPDATE public.payments SET status = 'nsf', nsf_date = DATE '2026-03-14', status_cause_id = pg_temp.w('9a') WHERE id = pg_temp.w('6e');
 SELECT pg_temp.ok('W6 10 of the payment bounced, then the 30 came back: 20 is back on the escheated credit',
-  (SELECT remaining = 20 FROM public.customer_credit_position_as_of(pg_temp.w('77'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 20 FROM public.customer_credit_position_as_of(pg_temp.w('77'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.refuses_at('W6a the reissue is not the 30 that came back',
   $q$INSERT INTO public.customer_credits (tenant_id, customer_id, origin_type, original_amount, issued_date, reissues_refund_id) VALUES ('00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c5', 'refund_reissue', 30, DATE '2026-03-14', pg_temp.w('6e'))$q$,
   '23514', 'what is left');
@@ -1818,8 +1818,8 @@ SELECT pg_temp.admits('W6b it is the 20 left',
   $q$INSERT INTO public.customer_credits (id, tenant_id, customer_id, origin_type, original_amount, issued_date, reissues_refund_id) VALUES (pg_temp.w('78'), '00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c5', 'refund_reissue', 20, DATE '2026-03-14', pg_temp.w('6e'))$q$);
 SELECT pg_temp.settles('W6c and the escheated credit is settled', true);
 SELECT pg_temp.ok('W6d nothing on the escheated credit; 20 on the reissue',
-  (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.w('77'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT issued = 20 AND remaining = 20 FROM public.customer_credit_position_as_of(pg_temp.w('78'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.w('77'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT issued = 20 AND remaining = 20 FROM public.customer_credit_position_as_of(pg_temp.w('78'), DATE '2099-12-31', clock_timestamp())));
 -- The payment bounced in full: the returned refund offsets money that never
 -- arrived. Nothing is carried, and the customer owes the 70 remitted (K-10).
 SELECT pg_temp.wpay(pg_temp.w('70'), pg_temp.w('9b'), 100, DATE '2026-03-10');
@@ -1833,7 +1833,7 @@ SELECT pg_temp.wrow(pg_temp.w('9e'), pg_temp.w('9c'), -30, DATE '2026-03-14', 'n
 UPDATE public.payments SET status = 'nsf', nsf_date = DATE '2026-03-14', status_cause_id = pg_temp.w('9e') WHERE id = pg_temp.w('5a');
 SELECT pg_temp.settles('W7 the payment bounced in full, then the refund came back: settled with nothing to carry', true);
 SELECT pg_temp.ok('W7a the customer owes the 70 remitted from money that never arrived',
-  (SELECT issued = 0 AND refunded = 0 AND given_up = 70 AND remaining = -70 FROM public.customer_credit_position_as_of(pg_temp.w('79'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT issued = 0 AND refunded = 0 AND given_up = 70 AND remaining = -70 FROM public.customer_credit_position_as_of(pg_temp.w('79'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.refuses_at('W7b and no reissue carries money that is not there',
   $q$INSERT INTO public.customer_credits (tenant_id, customer_id, origin_type, original_amount, issued_date, reissues_refund_id) VALUES ('00000000-0000-4000-8000-0000000023a1', '00000000-0000-4000-8000-0000000023c5', 'refund_reissue', 30, DATE '2026-03-14', pg_temp.w('5a'))$q$,
   '23514', 'what is left');
@@ -2001,16 +2001,16 @@ DECLARE v_p numeric; v_p_own numeric; v_f numeric; v_net numeric; v_pool numeric
 BEGIN
   DELETE FROM agree_lines;
   INSERT INTO agree_lines
-  SELECT c.id, c.status, x.remaining, public.customer_credit_own_remaining_as_of(c.id, DATE '2026-12-31', clock_timestamp())
+  SELECT c.id, c.status, x.remaining, public.customer_credit_own_remaining_as_of(c.id, DATE '2099-12-31', clock_timestamp())
     FROM public.overpayment_family(p_credit) g JOIN public.customer_credits c ON c.id = g.id
-   CROSS JOIN LATERAL public.customer_credit_position_as_of(c.id, DATE '2026-12-31', clock_timestamp()) x;
-  SELECT remaining INTO v_p FROM public.payment_position_as_of(p_pay, DATE '2026-12-31', clock_timestamp());
+   CROSS JOIN LATERAL public.customer_credit_position_as_of(c.id, DATE '2099-12-31', clock_timestamp()) x;
+  SELECT remaining INTO v_p FROM public.payment_position_as_of(p_pay, DATE '2099-12-31', clock_timestamp());
   -- r9: the payment's own cap (nothing, unless it is posted).
   SELECT CASE WHEN p.status <> 'posted' THEN 0 ELSE
            d.received - d.applied - d.refunded
-           - CASE WHEN k.status <> 'voided' THEN k.original_amount - coalesce((SELECT sum(s.absorbed) FROM public.overpayment_absorbed_as_of(p_credit, DATE '2026-12-31', clock_timestamp(), false) s), 0) ELSE 0 END END
+           - CASE WHEN k.status <> 'voided' THEN k.original_amount - coalesce((SELECT sum(s.absorbed) FROM public.overpayment_absorbed_as_of(p_credit, DATE '2099-12-31', clock_timestamp(), false) s), 0) ELSE 0 END END
     INTO v_p_own
-    FROM public.payment_draws_as_of(p_pay, DATE '2026-12-31', clock_timestamp()) d, public.customer_credits k, public.payments p
+    FROM public.payment_draws_as_of(p_pay, DATE '2099-12-31', clock_timestamp()) d, public.customer_credits k, public.payments p
    WHERE k.id = p_credit AND p.id = p_pay;
   SELECT greatest(v_p, 0) + coalesce(sum(greatest(remaining, 0)) FILTER (WHERE status = 'active'), 0),
          v_p < 0 OR coalesce(bool_or(remaining < 0) FILTER (WHERE status <> 'voided'), false)
@@ -2032,9 +2032,9 @@ BEGIN
     CONTINUE WHEN f.status = 'voided';
     v_f := v_f + f.remaining;
   END LOOP;
-  SELECT d.received - d.applied - d.refunded INTO v_net FROM public.payment_draws_as_of(p_pay, DATE '2026-12-31', clock_timestamp()) d;
+  SELECT d.received - d.applied - d.refunded INTO v_net FROM public.payment_draws_as_of(p_pay, DATE '2099-12-31', clock_timestamp()) d;
   SELECT v_net - coalesce(sum(d.applied + d.refunded + d.given_up), 0) INTO v_net
-    FROM public.overpayment_family(p_credit) g CROSS JOIN LATERAL public.customer_credit_draws_as_of(g.id, DATE '2026-12-31', clock_timestamp()) d;
+    FROM public.overpayment_family(p_credit) g CROSS JOIN LATERAL public.customer_credit_draws_as_of(g.id, DATE '2099-12-31', clock_timestamp()) d;
   IF v_p + v_f IS DISTINCT FROM v_net THEN
     RAISE EXCEPTION 'FAIL %: the payment reads % and its credits %, which is not the % the ledger leaves', p_label, v_p, v_f, v_net;
   END IF;
@@ -2062,15 +2062,15 @@ SELECT pg_temp.hrefund(pg_temp.x('62'), pg_temp.x('82'), NULL, pg_temp.x('71'), 
 SELECT pg_temp.hrefund(pg_temp.x('63'), pg_temp.x('83'), pg_temp.x('61'), NULL, 40, interval '7 hours');
 SELECT pg_temp.hrow(pg_temp.x('84'), pg_temp.x('81'), 10, interval '6 hours');
 SELECT pg_temp.ok('Y1 before the return the shortfall is the credit''s: the payment 0, the credit -10',
-  (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('61'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = -10 FROM public.customer_credit_position_as_of(pg_temp.x('71'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('61'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = -10 FROM public.customer_credit_position_as_of(pg_temp.x('71'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.hback(pg_temp.x('63'), pg_temp.x('83'), pg_temp.x('85'), interval '5 hours');
 SELECT pg_temp.ok('Y1a after it the payment reads 30 and the credit 0, not 40 and -10',
-  (SELECT remaining = 30 FROM public.payment_position_as_of(pg_temp.x('61'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 0 AND issued = 20 FROM public.customer_credit_position_as_of(pg_temp.x('71'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 30 FROM public.payment_position_as_of(pg_temp.x('61'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 0 AND issued = 20 FROM public.customer_credit_position_as_of(pg_temp.x('71'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.ok('Y1b at the take-back''s own instant the split is unchanged (fixed once recorded)',
-  (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('61'), DATE '2026-12-31', now() - interval '6 hours'))
-  AND (SELECT remaining = -10 FROM public.customer_credit_position_as_of(pg_temp.x('71'), DATE '2026-12-31', now() - interval '6 hours')));
+  (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('61'), DATE '2099-12-31', now() - interval '6 hours'))
+  AND (SELECT remaining = -10 FROM public.customer_credit_position_as_of(pg_temp.x('71'), DATE '2099-12-31', now() - interval '6 hours')));
 SET ROLE tally_app;
 SELECT set_config('app.user_id', '00000000-0000-4000-8000-0000000023b1', true);
 SELECT pg_temp.agree('Y1c Opus P1', pg_temp.x('61'), pg_temp.x('71'));
@@ -2083,8 +2083,8 @@ SELECT pg_temp.hrefund(pg_temp.x('66'), pg_temp.x('88'), pg_temp.x('64'), NULL, 
 SELECT pg_temp.hrow(pg_temp.x('89'), pg_temp.x('86'), 30, interval '6 hours');
 SELECT pg_temp.hback(pg_temp.x('66'), pg_temp.x('88'), pg_temp.x('8a'), interval '5 hours');
 SELECT pg_temp.ok('Y2 Opus P2: the payment reads 10 and the credit 0, not 30 and -20',
-  (SELECT remaining = 10 FROM public.payment_position_as_of(pg_temp.x('64'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('72'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 10 FROM public.payment_position_as_of(pg_temp.x('64'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('72'), DATE '2099-12-31', clock_timestamp())));
 SET ROLE tally_app;
 SELECT set_config('app.user_id', '00000000-0000-4000-8000-0000000023b1', true);
 SELECT pg_temp.agree('Y2a Opus P2', pg_temp.x('64'), pg_temp.x('72'));
@@ -2098,8 +2098,8 @@ SELECT pg_temp.hrefund(pg_temp.x('68'), pg_temp.x('8c'), pg_temp.x('67'), NULL, 
 SELECT pg_temp.hrow(pg_temp.x('8d'), pg_temp.x('8b'), 30, interval '7 hours');
 SELECT pg_temp.hrow(pg_temp.x('8e'), pg_temp.x('8d'), -20, interval '6 hours');
 SELECT pg_temp.ok('Y3 Codex B2: the credit reads 10 and the payment 0, not 20 and -10',
-  (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('67'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 10 FROM public.customer_credit_position_as_of(pg_temp.x('73'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('67'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 10 FROM public.customer_credit_position_as_of(pg_temp.x('73'), DATE '2099-12-31', clock_timestamp())));
 SET ROLE tally_app;
 SELECT set_config('app.user_id', '00000000-0000-4000-8000-0000000023b1', true);
 SELECT pg_temp.agree('Y3a Codex B2', pg_temp.x('67'), pg_temp.x('73'));
@@ -2111,16 +2111,16 @@ SELECT pg_temp.wcredit(pg_temp.x('74'), pg_temp.x('54'), pg_temp.x('69'), 100, D
 SELECT pg_temp.wrow(pg_temp.x('b2'), pg_temp.x('8f'), 20, DATE '2026-03-12');
 SELECT pg_temp.wrow(pg_temp.x('b1'), pg_temp.x('b2'), -20, DATE '2026-03-12');
 SELECT pg_temp.ok('Y4 the give-back''s id sorts first: the credit still holds 100, the payment 0',
-  (SELECT remaining = 100 FROM public.customer_credit_position_as_of(pg_temp.x('74'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('69'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 100 FROM public.customer_credit_position_as_of(pg_temp.x('74'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('69'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.agree('Y4a Codex B3, ids one way', pg_temp.x('69'), pg_temp.x('74'));
 SELECT pg_temp.wpay(pg_temp.x('6a'), pg_temp.x('90'), 100, DATE '2026-03-10');
 SELECT pg_temp.wcredit(pg_temp.x('75'), pg_temp.x('55'), pg_temp.x('6a'), 100, DATE '2026-03-11');
 SELECT pg_temp.wrow(pg_temp.x('b3'), pg_temp.x('90'), 20, DATE '2026-03-12');
 SELECT pg_temp.wrow(pg_temp.x('b4'), pg_temp.x('b3'), -20, DATE '2026-03-13');
 SELECT pg_temp.ok('Y4b the other way, and dated apart: the same',
-  (SELECT remaining = 100 FROM public.customer_credit_position_as_of(pg_temp.x('75'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('6a'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 100 FROM public.customer_credit_position_as_of(pg_temp.x('75'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('6a'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.ok('Y4c and on the day between, the 20 is out of the credit',
   (SELECT remaining = 80 FROM public.customer_credit_position_as_of(pg_temp.x('75'), DATE '2026-03-12', clock_timestamp())));
 SELECT pg_temp.agree('Y4d Codex B3, ids the other way', pg_temp.x('6a'), pg_temp.x('75'));
@@ -2144,8 +2144,8 @@ SELECT pg_temp.refuses_at('Y5a nor before the credit itself (Fable RR-B)',
 SELECT pg_temp.admits('Y5b control: recorded after them, it is admitted',
   $q$SELECT pg_temp.hrow(pg_temp.x('93'), pg_temp.x('91'), 10, interval '1 hour')$q$);
 SELECT pg_temp.ok('Y5c and the split reads it after the refund: the take-back is the payment''s',
-  (SELECT remaining = 30 FROM public.payment_position_as_of(pg_temp.x('6b'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('76'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 30 FROM public.payment_position_as_of(pg_temp.x('6b'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('76'), DATE '2099-12-31', clock_timestamp())));
 
 -- B4 (Codex B4): a status time changes only with its status, for every role;
 -- and a history load's chosen move is not before a row already recorded on
@@ -2201,9 +2201,9 @@ SELECT pg_temp.admits('Y7a with the refund cancelled, the bounce is posted',
   $q$SELECT pg_temp.wrow(pg_temp.x('a4'), pg_temp.x('a1'), 100, DATE '2026-03-15', 'nsf')$q$);
 UPDATE public.payments SET status = 'nsf', nsf_date = DATE '2026-03-15', status_cause_id = pg_temp.x('a4') WHERE id = pg_temp.x('5a');
 SELECT pg_temp.ok('Y7b the reissue''s money went with the payment: the reissue, the credit and the payment read 0',
-  (SELECT issued = 0 AND remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('7a'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('79'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('5a'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT issued = 0 AND remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('7a'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('79'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 0 FROM public.payment_position_as_of(pg_temp.x('5a'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.refuses_at('Y7c and the reissue pays out nothing of money that never arrived',
   $q$SELECT pg_temp.wrefund(pg_temp.x('5d'), NULL, pg_temp.x('7a'), 1, DATE '2026-03-16')$q$,
   '23514', 'and its overpayment credit');
@@ -2223,8 +2223,8 @@ SELECT pg_temp.settles('Y7d the reissue settles the escheated credit', true);
 SELECT pg_temp.wrow(pg_temp.x('a8'), pg_temp.x('a5'), 100, DATE '2026-03-15', 'nsf');
 UPDATE public.payments SET status = 'nsf', nsf_date = DATE '2026-03-15', status_cause_id = pg_temp.x('a8') WHERE id = pg_temp.x('5e');
 SELECT pg_temp.ok('Y7e the reissue reads 0; the escheated credit owes the 70 remitted',
-  (SELECT issued = 0 AND remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('7c'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = -70 FROM public.customer_credit_position_as_of(pg_temp.x('7b'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT issued = 0 AND remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('7c'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = -70 FROM public.customer_credit_position_as_of(pg_temp.x('7b'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.refuses_at('Y7f and the reissue pays out nothing',
   $q$SELECT pg_temp.wrefund(pg_temp.x('60'), NULL, pg_temp.x('7c'), 1, DATE '2026-03-16')$q$,
   '23514', 'and its overpayment credit');
@@ -2271,9 +2271,9 @@ INSERT INTO public.account_ledger (id, tenant_id, customer_id, transaction_date,
 SET ROLE tally_app;
 SELECT set_config('app.user_id', '00000000-0000-4000-8000-0000000023b1', true);
 SELECT pg_temp.ok('Y7i 50 taken back comes out of the credit and its reissue (credit first): credit 0, reissue 10, payment 40',
-  (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('82'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 10 FROM public.customer_credit_position_as_of(pg_temp.x('83'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 40 FROM public.payment_position_as_of(pg_temp.x('4f'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('82'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 10 FROM public.customer_credit_position_as_of(pg_temp.x('83'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 40 FROM public.payment_position_as_of(pg_temp.x('4f'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.agree('Y7j the family', pg_temp.x('4f'), pg_temp.x('82'));
 -- r8: agree() no longer requires a line to pay exactly what it reads (option
 -- A), so the reissue's own cap is checked directly: it holds 30 less its 20
@@ -2292,18 +2292,18 @@ SELECT pg_temp.wrow(pg_temp.x('aa'), pg_temp.x('a9'), 10, DATE '2026-03-12');
 SELECT pg_temp.admits('Y8 Opus P5: the 10 the payment carried is given back',
   $q$SELECT pg_temp.wrow(pg_temp.x('ab'), pg_temp.x('aa'), -10, DATE '2026-03-13')$q$);
 SELECT pg_temp.ok('Y8a the escheated credit reads 0, the payment its 50',
-  (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('7d'), DATE '2026-12-31', clock_timestamp()))
-  AND (SELECT remaining = 50 FROM public.payment_position_as_of(pg_temp.x('4a'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('7d'), DATE '2099-12-31', clock_timestamp()))
+  AND (SELECT remaining = 50 FROM public.payment_position_as_of(pg_temp.x('4a'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.wpay(pg_temp.x('4b'), pg_temp.x('ac'), 100, DATE '2026-03-10');
 SELECT pg_temp.wcredit(pg_temp.x('7e'), pg_temp.x('4b'), pg_temp.x('4b'), 100, DATE '2026-03-11');
 SELECT pg_temp.wescheat(pg_temp.x('7e'), pg_temp.x('e3'), 100);
 SELECT pg_temp.wrow(pg_temp.x('ad'), pg_temp.x('ac'), 20, DATE '2026-03-12');
 SELECT pg_temp.ok('Y8b Fable P11: 20 keyed in error after the remittance is a deficit on the credit',
-  (SELECT remaining = -20 FROM public.customer_credit_position_as_of(pg_temp.x('7e'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = -20 FROM public.customer_credit_position_as_of(pg_temp.x('7e'), DATE '2099-12-31', clock_timestamp())));
 SELECT pg_temp.admits('Y8c its correction only cancels the deficit, so it is admitted',
   $q$SELECT pg_temp.wrow(pg_temp.x('ae'), pg_temp.x('ad'), -20, DATE '2026-03-13')$q$);
 SELECT pg_temp.ok('Y8d the credit reads 0',
-  (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('7e'), DATE '2026-12-31', clock_timestamp())));
+  (SELECT remaining = 0 FROM public.customer_credit_position_as_of(pg_temp.x('7e'), DATE '2099-12-31', clock_timestamp())));
 RESET ROLE;
 
 -- S3 (Opus S1): every money row is recorded at a time already reached, for
@@ -2362,9 +2362,9 @@ END $$;
 -- reads(): the payment's and two credits' remainders, as text.
 CREATE FUNCTION pg_temp.reads(p_pay uuid, p_k uuid, p_r uuid) RETURNS text LANGUAGE sql AS $$
   SELECT format('%s/%s/%s',
-    (SELECT remaining FROM public.payment_position_as_of(p_pay, DATE '2026-12-31', clock_timestamp())),
-    (SELECT remaining FROM public.customer_credit_position_as_of(p_k, DATE '2026-12-31', clock_timestamp())),
-    (SELECT remaining FROM public.customer_credit_position_as_of(p_r, DATE '2026-12-31', clock_timestamp())))
+    (SELECT remaining FROM public.payment_position_as_of(p_pay, DATE '2099-12-31', clock_timestamp())),
+    (SELECT remaining FROM public.customer_credit_position_as_of(p_k, DATE '2099-12-31', clock_timestamp())),
+    (SELECT remaining FROM public.customer_credit_position_as_of(p_r, DATE '2099-12-31', clock_timestamp())))
 $$;
 GRANT EXECUTE ON FUNCTION pg_temp.z(text), pg_temp.reads(uuid, uuid, uuid) TO tally_app, tally_core;
 
@@ -2771,7 +2771,7 @@ SELECT pg_temp.refuses_at('U1a K''s refund coming back is not left on the eschea
 SELECT pg_temp.admits('U1b carried to a reissue of 20, though the family is over its payment',
   $q$SELECT pg_temp.hback_settled(pg_temp.n('02'), pg_temp.n('12'), pg_temp.n('16'), interval '6 hours', pg_temp.n('22'), 20)$q$);
 SELECT pg_temp.ok('U1c then payment −10, K 0 (escheated), R 0 (its 20 covers the payment)', pg_temp.reads(pg_temp.n('01'), pg_temp.n('21'), pg_temp.n('22')) = '-10.00/0.00/0.00'
-  AND public.customer_credit_own_remaining_as_of(pg_temp.n('21'), DATE '2026-12-31', clock_timestamp()) = 0);
+  AND public.customer_credit_own_remaining_as_of(pg_temp.n('21'), DATE '2099-12-31', clock_timestamp()) = 0);
 SET ROLE tally_app;
 SELECT set_config('app.user_id', '00000000-0000-4000-8000-0000000023b1', true);
 SELECT pg_temp.refuses_at('U1d a cent paid out of R after the carry is refused (the family is still over)',
@@ -2825,16 +2825,16 @@ SELECT pg_temp.hrow(pg_temp.f('16'), pg_temp.f('11'), 10, interval '7 hours');
 SELECT pg_temp.ok('U3 Fable P-G before the return: payment 0, K −10, R1 0', pg_temp.reads(pg_temp.f('01'), pg_temp.f('21'), pg_temp.f('22')) = '0.00/-10.00/0.00');
 SELECT pg_temp.hback(pg_temp.f('04'), pg_temp.f('15'), pg_temp.f('17'), interval '6 hours');
 SELECT pg_temp.ok('U3a after R1''s return: payment 0, K 0, R1 30 (its own 40 covers K)', pg_temp.reads(pg_temp.f('01'), pg_temp.f('21'), pg_temp.f('22')) = '0.00/0.00/30.00'
-  AND public.customer_credit_own_remaining_as_of(pg_temp.f('22'), DATE '2026-12-31', clock_timestamp()) = 40);
+  AND public.customer_credit_own_remaining_as_of(pg_temp.f('22'), DATE '2099-12-31', clock_timestamp()) = 40);
 SELECT pg_temp.refuses_at('U3b a reissue of 30 (the covered position) is refused',
   $q$SELECT pg_temp.hreissue(pg_temp.f('23'), pg_temp.f('04'), 30, interval '5 hours')$q$, '23514', 'carries what came back');
 SELECT pg_temp.admits('U3c a reissue of 40 (R1''s own money) is admitted',
   $q$SELECT pg_temp.hreissue(pg_temp.f('23'), pg_temp.f('04'), 40, interval '5 hours')$q$);
 SELECT pg_temp.ok('U3d then payment 0, K 0, R1 0 (own 0), R2 30 (own 40; sum 30 = 100 − 60 − 10)',
   pg_temp.reads(pg_temp.f('01'), pg_temp.f('21'), pg_temp.f('22')) = '0.00/0.00/0.00'
-  AND (SELECT remaining FROM public.customer_credit_position_as_of(pg_temp.f('23'), DATE '2026-12-31', clock_timestamp())) = 30
-  AND public.customer_credit_own_remaining_as_of(pg_temp.f('22'), DATE '2026-12-31', clock_timestamp()) = 0
-  AND public.customer_credit_own_remaining_as_of(pg_temp.f('23'), DATE '2026-12-31', clock_timestamp()) = 40);
+  AND (SELECT remaining FROM public.customer_credit_position_as_of(pg_temp.f('23'), DATE '2099-12-31', clock_timestamp())) = 30
+  AND public.customer_credit_own_remaining_as_of(pg_temp.f('22'), DATE '2099-12-31', clock_timestamp()) = 0
+  AND public.customer_credit_own_remaining_as_of(pg_temp.f('23'), DATE '2099-12-31', clock_timestamp()) = 40);
 SELECT pg_temp.refuses_at('U3e R2 is not escheated while it holds its own money against K''s shortfall (R24)',
   $q$SELECT pg_temp.hremit(pg_temp.f('23'), pg_temp.f('e3'), 30, interval '4 hours'); SELECT pg_temp.hescheat(pg_temp.f('23'), pg_temp.f('e3'), interval '4 hours')$q$,
   '23001', 'money of its own');

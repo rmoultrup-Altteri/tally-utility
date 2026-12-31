@@ -791,8 +791,8 @@ DO $$ BEGIN
   -- v5.4.2-23: 20, not 50 — P-1's posting entry (-10), P-2's posting and
   -- its nsf reversal (-20, +20) and (r2) R4-PARENT's posting entry (-20) are
   -- C1's too (section P names them).
-  IF public.account_balance_as_of('00000000-0000-4000-8000-0000000019c1', DATE '2026-12-31', TIMESTAMPTZ '2026-12-31 00:00Z') IS DISTINCT FROM 20.00
-     OR public.account_balance_as_of('00000000-0000-4000-8000-0000000019c1', DATE '2026-01-31', TIMESTAMPTZ '2026-12-31 00:00Z') IS DISTINCT FROM 90.00
+  IF public.account_balance_as_of('00000000-0000-4000-8000-0000000019c1', DATE '2026-12-31', now()) IS DISTINCT FROM 20.00
+     OR public.account_balance_as_of('00000000-0000-4000-8000-0000000019c1', DATE '2026-01-31', now()) IS DISTINCT FROM 90.00
      OR public.account_balance_as_of('00000000-0000-4000-8000-0000000019c1', DATE '2026-01-31', TIMESTAMPTZ '2026-02-15 00:00Z') IS DISTINCT FROM 100.00
      OR public.account_balance_as_of('00000000-0000-4000-8000-0000000019c2', DATE '2026-12-31', now()) IS DISTINCT FROM 1.00
      OR public.account_balance_as_of('00000000-0000-4000-8000-0000000019c2', DATE '2026-12-31', now() - interval '1 second') IS DISTINCT FROM 0 THEN

@@ -788,7 +788,7 @@ SQL
 )
 if [ $? -eq 0 ]; then echo "PASS CR23a the retry is admitted"; else echo "FAIL CR23a: $OUT"; fail=1; fi
 expect "CR23b the split reads the retry after the refund: the payment 30, the credit 0 (not 40 and -10)" \
-  "$("${PSQL[@]}" -c "SELECT (SELECT remaining FROM public.payment_position_as_of('$P23', DATE '2026-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$K23', DATE '2026-12-31', clock_timestamp()))")" "30.00 0.00"
+  "$("${PSQL[@]}" -c "SELECT (SELECT remaining FROM public.payment_position_as_of('$P23', DATE '2099-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$K23', DATE '2099-12-31', clock_timestamp()))")" "30.00 0.00"
 begun 23c "INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reverses_ledger_entry_id) VALUES ('$T', '$C', DATE '2026-03-07', 'adjustment', 'taken back', 10, '$E23B');" \
   "INSERT INTO public.customer_credits (id, tenant_id, customer_id, origin_type, original_amount, issued_date, source_payment_id, approval_id) VALUES ('$K23B', '$T', '$C', 'overpayment', 60, DATE '2026-03-05', '$P23B', '$AP23B');"
 if [ "$AST" -ne 0 ] && grep -q "40001" "$A_OUT" && grep -q "a row under its posting entry" "$A_OUT"; then echo "PASS CR23c a take-back begun before the payment's overpayment credit was created is refused for retry (Fable RR-B)"
@@ -980,7 +980,7 @@ $(refund_out "$RC27" NULL "'$K27'" 15 "$EC27" 2026-03-07)
 COMMIT;
 SQL
 expect "CR27s the setup reads payment 0, K 0, R 15" \
-  "$("${PSQL[@]}" -c "SELECT (SELECT remaining FROM public.payment_position_as_of('$P27', DATE '2026-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$K27', DATE '2026-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$R27', DATE '2026-12-31', clock_timestamp()))")" "0.00 0.00 15.00"
+  "$("${PSQL[@]}" -c "SELECT (SELECT remaining FROM public.payment_position_as_of('$P27', DATE '2099-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$K27', DATE '2099-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$R27', DATE '2099-12-31', clock_timestamp()))")" "0.00 0.00 15.00"
 RETURN27="$(came_back "$RA27" "$EA27" "$EAN27" 20)"
 begun 27 "$RETURN27" "INSERT INTO public.account_ledger (tenant_id, customer_id, transaction_date, transaction_type, description, amount, reverses_ledger_entry_id) VALUES ('$T', '$C', DATE '2026-03-08', 'adjustment', 'taken back', 10, '$E27');
 COMMIT;
@@ -998,7 +998,7 @@ SQL
 )
 if [ $? -eq 0 ]; then echo "PASS CR27a the retry is admitted"; else echo "FAIL CR27a: $OUT"; fail=1; fi
 expect "CR27b the share stays on R: payment 0, K 20, R 0 (escheated, holding nothing of its own)" \
-  "$("${PSQL[@]}" -c "SELECT (SELECT remaining FROM public.payment_position_as_of('$P27', DATE '2026-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$K27', DATE '2026-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$R27', DATE '2026-12-31', clock_timestamp())) || ' ' || public.customer_credit_own_remaining_as_of('$R27', DATE '2026-12-31', clock_timestamp())")" "0.00 20.00 0.00 0.00"
+  "$("${PSQL[@]}" -c "SELECT (SELECT remaining FROM public.payment_position_as_of('$P27', DATE '2099-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$K27', DATE '2099-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$R27', DATE '2099-12-31', clock_timestamp())) || ' ' || public.customer_credit_own_remaining_as_of('$R27', DATE '2099-12-31', clock_timestamp())")" "0.00 20.00 0.00 0.00"
 
 # CR28c (Opus r9 V). Setup: payment 100; K 50; the payment's own 50
 # refunded; K's refunds of 15 and 10 came back, carried to R1 and R2; K
@@ -1037,7 +1037,7 @@ $(refund_out "$RC28C" NULL "'$K28C'" 25 "$EC28C" 2026-03-07)
 COMMIT;
 SQL
 cr28c_reads() {
-"${PSQL[@]}" -c "SELECT (SELECT remaining FROM public.payment_position_as_of('$P28C', DATE '2026-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$K28C', DATE '2026-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$R28C1', DATE '2026-12-31', clock_timestamp())) || ' ' || public.customer_credit_own_remaining_as_of('$R28C1', DATE '2026-12-31', clock_timestamp())"
+"${PSQL[@]}" -c "SELECT (SELECT remaining FROM public.payment_position_as_of('$P28C', DATE '2099-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$K28C', DATE '2099-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$R28C1', DATE '2099-12-31', clock_timestamp())) || ' ' || public.customer_credit_own_remaining_as_of('$R28C1', DATE '2099-12-31', clock_timestamp())"
 }
 expect "CR28cs the setup reads payment 0, K 0, R1 15 (own 15)" "$(cr28c_reads)" "0.00 0.00 15.00 15.00"
 VOID28C="UPDATE public.customer_credits SET status = 'voided' WHERE id = '$R28C2';"
@@ -1099,6 +1099,6 @@ SQL
 )
 if [ $? -ne 0 ] && echo "$OUT" | grep -q "carries"; then echo "PASS CR28a the retry is refused: R carries the take-back's share"; else echo "FAIL CR28a: $OUT"; fail=1; fi
 expect "CR28b payment 0, K 0, R 10" \
-  "$("${PSQL[@]}" -c "SELECT (SELECT remaining FROM public.payment_position_as_of('$P28', DATE '2026-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$K28', DATE '2026-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$R28', DATE '2026-12-31', clock_timestamp()))")" "0.00 0.00 10.00"
+  "$("${PSQL[@]}" -c "SELECT (SELECT remaining FROM public.payment_position_as_of('$P28', DATE '2099-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$K28', DATE '2099-12-31', clock_timestamp())) || ' ' || (SELECT remaining FROM public.customer_credit_position_as_of('$R28', DATE '2099-12-31', clock_timestamp()))")" "0.00 0.00 10.00"
 
 exit $fail
