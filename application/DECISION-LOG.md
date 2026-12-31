@@ -6,6 +6,10 @@ Format per decision: **what** → *why this, and why not the alternative* → wh
 
 ---
 
+## 2026-12-30 (scenarios) — Ryan: a paid-off payment plan protects until a supervisor closes it
+
+- **A plan whose every installment is paid goes on blocking a termination notice and a cut-off, even for a later unpaid bill, until a supervisor records it completed (Ryan, 2026-12-30: "keep it as it is, a supervisor closes the plan"; R-36).** Example: GP-36 pays its last installment Jun 1; its May bill, due Jun 25, goes unpaid; no notice goes out on Jun 28 until the plan is closed. *Why:* the core lists the plan for a supervisor the day it is paid off, so the delay should be short and is the utility's own to end; and it fits the ruling of 2026-12-17 that completing a plan is a supervisor's act. *Not chosen:* the core stops counting a paid-off plan by itself, so the notice goes out Jun 28; a last payment that later bounces would then have cost the customer the protection with nobody having checked. *Known cost, stated to Ryan:* a utility that ignores its supervisor list waits to collect. No schema change. *Lives in:* `scenarios/collections.md` SCN-0235 (c). Closes the "Open, with Ryan (R-36)" line of the 2026-12-30 payment-plans entry below.
+
 ## 2026-12-30 (-37 r9) — a payment plan stops a cut-off by law for residential customers only; how the days are counted
 
 - **The small commercial 7.45 row does not have a payment plan stop a notice or a cut-off.** r8 had added it, crediting Kyle; Fable's review found it wrong. *Why:* 16 TAC 7.45(2)(D) offers plans for "delinquent residential accounts", (4)(C)'s plan is "pursuant to paragraph (2)(D)", the mirrored payment-plan row says the same, and Kyle was asked about a residential customer. A law row states only what the law requires; a utility's own rule may protect small businesses too.
