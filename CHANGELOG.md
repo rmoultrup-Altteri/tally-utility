@@ -6,6 +6,21 @@ This file keeps the newest 10 sessions. Older entries are in `changelog-archive/
 
 ---
 
+## 2026-12-30 (rates) — v5.4.2-32 (Texas cities, districts and combined tax areas) through four review rounds; all three reviewers ready, not mirrored
+
+**What was done:**
+- **r1 frozen and reviewed: all three not yet. r2 built and reviewed: all three not yet,** one blocking item each.
+- **r3:** each combined area's list ends with its quarter; transit authorities stack; the lookup refuses a premise whose area names a place it is not recorded within. Opus and Fable ready; Codex not yet: a wrong list could not be withdrawn inside its quarter.
+- **r4:** the word that a list is known stays open and names the first day it is not good for, so it still expires and can be withdrawn sooner. **All three ready, nothing blocking.** Codex's probes were run by the author.
+
+**Tests on r4:** battery-32 193, mutations 164 of 164, load rules 18, published-figure checks 11, `ci.sh` 89 of 89 beside -37 r9. The first `ci.sh` run failed on battery -19 (a check whose fixed date had passed; money mended it and two like it) and on races -26 (a lock wait not seen; passed unchanged in the second run). Opus: 26,880 random reads against its own oracle, 0 wrong.
+
+**Decisions made (Ryan, DECISION-LOG):** Itasca's area is recorded as not known; the areas' lists end each quarter; a list can be withdrawn inside its quarter.
+
+**Failed approaches:** a fact born with its end can never be closed sooner. A date cast guarded only by a pattern still raises on February 30, even after that word is closed (found by all three on r4; planned fix in `v5.4.2-32-r5-plan.md`).
+
+**Next:** Ryan's answer: the one-line fix and a narrow review, or the mirror as it is. Then the first-quarter 2027 file: without it, bills in combined areas stop from 2027-01-01.
+
 ## 2026-12-30 (scenarios) — a payment plan's life (SCN-0235 – 0239); all of Kyle's rulings and answers to date folded in, rounds 44 – 51
 
 **What was done:**
