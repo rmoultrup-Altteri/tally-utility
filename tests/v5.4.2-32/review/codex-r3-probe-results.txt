@@ -1,0 +1,626 @@
+Codex r3 probes, run by the author 2026-12-30, each on a fresh clone of tally + frozen r3 (5352f413…).
+
+              set_config              
+--------------------------------------
+ c0de0032-0000-4000-8000-0000000000b1
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_1.sql:65: NOTICE:  baseline: complete Abbott answer: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "Hill County", "place_id": "537a4e56-e82c-4cd7-bd8f-dbc458aecec6", "kind_code": "county", "place_code": "48217", "state_code": "TX"}, {"name": "Hill County Emergency Services District No. 1", "place_id": "0e02368d-18d2-45ac-ae3c-d23afd47d75b", "kind_code": "special_purpose_district", "place_code": "5109536", "state_code": "TX"}, {"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "eef03737-5a18-4709-9dbe-6e65652a4364", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}]
+ attempt 
+---------
+ 
+(1 row)
+
+cx32_1.sql:69: NOTICE:  B1 shorten known word: predicted 23001: SQLSTATE=23001 message=place fact a8fca216-fa58-462a-8dd5-5dea11fb96fe: never edited — close it (effective_to, once, nothing else) and add its successor (v5.4.2-16)
+cx32_1.sql:73: NOTICE:  B1 set false in place: predicted 23001: SQLSTATE=23001 message=place fact a8fca216-fa58-462a-8dd5-5dea11fb96fe: never edited — close it (effective_to, once, nothing else) and add its successor (v5.4.2-16)
+ attempt 
+---------
+ 
+(1 row)
+
+cx32_1.sql:77: NOTICE:  B1 false successor overlapping fixed word: predicted 23P01: SQLSTATE=23P01 message=conflicting key value violates exclusion constraint "place_facts_no_overlap"
+ attempt 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_1.sql:83: NOTICE:  B1 after failed withdrawal: list still known and lookup still answers: [{"known": true, "selected": ["48217", "5109536", "6109625", "TX"]}]
+cx32_1.sql:84: NOTICE:  B1 premise report still clean: []
+ observe 
+---------
+ 
+(1 row)
+
+cx32_1.sql:85: NOTICE:  B1 reference report still clean: []
+ observe 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_1.sql:92: NOTICE:  control known correction: county selected before change: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "Hill County", "place_id": "537a4e56-e82c-4cd7-bd8f-dbc458aecec6", "kind_code": "county", "place_code": "48217", "state_code": "TX"}, {"name": "Hill County Emergency Services District No. 1", "place_id": "0e02368d-18d2-45ac-ae3c-d23afd47d75b", "kind_code": "special_purpose_district", "place_code": "5109536", "state_code": "TX"}, {"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "eef03737-5a18-4709-9dbe-6e65652a4364", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}]
+ observe 
+---------
+ 
+(1 row)
+
+cx32_1.sql:93: NOTICE:  control known correction: county omitted after change: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "Hill County Emergency Services District No. 1", "place_id": "0e02368d-18d2-45ac-ae3c-d23afd47d75b", "kind_code": "special_purpose_district", "place_code": "5109536", "state_code": "TX"}, {"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "eef03737-5a18-4709-9dbe-6e65652a4364", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}]
+cx32_1.sql:104: NOTICE:  B1 remaining fact crossing proposed retirement: [{"fact_code": "sales_tax_also_charged_known", "effective_to": "2027-01-01", "effective_from": "2026-10-01"}]
+ observe 
+---------
+ 
+(1 row)
+
+ attempt 
+---------
+ 
+(1 row)
+
+cx32_1.sql:107: NOTICE:  B1 early area retirement: predicted 23001 citing known fact: SQLSTATE=23001 message=place 985cc660-5db8-4f6f-94ce-5654e5f89776: a fact 5320c131-b42e-4170-83ec-2a9861dccc97 is in force after 2026-11-15; close or repoint it first (v5.4.2-16)
+ observe 
+---------
+ 
+(1 row)
+
+cx32_1.sql:111: NOTICE:  December 31: known: [{"combined_area_list_known": true}]
+cx32_1.sql:112: NOTICE:  January 1: P0002 even at the present recorded instant: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109625 is not known on 2027-01-01 (as recorded by 2026-12-30 23:59:51.708236+00) (v5.4.2-32)
+ observe 
+---------
+ 
+(1 row)
+
+cx32_1.sql:115: NOTICE:  quarter renewal: complete answer: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "Hill County", "place_id": "537a4e56-e82c-4cd7-bd8f-dbc458aecec6", "kind_code": "county", "place_code": "48217", "state_code": "TX"}, {"name": "Hill County Emergency Services District No. 1", "place_id": "0e02368d-18d2-45ac-ae3c-d23afd47d75b", "kind_code": "special_purpose_district", "place_code": "5109536", "state_code": "TX"}, {"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "eef03737-5a18-4709-9dbe-6e65652a4364", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}]
+ observe 
+---------
+ 
+(1 row)
+
+cx32_1.sql:116: NOTICE:  renewal also ends: April 1 P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109625 is not known on 2027-04-01 (as recorded by infinity) (v5.4.2-32)
+ observe 
+---------
+ 
+(1 row)
+
+== 01-withdraw-certainty exit 0
+
+              set_config              
+--------------------------------------
+ c0de0032-0000-4000-8000-0000000000b1
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:63: NOTICE:  Itasca lookup: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109616 is not known on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+cx32_2.sql:64: NOTICE:  before lists: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109625 is not known on 2026-09-30 (as recorded by infinity) (v5.4.2-32)
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:65: NOTICE:  known list: area county district state: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "Hill County", "place_id": "537a4e56-e82c-4cd7-bd8f-dbc458aecec6", "kind_code": "county", "place_code": "48217", "state_code": "TX"}, {"name": "Hill County Emergency Services District No. 1", "place_id": "600386b5-e743-4870-9658-9bef0080313e", "kind_code": "special_purpose_district", "place_code": "5109536", "state_code": "TX"}, {"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "bebde277-4306-4d89-81ea-6267c684293e", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}]
+ observe 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:66: NOTICE:  report: Itasca unknown and Amarillo over, Abbott clean: [{"places": ["Itasca/Hill County Emergency Services District No. 2-A"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "problem": "over_limit", "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:67: NOTICE:  historical report: two unknown areas and Amarillo missing limit: [{"places": ["Itasca/Hill County Emergency Services District No. 2-A"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Abbott/Hill County Emergency Services District 2-A (1)"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d2"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "problem": "limit_not_known", "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": null, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+ member 
+--------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:71: NOTICE:  outside companion still reported: [{"places": ["Hill County"], "problem": "area_place_not_recorded", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d2"}]
+ member 
+--------
+ 
+(1 row)
+
+cx32_2.sql:74: NOTICE:  corrected outside/within clears alarm: []
+ observe 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:80: NOTICE:  unknown Itasca silences nothing: county missing levy: [{"levy_id": null, "place_code": "48217", "place_kind": "county", "reference_source": "Comptroller sales tax rate file, 4th quarter 2026 (taxrates.txt, md5 f150543e27b91227e6126a882aaa3c41; v5.4.2-32).", "levy_rate_percent": null, "reference_rate_percent": 0.5}]
+cx32_2.sql:85: NOTICE:  generic plan area-only lookup: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109616 is not known on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:87: NOTICE:  custom plan area-only lookup: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109616 is not known on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+ observe 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:89: NOTICE:  unknown area asked about state: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109616 is not known on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+cx32_2.sql:90: NOTICE:  null argument: 22004: SQLSTATE=22004 message=combined_area_admits: every argument is required (v5.4.2-32)
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:91: NOTICE:  non-area: 22023: SQLSTATE=22023 message=combined_area_list_known: place bb2c2ef8-bdd7-4605-a349-509904b7dba5 is no combined tax area (v5.4.2-32)
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:92: NOTICE:  quarter ended: P0002: SQLSTATE=P0002 message=combined_area_admits: which other places charge sales tax in combined tax area 6109625 is not known on 2027-01-01 (as recorded by 2026-12-30 23:59:51.70809+00) (v5.4.2-32)
+ observe 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:93: NOTICE:  quarter ended: both area premises reported; Amarillo still over: [{"places": ["Itasca/Hill County Emergency Services District No. 2-A"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Abbott/Hill County Emergency Services District 2-A (1)"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d2"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "problem": "over_limit", "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+ set_config 
+------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ c0de0032-0000-4000-8000-0000000000b1
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:103: NOTICE:  installed functions: invoker rights, explicit grants: [{"proacl": ["tally=X/tally", "tally_app=X/tally", "tally_core=X/tally"], "proname": "combined_area_admits", "prosecdef": false}, {"proacl": ["tally=X/tally", "tally_app=X/tally", "tally_core=X/tally"], "proname": "combined_area_list_known", "prosecdef": false}, {"proacl": ["tally=X/tally", "tally_app=X/tally", "tally_core=X/tally"], "proname": "sales_tax_places_as_of", "prosecdef": false}, {"proacl": ["tally=X/tally", "tally_app=X/tally", "tally_core=X/tally"], "proname": "sales_tax_premise_gaps", "prosecdef": false}]
+cx32_2.sql:105: NOTICE:  app other tenant lookup: P0002: SQLSTATE=P0002 message=premise_places_as_of: premise c0de0032-0000-4000-8000-0000000000d6 is not found (or not visible), or was not yet recorded at infinity; its places cannot be read (v5.4.2-30)
+ observe 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:106: NOTICE:  app can run lookup with identity: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "Hill County", "place_id": "537a4e56-e82c-4cd7-bd8f-dbc458aecec6", "kind_code": "county", "place_code": "48217", "state_code": "TX"}, {"name": "Hill County Emergency Services District No. 1", "place_id": "600386b5-e743-4870-9658-9bef0080313e", "kind_code": "special_purpose_district", "place_code": "5109536", "state_code": "TX"}, {"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "bebde277-4306-4d89-81ea-6267c684293e", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}]
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:107: NOTICE:  app can run mixed report: [{"places": ["Itasca/Hill County Emergency Services District No. 2-A"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "problem": "over_limit", "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+cx32_2.sql:110: NOTICE:  core other tenant lookup: P0002: SQLSTATE=P0002 message=premise_places_as_of: premise c0de0032-0000-4000-8000-0000000000d6 is not found (or not visible), or was not yet recorded at infinity; its places cannot be read (v5.4.2-30)
+ observe 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:111: NOTICE:  core can run report with identity: [{"places": ["Itasca/Hill County Emergency Services District No. 2-A"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "problem": "over_limit", "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+cx32_2.sql:112: NOTICE:  core lookup with identity: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "Hill County", "place_id": "537a4e56-e82c-4cd7-bd8f-dbc458aecec6", "kind_code": "county", "place_code": "48217", "state_code": "TX"}, {"name": "Hill County Emergency Services District No. 1", "place_id": "600386b5-e743-4870-9658-9bef0080313e", "kind_code": "special_purpose_district", "place_code": "5109536", "state_code": "TX"}, {"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "bebde277-4306-4d89-81ea-6267c684293e", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}]
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:113: NOTICE:  core direct helpers: [{"combined_area_admits": true, "combined_area_list_known": true}]
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:114: NOTICE:  core reference report: []
+ observe 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:115: NOTICE:  core other tenant report: empty: []
+ set_config 
+------------
+ 
+(1 row)
+
+cx32_2.sql:117: NOTICE:  core without identity: invisible premise refusal: SQLSTATE=22P02 message=invalid input syntax for type uuid: ""
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:118: NOTICE:  core without identity: no report rows: SQLSTATE=22P02 message=invalid input syntax for type uuid: ""
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:119: NOTICE:  core without identity: reference report empty: SQLSTATE=22P02 message=invalid input syntax for type uuid: ""
+ observe 
+---------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ c0de0032-0000-4000-8000-0000000000b1
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:132: NOTICE:  fixed instant: P0002 missing county: SQLSTATE=P0002 message=sales_tax_places_as_of: premise c0de0032-0000-4000-8000-0000000000d2 is in a combined tax area where other places charge too, and is not recorded within county:48217 on 2026-11-15 (as recorded by 2026-12-30 23:59:51.70809+00) (v5.4.2-32)
+cx32_2.sql:133: NOTICE:  later instant: four places: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "Hill County", "place_id": "537a4e56-e82c-4cd7-bd8f-dbc458aecec6", "kind_code": "county", "place_code": "48217", "state_code": "TX"}, {"name": "Hill County Emergency Services District No. 1", "place_id": "600386b5-e743-4870-9658-9bef0080313e", "kind_code": "special_purpose_district", "place_code": "5109536", "state_code": "TX"}, {"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "bebde277-4306-4d89-81ea-6267c684293e", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}]
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:134: NOTICE:  current report still answers and Abbott is clean: [{"places": ["Itasca/Hill County Emergency Services District No. 2-A"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "problem": "over_limit", "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+ observe 
+---------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:140: NOTICE:  regulatory only: lookup P0002: SQLSTATE=P0002 message=sales_tax_places_as_of: premise c0de0032-0000-4000-8000-0000000000d2 is in a combined tax area where other places charge too, and is not recorded within county:48217 on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+cx32_2.sql:141: NOTICE:  regulatory only: missing county plus existing other gaps: [{"places": ["Itasca/Hill County Emergency Services District No. 2-A"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["Hill County"], "problem": "area_place_not_recorded", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d2"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "problem": "over_limit", "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+ observe 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:150: NOTICE:  closed district: lookup P0002: SQLSTATE=P0002 message=sales_tax_places_as_of: premise c0de0032-0000-4000-8000-0000000000d2 is in a combined tax area where other places charge too, and is not recorded within special_purpose_district:5109536 on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+cx32_2.sql:151: NOTICE:  closed district: report uses raw key and continues: [{"places": ["Itasca/Hill County Emergency Services District No. 2-A"], "problem": "area_list_not_known", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d1"}, {"places": ["special_purpose_district:5109536"], "problem": "area_place_not_recorded", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d2"}, {"places": ["Amarillo", "Randall County Assistance District No. 1"], "problem": "over_limit", "system_kind": "distribution", "service_type": "gas", "customer_type": "commercial", "limit_percent": 2, "local_rate_percent": 2.5, "service_location_id": "c0de0032-0000-4000-8000-0000000000d3"}]
+ observe 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:152: NOTICE:  before district close: four places: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "Hill County", "place_id": "537a4e56-e82c-4cd7-bd8f-dbc458aecec6", "kind_code": "county", "place_code": "48217", "state_code": "TX"}, {"name": "Abbott/Hill County Emergency Services District 2-A (1)", "place_id": "bebde277-4306-4d89-81ea-6267c684293e", "kind_code": "combined_tax_area", "place_code": "6109625", "state_code": "TX"}, {"name": "Hill County Emergency Services District No. 1", "place_id": "600386b5-e743-4870-9658-9bef0080313e", "kind_code": "special_purpose_district", "place_code": "5109536", "state_code": "TX"}]
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ levy 
+------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:169: NOTICE:  San Antonio area: four places: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "San Antonio ATD", "place_id": "2142e20a-140c-45c3-af2b-4a671f1c01ac", "kind_code": "transit_authority", "place_code": "3015664", "state_code": "TX"}, {"name": "San Antonio MTA", "place_id": "c208159f-79b6-4d9c-b50e-1c99c9517614", "kind_code": "transit_authority", "place_code": "3015995", "state_code": "TX"}, {"name": "San Antonio/Medina County", "place_id": "d7c697fc-0846-472b-8968-4bf60036ee97", "kind_code": "combined_tax_area", "place_code": "6163637", "state_code": "TX"}]
+cx32_2.sql:170: NOTICE:  San Antonio city: four places: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "San Antonio", "place_id": "6e415ff7-548a-41e0-aa64-e3748f20baa6", "kind_code": "municipality", "place_code": "02411774", "state_code": "TX"}, {"name": "San Antonio ATD", "place_id": "2142e20a-140c-45c3-af2b-4a671f1c01ac", "kind_code": "transit_authority", "place_code": "3015664", "state_code": "TX"}, {"name": "San Antonio MTA", "place_id": "c208159f-79b6-4d9c-b50e-1c99c9517614", "kind_code": "transit_authority", "place_code": "3015995", "state_code": "TX"}]
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:171: NOTICE:  both San Antonio premises clean: []
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:174: NOTICE:  area without ATD: P0002: SQLSTATE=P0002 message=sales_tax_places_as_of: premise c0de0032-0000-4000-8000-0000000000d4 is in a combined tax area where other places charge too, and is not recorded within transit_authority:3015664 on 2026-11-15 (as recorded by infinity) (v5.4.2-32)
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:175: NOTICE:  L11 city without ATD: only three places: [{"name": "Texas", "place_id": "bb2c2ef8-bdd7-4605-a349-509904b7dba5", "kind_code": "state", "place_code": "TX", "state_code": "TX"}, {"name": "San Antonio", "place_id": "6e415ff7-548a-41e0-aa64-e3748f20baa6", "kind_code": "municipality", "place_code": "02411774", "state_code": "TX"}, {"name": "San Antonio MTA", "place_id": "c208159f-79b6-4d9c-b50e-1c99c9517614", "kind_code": "transit_authority", "place_code": "3015995", "state_code": "TX"}]
+ observe 
+---------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:176: NOTICE:  L11 only area is reported: [{"places": ["San Antonio ATD"], "problem": "area_place_not_recorded", "system_kind": null, "service_type": null, "customer_type": "commercial", "limit_percent": null, "local_rate_percent": null, "service_location_id": "c0de0032-0000-4000-8000-0000000000d4"}]
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:183: NOTICE:  100 limit: Amarillo not over in September: []
+cx32_2.sql:191: NOTICE:  cheap helper generic plan: reference report does not call area helper for non-area: []
+ observe 
+---------
+ 
+(1 row)
+
+ member 
+--------
+ 
+(1 row)
+
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:200: NOTICE:  December: no missing levy for silenced district: []
+ observe 
+---------
+ 
+(1 row)
+
+cx32_2.sql:201: NOTICE:  January: district levy requested although no renewed list establishes charge: [{"levy_id": null, "place_code": "5191508", "place_kind": "special_purpose_district", "reference_source": "Comptroller sales tax rate file, 4th quarter 2026 (taxrates.txt, md5 f150543e27b91227e6126a882aaa3c41; v5.4.2-32).", "levy_rate_percent": null, "reference_rate_percent": 0.5}]
+== 02-regressions exit 0
+
+              set_config              
+--------------------------------------
+ c0de0032-0000-4000-8000-0000000000b1
+(1 row)
+
+cx32_3.sql:2544: NOTICE:  v5.4.2-32: 0 places and 0 facts loaded
+ reapply 
+---------
+ 
+(1 row)
+
+cx32_3.sql:2544: NOTICE:  full baseline reapply: accepted
+cx32_3.sql:2553: NOTICE:  baseline rows unchanged in both directions: [{"unchanged": true}]
+ observe 
+---------
+ 
+(1 row)
+
+cx32_3.sql:2557: NOTICE:  v5.4.2-32: 0 places and 0 facts loaded
+ reapply 
+---------
+ 
+(1 row)
+
+cx32_3.sql:2557: NOTICE:  next quarter added: accepted: accepted
+cx32_3.sql:2562: NOTICE:  extra false companion at anchor: P0001: SQLSTATE=P0001 message=v5.4.2-32 postcondition: combined_tax_area 6191606 (Amarillo/Randall County Assistance District No. 1): sales_tax_also_charged county:48217 of false is not on the published lists
+ reapply 
+---------
+ 
+(1 row)
+
+ reapply 
+---------
+ 
+(1 row)
+
+cx32_3.sql:2571: NOTICE:  unbounded known word: P0001: SQLSTATE=P0001 message=v5.4.2-32 postcondition: combined_tax_area 6191606 has no sales_tax_also_charged_known  of true to 2027-01-01
+ member 
+--------
+ 
+(1 row)
+
+cx32_3.sql:2579: NOTICE:  old copied transit group: P0001 repair rows first: SQLSTATE=P0001 message=v5.4.2-32: a premise is already recorded for a transit authority, under the group that allowed only one; repair those rows first
+ reapply 
+---------
+ 
+(1 row)
+
+== 03-reapply exit 0
