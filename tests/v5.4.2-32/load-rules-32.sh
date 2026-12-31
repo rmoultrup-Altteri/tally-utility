@@ -8,7 +8,7 @@
 #   P5  as tally_app                                                         refused
 #   P6  applied twice: every places and place_facts row is unchanged
 #   P7  after later migrations (a rate closed and superseded, a city closed and succeeded, a city, a district and a
-#       combined area added from a later date, an area ended, one more place charging in an area, and Itasca's list and the next quarter's for another area known, from then), it re-applies and changes nothing
+#       combined area added from a later date, an area ended, one more place charging in an area, and Itasca's list and the next quarter's for another area known, from then, and a list withdrawn inside the quarter), it re-applies and changes nothing
 #   P8  a state rate already present from an earlier date, the same value    kept, not doubled
 #   P9  a refused load leaves no row behind
 #   P10 a listed city whose only row ended before the load's date            refused, named
@@ -18,7 +18,7 @@
 #   P14 after the load, a rate on a city the lists give none (Shoreacres)     refused, named
 #   P15 a district present with another start date                           refused, named
 #   P16 after the load, a word that Itasca's list is known                    refused, named
-#   P17 after the load, a word that a list is known with no end               refused, named
+#   P17 after the load, a word that a list is known past its quarter          refused, named
 #   P18 a premise already recorded for a transit authority, under its old group   refused
 #   usage: [DB=name] load-rules-32.sh [patch]       (database lr32 unless named; one run per name)
 set -uo pipefail
@@ -74,8 +74,10 @@ plant P7 "BEGIN;
       FROM (SELECT id FROM public.places WHERE kind_code = 'state' AND place_code = 'TX' AND effective_to IS NULL) t,
            (VALUES ('municipality', '02411892', 'Shoreacres (renamed)'), ('municipality', '09999998', 'Newtown'),
                    ('special_purpose_district', '5079809', 'Rosenberg Crime Control and Prevention District'), ('combined_tax_area', '6129612', 'Crandall/Kaufman 7')) v(k, c, n);
+  UPDATE public.place_facts f SET effective_to = DATE '2027-01-01' FROM public.places p WHERE p.id = f.place_id AND p.place_code = '6109625' AND f.fact_code = 'sales_tax_also_charged_known_before';
+  UPDATE public.place_facts f SET effective_to = DATE '2026-11-15' FROM public.places p WHERE p.id = f.place_id AND p.place_code = '6191606' AND f.fact_code = 'sales_tax_also_charged_known_before';
   INSERT INTO public.place_facts (place_id, fact_code, fact_key, value, effective_from, source_note)
-    SELECT p.id, v.f, v.k, 'true', DATE '2027-01-01', 'later' FROM public.places p JOIN (VALUES ('6191606', 'sales_tax_also_charged', 'special_purpose_district:5191508'), ('6109616', 'sales_tax_also_charged_known', NULL), ('6109625', 'sales_tax_also_charged_known', NULL)) v(c, f, k)
+    SELECT p.id, v.f, v.k, v.v::jsonb, DATE '2027-01-01', 'later' FROM public.places p JOIN (VALUES ('6191606', 'sales_tax_also_charged', 'special_purpose_district:5191508', 'true'), ('6109616', 'sales_tax_also_charged_known_before', NULL, '\"2027-04-01\"'), ('6109625', 'sales_tax_also_charged_known_before', NULL, '\"2027-04-01\"')) v(c, f, k, v)
       ON p.kind_code = 'combined_tax_area' AND p.place_code = v.c;
   UPDATE public.place_facts f SET effective_to = DATE '2027-01-01' FROM public.places p WHERE p.id = f.place_id AND p.kind_code = 'combined_tax_area' AND p.place_code = '6188601' AND f.effective_to IS NULL;
   UPDATE public.places SET effective_to = DATE '2027-01-01' WHERE kind_code = 'combined_tax_area' AND place_code = '6188601';
@@ -100,15 +102,15 @@ FACT="INSERT INTO public.place_facts (place_id, fact_code, fact_key, value, effe
       SELECT id, '%s', %s, '%s', DATE '2026-10-01', 'planted' FROM public.places WHERE kind_code = '%s' AND state_code = 'TX' AND place_code = '%s' AND effective_to IS NULL;"
 extra P13 "$(printf "$FACT" sales_tax_also_charged "'special_purpose_district:5191508'" true combined_tax_area 6191606)" "one more place charging in a combined area is refused" "sales_tax_also_charged special_purpose_district:5191508 of true is not on the published lists"
 extra P14 "$(printf "$FACT" sales_tax_rate NULL 2 municipality 02411892)" "a rate on a city the lists give none is refused" "(Shoreacres): sales_tax_rate .*is not on the published lists"
-extra P16 "$(printf "$FACT" sales_tax_also_charged_known NULL true combined_tax_area 6109616)" "a word that Itasca's list is known is refused" "sales_tax_also_charged_known .*is not on the published lists"
+extra P16 "$(printf "$FACT" sales_tax_also_charged_known_before NULL '"2027-01-01"' combined_tax_area 6109616)" "a word that Itasca's list is known is refused" "sales_tax_also_charged_known_before .*is not on the published lists"
 fresh; plant P15 "INSERT INTO public.places (kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
   SELECT 'special_purpose_district', 'TX', '5191508', 'Randall County Assistance District No. 1', id, DATE '2012-07-01', 'planted' FROM public.places WHERE kind_code = 'state' AND place_code = 'TX' AND effective_to IS NULL;"
 out=$(apply); refused "P15 a district present with another start date is refused" "5191508 is already present.*from 2012-07-01.*from 2012-04-01" "$out" $?
 fresh; out=$(apply) || { echo "SETUP FAIL: P17"; exit 2; }
 plant P17 "BEGIN; ALTER TABLE public.place_facts DISABLE TRIGGER a_enforce_place_fact;
-  UPDATE public.place_facts f SET effective_to = NULL FROM public.places p WHERE p.id = f.place_id AND p.place_code = '6191606' AND f.fact_code = 'sales_tax_also_charged_known';
+  UPDATE public.place_facts f SET value = '\"2027-04-01\"' FROM public.places p WHERE p.id = f.place_id AND p.place_code = '6191606' AND f.fact_code = 'sales_tax_also_charged_known_before';
   ALTER TABLE public.place_facts ENABLE ALWAYS TRIGGER a_enforce_place_fact; COMMIT;"
-out=$(apply); refused "P17 a word that a list is known with no end is refused" "6191606 has no sales_tax_also_charged_known .*to 2027-01-01" "$out" $?
+out=$(apply); refused "P17 a word that a list is known past its quarter is refused" "6191606: sales_tax_also_charged_known_before .*2027-04-01.* the list has .*2027-01-01" "$out" $?
 fresh; plant P18 "BEGIN;
   INSERT INTO public.places (kind_code, state_code, place_code, name, parent_place_id, effective_from, source_note)
     SELECT 'transit_authority', 'TX', '3015995', 'San Antonio MTA', id, DATE '1978-01-01', 'planted' FROM public.places WHERE kind_code = 'state' AND place_code = 'TX' AND effective_to IS NULL;

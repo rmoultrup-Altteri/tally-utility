@@ -80,9 +80,7 @@ m("Itasca's county named, the list still not known", 'L10', (IT, field(IT, 5, 'c
 m("an area's list no longer called known", 'L10b', (AR, field(AR, 6, '')))
 
 # --- the load
-m('the lists known with no end', 'LOAD:P17', ("AND (n.until IS NULL OR f.effective_to = n.until)", ''))
-m('the lists loaded with no end', 'APPLY:has no sales_tax_also_charged_known', ("n.key, n.value, n.since, n.until, n.note", "n.key, n.value, n.since, NULL, n.note"))
-m('the lists known a quarter too long', 'L10b', ("c_end  CONSTANT date := DATE '2027-01-01'", "c_end  CONSTANT date := DATE '2027-04-01'"))
+m('the lists known a quarter too long', 'L10b', ("c_end  CONSTANT text := '2027-01-01'", "c_end  CONSTANT text := '2027-04-01'"))
 m('a fact dated a quarter early', 'L14', ("'local_sales_tax_limit', NULL, '2', c_on", "'local_sales_tax_limit', NULL, '2', DATE '2026-07-01'"))
 m('the whole load judged a quarter early', 'APPLY:v5.4.2-32 postcondition', ("c_on   CONSTANT date := DATE '2026-10-01'", "c_on   CONSTANT date := DATE '2026-07-01'"))
 m('districts dated by the load, their type from then', 'APPLY:not over the whole fact', ("to_jsonb(a[4]), a[3]::date,", "to_jsonb(a[4]), DATE '1900-01-01',"))
@@ -95,8 +93,8 @@ m('a start date already there not compared', 'LOAD:P15', ("WHERE p.name <> n.nam
 EX = "AND NOT EXISTS (SELECT 1 FROM p32_facts n WHERE n.kind = p.kind_code AND n.code = p.place_code AND n.fact = f.fact_code AND n.key IS NOT DISTINCT FROM f.fact_key)"
 m('a fact on no list let through', 'LOAD:P13', (EX, 'AND false'))
 m('a fact on no list let through when its place has one of the kind', 'LOAD:P13', (EX, EX.replace(' AND n.key IS NOT DISTINCT FROM f.fact_key', '').replace("n.code = p.place_code AND ", "(n.code = p.place_code OR f.fact_code = 'sales_tax_also_charged') AND ")))
-m('only what charges in an area checked against the lists', 'LOAD:P14', ("AND f.fact_code IN (SELECT n.fact FROM p32_facts n)", "AND f.fact_code IN ('sales_tax_also_charged', 'sales_tax_also_charged_known')"))
-m('the word that a list is known not checked against the lists', 'LOAD:P16', ("AND f.fact_code IN (SELECT n.fact FROM p32_facts n)", "AND f.fact_code IN (SELECT n.fact FROM p32_facts n WHERE n.fact <> 'sales_tax_also_charged_known')"))
+m('only what charges in an area checked against the lists', 'LOAD:P14', ("AND f.fact_code IN (SELECT n.fact FROM p32_facts n)", "AND f.fact_code IN ('sales_tax_also_charged', 'sales_tax_also_charged_known_before')"))
+m('the word that a list is known not checked against the lists', 'LOAD:P16', ("AND f.fact_code IN (SELECT n.fact FROM p32_facts n)", "AND f.fact_code IN (SELECT n.fact FROM p32_facts n WHERE n.fact <> 'sales_tax_also_charged_known_before')"))
 m('later facts checked against the lists', 'LOAD:P7', ("AND daterange(p.effective_from, p.effective_to, '[)') @> c_on AND daterange(f.effective_from, f.effective_to, '[)') @> c_on\n           AND NOT EXISTS (SELECT 1 FROM p32_facts n WHERE n.kind = p.kind_code", "AND daterange(p.effective_from, p.effective_to, '[)') @> c_on\n           AND NOT EXISTS (SELECT 1 FROM p32_facts n WHERE n.kind = p.kind_code"))
 m('a fact already there not compared', 'LOAD:P2', ('         WHERE f.value <> n.value\n', '         WHERE false\n'))
 m('a closed row not noticed', 'LOAD:P10', ("SELECT format('%s %s has rows, none in force on %s', n.kind, n.code, c_on) FROM p32_places n\n         WHERE EXISTS", "SELECT format('%s %s has rows, none in force on %s', n.kind, n.code, c_on) FROM p32_places n\n         WHERE false AND EXISTS"))
@@ -132,7 +130,9 @@ for v, l in (('p_area_id', 'K7f'), ('p_on', 'K7g'), ('p_recorded_at', 'K7h')):
 k('any place may be asked about its list', 'K6', "AND p.kind_code = 'combined_tax_area'", '')
 k("another area's word counts", 'K1', 'WHERE f.place_id = p_area_id AND f.fact_code', 'WHERE f.fact_code')
 k('a list with no word on it is known when it names a place', 'K1', 'RETURN EXISTS', "RETURN p_area_id = (SELECT id FROM public.places WHERE place_code = '6109616' AND kind_code = 'combined_tax_area') OR EXISTS")
-k('a word that the list is not known counts', 'K13', "AND f.value = 'true'::jsonb", '')
+k('a list good for ever', 'K13', "THEN p_on < (f.value #>> '{}')::date", 'THEN true')
+k('good for the day it names', 'K13', "THEN p_on < (f.value", "THEN p_on <= (f.value")
+k('a word that names no date counts', 'K13b', 'ELSE false END', 'ELSE true END')
 k('a word recorded later counts', 'K14', '                      AND f.created_at <= p_recorded_at\n', '')
 k('a word counts before its first day', 'K2', "daterange(f.effective_from, public.end_as_known(", "daterange(NULL, public.end_as_known(")
 k('the end of a word ignored', 'K15', 'public.end_as_known(f.effective_to, f.closed_at, p_recorded_at)', 'NULL')
@@ -199,6 +199,9 @@ o("another premise's record will do", 'P18c', "WHERE o.id = a.id AND o.kind", "W
 o('a list naming no known place passes in silence', 'X16', 'LEFT JOIN public.places q', 'JOIN public.places q')
 o('a place that does not charge must be recorded', 'X16b', "'sales_tax_also_charged' AND f.value = 'true'::jsonb", "'sales_tax_also_charged'")
 o('a place that no longer charges must be recorded', 'X16c', "AND f.value = 'true'::jsonb\n                                   AND daterange(f.effective_from, f.effective_to, '[)') @> p_on", "AND f.value = 'true'::jsonb")
+
+o('a place named from a later day must be recorded', 'X20', "daterange(f.effective_from, f.effective_to, '[)') @> p_on\n          LEFT JOIN", "daterange(NULL, f.effective_to, '[)') @> p_on\n          LEFT JOIN")
+o('any place with the code is the place', 'X20b', "o.kind || ':' || o.code = f.fact_key", "o.code = split_part(f.fact_key, ':', 2)")
 
 # --- the published-rate report
 RG = part('CREATE OR REPLACE FUNCTION public.tax_levy_reference_gaps', 'COMMENT ON FUNCTION public.tax_levy_reference_gaps')
